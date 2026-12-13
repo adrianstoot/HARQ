@@ -1,0 +1,205 @@
+import React, { useEffect, useState } from 'react';
+import { AppScreen, AppSettings, Work3DId } from '@/types/harq';
+import { ambientAudio } from '@/utils/ambientAudio';
+import { TitleBar } from '@/components/layout/TitleBar';
+import { SettingsModal } from '@/components/layout/SettingsModal';
+import { StartScreen } from '@/components/screens/StartScreen';
+import { CatalogScreen } from '@/components/screens/CatalogScreen';
+import { Work3DScreen } from '@/components/screens/Work3DScreen';
+import { Colosseum3DScreen } from '@/components/screens/Colosseum3DScreen';
+import { Domus3DScreen } from '@/components/screens/Domus3DScreen';
+import { Theatre3DScreen } from '@/components/screens/Theatre3DScreen';
+import { Parthenon3DScreen } from '@/components/screens/Parthenon3DScreen';
+import { Thermae3DScreen } from '@/components/screens/Thermae3DScreen';
+import { Hagia3DScreen } from '@/components/screens/Hagia3DScreen';
+import { Atelier3DScreen } from '@/components/screens/Atelier3DScreen';
+import { CodexScreen } from '@/components/screens/CodexScreen';
+import { models as atelierModels } from '@/three/atelier/AtelierScene';
+
+const DEFAULT_SETTINGS: AppSettings = {
+  lang: 'es',
+  theme: 'dark',
+  soundEnabled: false,
+  soundVolume: 0.65,
+  graphicsQuality: 'ultra',
+  showCadGrid: true,
+  showDimensions: true,
+};
+
+export const App: React.FC = () => {
+  const [screen, setScreen] = useState<AppScreen>('start');
+  const [activeWork3D, setActiveWork3D] = useState<Work3DId>('santa-sofia');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    try {
+      const raw = localStorage.getItem('harq_settings_v1');
+      if (raw) {
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(raw), soundEnabled: false };
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return DEFAULT_SETTINGS;
+  });
+
+  // Sync HTML dark class & persist preferences
+  useEffect(() => {
+    const root = document.documentElement;
+    if (settings.theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('harq_settings_v1', JSON.stringify(settings));
+    } catch {
+      // ignore
+    }
+  }, [settings]);
+
+  // Sync Ambient Sound Engine
+  useEffect(() => {
+    if (settings.soundEnabled) {
+      ambientAudio.start(settings.soundVolume);
+    } else {
+      ambientAudio.stop();
+    }
+  }, [settings.soundEnabled, settings.soundVolume]);
+
+  const updateSettings = (patch: Partial<AppSettings>) => {
+    setSettings((prev) => ({ ...prev, ...patch }));
+  };
+
+  const openWork3D = (workId: string) => {
+    if (
+      workId === 'partenon' ||
+      workId === 'panteon' ||
+      workId === 'coliseo' ||
+      workId === 'domus' ||
+      workId === 'teatro' ||
+      workId === 'termas' ||
+      workId === 'santa-sofia' ||
+      Object.prototype.hasOwnProperty.call(atelierModels, workId)
+    ) {
+      setActiveWork3D(workId as Work3DId);
+    } else {
+      setActiveWork3D('panteon');
+    }
+    setScreen('work3d');
+  };
+
+  return (
+    <div
+      className={`w-screen h-screen overflow-hidden flex flex-col transition-colors duration-300 ${
+        settings.theme === 'dark' ? 'bg-[#070709] text-[#F5F5F7]' : 'bg-[#F6F6F8] text-[#09090B]'
+      }`}
+    >
+      <TitleBar
+        screen={screen}
+        onNavigate={(next) => setScreen(next)}
+        settings={settings}
+        onToggleLang={() => updateSettings({ lang: settings.lang === 'es' ? 'en' : 'es' })}
+        onToggleTheme={() => updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
+        onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
+
+      {screen === 'start' && (
+        <StartScreen
+          settings={settings}
+          onStart={() => setScreen('catalog')}
+          onNavigate={(s) => setScreen(s)}
+          onOpenWork3D={openWork3D}
+          onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
+          onSetLang={(lang) => updateSettings({ lang })}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
+
+      {screen === 'catalog' && (
+        <CatalogScreen
+          settings={settings}
+          onOpenWork3D={openWork3D}
+          onOpenCodex={() => setScreen('codex')}
+          onNavigate={(s) => setScreen(s)}
+        />
+      )}
+
+      {screen === 'work3d' && activeWork3D === 'santa-sofia' && (
+        <Hagia3DScreen
+          settings={settings}
+          onBackToCatalog={() => setScreen('catalog')}
+          onSwitchWork={(id) => setActiveWork3D(id)}
+        />
+      )}
+
+      {screen === 'work3d' && activeWork3D === 'termas' && (
+        <Thermae3DScreen
+          settings={settings}
+          onBackToCatalog={() => setScreen('catalog')}
+          onSwitchWork={(id) => setActiveWork3D(id)}
+        />
+      )}
+
+      {screen === 'work3d' && activeWork3D === 'partenon' && (
+        <Parthenon3DScreen
+          settings={settings}
+          onBackToCatalog={() => setScreen('catalog')}
+          onSwitchWork={(id) => setActiveWork3D(id)}
+        />
+      )}
+
+      {screen === 'work3d' && activeWork3D === 'panteon' && (
+        <Work3DScreen
+          settings={settings}
+          onBackToCatalog={() => setScreen('catalog')}
+          onSwitchWork={(id) => setActiveWork3D(id)}
+        />
+      )}
+
+      {screen === 'work3d' && activeWork3D === 'coliseo' && (
+        <Colosseum3DScreen
+          settings={settings}
+          onBackToCatalog={() => setScreen('catalog')}
+          onSwitchWork={(id) => setActiveWork3D(id)}
+        />
+      )}
+
+      {screen === 'work3d' && activeWork3D === 'domus' && (
+        <Domus3DScreen
+          settings={settings}
+          onBackToCatalog={() => setScreen('catalog')}
+          onSwitchWork={(id) => setActiveWork3D(id)}
+        />
+      )}
+
+      {screen === 'work3d' && activeWork3D === 'teatro' && (
+        <Theatre3DScreen
+          settings={settings}
+          onBackToCatalog={() => setScreen('catalog')}
+          onSwitchWork={(id) => setActiveWork3D(id)}
+        />
+      )}
+
+      {screen === 'work3d' && Object.prototype.hasOwnProperty.call(atelierModels, activeWork3D) && (
+        <Atelier3DScreen
+          workId={activeWork3D}
+          settings={settings}
+          onBackToCatalog={() => setScreen('catalog')}
+          onSwitchWork={(id) => setActiveWork3D(id)}
+        />
+      )}
+
+      {screen === 'codex' && <CodexScreen settings={settings} onOpenWork3D={openWork3D} />}
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        settings={settings}
+        onUpdate={updateSettings}
+      />
+    </div>
+  );
+};
+
+export default App;
