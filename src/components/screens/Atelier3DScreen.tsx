@@ -258,7 +258,7 @@ export const Atelier3DScreen: React.FC<Atelier3DScreenProps> = ({
                           : 'text-zinc-600 hover:text-black'
                     }`}
                   >
-                    {p[lang]}
+                    {t(p, lang)}
                   </button>
                 ))}
               </div>
@@ -358,7 +358,7 @@ export const Atelier3DScreen: React.FC<Atelier3DScreenProps> = ({
                         : 'opacity-45 hover:opacity-75'
                     }`}
                   >
-                    <span className="truncate pr-2">{LAYER_NAMES[k][lang]}</span>
+                    <span className="truncate pr-2">{t(LAYER_NAMES[k], lang)}</span>
                     {visible ? <Eye className="w-3.5 h-3.5 shrink-0" /> : <EyeOff className="w-3.5 h-3.5 shrink-0" />}
                   </button>
                 );
@@ -459,7 +459,7 @@ export const Atelier3DScreen: React.FC<Atelier3DScreenProps> = ({
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{tab[lang]}</span>
+                  <span className="truncate">{t(tab, lang)}</span>
                 </button>
               );
             })}

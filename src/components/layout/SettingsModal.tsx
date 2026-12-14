@@ -1,8 +1,8 @@
 import React from 'react';
 import { Check, Volume2, VolumeX, X } from 'lucide-react';
 import { AppSettings } from '@/types/harq';
-import { t, UI_TEXT } from '@/data/translations';
-import { FlagEN, FlagES } from '@/components/ui/Flags';
+import { isRtlLanguage, t, UI_TEXT } from '@/data/translations';
+import { LANGUAGE_OPTIONS, LanguageFlag } from '@/components/ui/Flags';
 
 interface SettingsModalProps {
   open: boolean;
@@ -15,6 +15,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
   if (!open) return null;
   const { lang, theme } = settings;
   const dark = theme === 'dark';
+  const rtl = isRtlLanguage(lang);
 
   return (
     <div
@@ -23,7 +24,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden transition ${
+        dir={rtl ? 'rtl' : 'ltr'}
+        className={`w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border shadow-2xl transition ${
           dark ? 'bg-[#111115] border-white/15 text-[#F5F5F7]' : 'bg-white border-black/15 text-[#09090B]'
         }`}
       >
@@ -34,7 +36,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
           }`}
         >
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-[0.22em] opacity-50">HARQ · STUDIO v0.1</p>
+            <p className="text-[10px] font-mono uppercase tracking-[0.22em] opacity-50">HARQ · STUDIO</p>
             <h2 className="text-base font-semibold tracking-tight">{t(UI_TEXT.settingsTitle, lang)}</h2>
           </div>
           <button
@@ -48,49 +50,42 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
         </div>
 
         <div className="p-6 space-y-6">
-          {/* Language with Flags */}
+          {/* 7 Languages with Authentic Flags (Morocco Flag for Arabic) */}
           <section className="space-y-2.5">
             <label className="text-xs font-medium uppercase tracking-wider opacity-60">
               {t(UI_TEXT.languageLabel, lang)}
             </label>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                onClick={() => onUpdate({ lang: 'es' })}
-                className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-medium transition ${
-                  lang === 'es'
-                    ? dark
-                      ? 'bg-white text-black border-white'
-                      : 'bg-black text-white border-black'
-                    : dark
-                      ? 'bg-white/[0.03] border-white/10 hover:border-white/25'
-                      : 'bg-black/[0.03] border-black/10 hover:border-black/25'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <FlagES className="w-5 h-3.5" />
-                  <span>Español (Principal)</span>
-                </span>
-                {lang === 'es' && <Check className="w-4 h-4" />}
-              </button>
-
-              <button
-                onClick={() => onUpdate({ lang: 'en' })}
-                className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-medium transition ${
-                  lang === 'en'
-                    ? dark
-                      ? 'bg-white text-black border-white'
-                      : 'bg-black text-white border-black'
-                    : dark
-                      ? 'bg-white/[0.03] border-white/10 hover:border-white/25'
-                      : 'bg-black/[0.03] border-black/10 hover:border-black/25'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <FlagEN className="w-5 h-3.5" />
-                  <span>English</span>
-                </span>
-                {lang === 'en' && <Check className="w-4 h-4" />}
-              </button>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {LANGUAGE_OPTIONS.map((opt) => {
+                const active = lang === opt.code;
+                return (
+                  <button
+                    key={opt.code}
+                    onClick={() => onUpdate({ lang: opt.code })}
+                    className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-medium transition ${
+                      active
+                        ? dark
+                          ? 'bg-white text-black border-white font-semibold'
+                          : 'bg-black text-white border-black font-semibold'
+                        : dark
+                          ? 'bg-white/[0.03] border-white/10 hover:border-white/28 text-zinc-200'
+                          : 'bg-black/[0.03] border-black/10 hover:border-black/28 text-zinc-800'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <LanguageFlag lang={opt.code} className="w-5 h-3.5" />
+                      <span className="truncate" dir={opt.rtl ? 'rtl' : 'ltr'}>
+                        {opt.nativeName}
+                      </span>
+                    </span>
+                    {active ? (
+                      <Check className="w-3.5 h-3.5 shrink-0" />
+                    ) : (
+                      <span className="font-mono text-[9.5px] opacity-45 shrink-0">{opt.shortLabel}</span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </section>
 
@@ -158,7 +153,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
                       {settings.soundEnabled ? t(UI_TEXT.soundOn, lang) : t(UI_TEXT.soundOff, lang)}
                     </span>
                     <span className="block text-[10px] font-mono opacity-55">
-                      {lang === 'es' ? 'Banda Sonora HARQ · Bucle continuo' : 'HARQ Ambient Soundtrack · Seamless loop'}
+                      {t(UI_TEXT.soundtrackCaption, lang)}
                     </span>
                   </div>
                 </div>

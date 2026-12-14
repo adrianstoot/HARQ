@@ -1,6 +1,6 @@
 import React from 'react';
 import { ConservationState, Language, WorkItem } from '@/types/harq';
-import { t } from '@/data/translations';
+import { L, t } from '@/data/translations';
 
 /** Minimalist geometric UNESCO temple emblem SVG */
 export const UnescoIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -43,11 +43,11 @@ export const DocomomoIcon: React.FC<{ className?: string }> = ({ className = 'w-
 );
 
 export function conservationLabel(state: ConservationState, lang: Language): string {
-  const map: Record<ConservationState, { es: string; en: string }> = {
-    standing: { es: 'Conservada', en: 'Standing' },
-    ruin: { es: 'Vestigio arqueológico', en: 'Archaeological site' },
-    lost: { es: 'Obra desaparecida', en: 'Lost monument' },
-    reconstructed: { es: 'Reconstruida', en: 'Reconstructed' },
+  const map: Record<ConservationState, Record<Language, string>> = {
+    standing: { es: 'Conservada', en: 'Standing', fr: 'Conservée', pt: 'Conservada', de: 'Erhalten', ar: 'قائم ومحفوظ', zh: '保存完好' },
+    ruin: { es: 'Vestigio arqueológico', en: 'Archaeological site', fr: 'Site archéologique', pt: 'Sítio arqueológico', de: 'Archäologische Stätte', ar: 'موقع أثري', zh: '考古遗址' },
+    lost: { es: 'Obra desaparecida', en: 'Lost monument', fr: 'Monument disparu', pt: 'Monumento desaparecido', de: 'Verschwundenes Bauwerk', ar: 'معلم مفقود تاريخيًا', zh: '历史遗迹（已毁）' },
+    reconstructed: { es: 'Reconstruida', en: 'Reconstructed', fr: 'Reconstruite', pt: 'Reconstruída', de: 'Rekonstruiert', ar: 'مُعاد بناؤه', zh: '原址重建' },
   };
   return map[state][lang];
 }
@@ -70,7 +70,11 @@ export const CardDistinctionBadges: React.FC<{ work: WorkItem; lang: Language }>
         }}
       >
         <ModernWonderIcon className="w-2.5 h-2.5" />
-        <span>{work.wonderKind === 'both' ? (lang === 'es' ? 'Maravilla · Antigua + Honoraria' : 'Wonder · Ancient + Honorary') : (lang === 'es' ? 'Maravilla Moderna' : 'Modern Wonder')}</span>
+        <span>
+          {work.wonderKind === 'both'
+            ? L(lang, { es: 'Maravilla · Antigua + Honoraria', en: 'Wonder · Ancient + Honorary', fr: 'Merveille · Antique + Honoraire', pt: 'Maravilha · Antiga + Honorária', de: 'Weltwunder · Antik + Ehren', ar: 'أعجوبة · قديمة وشرفية', zh: '古代与荣誉奇迹' })
+            : L(lang, { es: 'Maravilla Moderna', en: 'Modern Wonder', fr: 'Merveille Moderne', pt: 'Maravilha Moderna', de: 'Neues Weltwunder', ar: 'أعجوبة عالمية حديثة', zh: '新世界七大奇迹' })}
+        </span>
       </span>,
     );
   } else if (work.wonderKind === 'ancient') {
@@ -85,7 +89,7 @@ export const CardDistinctionBadges: React.FC<{ work: WorkItem; lang: Language }>
         }}
       >
         <AncientWonderIcon className="w-2.5 h-2.5" />
-        <span>{lang === 'es' ? 'Maravilla Antigua' : 'Ancient Wonder'}</span>
+        <span>{L(lang, { es: 'Maravilla Antigua', en: 'Ancient Wonder', fr: 'Merveille Antique', pt: 'Maravilha Antiga', de: 'Antikes Weltwunder', ar: 'أعجوبة قديمة', zh: '古代世界奇迹' })}</span>
       </span>,
     );
   }
@@ -141,7 +145,15 @@ export const DistinctionPanel: React.FC<{ work: WorkItem; lang: Language; dark: 
       }`}
     >
       <div className="text-[10px] font-mono uppercase tracking-[0.14em] opacity-55">
-        {lang === 'es' ? 'Distinciones y Reconocimiento Mundial' : 'Global Distinctions & Recognition'}
+        {L(lang, {
+          es: 'Distinciones y Reconocimiento Mundial',
+          en: 'Global Distinctions & Recognition',
+          fr: 'Distinctions et Reconnaissance Internationale',
+          pt: 'Distinções e Reconhecimento Mundial',
+          de: 'Internationale Auszeichnungen & Welterbe',
+          ar: 'الأوسمة والتصنيفات العالمية',
+          zh: '国际建筑荣誉与世界遗产认证',
+        })}
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -193,9 +205,15 @@ export const DistinctionPanel: React.FC<{ work: WorkItem; lang: Language; dark: 
           >
             <UnescoIcon className="w-3.5 h-3.5 shrink-0 opacity-85" />
             <span>
-              {lang === 'es'
-                ? `Patrimonio Mundial UNESCO (${work.unescoYear})`
-                : `UNESCO World Heritage (${work.unescoYear})`}
+              {L(lang, {
+                es: `Patrimonio Mundial UNESCO (${work.unescoYear})`,
+                en: `UNESCO World Heritage (${work.unescoYear})`,
+                fr: `Patrimoine Mondial UNESCO (${work.unescoYear})`,
+                pt: `Património Mundial UNESCO (${work.unescoYear})`,
+                de: `UNESCO-Welterbe (${work.unescoYear})`,
+                ar: `التراث العالمي لليونسكو (${work.unescoYear})`,
+                zh: `联合国教科文组织世界遗产 (${work.unescoYear})`,
+              })}
             </span>
           </div>
         )}
@@ -210,9 +228,15 @@ export const DistinctionPanel: React.FC<{ work: WorkItem; lang: Language; dark: 
           >
             <PritzkerIcon className="w-3.5 h-3.5 shrink-0 opacity-85" />
             <span>
-              {lang === 'es'
-                ? `Premio Pritzker (${work.pritzkerYear})`
-                : `Pritzker Prize Laureate (${work.pritzkerYear})`}
+              {L(lang, {
+                es: `Premio Pritzker (${work.pritzkerYear})`,
+                en: `Pritzker Prize Laureate (${work.pritzkerYear})`,
+                fr: `Prix Pritzker (${work.pritzkerYear})`,
+                pt: `Prémio Pritzker (${work.pritzkerYear})`,
+                de: `Pritzker-Architekturpreis (${work.pritzkerYear})`,
+                ar: `جائزة بريتزكر للعمارة (${work.pritzkerYear})`,
+                zh: `普利兹克建筑奖 (${work.pritzkerYear})`,
+              })}
             </span>
           </div>
         )}

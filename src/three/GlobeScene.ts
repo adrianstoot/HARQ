@@ -7,6 +7,20 @@ import {
   GhostOverlayMode,
   VANISHED_WONDER_IDS,
 } from '@/data/ancientFootprints';
+import {
+  buildCampaignHeadsGeoJSON,
+  buildCampaignVectorsGeoJSON,
+  buildContemporaryPowersGeoJSON,
+  buildHistoricalRoutesGeoJSON,
+  buildRomanTerritoriesGeoJSON,
+  ContemporaryPower,
+  getActiveCitiesForYear,
+  HistoricalCityMarker,
+  HistoricalEpoch,
+  HistoricalLayerVisibility,
+  ROMAN_HISTORICAL_EPOCHS,
+} from '@/data/historicalWorld';
+import { t } from '@/data/translations';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -33,6 +47,8 @@ export interface GlobeSceneOptions {
   basemap?: GlobeBasemapStyle;
   onSelectWork: (work: WorkItem) => void;
   onTierChange?: (tier: GlobeZoomTier, zoom: number) => void;
+  onSelectHistoricalPower?: (power: ContemporaryPower) => void;
+  onSelectHistoricalCity?: (city: HistoricalCityMarker) => void;
 }
 
 /** Great-circle angular distance in degrees between two (lat, lng) points */
@@ -48,8 +64,86 @@ function angularDeg(lat1: number, lng1: number, lat2: number, lng2: number): num
   return (2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)))) / rad;
 }
 
-function buildMapStyle(basemap: GlobeBasemapStyle, theme: ThemeMode): maplibregl.StyleSpecification {
+function buildMapStyle(
+  basemap: GlobeBasemapStyle,
+  theme: ThemeMode,
+  historicalMode: boolean,
+): maplibregl.StyleSpecification {
   const dark = theme === 'dark';
+
+  if (historicalMode) {
+    // 100% Borderless Physical Relief + Borderless Close-Up Satellite (zero modern borders or country labels)
+    const sources: maplibregl.StyleSpecification['sources'] = {
+      'esri-physical': {
+        type: 'raster',
+        tiles: [
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}',
+        ],
+        tileSize: 256,
+        maxzoom: 8,
+        attribution: 'Physical Relief © Esri, US National Park Service',
+      },
+      'esri-imagery-borderless': {
+        type: 'raster',
+        tiles: [
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        ],
+        tileSize: 256,
+        maxzoom: 19,
+      },
+    };
+
+    const layers: maplibregl.LayerSpecification[] = [
+      {
+        id: 'bg-space',
+        type: 'background',
+        paint: { 'background-color': dark ? '#06070B' : '#DFDCD4' },
+      },
+      {
+        id: 'esri-physical-layer',
+        type: 'raster',
+        source: 'esri-physical',
+        paint: dark
+          ? {
+              'raster-saturation': -0.64,
+              'raster-brightness-min': 0.02,
+              'raster-brightness-max': 0.44,
+              'raster-contrast': 0.24,
+            }
+          : {
+              'raster-saturation': -0.52,
+              'raster-brightness-min': 0.16,
+              'raster-brightness-max': 0.94,
+              'raster-contrast': 0.12,
+            },
+      },
+      {
+        id: 'esri-imagery-hist-closeup',
+        type: 'raster',
+        source: 'esri-imagery-borderless',
+        minzoom: 7,
+        paint: {
+          'raster-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 9.2, 0.92],
+          'raster-saturation': dark ? -0.55 : -0.35,
+          'raster-brightness-max': dark ? 0.56 : 0.96,
+          'raster-contrast': 0.14,
+        },
+      },
+    ];
+
+    return {
+      version: 8,
+      projection: { type: 'globe' },
+      sky: {
+        'sky-color': dark ? '#0A0B12' : '#D5D0C5',
+        'horizon-color': dark ? '#2A2326' : '#ECE7DC',
+        'fog-color': dark ? '#09090D' : '#E2DDD2',
+        'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.95, 5, 0.78, 8, 0],
+      } as unknown as maplibregl.SkySpecification,
+      sources,
+      layers,
+    };
+  }
 
   const sources: maplibregl.StyleSpecification['sources'] = {
     'esri-imagery': {
@@ -140,7 +234,6 @@ function buildMapStyle(basemap: GlobeBasemapStyle, theme: ThemeMode): maplibregl
 }
 
 export class GlobeScene {
-  private container: HTMLElement;
   private map: maplibregl.Map;
   private markers: maplibregl.Marker[] = [];
 
@@ -152,11 +245,26 @@ export class GlobeScene {
   private selectedWorkId: string | null = null;
   private opts: GlobeSceneOptions;
 
+  // Historical Time-Travel & Documentary Simulation state
+  private historicalMode = false;
+  private historicalEpoch: HistoricalEpoch = ROMAN_HISTORICAL_EPOCHS[5]; // 117 AD default
+  private historicalLayers: HistoricalLayerVisibility = {
+    provinces: true,
+    contemporaries: true,
+    cities: true,
+    routes: true,
+  };
+  private historicalDisplayYear = 117;
+  private historicalCampaignProgress = 1;
+  private showHistoricalCampaigns = false;
+  private selectedPowerId: string | null = null;
+  private selectedCityId: string | null = null;
+  private lastCityCountForYear = -1;
+
   private currentTier: GlobeZoomTier = 'global';
   private disposed = false;
 
   constructor(container: HTMLElement, opts: GlobeSceneOptions) {
-    this.container = container;
     this.opts = opts;
     this.theme = opts.theme;
     this.lang = opts.lang;
@@ -165,7 +273,7 @@ export class GlobeScene {
 
     this.map = new maplibregl.Map({
       container,
-      style: buildMapStyle(this.basemap, this.theme),
+      style: buildMapStyle(this.basemap, this.theme, false),
       center: [12.0, 39.0],
       zoom: 2.35,
       minZoom: 1.35,
@@ -182,14 +290,20 @@ export class GlobeScene {
       try {
         this.map.setProjection({ type: 'globe' });
       } catch {
-        // Projection already set via style spec
+        // Projection already active
       }
-      this.installAncientGhostLayers();
-      this.rebuildMarkers(true);
+      if (this.historicalMode) {
+        this.installHistoricalVectorLayers();
+        this.rebuildHistoricalMarkers();
+      } else {
+        this.installAncientGhostLayers();
+        this.rebuildMarkers(true);
+      }
     });
 
     this.map.on('zoom', () => {
       if (this.disposed) return;
+      if (this.historicalMode) return;
       const z = this.map.getZoom();
       const nextTier = this.getTierForZoom(z);
       if (nextTier !== this.currentTier) {
@@ -199,17 +313,434 @@ export class GlobeScene {
 
     this.map.on('load', () => {
       if (this.disposed) return;
-      this.installAncientGhostLayers();
-      this.rebuildMarkers(true);
+      if (this.historicalMode) {
+        this.installHistoricalVectorLayers();
+        this.rebuildHistoricalMarkers();
+      } else {
+        this.installAncientGhostLayers();
+        this.rebuildMarkers(true);
+      }
+    });
+
+    // Click handler for Contemporary Powers polygons in Historical Mode
+    this.map.on('click', (e) => {
+      if (this.disposed || !this.historicalMode || !this.historicalLayers.contemporaries) return;
+      if (!this.map.getLayer('hist-contemp-fill')) return;
+      const feats = this.map.queryRenderedFeatures(e.point, { layers: ['hist-contemp-fill'] });
+      if (!feats || feats.length === 0) return;
+      const powerId = feats[0].properties?.powerId as string | undefined;
+      if (!powerId) return;
+      const found = this.historicalEpoch.contemporaries.find((p) => p.id === powerId);
+      if (found) {
+        this.selectedPowerId = found.id;
+        this.selectedCityId = null;
+        this.updateHistoricalSelectionPaint();
+        this.opts.onSelectHistoricalPower?.(found);
+      }
+    });
+
+    this.map.on('mousemove', (e) => {
+      if (this.disposed || !this.historicalMode || !this.map.getLayer('hist-contemp-fill')) return;
+      const feats = this.map.queryRenderedFeatures(e.point, { layers: ['hist-contemp-fill'] });
+      this.map.getCanvas().style.cursor = feats.length > 0 ? 'pointer' : '';
     });
   }
 
-  /**
-   * Projects exact-scale, non-destructive 3D/2D translucent ghost silhouettes of the
-   * 6 vanished Ancient Wonders directly onto live ESRI imagery without altering the base map.
-   */
+  // ═══════════════════ HISTORICAL ROMAN WORLD LAYERS (MAPLIBRE VECTOR + GPU CAMPAIGNS) ═══════════════════
+
+  private installHistoricalVectorLayers() {
+    if (this.disposed || !this.historicalMode) return;
+
+    const epoch = this.historicalEpoch;
+    const dark = this.theme === 'dark';
+
+    const ensureGeoJSONSource = (id: string, data: GeoJSON.GeoJSON) => {
+      const existing = this.map.getSource(id) as maplibregl.GeoJSONSource | undefined;
+      if (existing) {
+        existing.setData(data);
+      } else {
+        this.map.addSource(id, { type: 'geojson', data });
+      }
+    };
+
+    ensureGeoJSONSource('hist-contemp', buildContemporaryPowersGeoJSON(epoch));
+    ensureGeoJSONSource('hist-roman', buildRomanTerritoriesGeoJSON(epoch));
+    ensureGeoJSONSource('hist-routes', buildHistoricalRoutesGeoJSON(this.historicalDisplayYear));
+    ensureGeoJSONSource(
+      'hist-campaigns',
+      this.showHistoricalCampaigns
+        ? buildCampaignVectorsGeoJSON(epoch, this.historicalCampaignProgress)
+        : { type: 'FeatureCollection', features: [] },
+    );
+    ensureGeoJSONSource(
+      'hist-campaign-heads',
+      this.showHistoricalCampaigns
+        ? buildCampaignHeadsGeoJSON(epoch, this.historicalCampaignProgress)
+        : { type: 'FeatureCollection', features: [] },
+    );
+
+    // 1. Contemporary Powers (Mineral desaturated tones so Rome stands out cleanly)
+    if (!this.map.getLayer('hist-contemp-fill')) {
+      this.map.addLayer({
+        id: 'hist-contemp-fill',
+        type: 'fill',
+        source: 'hist-contemp',
+        paint: {
+          'fill-color': ['get', 'fill'],
+          'fill-opacity': dark ? 0.34 : 0.28,
+        },
+        layout: { visibility: this.historicalLayers.contemporaries ? 'visible' : 'none' },
+      });
+    }
+    if (!this.map.getLayer('hist-contemp-line')) {
+      this.map.addLayer({
+        id: 'hist-contemp-line',
+        type: 'line',
+        source: 'hist-contemp',
+        paint: {
+          'line-color': ['get', 'line'],
+          'line-width': 1.25,
+          'line-dasharray': [3, 2],
+          'line-opacity': dark ? 0.68 : 0.78,
+        },
+        layout: { visibility: this.historicalLayers.contemporaries ? 'visible' : 'none' },
+      });
+    }
+
+    // 2. Roman Empire (Imperial Porphyry #A62B3E + Eastern Byzantine Gold #B88A32 after 395 AD)
+    if (!this.map.getLayer('hist-roman-glow')) {
+      this.map.addLayer({
+        id: 'hist-roman-glow',
+        type: 'line',
+        source: 'hist-roman',
+        paint: {
+          'line-color': ['get', 'fill'],
+          'line-width': 9,
+          'line-blur': 6,
+          'line-opacity': dark ? 0.48 : 0.3,
+        },
+      });
+    }
+    if (!this.map.getLayer('hist-roman-fill')) {
+      this.map.addLayer({
+        id: 'hist-roman-fill',
+        type: 'fill',
+        source: 'hist-roman',
+        paint: {
+          'fill-color': ['get', 'fill'],
+          'fill-opacity': dark ? 0.48 : 0.38,
+        },
+      });
+    }
+    if (!this.map.getLayer('hist-roman-line')) {
+      this.map.addLayer({
+        id: 'hist-roman-line',
+        type: 'line',
+        source: 'hist-roman',
+        paint: {
+          'line-color': ['get', 'line'],
+          'line-width': 1.9,
+          'line-opacity': 0.92,
+        },
+      });
+    }
+
+    // 3. Roman Viae, Limes & Silk Road (Via Serica)
+    if (!this.map.getLayer('hist-routes-line')) {
+      this.map.addLayer({
+        id: 'hist-routes-line',
+        type: 'line',
+        source: 'hist-routes',
+        paint: {
+          'line-color': [
+            'match',
+            ['get', 'kind'],
+            'limes',
+            '#F59E0B',
+            'silk',
+            '#E8CC6E',
+            '#EADBC8',
+          ],
+          'line-width': [
+            'match',
+            ['get', 'kind'],
+            'limes',
+            2.1,
+            'silk',
+            1.75,
+            1.35,
+          ],
+          'line-dasharray': [2.5, 2],
+          'line-opacity': dark ? 0.72 : 0.82,
+        },
+        layout: { visibility: this.historicalLayers.routes ? 'visible' : 'none' },
+      });
+    }
+
+    // 4. Documentary Military Conquest Advance Vectors (60 FPS glowing animated paths!)
+    if (!this.map.getLayer('hist-campaigns-glow')) {
+      this.map.addLayer({
+        id: 'hist-campaigns-glow',
+        type: 'line',
+        source: 'hist-campaigns',
+        paint: {
+          'line-color': ['get', 'color'],
+          'line-width': 10,
+          'line-blur': 7,
+          'line-opacity': 0.55,
+        },
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+      });
+    }
+    if (!this.map.getLayer('hist-campaigns-line')) {
+      this.map.addLayer({
+        id: 'hist-campaigns-line',
+        type: 'line',
+        source: 'hist-campaigns',
+        paint: {
+          'line-color': ['match', ['get', 'kind'], 'migration', '#E0F2FE', '#FFE4E8'],
+          'line-width': 2.6,
+          'line-opacity': 0.96,
+        },
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+      });
+    }
+
+    // 5. Conquest Front Spearhead & Expanding Ripple Halo
+    if (!this.map.getLayer('hist-campaigns-heads-halo')) {
+      this.map.addLayer({
+        id: 'hist-campaigns-heads-halo',
+        type: 'circle',
+        source: 'hist-campaign-heads',
+        paint: {
+          'circle-radius': 13,
+          'circle-color': ['get', 'ringColor'],
+          'circle-opacity': 0.34,
+          'circle-blur': 0.55,
+        },
+      });
+    }
+    if (!this.map.getLayer('hist-campaigns-heads-core')) {
+      this.map.addLayer({
+        id: 'hist-campaigns-heads-core',
+        type: 'circle',
+        source: 'hist-campaign-heads',
+        paint: {
+          'circle-radius': 4.8,
+          'circle-color': '#FFFFFF',
+          'circle-stroke-width': 2.2,
+          'circle-stroke-color': ['get', 'ringColor'],
+        },
+      });
+    }
+
+    this.updateHistoricalSelectionPaint();
+  }
+
+  private updateHistoricalSelectionPaint() {
+    if (this.disposed || !this.historicalMode) return;
+    const dark = this.theme === 'dark';
+    if (this.map.getLayer('hist-contemp-fill')) {
+      this.map.setPaintProperty(
+        'hist-contemp-fill',
+        'fill-opacity',
+        this.selectedPowerId
+          ? ['case', ['==', ['get', 'powerId'], this.selectedPowerId], dark ? 0.56 : 0.48, dark ? 0.30 : 0.24]
+          : dark
+            ? 0.34
+            : 0.28,
+      );
+    }
+    if (this.map.getLayer('hist-contemp-line')) {
+      this.map.setPaintProperty(
+        'hist-contemp-line',
+        'line-width',
+        this.selectedPowerId
+          ? ['case', ['==', ['get', 'powerId'], this.selectedPowerId], 2.5, 1.2]
+          : 1.25,
+      );
+    }
+  }
+
+  private applyHistoricalLayerVisibility() {
+    if (this.disposed || !this.historicalMode) return;
+    const vis = (b: boolean) => (b ? 'visible' : 'none');
+    if (this.map.getLayer('hist-contemp-fill')) {
+      this.map.setLayoutProperty('hist-contemp-fill', 'visibility', vis(this.historicalLayers.contemporaries));
+    }
+    if (this.map.getLayer('hist-contemp-line')) {
+      this.map.setLayoutProperty('hist-contemp-line', 'visibility', vis(this.historicalLayers.contemporaries));
+    }
+    if (this.map.getLayer('hist-routes-line')) {
+      this.map.setLayoutProperty('hist-routes-line', 'visibility', vis(this.historicalLayers.routes));
+    }
+  }
+
+  private rebuildHistoricalMarkers() {
+    if (this.disposed || !this.historicalMode) return;
+    this.clearMarkers();
+
+    const epoch = this.historicalEpoch;
+    const dark = this.theme === 'dark';
+
+    // 1. Roman Province & Sea Epigraphic Labels (Capitalis Monumentalis)
+    if (this.historicalLayers.provinces) {
+      for (const pr of epoch.provinces) {
+        const isSea = pr.name.includes('MARE');
+        const el = document.createElement('div');
+        el.className = 'pointer-events-none select-none';
+        el.innerHTML = `<span style="
+          display:inline-block;
+          font-family:Georgia, 'Times New Roman', serif;
+          font-size:${isSea ? '10px' : '10.5px'};
+          font-weight:${isSea ? '400' : '600'};
+          font-style:${isSea ? 'italic' : 'normal'};
+          letter-spacing:${isSea ? '0.28em' : '0.22em'};
+          color:${isSea ? (dark ? 'rgba(186,210,235,0.58)' : 'rgba(35,62,92,0.62)') : (dark ? 'rgba(255,235,238,0.92)' : 'rgba(68,14,24,0.92)')};
+          text-shadow:${dark ? '0 1px 8px rgba(0,0,0,0.95), 0 0 14px rgba(0,0,0,0.8)' : '0 1px 4px rgba(255,255,255,0.95)'};
+          white-space:nowrap;
+        ">${pr.name}</span>`;
+        const m = new maplibregl.Marker({ element: el, anchor: 'center' })
+          .setLngLat([pr.lng, pr.lat])
+          .addTo(this.map);
+        this.markers.push(m);
+      }
+    }
+
+    // 2. Clickable Contemporary Euro-Afro-Asian Power Labels
+    if (this.historicalLayers.contemporaries) {
+      for (const power of epoch.contemporaries) {
+        const isSel = this.selectedPowerId === power.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.cursor = 'pointer';
+        btn.className = 'group focus:outline-none select-none';
+        btn.title = `${t(power.name, this.lang)} — ${t(power.capital, this.lang)}`;
+        btn.innerHTML = `
+          <span style="
+            display:inline-flex;
+            align-items:center;
+            gap:5px;
+            padding:2.5px 8px;
+            border-radius:9999px;
+            background:${isSel ? '#FFFFFF' : (dark ? 'rgba(10,11,16,0.78)' : 'rgba(255,252,246,0.88)')};
+            border:1px solid ${isSel ? '#FFFFFF' : power.borderColor};
+            box-shadow:0 3px 12px rgba(0,0,0,0.42);
+            backdrop-filter:blur(8px);
+            transition:transform 150ms ease, background 150ms ease;
+          " class="group-hover:scale-105">
+            <span style="width:6px;height:6px;border-radius:9999px;background:${power.borderColor};flex-shrink:0;"></span>
+            <span style="
+              font-family:Georgia, 'Times New Roman', serif;
+              font-size:9.5px;
+              font-weight:600;
+              letter-spacing:0.14em;
+              color:${isSel ? '#09090B' : (dark ? '#F1F0EA' : '#18181B')};
+              white-space:nowrap;
+            ">${power.latinLabel}</span>
+          </span>
+        `;
+        btn.onclick = (ev) => {
+          ev.stopPropagation();
+          this.selectedPowerId = power.id;
+          this.selectedCityId = null;
+          this.updateHistoricalSelectionPaint();
+          this.rebuildHistoricalMarkers();
+          this.opts.onSelectHistoricalPower?.(power);
+        };
+        const m = new maplibregl.Marker({ element: btn, anchor: 'center' })
+          .setLngLat([power.labelLng, power.labelLat])
+          .addTo(this.map);
+        this.markers.push(m);
+      }
+    }
+
+    // 3. Founded / Active Roman Cities (Chronological appearance!)
+    if (this.historicalLayers.cities) {
+      const cities = getActiveCitiesForYear(this.historicalDisplayYear);
+      this.lastCityCountForYear = cities.length;
+      for (const city of cities) {
+        const isRomanNow = city.romanSince <= this.historicalDisplayYear;
+        const isHarq = Boolean(city.harqWorkId);
+        const isSel = this.selectedCityId === city.id;
+        const isFresh = Math.abs(this.historicalDisplayYear - city.romanSince) <= 35;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.cursor = 'pointer';
+        btn.className = 'group flex items-center gap-1 focus:outline-none select-none';
+        btn.title = `${city.latinName} (${t(city.modernName, this.lang)}) · ${city.province}`;
+
+        const dotBg = isSel
+          ? '#FFFFFF'
+          : isRomanNow
+            ? (isHarq ? '#E8CC6E' : '#F48A97')
+            : '#A1A1AA';
+        const dotBorder = isRomanNow ? '#6E1423' : '#27272A';
+        const halo = isFresh && isRomanNow
+          ? '0 0 0 4px rgba(232,204,110,0.34), 0 0 14px rgba(232,204,110,0.65)'
+          : '0 2px 8px rgba(0,0,0,0.65)';
+
+        // Always show label for major capitals/selected cities; hover reveals smaller ones cleanly
+        const majorCity = ['c-roma', 'c-carthago', 'c-volubilis', 'c-timgad', 'c-leptis', 'c-emerita', 'c-londinium', 'c-lutetia', 'c-constantinopolis', 'c-alexandria', 'c-antiochia', 'c-athenae'].includes(city.id);
+
+        btn.innerHTML = `
+          <span style="position:relative;display:inline-flex;align-items:center;gap:4px;">
+            <span style="
+              width:${isHarq ? 10 : 7.5}px;
+              height:${isHarq ? 10 : 7.5}px;
+              border-radius:${isHarq ? '2px' : '9999px'};
+              transform:${isHarq ? 'rotate(45deg)' : 'none'};
+              background:${dotBg};
+              border:1.5px solid ${dotBorder};
+              box-shadow:${halo};
+              flex-shrink:0;
+              transition:transform 150ms ease;
+            " class="group-hover:scale-125"></span>
+            <span style="
+              padding:1.5px 6px;
+              border-radius:4px;
+              font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
+              font-size:9px;
+              font-weight:600;
+              letter-spacing:0.08em;
+              white-space:nowrap;
+              background:${isSel ? '#FFFFFF' : (dark ? 'rgba(8,8,12,0.82)' : 'rgba(255,253,248,0.92)')};
+              color:${isSel ? '#09090B' : (isHarq ? (dark ? '#F5DE93' : '#6A4C06') : (dark ? '#E4E4E7' : '#27272A'))};
+              border:1px solid ${isSel ? '#FFFFFF' : (isHarq ? 'rgba(232,204,110,0.45)' : 'rgba(255,255,255,0.16)')};
+              ${!majorCity && !isSel ? 'position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;transition:opacity 140ms ease;' : ''}
+            " class="${!majorCity && !isSel ? 'opacity-0 group-hover:opacity-100' : ''}">${city.latinName}</span>
+          </span>
+        `;
+
+        btn.onclick = (ev) => {
+          ev.stopPropagation();
+          this.selectedCityId = city.id;
+          this.selectedPowerId = null;
+          this.updateHistoricalSelectionPaint();
+          this.rebuildHistoricalMarkers();
+          this.map.flyTo({
+            center: [city.lng, city.lat],
+            zoom: Math.max(this.map.getZoom(), 5.2),
+            pitch: 36,
+            duration: 950,
+            essential: true,
+          });
+          this.opts.onSelectHistoricalCity?.(city);
+        };
+
+        const m = new maplibregl.Marker({ element: btn, anchor: 'left', offset: [-5, 0] })
+          .setLngLat([city.lng, city.lat])
+          .addTo(this.map);
+        this.markers.push(m);
+      }
+    }
+  }
+
+  // ═══════════════════ ANCIENT WONDERS GHOST LAYERS (ATLAS ACTUAL) ═══════════════════
+
   private installAncientGhostLayers() {
-    if (this.disposed) return;
+    if (this.disposed || this.historicalMode) return;
     const sourceId = 'ancient-wonders-ghost';
     if (!this.map.getSource(sourceId)) {
       this.map.addSource(sourceId, {
@@ -270,7 +801,7 @@ export class GlobeScene {
   }
 
   private applyGhostVisibility() {
-    if (this.disposed) return;
+    if (this.disposed || this.historicalMode) return;
     if (this.map.getLayer('ancient-ghost-3d')) {
       this.map.setLayoutProperty('ancient-ghost-3d', 'visibility', this.ghostMode === '3d' ? 'visible' : 'none');
     }
@@ -288,22 +819,14 @@ export class GlobeScene {
     return 'city';
   }
 
-  /**
-   * 3-Tier Progressive Semantic Clustering on the 3D ESRI Satellite Globe:
-   * - global  (zoom < 4.5):   1 clean count badge per country, splitting regions >10.5 deg apart in huge countries (USA, Brazil, China, Russia)
-   * - country (4.5..10.2):    expands into cities/metro hubs (<= 0.7 deg); single-work cities show their Green/Red pin immediately
-   * - city    (zoom >= 10.2): unpacks every individual monument onto its exact real satellite rooftop GPS coordinates!
-   */
   private computeClusters(tier: GlobeZoomTier): GlobeClusterNode[] {
     const nodes: GlobeClusterNode[] = [];
-    // When viewing a focused Wonders filter (<= 16 works, all Wonders), unpack every Wonder individually across Earth!
     const unpackWondersDirectly =
       this.works.length > 0 && this.works.length <= 16 && this.works.every((w) => Boolean(w.wonderKind));
 
     if (tier === 'global' && !unpackWondersDirectly) {
       const byCountry = new Map<string, WorkItem[]>();
       for (const w of this.works) {
-        // Group Vatican City into Italy at global scale so Rome has one clean country counter; separates automatically on zoom
         const ccKey = w.countryCode === 'VA' ? 'IT' : w.countryCode;
         const list = byCountry.get(ccKey) ?? [];
         list.push(w);
@@ -336,8 +859,8 @@ export class GlobeScene {
               kind: 'work',
               lat: w.lat,
               lng: w.lng,
-              label: subGroups.length > 1 ? w.city[this.lang] : w.country[this.lang],
-              sublabel: w.title[this.lang],
+              label: subGroups.length > 1 ? t(w.city, this.lang) : t(w.country, this.lang),
+              sublabel: t(w.title, this.lang),
               works: group,
               readyCount: ready,
               pendingCount: pending,
@@ -346,8 +869,8 @@ export class GlobeScene {
           } else {
             const regionLabel =
               subGroups.length > 1
-                ? `${group[0].country[this.lang]} · ${group[0].city[this.lang]}`
-                : group[0].country[this.lang];
+                ? `${t(group[0].country, this.lang)} · ${t(group[0].city, this.lang)}`
+                : t(group[0].country, this.lang);
             nodes.push({
               key: `g-country-${cc}-${gIdx}`,
               kind: 'country',
@@ -395,8 +918,8 @@ export class GlobeScene {
               kind: 'work',
               lat: w.lat,
               lng: w.lng,
-              label: w.city[this.lang],
-              sublabel: w.title[this.lang],
+              label: t(w.city, this.lang),
+              sublabel: t(w.title, this.lang),
               works: group,
               readyCount: ready,
               pendingCount: pending,
@@ -414,7 +937,7 @@ export class GlobeScene {
               kind: 'city',
               lat: avgLat,
               lng: avgLng,
-              label: major.city[this.lang],
+              label: t(major.city, this.lang),
               works: group,
               readyCount: ready,
               pendingCount: pending,
@@ -430,8 +953,8 @@ export class GlobeScene {
           kind: 'work',
           lat: w.lat,
           lng: w.lng,
-          label: w.title[this.lang],
-          sublabel: w.city[this.lang],
+          label: t(w.title, this.lang),
+          sublabel: t(w.city, this.lang),
           works: [w],
           readyCount: ready,
           pendingCount: 1 - ready,
@@ -449,7 +972,7 @@ export class GlobeScene {
   }
 
   private rebuildMarkers(force = false) {
-    if (this.disposed) return;
+    if (this.disposed || this.historicalMode) return;
     const zoom = this.map.getZoom();
     const nextTier = this.getTierForZoom(zoom);
     if (!force && nextTier === this.currentTier) return;
@@ -495,7 +1018,6 @@ export class GlobeScene {
 
         let markerSymbolHtml = '';
         if (isModernWonder) {
-          // Champagne Gold metallic star emblem; if also 3D 360° Studio (Colosseum), emerald green core inside golden halo!
           const bg = isReady
             ? 'radial-gradient(circle at 35% 30%, #4ade80, #16a34a)'
             : 'linear-gradient(135deg, #F5E096 0%, #D4AF37 55%, #9E7B1B 100%)';
@@ -523,7 +1045,6 @@ export class GlobeScene {
               </svg>
             </span>`;
         } else if (isAncientOnly) {
-          // Platinum-Amethyst dashed orbital halo + hollow diamond -> vanished/archaeological ancient wonder
           markerSymbolHtml = `
             <span style="
               width:${size}px;
@@ -594,7 +1115,6 @@ export class GlobeScene {
           ev.stopPropagation();
           this.selectedWorkId = node.work!.id;
           const isVanished = VANISHED_WONDER_IDS.has(node.work!.id);
-          // Swoop smoothly onto the real satellite rooftop (with steeper cinematic pitch for vanished Ancient Wonder 3D ghost shadows!)
           this.flyTo(
             node.work!.lat,
             node.work!.lng,
@@ -624,7 +1144,7 @@ export class GlobeScene {
             : '';
 
         const isGlobalCluster = node.kind === 'country';
-        btn.title = `${node.label} · ${count} ${this.lang === 'es' ? 'obras' : 'works'}`;
+        btn.title = `${node.label} · ${count}`;
         btn.innerHTML = `
           <span style="position:relative;display:inline-flex;align-items:center;gap:6px;">
             <span style="
@@ -696,35 +1216,188 @@ export class GlobeScene {
 
   // ───────────────────────────── PUBLIC API ─────────────────────────────
 
+  public setHistoricalMode(
+    enabled: boolean,
+    epoch?: HistoricalEpoch,
+    layers?: HistoricalLayerVisibility,
+    displayYear?: number,
+    showCampaigns = false,
+    campaignProgress = 1,
+  ) {
+    const modeChanged = this.historicalMode !== enabled;
+    this.historicalMode = enabled;
+    if (epoch) this.historicalEpoch = epoch;
+    if (layers) this.historicalLayers = { ...layers };
+    if (typeof displayYear === 'number') this.historicalDisplayYear = displayYear;
+    this.showHistoricalCampaigns = showCampaigns;
+    this.historicalCampaignProgress = campaignProgress;
+
+    if (!enabled) {
+      this.selectedPowerId = null;
+      this.selectedCityId = null;
+    }
+
+    if (modeChanged) {
+      this.clearMarkers();
+      this.map.setStyle(buildMapStyle(this.basemap, this.theme, this.historicalMode));
+      if (enabled && epoch) {
+        this.map.flyTo({
+          center: [epoch.camera.lng, epoch.camera.lat],
+          zoom: epoch.camera.zoom,
+          pitch: showCampaigns ? epoch.camera.pitch : 28,
+          bearing: showCampaigns ? epoch.camera.bearing : 0,
+          duration: 1350,
+          essential: true,
+        });
+      } else {
+        this.map.flyTo({
+          center: [12.0, 39.0],
+          zoom: 2.35,
+          pitch: 0,
+          bearing: 0,
+          duration: 1050,
+          essential: true,
+        });
+      }
+    } else if (enabled) {
+      this.updateHistoricalEpoch(this.historicalEpoch, this.historicalLayers, this.historicalDisplayYear, showCampaigns, campaignProgress, false);
+    }
+  }
+
+  public updateHistoricalEpoch(
+    epoch: HistoricalEpoch,
+    layers: HistoricalLayerVisibility,
+    displayYear: number,
+    showCampaigns: boolean,
+    campaignProgress: number,
+    animateCamera = false,
+    guidedCamera = false,
+  ) {
+    if (this.disposed) return;
+    this.historicalEpoch = epoch;
+    this.historicalLayers = { ...layers };
+    this.historicalDisplayYear = displayYear;
+    this.showHistoricalCampaigns = showCampaigns;
+    this.historicalCampaignProgress = campaignProgress;
+
+    if (!this.historicalMode) return;
+
+    if (this.map.getSource('hist-roman')) {
+      this.installHistoricalVectorLayers();
+      this.applyHistoricalLayerVisibility();
+      this.rebuildHistoricalMarkers();
+    } else if (this.map.isStyleLoaded()) {
+      this.installHistoricalVectorLayers();
+      this.applyHistoricalLayerVisibility();
+      this.rebuildHistoricalMarkers();
+    }
+
+    if (animateCamera) {
+      this.map.flyTo({
+        center: [epoch.camera.lng, epoch.camera.lat],
+        zoom: epoch.camera.zoom,
+        pitch: guidedCamera ? epoch.camera.pitch : Math.min(34, epoch.camera.pitch),
+        bearing: guidedCamera ? epoch.camera.bearing : 0,
+        duration: guidedCamera ? 2100 : 1200,
+        essential: true,
+      });
+    }
+  }
+
+  /** Lightweight 60fps GPU data update for animated conquest vectors during Documentary playback */
+  public updateHistoricalCampaignFrame(
+    epoch: HistoricalEpoch,
+    progress01: number,
+    displayYear: number,
+    showCampaigns: boolean,
+  ) {
+    if (this.disposed || !this.historicalMode) return;
+    const lineSrc = this.map.getSource('hist-campaigns') as maplibregl.GeoJSONSource | undefined;
+    const headSrc = this.map.getSource('hist-campaign-heads') as maplibregl.GeoJSONSource | undefined;
+    if (!lineSrc && !headSrc) return;
+    this.historicalCampaignProgress = progress01;
+    this.historicalDisplayYear = displayYear;
+    this.showHistoricalCampaigns = showCampaigns;
+
+    if (lineSrc) {
+      lineSrc.setData(
+        showCampaigns
+          ? buildCampaignVectorsGeoJSON(epoch, progress01)
+          : { type: 'FeatureCollection', features: [] },
+      );
+    }
+    if (headSrc) {
+      headSrc.setData(
+        showCampaigns
+          ? buildCampaignHeadsGeoJSON(epoch, progress01)
+          : { type: 'FeatureCollection', features: [] },
+      );
+    }
+
+    // Pulse the conquest spearhead halo gently at 60fps
+    if (showCampaigns && this.map.getLayer('hist-campaigns-heads-halo')) {
+      const pulse = 11 + Math.sin(performance.now() * 0.008) * 5.5;
+      this.map.setPaintProperty('hist-campaigns-heads-halo', 'circle-radius', pulse);
+    }
+
+    // Light up newly founded cities on the fly as the historical clock crosses their founding year!
+    if (this.historicalLayers.cities) {
+      const nextCount = getActiveCitiesForYear(displayYear).length;
+      if (nextCount !== this.lastCityCountForYear) {
+        this.rebuildHistoricalMarkers();
+      }
+    }
+  }
+
+  public setHistoricalLayers(layers: HistoricalLayerVisibility) {
+    this.historicalLayers = { ...layers };
+    if (!this.historicalMode || !this.map.getSource('hist-roman')) return;
+    this.applyHistoricalLayerVisibility();
+    this.rebuildHistoricalMarkers();
+  }
+
+  public setHistoricalSelection(powerId: string | null, cityId: string | null) {
+    this.selectedPowerId = powerId;
+    this.selectedCityId = cityId;
+    if (!this.historicalMode || !this.map.getSource('hist-roman')) return;
+    this.updateHistoricalSelectionPaint();
+    this.rebuildHistoricalMarkers();
+  }
+
   public setWorks(works: WorkItem[]) {
     this.works = works;
-    this.rebuildMarkers(true);
+    if (!this.historicalMode) {
+      this.rebuildMarkers(true);
+    }
   }
 
   public setBasemap(style: GlobeBasemapStyle) {
     if (this.basemap === style) return;
     this.basemap = style;
-    this.map.setStyle(buildMapStyle(this.basemap, this.theme));
+    if (!this.historicalMode) {
+      this.map.setStyle(buildMapStyle(this.basemap, this.theme, false));
+    }
   }
 
   public setGhostMode(mode: GhostOverlayMode) {
     if (this.ghostMode === mode) return;
     this.ghostMode = mode;
-    this.applyGhostVisibility();
-    // Smoothly adjust camera pitch when switching 3D silhouette vs 2D planimetric footprint over a vanished wonder
-    if (this.selectedWorkId && VANISHED_WONDER_IDS.has(this.selectedWorkId)) {
-      this.map.easeTo({
-        pitch: mode === '2d' ? 0 : mode === '3d' ? 56 : 36,
-        duration: 520,
-      });
+    if (!this.historicalMode) {
+      this.applyGhostVisibility();
+      if (this.selectedWorkId && VANISHED_WONDER_IDS.has(this.selectedWorkId)) {
+        this.map.easeTo({
+          pitch: mode === '2d' ? 0 : mode === '3d' ? 56 : 36,
+          duration: 520,
+        });
+      }
     }
   }
 
   public setTheme(theme: ThemeMode) {
     if (this.theme === theme) return;
     this.theme = theme;
-    if (this.basemap === 'canvas') {
-      this.map.setStyle(buildMapStyle(this.basemap, this.theme));
+    if (this.historicalMode || this.basemap === 'canvas') {
+      this.map.setStyle(buildMapStyle(this.basemap, this.theme, this.historicalMode));
     } else {
       this.rebuildMarkers(true);
     }
@@ -733,21 +1406,27 @@ export class GlobeScene {
   public setLang(lang: Language) {
     if (this.lang === lang) return;
     this.lang = lang;
-    this.rebuildMarkers(true);
+    if (this.historicalMode) {
+      this.rebuildHistoricalMarkers();
+    } else {
+      this.rebuildMarkers(true);
+    }
   }
 
   public setSelectedWorkId(id: string | null) {
     this.selectedWorkId = id;
-    this.rebuildMarkers(true);
+    if (!this.historicalMode) {
+      this.rebuildMarkers(true);
+    }
   }
 
-  public flyTo(lat: number, lng: number, zoom = 6.0, pitch = 0, bearing = 0) {
+  public flyTo(lat: number, lng: number, zoom = 6.0, pitch = 0, bearing = 0, duration = 1250) {
     this.map.flyTo({
       center: [lng, lat],
       zoom,
       pitch,
       bearing,
-      duration: 1250,
+      duration,
       essential: true,
     });
   }
@@ -759,10 +1438,15 @@ export class GlobeScene {
 
   public togglePitch() {
     const p = this.map.getPitch();
-    this.map.easeTo({ pitch: p > 20 ? 0 : 52, duration: 550 });
+    this.map.easeTo({ pitch: p > 20 ? 0 : 50, duration: 550 });
   }
 
   public resetGlobalView() {
+    if (this.historicalMode) {
+      const c = this.historicalEpoch.camera;
+      this.flyTo(c.lat, c.lng, c.zoom, 30, 0, 1100);
+      return;
+    }
     this.selectedWorkId = null;
     this.flyTo(39.0, 12.0, 2.35, 0, 0);
     this.rebuildMarkers(true);

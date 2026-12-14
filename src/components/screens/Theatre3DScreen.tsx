@@ -334,7 +334,7 @@ export const Theatre3DScreen: React.FC<Theatre3DScreenProps> = ({
                         : dark ? 'text-zinc-300 hover:text-white' : 'text-zinc-600 hover:text-black'
                     }`}
                   >
-                    {p[lang]}
+                    {t(p, lang)}
                   </button>
                 ))}
               </div>

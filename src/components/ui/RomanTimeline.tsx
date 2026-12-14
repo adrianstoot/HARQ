@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Compass, Crown, Globe2, Landmark, MapPin, RotateCcw, Sparkles } from 'lucide-react';
+import { Compass, Crown, Film, Globe2, Landmark, MapPin, Play, RotateCcw, Sparkles } from 'lucide-react';
 import { Language, WorkItem } from '@/types/harq';
 import {
   ROMAN_DYNASTIES,
   ROMAN_IMPERIAL_CITIES_BLUEPRINT,
   RomanDynastyPhase,
 } from '@/data/romanTimeline';
-import { t } from '@/data/translations';
+import { getEpochIdForDynasty } from '@/data/historicalWorld';
+import { RomanLaurelIcon } from '@/components/ui/TimeTravelOverlay';
+import { isRtlLanguage, L, t, UI_TEXT } from '@/data/translations';
 
 interface RomanTimelineProps {
   lang: Language;
@@ -15,6 +17,7 @@ interface RomanTimelineProps {
   activeDynastyId: string | null;
   onSelectDynasty: (dynastyId: string | null) => void;
   onOpenGlobe: () => void;
+  onLaunchRomanTimeTravel: (opts: { documentary: boolean; epochId?: string }) => void;
   onInspectWork: (work: WorkItem) => void;
 }
 
@@ -25,8 +28,10 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
   activeDynastyId,
   onSelectDynasty,
   onOpenGlobe,
+  onLaunchRomanTimeTravel,
   onInspectWork,
 }) => {
+  const rtl = isRtlLanguage(lang);
   const [panelTab, setPanelTab] = useState<'timeline' | 'empire'>('timeline');
   const [selectedEmperorIdx, setSelectedEmperorIdx] = useState<number>(0);
 
@@ -57,13 +62,68 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
 
   return (
     <section
+      dir={rtl ? 'rtl' : 'ltr'}
       className={`rounded-2xl border overflow-hidden transition-all duration-300 ${
         dark
           ? 'bg-gradient-to-b from-[#101016] to-[#0B0B0F] border-white/14 text-[#F5F5F7] shadow-[0_16px_48px_rgba(0,0,0,0.45)]'
           : 'bg-gradient-to-b from-white to-[#F7F7FA] border-black/12 text-[#09090B] shadow-md'
       }`}
     >
-      {/* Top Bar: Header + Interactive Mode Switcher (Dynasties Timeline vs Future Empire Cities Blueprint) */}
+      {/* Featured 3D Documentary Expansion Simulation Launch Strip (Obras -> Roma direct entry!) */}
+      <div
+        className={`px-5 lg:px-6 py-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+          dark
+            ? 'bg-gradient-to-r from-[#240B12]/90 via-[#150C10]/90 to-[#111016] border-[#A62B3E]/35'
+            : 'bg-gradient-to-r from-[#FDF3F5] via-[#FAF6F0] to-white border-[#A62B3E]/25'
+        }`}
+      >
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[#A62B3E]/20 border border-[#A62B3E]/50 flex items-center justify-center text-[#E8CC6E] shrink-0 mt-0.5">
+            <RomanLaurelIcon className="w-5 h-5" />
+          </div>
+          <div className="space-y-0.5 min-w-0">
+            <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] text-[#E57D8C]">
+              <Film className="w-3 h-3" />
+              <span>IMPERIVM ROMANVM · 509 a.C. – 476 d.C.</span>
+            </div>
+            <h3 className="text-sm lg:text-[15px] font-semibold tracking-tight">
+              {t(UI_TEXT.launchRomanDocBannerTitle, lang)}
+            </h3>
+            <p className="text-[11.5px] opacity-75 max-w-2xl leading-snug">
+              {t(UI_TEXT.launchRomanDocBannerSub, lang)}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            onClick={() => onLaunchRomanTimeTravel({ documentary: true, epochId: 'rep-509bc' })}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-[#A62B3E] hover:bg-[#BE3348] text-white transition shadow-[0_6px_22px_rgba(166,43,62,0.45)]"
+          >
+            <Play className="w-3.5 h-3.5 fill-current" />
+            <span>{t(UI_TEXT.docSimBtn, lang)}</span>
+          </button>
+
+          <button
+            onClick={() =>
+              onLaunchRomanTimeTravel({
+                documentary: false,
+                epochId: getEpochIdForDynasty(previewDynasty.id),
+              })
+            }
+            className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full text-xs font-medium border transition ${
+              dark
+                ? 'bg-white/[0.06] hover:bg-white hover:text-black border-white/18 text-zinc-100'
+                : 'bg-black/[0.05] hover:bg-black hover:text-white border-black/15 text-zinc-900'
+            }`}
+          >
+            <Globe2 className="w-3.5 h-3.5" />
+            <span>{t(UI_TEXT.exploreDynastyOnGlobe, lang)}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Top Bar: Header + Interactive Mode Switcher (Dynasties Timeline vs Imperial Cities) */}
       <div className="px-5 lg:px-6 pt-5 pb-4 border-b border-current/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] opacity-60">
@@ -361,18 +421,36 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
                   )}
                 </div>
 
-                {!activeDynastyId && (
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
-                    onClick={() => onSelectDynasty(previewDynasty.id)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition ${
+                    onClick={() =>
+                      onLaunchRomanTimeTravel({
+                        documentary: false,
+                        epochId: getEpochIdForDynasty(previewDynasty.id),
+                      })
+                    }
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border transition ${
                       dark
-                        ? 'bg-white/10 border-white/25 text-white hover:bg-white hover:text-black'
-                        : 'bg-black/10 border-black/25 text-black hover:bg-black hover:text-white'
+                        ? 'bg-[#A62B3E]/25 border-[#E57D8C]/45 text-[#FFE5E9] hover:bg-[#A62B3E]'
+                        : 'bg-[#A62B3E]/12 border-[#A62B3E]/40 text-[#5D131F] hover:bg-[#A62B3E] hover:text-white'
                     }`}
                   >
-                    {lang === 'es' ? 'Filtrar esta dinastía' : 'Filter this dynasty'}
+                    <Globe2 className="w-3 h-3" />
+                    <span>{t(UI_TEXT.exploreDynastyOnGlobe, lang)}</span>
                   </button>
-                )}
+                  {!activeDynastyId && (
+                    <button
+                      onClick={() => onSelectDynasty(previewDynasty.id)}
+                      className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition ${
+                        dark
+                          ? 'bg-white/10 border-white/25 text-white hover:bg-white hover:text-black'
+                          : 'bg-black/10 border-black/25 text-black hover:bg-black hover:text-white'
+                      }`}
+                    >
+                      {L(lang, { es: 'Filtrar esta dinastía', en: 'Filter this dynasty', fr: 'Filtrer cette dynastie', pt: 'Filtrar esta dinastia', de: 'Dynastie filtern', ar: 'تصفية هذه السلالة', zh: '筛选该王朝' })}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -382,28 +460,49 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
         <div className="p-5 lg:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border border-dashed border-current/25 opacity-75">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border border-[#A62B3E]/45 text-[#E57D8C]">
                 <span>
-                  {lang === 'es'
-                    ? 'Plantilla Atlas de Imperios · Preparado para fronteras históricas sobre Globo ESRI'
-                    : 'Empires Atlas Blueprint · Ready for future historical border overlays on ESRI Globe'}
+                  {L(lang, {
+                    es: 'Atlas Histórico Activo · Viaje en el Tiempo sobre Globo 360°',
+                    en: 'Historical Atlas Live · Time Travel on 360° Globe',
+                    fr: 'Atlas Historique Actif · Voyage dans le Temps 360°',
+                    pt: 'Atlas Histórico Ativo · Viagem no Tempo 360°',
+                    de: 'Historischer Atlas Aktiv · Zeitreise am 360°-Globus',
+                    ar: 'الأطلس التاريخي نشط · رحلة عبر الزمن على الكرة ٣٦٠°',
+                    zh: '历史时空地图已就绪 · 360° 罗马地球仪',
+                  })}
                 </span>
               </div>
               <p className="text-xs opacity-75">
-                {lang === 'es'
-                  ? 'Red estructurada de 12 nodos urbanos y provincias romanas vinculadas al archivo HARQ (sin generación 3D todavía).'
-                  : 'Structured network of 12 Roman urban hubs & provinces linked to HARQ works (no 3D geometry created yet).'}
+                {L(lang, {
+                  es: 'Red estructurada de 12 nodos urbanos y provincias romanas vinculadas al archivo HARQ y a nuestra Simulación Documental 3D.',
+                  en: 'Structured network of 12 Roman urban hubs & provinces connected to HARQ monographs and our 3D Documentary Expansion Simulation.',
+                  fr: 'Réseau de 12 métropoles et provinces romaines reliées aux fiches HARQ et à la simulation documentaire 3D.',
+                  pt: 'Rede de 12 polos urbanos e províncias romanas ligadas ao arquivo HARQ e à Simulação Documental 3D.',
+                  de: 'Netzwerk aus 12 römischen Metropolen und Provinzen, verknüpft mit HARQ und der 3D-Doku-Simulation.',
+                  ar: 'شبكة من ١٢ مركزًا حضريًا وإقليمًا رومانيًا مرتبطة بأرشيف HARQ وبالمحاكاة الوثائقية ثلاثية الأبعاد.',
+                  zh: '连接 HARQ 档案与 3D 纪录片扩张模拟的 12 座罗马核心城市与行省网络。',
+                })}
               </p>
             </div>
-            <button
-              onClick={onOpenGlobe}
-              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition ${
-                dark ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'
-              }`}
-            >
-              <Globe2 className="w-3.5 h-3.5" />
-              <span>{lang === 'es' ? 'Abrir en Globo 360°' : 'Open in 360° Globe'}</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => onLaunchRomanTimeTravel({ documentary: true, epochId: 'rep-509bc' })}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-[#A62B3E] hover:bg-[#BE3348] text-white transition"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>{t(UI_TEXT.docSimBtn, lang)}</span>
+              </button>
+              <button
+                onClick={onOpenGlobe}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition ${
+                  dark ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'
+                }`}
+              >
+                <Globe2 className="w-3.5 h-3.5" />
+                <span>{t(UI_TEXT.navGlobe, lang)}</span>
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">

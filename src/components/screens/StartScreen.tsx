@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { ArrowRight, Settings, Volume2, VolumeX } from 'lucide-react';
-import { AppSettings } from '@/types/harq';
-import { t, UI_TEXT } from '@/data/translations';
+import { AppSettings, Language } from '@/types/harq';
+import { isRtlLanguage, L, t, UI_TEXT } from '@/data/translations';
 import { ERAS, WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY } from '@/data/codex';
-import { FlagEN, FlagES } from '@/components/ui/Flags';
+import { LANGUAGE_OPTIONS, LanguageFlag } from '@/components/ui/Flags';
 
 interface StartScreenProps {
   settings: AppSettings;
   onStart: () => void;
   onToggleSound: () => void;
-  onSetLang: (lang: 'es' | 'en') => void;
+  onSetLang: (lang: Language) => void;
   onOpenSettings: () => void;
 }
 
@@ -22,6 +22,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   onOpenSettings,
 }) => {
   const { lang, soundEnabled } = settings;
+  const rtl = isRtlLanguage(lang);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -50,7 +51,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             draggable={false}
           />
         </div>
-        {/* Centered radial chiaroscuro vignette for sculptural gallery typography */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,5,8,0.52)_0%,rgba(5,5,8,0.78)_68%,rgba(5,5,8,0.92)_100%)]" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-[#050507]/65" />
       </div>
@@ -62,48 +62,51 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         <div className="absolute left-0 right-0 bottom-24 h-px bg-white" />
       </div>
 
-      {/* Top Metadata Strip */}
-      <div className="relative z-10 px-8 lg:px-16 pt-7 flex items-center justify-between">
-        <div className="flex items-center gap-3 text-[10.5px] font-mono tracking-[0.24em] text-zinc-400 uppercase">
-          <span>HARQ · INTERACTIVE ARCHITECTURE ARCHIVE</span>
-          <span className="hidden sm:inline opacity-40">/</span>
-          <span className="hidden sm:inline">
-            {lang === 'es' ? 'EDUCACIÓN E INVESTIGACIÓN' : 'EDUCATION & RESEARCH'}
-          </span>
+      {/* Top Metadata Strip + 7-Language Flag Selector Pill */}
+      <div className="relative z-10 px-6 lg:px-14 pt-6 flex flex-wrap items-center justify-between gap-3">
+        <div
+          dir={rtl ? 'rtl' : 'ltr'}
+          className={`flex items-center gap-3 text-[10.5px] text-zinc-400 ${
+            rtl ? 'tracking-normal font-medium' : 'font-mono tracking-[0.22em] uppercase'
+          }`}
+        >
+          <span>HARQ · {t(UI_TEXT.subtitleApp, lang)}</span>
+          <span className="hidden xl:inline opacity-40">/</span>
+          <span className="hidden xl:inline">{t(UI_TEXT.educationResearch, lang)}</span>
         </div>
 
-        {/* Language Flag Selector Pill */}
-        <div className="flex items-center gap-1 p-1 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-xl">
-          <button
-            onClick={() => onSetLang('es')}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition ${
-              lang === 'es' ? 'bg-white text-black shadow-sm' : 'text-zinc-300 hover:text-white'
-            }`}
-          >
-            <FlagES />
-            <span>ES</span>
-          </button>
-          <button
-            onClick={() => onSetLang('en')}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition ${
-              lang === 'en' ? 'bg-white text-black shadow-sm' : 'text-zinc-300 hover:text-white'
-            }`}
-          >
-            <FlagEN />
-            <span>EN</span>
-          </button>
+        {/* All 7 Languages Flag Bar (with Moroccan Flag for Arabic) */}
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-xl">
+          {LANGUAGE_OPTIONS.map((opt) => (
+            <button
+              key={opt.code}
+              onClick={() => onSetLang(opt.code)}
+              title={`${opt.nativeName} (${opt.regionHint})`}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition ${
+                lang === opt.code
+                  ? 'bg-white text-black shadow-sm font-semibold'
+                  : 'text-zinc-300 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <LanguageFlag lang={opt.code} />
+              <span>{opt.shortLabel}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Centered Editorial Monumental Centerpiece — Single Primary START Action */}
-      <div className="relative z-10 px-8 my-auto flex flex-col items-center text-center max-w-3xl mx-auto space-y-6">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-[10.5px] font-mono tracking-[0.22em] text-zinc-200 uppercase">
+      {/* Centered Editorial Monumental Centerpiece */}
+      <div
+        dir={rtl ? 'rtl' : 'ltr'}
+        className="relative z-10 px-8 my-auto flex flex-col items-center text-center max-w-3xl mx-auto space-y-6"
+      >
+        <div
+          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-[10.5px] text-zinc-200 ${
+            rtl ? 'tracking-normal font-medium' : 'font-mono tracking-[0.18em] uppercase'
+          }`}
+        >
           <span className="w-1.5 h-1.5 rounded-full bg-white" />
-          <span>
-            {lang === 'es'
-              ? 'Archivo Interactivo · Educación e Investigación'
-              : 'Interactive Archive · Education & Research'}
-          </span>
+          <span>{t(UI_TEXT.heroBadge, lang)}</span>
         </div>
 
         <h1 className="text-7xl sm:text-8xl lg:text-[108px] font-semibold tracking-[-0.045em] leading-[0.95] text-white drop-shadow-[0_10px_40px_rgba(0,0,0,0.45)]">
@@ -118,14 +121,17 @@ export const StartScreen: React.FC<StartScreenProps> = ({
           {t(UI_TEXT.heroDescription, lang)}
         </p>
 
-        {/* Single Centered Start Button */}
         <div className="pt-4">
           <button
             onClick={onStart}
             className="group inline-flex items-center gap-3.5 px-10 py-4 rounded-full bg-white text-black text-sm font-semibold tracking-[0.06em] uppercase hover:bg-zinc-200 active:scale-[0.985] transition-all shadow-[0_0_55px_rgba(255,255,255,0.25)]"
           >
-            <span>{lang === 'es' ? 'Entrar' : 'Start'}</span>
-            <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <span>{t(UI_TEXT.enterButton, lang)}</span>
+            <ArrowRight
+              className={`w-4 h-4 transition-transform duration-300 ${
+                rtl ? 'rotate-180 group-hover:-translate-x-1' : 'group-hover:translate-x-1'
+              }`}
+            />
           </button>
         </div>
       </div>
@@ -156,10 +162,13 @@ export const StartScreen: React.FC<StartScreenProps> = ({
 
         <div className="text-right font-mono text-[10.5px] text-zinc-400 tracking-wider">
           <span className="text-zinc-200">ATLAS 360°</span> · {WORKS.length}{' '}
-          {lang === 'es' ? 'OBRAS' : 'WORKS'} · {CODEX_DIRECTORY.length}{' '}
-          {lang === 'es' ? 'ARQUITECTOS' : 'ARCHITECTS'} · {ERAS.filter((e) => e.id !== 'maravillas').length}{' '}
-          {lang === 'es' ? 'ÉPOCAS' : 'ERAS'} · {WORKS.filter((w) => Boolean(w.wonderKind)).length}{' '}
-          {lang === 'es' ? 'MARAVILLAS' : 'WONDERS'}
+          {L(lang, { es: 'OBRAS', en: 'WORKS', fr: 'ŒUVRES', pt: 'OBRAS', de: 'WERKE', ar: 'عملًا', zh: '件作品' })} ·{' '}
+          {CODEX_DIRECTORY.length}{' '}
+          {L(lang, { es: 'ARQUITECTOS', en: 'ARCHITECTS', fr: 'ARCHITECTES', pt: 'ARQUITETOS', de: 'ARCHITEKTEN', ar: 'معماريًا', zh: '位建筑师' })} ·{' '}
+          {ERAS.filter((e) => e.id !== 'maravillas').length}{' '}
+          {L(lang, { es: 'ÉPOCAS', en: 'ERAS', fr: 'ÉPOQUES', pt: 'ÉPOCAS', de: 'EPOCHEN', ar: 'عصور', zh: '个时代' })} ·{' '}
+          {WORKS.filter((w) => Boolean(w.wonderKind)).length}{' '}
+          {L(lang, { es: 'MARAVILLAS', en: 'WONDERS', fr: 'MERVEILLES', pt: 'MARAVILHAS', de: 'WELTWUNDER', ar: 'عجائب', zh: '处奇迹' })}
         </div>
       </div>
     </div>

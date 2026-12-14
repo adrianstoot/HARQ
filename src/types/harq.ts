@@ -1,4 +1,4 @@
-export type Language = 'es' | 'en';
+export type Language = 'es' | 'en' | 'fr' | 'pt' | 'de' | 'ar' | 'zh';
 export type ThemeMode = 'dark' | 'light';
 export type GraphicsQuality = 'ultra' | 'balanced';
 export type AppScreen = 'start' | 'globe' | 'catalog' | 'work3d' | 'codex';
@@ -55,6 +55,11 @@ export type DistinctionFilter =
 export interface BilingualText {
   es: string;
   en: string;
+  fr?: string;
+  pt?: string;
+  de?: string;
+  ar?: string;
+  zh?: string;
 }
 
 export interface AppSettings {

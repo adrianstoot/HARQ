@@ -364,7 +364,7 @@ export const Thermae3DScreen: React.FC<Thermae3DScreenProps> = ({
                         : dark ? 'text-zinc-300 hover:text-white' : 'text-zinc-600 hover:text-black'
                     }`}
                   >
-                    {p[lang]}
+                    {t(p, lang)}
                   </button>
                 ))}
               </div>
@@ -633,7 +633,7 @@ export const Thermae3DScreen: React.FC<Thermae3DScreenProps> = ({
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
-                  <span>{tab[lang]}</span>
+                  <span>{t(tab, lang)}</span>
                 </button>
               );
             })}
@@ -671,7 +671,7 @@ export const Thermae3DScreen: React.FC<Thermae3DScreenProps> = ({
                   ].map((sec) => (
                     <div key={sec.num} className={`rounded-xl border p-3.5 space-y-1 ${dark ? 'bg-white/[0.02] border-white/8' : 'bg-white border-black/8'}`}>
                       <div className="text-[10px] font-mono uppercase tracking-[0.16em] opacity-55">
-                        {sec.num} · {sec[lang]}
+                        {sec.num} · {t(sec, lang)}
                       </div>
                       <p className={`text-xs leading-relaxed ${dark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                         {t(sec.text, lang)}

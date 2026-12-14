@@ -19,7 +19,7 @@ import { ERAS, WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY } from '@/data/codex';
 import { ROMAN_DYNASTIES } from '@/data/romanTimeline';
 import { VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
-import { t } from '@/data/translations';
+import { isRtlLanguage, L, t, UI_TEXT } from '@/data/translations';
 import {
   AncientWonderIcon,
   CardDistinctionBadges,
@@ -35,6 +35,7 @@ interface CatalogScreenProps {
   onOpenWork3D: (workId: string) => void;
   onOpenCodex: (architectId?: string) => void;
   onNavigate: (s: AppScreen) => void;
+  onLaunchRomanTimeTravel: (opts: { documentary: boolean; epochId?: string }) => void;
 }
 
 export const CatalogScreen: React.FC<CatalogScreenProps> = ({
@@ -42,9 +43,11 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
   onOpenWork3D,
   onOpenCodex,
   onNavigate,
+  onLaunchRomanTimeTravel,
 }) => {
   const { lang, theme } = settings;
   const dark = theme === 'dark';
+  const rtl = isRtlLanguage(lang);
 
   const [viewMode, setViewMode] = useState<'portfolio' | 'all'>('portfolio');
   const [selectedEraId, setSelectedEraId] = useState<EraId | null>(null);
@@ -165,12 +168,18 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                   {lang === 'es' ? 'OBRAS' : 'WORKS'}
                 </span>
               </div>
-              <h1 className="text-3xl lg:text-4xl font-semibold tracking-[-0.03em]">
+              <h1 className="text-3xl lg:text-4xl font-semibold tracking-[-0.03em]" dir={rtl ? 'rtl' : 'ltr'}>
                 {activeEra && viewMode === 'portfolio'
                   ? `${activeEra.code} · ${t(activeEra.name, lang)}`
-                  : lang === 'es'
-                    ? 'Obras por Épocas'
-                    : 'Works by Historical Era'}
+                  : L(lang, {
+                      es: 'Obras por Épocas',
+                      en: 'Works by Historical Era',
+                      fr: 'Œuvres par Époques Historiques',
+                      pt: 'Obras por Épocas Históricas',
+                      de: 'Bauwerke nach Epochen',
+                      ar: 'الأعمال المعمارية حسب العصور',
+                      zh: '按历史时期浏览建筑作品',
+                    })}
               </h1>
             </div>
 
@@ -184,7 +193,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                 }`}
               >
                 <Globe2 className="w-3.5 h-3.5" />
-                <span>{lang === 'es' ? 'Ver en Globo 360°' : 'View on 360° Globe'}</span>
+                <span>{t(UI_TEXT.navGlobe, lang)}</span>
               </button>
 
               <button
@@ -196,7 +205,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>{lang === 'es' ? 'Códex de Arquitectos' : 'Architects Codex'}</span>
+                <span>{t(UI_TEXT.navCodex, lang)}</span>
               </button>
             </div>
           </div>
@@ -214,7 +223,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                   }`}
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>{lang === 'es' ? 'Todas las Épocas' : 'All Eras'}</span>
+                  <span>{L(lang, { es: 'Todas las Épocas', en: 'All Eras', fr: 'Toutes les Époques', pt: 'Todas as Épocas', de: 'Alle Epochen', ar: 'جميع العصور', zh: '全部时代' })}</span>
                 </button>
               )}
 
@@ -241,7 +250,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                   }`}
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>{lang === 'es' ? 'Portfolio por Épocas' : 'Era Portfolio'}</span>
+                  <span>{L(lang, { es: 'Portfolio por Épocas', en: 'Era Portfolio', fr: 'Portfolio par Époques', pt: 'Portfólio por Épocas', de: 'Epochen-Portfolio', ar: 'معرض العصور', zh: '时代作品集' })}</span>
                 </button>
                 <button
                   onClick={() => setViewMode('all')}
@@ -253,7 +262,15 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                       : 'opacity-65 hover:opacity-100'
                   }`}
                 >
-                  {lang === 'es' ? `Todas las Obras (${WORKS.length})` : `All Works (${WORKS.length})`}
+                  {L(lang, {
+                    es: `Todas las Obras (${WORKS.length})`,
+                    en: `All Works (${WORKS.length})`,
+                    fr: `Toutes les Œuvres (${WORKS.length})`,
+                    pt: `Todas as Obras (${WORKS.length})`,
+                    de: `Alle Werke (${WORKS.length})`,
+                    ar: `جميع الأعمال (${WORKS.length})`,
+                    zh: `全部作品 (${WORKS.length})`,
+                  })}
                 </button>
               </div>
 
@@ -279,16 +296,10 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                     }`}
                   >
                     {v === 'ALL'
-                      ? lang === 'es'
-                        ? 'Todo el Archivo'
-                        : 'Full Archive'
+                      ? t(UI_TEXT.allCourses, lang)
                       : v === 'VOL1'
-                        ? lang === 'es'
-                          ? 'Antigüedad – Barroco'
-                          : 'Antiquity – Baroque'
-                        : lang === 'es'
-                          ? 'Industrial – Contemp.'
-                          : 'Industrial – Contemp.'}
+                        ? L(lang, { es: 'Antigüedad – Barroco', en: 'Antiquity – Baroque', fr: 'Antiquité – Baroque', pt: 'Antiguidade – Barroco', de: 'Antike – Barock', ar: 'القديمة – الباروك', zh: '古代—巴洛克' })
+                        : L(lang, { es: 'Industrial – Contemp.', en: 'Industrial – Contemp.', fr: 'Industriel – Contemp.', pt: 'Industrial – Contemp.', de: 'Industrie – Gegenwart', ar: 'الصناعي – المعاصر', zh: '工业—当代' })}
                   </button>
                 ))}
               </div>
@@ -318,7 +329,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                     }`}
                   >
                     {s.dot && <span className="w-2 h-2 rounded-full" style={{ background: s.dot }} />}
-                    <span>{s[lang]}</span>
+                    <span>{t(s, lang)}</span>
                   </button>
                 ))}
               </div>
@@ -337,16 +348,16 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                 }`}
               >
                 <option value="ALL" className="bg-zinc-950 text-zinc-100">
-                  {lang === 'es' ? 'Distinciones: Todas' : 'Distinctions: All'}
+                  {L(lang, { es: 'Distinciones: Todas', en: 'Distinctions: All', fr: 'Distinctions : Toutes', pt: 'Distinções: Todas', de: 'Auszeichnungen: Alle', ar: 'التصنيفات: الكل', zh: '荣誉筛选：全部' })}
                 </option>
                 <option value="WONDERS" className="bg-zinc-950 text-zinc-100">
-                  {lang === 'es' ? `★ Todas las Maravillas (${totalWondersCount})` : `★ All World Wonders (${totalWondersCount})`}
+                  {L(lang, { es: `★ Todas las Maravillas (${totalWondersCount})`, en: `★ All World Wonders (${totalWondersCount})`, fr: `★ Toutes les Merveilles (${totalWondersCount})`, pt: `★ Todas as Maravilhas (${totalWondersCount})`, de: `★ Alle Weltwunder (${totalWondersCount})`, ar: `★ جميع العجائب (${totalWondersCount})`, zh: `★ 全部世界奇迹 (${totalWondersCount})` })}
                 </option>
                 <option value="WONDERS_MODERN" className="bg-zinc-950 text-zinc-100">
-                  {lang === 'es' ? '★ Maravillas Modernas (7+1)' : '★ Modern Wonders (7+1)'}
+                  {L(lang, { es: '★ Maravillas Modernas (7+1)', en: '★ Modern Wonders (7+1)', fr: '★ Merveilles Modernes (7+1)', pt: '★ Maravilhas Modernas (7+1)', de: '★ Neue Weltwunder (7+1)', ar: '★ العجائب الحديثة (٧+١)', zh: '★ 新七大奇迹 (7+1)' })}
                 </option>
                 <option value="WONDERS_ANCIENT" className="bg-zinc-950 text-zinc-100">
-                  {lang === 'es' ? '◇ Maravillas Antiguas (7)' : '◇ Ancient Wonders (7)'}
+                  {L(lang, { es: '◇ Maravillas Antiguas (7)', en: '◇ Ancient Wonders (7)', fr: '◇ Merveilles Antiques (7)', pt: '◇ Maravilhas Antigas (7)', de: '◇ Antike Weltwunder (7)', ar: '◇ العجائب القديمة (٧)', zh: '◇ 古代七大奇迹 (7)' })}
                 </option>
                 <option value="UNESCO" className="bg-zinc-950 text-zinc-100">
                   {lang === 'es' ? 'Patrimonio Mundial UNESCO' : 'UNESCO World Heritage'}
@@ -579,6 +590,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                     activeDynastyId={activeRomanDynastyId}
                     onSelectDynasty={setActiveRomanDynastyId}
                     onOpenGlobe={() => onNavigate('globe')}
+                    onLaunchRomanTimeTravel={onLaunchRomanTimeTravel}
                     onInspectWork={(w) => setInspectedWork(w)}
                   />
                 )}

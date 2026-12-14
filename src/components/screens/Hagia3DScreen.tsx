@@ -402,7 +402,7 @@ export const Hagia3DScreen: React.FC<Hagia3DScreenProps> = ({
                         : dark ? 'text-zinc-300 hover:text-white' : 'text-zinc-600 hover:text-black'
                     }`}
                   >
-                    {p[lang]}
+                    {t(p, lang)}
                   </button>
                 ))}
               </div>
@@ -671,7 +671,7 @@ export const Hagia3DScreen: React.FC<Hagia3DScreenProps> = ({
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{tab[lang]}</span>
+                  <span className="truncate">{t(tab, lang)}</span>
                 </button>
               );
             })}
@@ -709,7 +709,7 @@ export const Hagia3DScreen: React.FC<Hagia3DScreenProps> = ({
                   ].map((sec) => (
                     <div key={sec.num} className={`rounded-xl border p-3.5 space-y-1 ${dark ? 'bg-white/[0.02] border-white/8' : 'bg-white border-black/8'}`}>
                       <div className="text-[10px] font-mono uppercase tracking-[0.16em] opacity-55">
-                        {sec.num} · {sec[lang]}
+                        {sec.num} · {t(sec, lang)}
                       </div>
                       <p className={`text-xs leading-relaxed ${dark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                         {t(sec.text, lang)}

@@ -365,7 +365,7 @@ export const Colosseum3DScreen: React.FC<Colosseum3DScreenProps> = ({
                         : 'text-zinc-600 hover:text-black'
                   }`}
                 >
-                  {p[lang]}
+                  {t(p, lang)}
                 </button>
               ))}
             </div>
@@ -397,7 +397,7 @@ export const Colosseum3DScreen: React.FC<Colosseum3DScreenProps> = ({
                       : 'opacity-70 hover:opacity-100'
                   }`}
                 >
-                  {m[lang]}
+                  {t(m, lang)}
                 </button>
               ))}
             </div>

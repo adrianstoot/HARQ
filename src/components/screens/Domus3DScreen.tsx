@@ -367,7 +367,7 @@ export const Domus3DScreen: React.FC<Domus3DScreenProps> = ({
                           : 'text-zinc-600 hover:text-black'
                     }`}
                   >
-                    {p[lang]}
+                    {t(p, lang)}
                   </button>
                 ))}
               </div>

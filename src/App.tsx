@@ -4,7 +4,7 @@ import { ambientAudio } from '@/utils/ambientAudio';
 import { TitleBar } from '@/components/layout/TitleBar';
 import { SettingsModal } from '@/components/layout/SettingsModal';
 import { StartScreen } from '@/components/screens/StartScreen';
-import { GlobeScreen } from '@/components/screens/GlobeScreen';
+import { GlobeLaunchIntent, GlobeScreen } from '@/components/screens/GlobeScreen';
 import { CatalogScreen } from '@/components/screens/CatalogScreen';
 import { Work3DScreen } from '@/components/screens/Work3DScreen';
 import { Colosseum3DScreen } from '@/components/screens/Colosseum3DScreen';
@@ -31,6 +31,7 @@ export const App: React.FC = () => {
   const [screen, setScreen] = useState<AppScreen>('start');
   const [activeWork3D, setActiveWork3D] = useState<Work3DId>('santa-sofia');
   const [activeCodexAuthorId, setActiveCodexAuthorId] = useState<string | null>(null);
+  const [globeLaunchIntent, setGlobeLaunchIntent] = useState<GlobeLaunchIntent | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => {
     try {
@@ -44,9 +45,10 @@ export const App: React.FC = () => {
     return DEFAULT_SETTINGS;
   });
 
-  // Sync HTML dark class & persist preferences
+  // Sync HTML dark class, language attribute & persist preferences
   useEffect(() => {
     const root = document.documentElement;
+    root.lang = settings.lang;
     if (settings.theme === 'dark') {
       root.classList.add('dark');
     } else {
@@ -95,6 +97,15 @@ export const App: React.FC = () => {
     }
   };
 
+  const launchRomanTimeTravel = (opts: { documentary: boolean; epochId?: string }) => {
+    setGlobeLaunchIntent({
+      mode: opts.documentary ? 'historical-documentary' : 'historical-explore',
+      epochId: opts.epochId,
+      nonce: Date.now(),
+    });
+    setScreen('globe');
+  };
+
   return (
     <div
       className={`w-screen h-screen overflow-hidden flex flex-col transition-colors duration-300 ${
@@ -105,7 +116,7 @@ export const App: React.FC = () => {
         screen={screen}
         onNavigate={(next) => setScreen(next)}
         settings={settings}
-        onToggleLang={() => updateSettings({ lang: settings.lang === 'es' ? 'en' : 'es' })}
+        onSetLang={(lang) => updateSettings({ lang })}
         onToggleTheme={() => updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
         onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
         onOpenSettings={() => setSettingsOpen(true)}
@@ -124,6 +135,7 @@ export const App: React.FC = () => {
       {screen === 'globe' && (
         <GlobeScreen
           settings={settings}
+          launchIntent={globeLaunchIntent}
           onOpenWork3D={openWork3D}
           onOpenCodex={openCodex}
         />
@@ -135,6 +147,7 @@ export const App: React.FC = () => {
           onOpenWork3D={openWork3D}
           onOpenCodex={openCodex}
           onNavigate={(s) => setScreen(s)}
+          onLaunchRomanTimeTravel={launchRomanTimeTravel}
         />
       )}
 
