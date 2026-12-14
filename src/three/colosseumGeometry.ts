@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  * High-precision 1:1 architectural geometry builders for the Colosseum / Flavian Amphitheatre
  * (1 unit = 1 meter).
  * Grounded in Mark Wilson Jones (1993, 2000), Lynne C. Lancaster (2005),
- * Heinz-Jürgen Beste (DAI Rome), and ETSA-UPV HARQ 1 Plate N1 #3.
+ * Heinz-Jürgen Beste (DAI Rome), and Archivo HARQ el Archivo HARQ Plate N1 #3.
  */
 
 export const COL_SURVEY = {
@@ -571,7 +571,7 @@ export function createAtticBayGeometry(
     hole.closePath();
     wallShape.holes.push(hole);
   } else {
-    // Authentic small square lower ventilation window beneath the bronze shield (visible in ETSA elevation p10_img2!)
+    // Authentic small square lower ventilation window beneath the bronze shield (visible in Archivo elevation p10_img2!)
     const sw = 1.1;
     const sh = 1.15;
     const sy0 = 2.65;
@@ -828,7 +828,7 @@ export function createRadialWallGeometries(): {
 /**
  * Generates the exact terraced cross-section profile of the stratified Marble Cavea
  * (Podium + Ima Cavea + Praecinctio + Media Cavea + High Balteus Wall + Summa Cavea)
- * matching ETSA Plate N1 #3 (p9_img5) and 30° -> 34° -> 37° slopes!
+ * matching archival plate N1 #3 (p9_img5) and 30° -> 34° -> 37° slopes!
  */
 export function buildCaveaProfile(): { offset: number; y: number }[] {
   const pts: { offset: number; y: number }[] = [];
@@ -866,7 +866,7 @@ export function buildCaveaProfile(): { offset: number; y: number }[] {
     pts.push({ offset: o0, y: y0 + 0.60 });
     pts.push({ offset: o0 - 0.85, y: y0 + 0.60 });
   }
-  // High Praecinctio Balteus Wall (y = 24.15 -> 28.4 m, pierced by vomitoria doors in ETSA cutaway!)
+  // High Praecinctio Balteus Wall (y = 24.15 -> 28.4 m, pierced by vomitoria doors in Archivo cutaway!)
   pts.push({ offset: 19.8, y: 28.35 });
   pts.push({ offset: 18.4, y: 28.35 });
 
@@ -954,7 +954,7 @@ export function createHypogeumGeometry(): {
   });
 
   // 4) Iconic Parallel Longitudinal Masonry Corridors (3 pairs of walls flanking the wide central axis!)
-  // Matching Beste's archaeological survey & ETSA aerial photo (colosseum-hypogeum-etsa.jpg)
+  // Matching Beste's archaeological survey & Archivo aerial photo (colosseum-hypogeum-plate.jpg)
   const zOffsets = [2.9, 6.3, 9.7, 13.0];
   zOffsets.forEach((zOff, idx) => {
     [-1, 1].forEach((side) => {

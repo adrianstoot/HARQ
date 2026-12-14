@@ -642,7 +642,7 @@ export const Hagia3DScreen: React.FC<Hagia3DScreenProps> = ({
         <div className={`px-6 pt-5 pb-4 border-b space-y-3 ${dark ? 'border-white/10' : 'border-black/10'}`}>
           <div>
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] opacity-55">
-              HARQ 1 · ARQUITECTURA BIZANTINA · PECHINAS Y LUZ
+              VOL. I · ARQUITECTURA BIZANTINA · PECHINAS Y LUZ
             </div>
             <h2 className="text-xl font-semibold tracking-[-0.025em] mt-0.5">
               {lang === 'es' ? 'Santa Sofía de Constantinopla' : 'Hagia Sophia of Constantinople'}
@@ -657,7 +657,7 @@ export const Hagia3DScreen: React.FC<Hagia3DScreenProps> = ({
               [
                 { id: 'inspect', icon: Box, es: 'Pieza 3D', en: '3D Part' },
                 { id: 'compare', icon: GitCompare, es: 'Panteón vs. Sofía', en: 'Pantheon vs. HS' },
-                { id: 'sheets', icon: FileText, es: 'Planos ETSA', en: 'ETSA Plates' },
+                { id: 'sheets', icon: FileText, es: 'Láminas', en: 'Archival Plates' },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -720,9 +720,9 @@ export const Hagia3DScreen: React.FC<Hagia3DScreenProps> = ({
                   <div className={`rounded-xl border p-3.5 space-y-1 ${dark ? 'bg-white/[0.04] border-white/15' : 'bg-zinc-100 border-black/15'}`}>
                     <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.16em] opacity-75">
                       <Info className="w-3.5 h-3.5" />
-                      <span>{lang === 'es' ? 'Clave docente ETSA · HARQ 1' : 'ETSA Academic Key · HARQ 1'}</span>
+                      <span>{lang === 'es' ? 'Nota de Archivo e Investigación' : 'Archive & Research Key'}</span>
                     </div>
-                    <p className="text-xs leading-relaxed font-medium">{t(activeElement.etsaNote, lang)}</p>
+                    <p className="text-xs leading-relaxed font-medium">{t(activeElement.archiveNote, lang)}</p>
                   </div>
                 </div>
               ) : null}
@@ -759,13 +759,13 @@ export const Hagia3DScreen: React.FC<Hagia3DScreenProps> = ({
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-xs font-semibold">
                 <GitCompare className="w-4 h-4" />
-                <span>{lang === 'es' ? 'Comparativa Clave HARQ 1 · Panteón vs. Santa Sofía' : 'HARQ 1 Key Comparison · Pantheon vs. Hagia Sophia'}</span>
+                <span>{lang === 'es' ? 'Comparativa Estructural · Panteón vs. Santa Sofía' : 'Structural Comparison · Pantheon vs. Hagia Sophia'}</span>
               </div>
 
               <p className={`text-[11.5px] leading-relaxed ${dark ? 'text-zinc-400' : 'text-zinc-600'}`}>
                 {lang === 'es'
-                  ? 'Síntesis docente (Arq. Medieval ETSA): el salto desde la masa continua romana hacia el esqueleto estructural puntual de 4 pilares y 4 pechinas esféricas que preludia la catedral gótica.'
-                  : 'ETSA core synthesis: the historical leap from Roman continuous cylindrical mass to the 4-pier spherical-pendentive structural skeleton anticipating Gothic architecture.'}
+                  ? 'Síntesis arquitectónica de archivo: el salto desde la masa continua romana hacia el esqueleto estructural puntual de 4 pilares y 4 pechinas esféricas que preludia la catedral gótica.'
+                  : 'Core archival synthesis: the historical leap from Roman continuous cylindrical mass to the 4-pier spherical-pendentive structural skeleton anticipating Gothic architecture.'}
               </p>
 
               <div className="space-y-2.5">
@@ -830,28 +830,28 @@ export const Hagia3DScreen: React.FC<Hagia3DScreenProps> = ({
             <div className="space-y-4">
               {[
                 {
-                  src: 'assets/works/hagia-plan-hd-etsa.jpg',
+                  src: 'assets/works/hagia-plan-hd-plate.jpg',
                   caption: lang === 'es'
-                    ? 'Planta HD de Santa Sofía (mitad planta baja / mitad nivel de tribunas: 4 pilares, 4 exedras diagonales, doble nártex y ábside) · HARQ 1 ETSA (Arq. Medieval)'
-                    : 'HD Floor Plan of Hagia Sophia (half ground / half upper gallery level) · ETSA HARQ 1',
+                    ? 'Planta HD de Santa Sofía (mitad planta baja / mitad nivel de tribunas: 4 pilares, 4 exedras diagonales, doble nártex y ábside) · Archivo Planimétrico'
+                    : 'HD Floor Plan of Hagia Sophia (half ground / half upper gallery level) · Archival Plate',
                 },
                 {
-                  src: 'assets/works/hagia-section-etsa.jpg',
+                  src: 'assets/works/hagia-section-plate.jpg',
                   caption: lang === 'es'
-                    ? 'Sección longitudinal axial anotada (Nártex → Semicúpula Oeste → Cúpula 40 ventanas y Pechinas → Semicúpula Este → Ábside) · HARQ 1 ETSA (Arq. Bizantina)'
-                    : 'Annotated Longitudinal Section (Narthex → Half-Domes → 40-Window Dome & Pendentives) · ETSA HARQ 1',
+                    ? 'Sección longitudinal axial anotada (Nártex → Semicúpula Oeste → Cúpula 40 ventanas y Pechinas → Semicúpula Este → Ábside) · Archivo Planimétrico'
+                    : 'Annotated Longitudinal Section (Narthex → Half-Domes → 40-Window Dome & Pendentives) · Archival Plate',
                 },
                 {
-                  src: 'assets/works/hagia-pechina-etsa.jpg',
+                  src: 'assets/works/hagia-pechina-plate.jpg',
                   caption: lang === 'es'
-                    ? 'Esquema geométrico docente de Pechina esférica (paso de planta cuadrada a cúpula circular sobre 4 arcos torales) · HARQ 1 ETSA'
-                    : 'ETSA Geometric Diagram of Spherical Pendentives (square bay to circular dome) · ETSA HARQ 1',
+                    ? 'Esquema geométrico de Pechina esférica (paso de planta cuadrada a cúpula circular sobre 4 arcos torales) · Lámina de Archivo'
+                    : 'Archival Geometric Diagram of Spherical Pendentives (square bay to circular dome) · Archival Plate',
                 },
                 {
-                  src: 'assets/works/hagia-interior-etsa.jpg',
+                  src: 'assets/works/hagia-interior-plate.jpg',
                   caption: lang === 'es'
-                    ? 'Vista interior de la cúpula flotante de 40 ventanas, pechinas con serafines y tímpanos calados · HARQ 1 ETSA (Arq. Bizantina)'
-                    : 'Interior view of the 40-window floating dome, spherical pendentives & curtain tympana · ETSA HARQ 1',
+                    ? 'Vista interior de la cúpula flotante de 40 ventanas, pechinas con serafines y tímpanos calados · Archivo Planimétrico'
+                    : 'Interior view of the 40-window floating dome, spherical pendentives & curtain tympana · Archival Plate',
                 },
               ].map((sheet) => (
                 <button
@@ -875,7 +875,7 @@ export const Hagia3DScreen: React.FC<Hagia3DScreenProps> = ({
         </div>
       </aside>
 
-      {/* Lightbox Modal for Official ETSA Plates */}
+      {/* Lightbox Modal for Archival Plates */}
       {lightboxImg && (
         <div
           className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-6"

@@ -566,7 +566,7 @@ export const Theatre3DScreen: React.FC<Theatre3DScreenProps> = ({
         <div className={`px-6 pt-5 pb-4 border-b space-y-3 ${dark ? 'border-white/10' : 'border-black/10'}`}>
           <div>
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] opacity-55">
-              HARQ 1 · EDIFICIOS DE ESPECTÁCULO · VITRUVIO LIBRO V
+              VOL. I · EDIFICIOS DE ESPECTÁCULO · VITRUVIO LIBRO V
             </div>
             <h1 className="text-xl font-semibold tracking-tight">
               {lang === 'es' ? 'Teatro Romano (Mérida / Marcelo)' : 'Roman Theatre (Mérida / Marcellus)'}
@@ -598,7 +598,7 @@ export const Theatre3DScreen: React.FC<Theatre3DScreenProps> = ({
               className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition ${rightTab === 'sheets' ? (dark ? 'bg-white text-black font-semibold' : 'bg-black text-white font-semibold') : 'opacity-65 hover:opacity-100'}`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>{lang === 'es' ? 'Planos ETSA' : 'ETSA Plans'}</span>
+              <span>{lang === 'es' ? 'Láminas' : 'Archival Plates'}</span>
             </button>
           </div>
         </div>
@@ -642,8 +642,8 @@ export const Theatre3DScreen: React.FC<Theatre3DScreenProps> = ({
                       <p className="text-xs leading-relaxed">{t(activeElement.structuralRole, lang)}</p>
                     </div>
                     <div className={`p-3.5 rounded-xl border space-y-1 ${dark ? 'bg-white/[0.04] border-white/15' : 'bg-black/[0.04] border-black/15'}`}>
-                      <span className="text-[10px] font-mono uppercase tracking-wider opacity-65">{lang === 'es' ? 'Clave Docente ETSA · HARQ 1' : 'ETSA Academic Key · HARQ 1'}</span>
-                      <p className="text-xs leading-relaxed">{t(activeElement.etsaNote, lang)}</p>
+                      <span className="text-[10px] font-mono uppercase tracking-wider opacity-65">{lang === 'es' ? 'Nota de Archivo e Investigación' : 'Archive & Research Key'}</span>
+                      <p className="text-xs leading-relaxed">{t(activeElement.archiveNote, lang)}</p>
                     </div>
                   </div>
                 </div>
@@ -718,27 +718,27 @@ export const Theatre3DScreen: React.FC<Theatre3DScreenProps> = ({
             </div>
           )}
 
-          {/* TAB 3: ETSA PLANIMETRY & ACADEMIC SOURCES */}
+          {/* TAB 3: ARCHIVAL PLANIMETRY & RESEARCH SOURCES */}
           {rightTab === 'sheets' && (
             <div className="space-y-4">
               {[
                 {
-                  src: 'assets/works/roman-theatre-etsa.jpg',
+                  src: 'assets/works/roman-theatre-plate.jpg',
                   title: lang === 'es'
-                    ? 'Maqueta del Teatro de Marcelo (Roma) · Lámina Oficial HARQ 1 (Arq. Clásica II, p. 6)'
-                    : 'Model of the Theatre of Marcellus (Rome) · Official HARQ 1 Plate (p. 6)',
+                    ? 'Maqueta del Teatro de Marcelo (Roma) · Lámina de Archivo Histórico'
+                    : 'Model of the Theatre of Marcellus (Rome) · Archival Plate',
                 },
                 {
-                  src: 'assets/works/greek-theatre-plan-etsa.jpg',
+                  src: 'assets/works/greek-theatre-plan-plate.jpg',
                   title: lang === 'es'
-                    ? 'Planta del Teatro Griego de Epidauro (>180° y Orchestra Circular) · HARQ 1 (Arq. Clásica I, p. 8)'
-                    : 'Plan of the Greek Theatre of Epidaurus (>180° & Circular Orchestra) · HARQ 1 Plate',
+                    ? 'Planta del Teatro Griego de Epidauro (>180° y Orchestra Circular) · Lámina de Archivo Histórico'
+                    : 'Plan of the Greek Theatre of Epidaurus (>180° & Circular Orchestra) · Archival Plate',
                 },
                 {
-                  src: 'assets/works/greek-theatre-persp-etsa.jpg',
+                  src: 'assets/works/greek-theatre-persp-plate.jpg',
                   title: lang === 'es'
-                    ? 'Perspectiva de Teatro Griego (Skené Baja Abierta al Paisaje) · HARQ 1 (Arq. Clásica I, p. 8)'
-                    : 'Greek Theatre Reconstruction (Low Skene Open to Landscape) · HARQ 1 Plate',
+                    ? 'Perspectiva de Teatro Griego (Skené Baja Abierta al Paisaje) · Lámina de Archivo Histórico'
+                    : 'Greek Theatre Reconstruction (Low Skene Open to Landscape) · Archival Plate',
                 },
               ].map((item, idx) => (
                 <div
@@ -758,12 +758,12 @@ export const Theatre3DScreen: React.FC<Theatre3DScreenProps> = ({
 
               <div className="pt-2 border-t border-current/10 space-y-1.5 text-[11px] opacity-75">
                 <div className="font-mono text-[10px] uppercase tracking-wider opacity-70">
-                  {lang === 'es' ? 'Fuentes Primarias y Bibliografía HARQ 1' : 'Primary Sources & HARQ 1 Bibliography'}
+                  {lang === 'es' ? 'Fuentes Primarias y Bibliografía de Archivo' : 'Primary Sources & Archival Bibliography'}
                 </div>
                 <p>· Vitruvio, M. — De Architectura, Libro V, caps. 6 (Teatro Romano), 7 (Teatro Griego) y 9 (Porticus Post Scaenam).</p>
                 <p>· Sear, Frank — Roman Theatres: An Architectural Study (Oxford University Press, 2006).</p>
-                <p>· Norberg-Schulz, Ch. — Arquitectura Occidental (citado en Arq. Clásica II ETSA, p. 6).</p>
-                <p>· Consorcio de la Ciudad Monumental de Mérida · Apuntes HARQ 1 ETSA-UPV.</p>
+                <p>· Norberg-Schulz, Ch. — Arquitectura Occidental.</p>
+                <p>· Consorcio de la Ciudad Monumental de Mérida · Archivo Planimétrico HARQ.</p>
               </div>
             </div>
           )}

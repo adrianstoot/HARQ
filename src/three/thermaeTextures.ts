@@ -107,7 +107,7 @@ function createRomanOpusTestaceum(seed: number, rx = 6, ry = 4): PBRTextureSet {
   return { map: toTex(cCol, rx, ry, true), bumpMap: toTex(cBmp, rx, ry, false) };
 }
 
-/** Octagonal & Square Stucco Coffered Vault Ceiling Pattern (matching ETSA Frigidarium engraving!) */
+/** Octagonal & Square Stucco Coffered Vault Ceiling Pattern (matching Archivo Frigidarium engraving!) */
 function createCofferedVault(): PBRTextureSet {
   const size = 512;
   const cCol = document.createElement('canvas');

@@ -123,7 +123,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Piel estanca que transmite peso propio y viento a rastreles → asseres → correas → cerchas → entablamento.',
       en: 'Watertight skin transferring dead and wind loads to battens → rafters → purlins → trusses → entablature.',
     },
-    etsaNote: { es: 'Oculta las tejas para seguir la dirección de los cabios y rastreles bajo los dos faldones.', en: 'Hide the tiles to trace the rafters and battens beneath both slopes.' },
+    archiveNote: { es: 'Oculta las tejas para seguir la dirección de los cabios y rastreles bajo los dos faldones.', en: 'Hide the tiles to trace the rafters and battens beneath both slopes.' },
   },
   battens: {
     id: 'battens',
@@ -145,7 +145,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Distribuyen uniformemente la carga de cobertura hacia las correas longitudinales y las cerchas principales.',
       en: 'Uniformly distribute roof loads to the longitudinal purlins and primary trusses.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Desde la vista superior se distinguen los cabios perpendiculares a la cumbrera y los rastreles paralelos a ella.',
       en: 'In the overhead view, the rafters run across the ridge line and the battens run parallel to it.',
     },
@@ -170,7 +170,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Las correas descargan en las cerchas. Las arcadas interiores y el entablamento perimetral conducen las cargas a las columnas y pilastras.',
       en: 'The purlins bear on the trusses. The inner arcades and outer entablature carry the loads down to the columns and pilasters.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Mira hacia arriba desde el vano central para comparar la cercha elevada de la nave principal con las laterales.',
       en: 'Look up from the central opening to compare the raised central truss with those above the side aisles.',
     },
@@ -195,7 +195,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Los fustes trabajan principalmente a compresión bajo el peso del entablamento de mármol y la cubierta.',
       en: 'The shafts work mainly in compression beneath the marble entablature and roof.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Compara el diámetro de los fustes en la base y bajo el capitel. El modelo incorpora las variaciones de los perfiles estudiados por Graßhoff y Berndt.',
       en: 'Compare shaft diameters at the base and below each capital. The model incorporates variations from the profiles studied by Graßhoff and Berndt.',
     },
@@ -220,7 +220,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Transición geométrica y tensional entre la sección circular del fuste y el apoyo prismático del arquitrabe.',
       en: 'Geometric and load-bearing transition from the circular shaft to the rectangular architrave.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Ver vista «Detalle Pórtico» para inspeccionar de cerca la morfología del orden corintio.',
       en: 'Switch to “Portico Detail” camera to closely inspect the Corinthian order morphology.',
     },
@@ -245,7 +245,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'El entablamento enlaza las columnas del perímetro y recibe los extremos de la cubierta del pórtico.',
       en: 'The entablature ties the perimeter columns together and supports the outer edges of the portico roof.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'El nombre de Agripa remite al primer Panteón. La rotonda actual corresponde a la reconstrucción de comienzos del siglo II d. C.',
       en: 'Agrippa’s name recalls the first Pantheon. The present rotunda dates to the early second-century rebuilding.',
     },
@@ -267,7 +267,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       en: 'Holes for metal fixings survive in the marble blocks. The design of the lost decoration remains debated.',
     },
     structuralRole: { es: 'Cierra el hastial norte de la armadura de cubierta del pórtico.', en: 'Closes the north gable of the portico roof structure.' },
-    etsaNote: {
+    archiveNote: {
       es: 'Mark Wilson Jones relaciona los dos frontones con un posible cambio de altura de las columnas durante el proyecto.',
       en: 'Mark Wilson Jones associates the two pediments with a possible change in the planned column height.',
     },
@@ -289,7 +289,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       en: 'Brick-faced concrete extends the drum northward. The bronze leaves turn on vertical pivots.',
     },
     structuralRole: { es: 'Actúa como gran contrafuerte norte del tambor circular.', en: 'Acts as a massive northern buttress for the cylindrical drum.' },
-    etsaNote: {
+    archiveNote: {
       es: 'El modelo toma como cota cero el pavimento del umbral actual. La escalinata del pórtico antiguo quedó bajo el nivel de la plaza.',
       en: 'The model takes the present threshold as its zero level. The ancient portico steps now lie beneath the square.',
     },
@@ -314,7 +314,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Los machones transmiten las cargas de la cúpula al cimiento. Las cámaras reducen la masa de la fábrica y los arcos salvan sus huecos.',
       en: 'The piers transfer dome loads to the foundation. The chambers reduce masonry weight and arches span their openings.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'En sección, compara el arranque de la cúpula a 21,65 m con la cornisa exterior a 30,80 m. El tambor oculta casi nueve metros del perfil interior.',
       en: 'In section, compare the dome springing at 21.65 m with the outer cornice at 30.80 m. The drum conceals about nine metres of the inner profile.',
     },
@@ -339,7 +339,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Los arcos ayudan a desviar parte de la carga hacia los machones. Su profundidad dentro del hormigón se representa de forma esquemática.',
       en: 'The arches help divert loads to the piers. Their depth within the concrete is shown schematically.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Activa «Solo arcos» y gira el modelo para comparar las luces y el número de roscas de los tres registros.',
       en: 'Isolate the arches and rotate the model to compare spans and brick rings across the three tiers.',
     },
@@ -364,7 +364,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Reducen drásticamente el volumen de hormigón mientras las parejas de columnas transmiten el peso del entablamento interior.',
       en: 'Drastically cut concrete dead-weight while the paired columns carry the interior entablature across the openings.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Contrasta cómo el entablamento interior pasa continuo sobre las 6 exedras laterales, pero se interrumpe en el eje Norte–Sur (entrada y ábside).',
       en: 'Notice how the interior entablature runs continuously across the 6 side exedrae, yet breaks cleanly on the North–South entrance/apse axis.',
     },
@@ -389,7 +389,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Los pequeños órdenes de columnas y frontones dan una referencia de escala a quien recorre la rotonda.',
       en: 'These smaller orders of columns and pediments give visitors a sense of the scale of the rotunda.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Busca la Virgen de la Roca sobre la tumba de Rafael. Las figuras y las pinturas del modelo son interpretaciones de las obras conservadas.',
       en: 'Look for the Madonna del Sasso above Raphael’s tomb. The figures and paintings in this model are interpretations of the surviving works.',
     },
@@ -414,7 +414,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'El revestimiento oculta la segunda serie de arcos de descarga. La cornisa superior señala el arranque de la cúpula.',
       en: 'The wall finish conceals the second tier of relieving arches. The upper cornice marks the springing of the dome.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Alterna las dos versiones del ático. Las dos celosías junto al altar mayor en la vista actual ayudan a reconocer la restitución parcial.',
       en: 'Switch between the attic versions. The two grilles beside the high altar in the present-day view identify the partial reconstruction.',
     },
@@ -439,7 +439,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'La cúpula transmite esfuerzos de compresión a lo largo de los meridianos. Los empujes cerca del arranque quedan contenidos por el tambor y los anillos exteriores.',
       en: 'Compression runs along the meridians. The drum and exterior rings help resist outward thrust near the springing.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'La sección representa el cambio de áridos mediante seis bandas. Sus límites y densidades son aproximaciones didácticas.',
       en: 'The section uses six bands to illustrate changes in aggregate. The boundaries and densities are teaching approximations.',
     },
@@ -464,7 +464,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Su masa contribuye a contener el empuje lateral de la cúpula. El efecto preciso de la sobrecarga depende de cómo se modele la fábrica.',
       en: 'Their mass helps resist the lateral thrust of the dome. The precise effect of this extra weight depends on how the masonry is modelled.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Compara el perfil escalonado exterior con el arco del intradós en la sección axial.',
       en: 'Compare the stepped exterior profile with the curve of the intrados in axial section.',
     },
@@ -489,7 +489,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'El anillo refuerza el borde de la abertura y distribuye esfuerzos alrededor del óculo.',
       en: 'The ring stiffens the edge of the opening and distributes forces around the oculus.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Mueve el control de luz desde el interior para observar una simulación del recorrido solar a distintas horas.',
       en: 'In the interior view, adjust the light control to simulate the path of the sun at different hours.',
     },
@@ -514,7 +514,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Los huecos reducen el volumen de hormigón y articulan visualmente la curvatura del intradós.',
       en: 'The recesses reduce the volume of concrete and make the curvature of the intrados easier to read.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'El modelo repite las medidas de referencia del cuadrante nordeste publicadas por Aliberti y Alonso-Rodríguez en 2017, tablas 2 y 3. En el edificio hay variaciones entre sectores.',
       en: 'The model repeats reference dimensions from the north-east quadrant published by Aliberti and Alonso-Rodríguez in 2017, tables 2 and 3. Individual sectors of the building vary.',
     },
@@ -536,7 +536,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       en: 'Cut stone pieces are bedded in mortar. The model shows 22 drainage holes, with an interpretive arrangement and floor gradients.',
     },
     structuralRole: { es: 'Los cambios de nivel conducen el agua que entra por el óculo hacia los desagües.', en: 'Changes in floor level direct rainwater from the oculus towards the drains.' },
-    etsaNote: {
+    archiveNote: {
       es: 'En planta, compara la distancia entre centros de dos paneles vecinos con la anchura del cuadrado de color. La diferencia corresponde a las bandas claras.',
       en: 'In plan, compare the spacing between adjacent panel centres with the width of a coloured square. The difference is the width of the light bands.',
     },
@@ -561,7 +561,7 @@ export const PANTHEON_ELEMENTS: Record<string, PantheonElementDetail> = {
       es: 'Permite comparar el radio de la cúpula con la altura del tambor interior y reconocer la proporción entre cilindro y hemisferio.',
       en: 'The sphere lets you compare the radius of the dome with the inner drum height and examine the proportions of the cylinder and hemisphere.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Activa la esfera en sección y localiza su centro a la altura de la cornisa superior del ático.',
       en: 'Show the sphere in section and locate its centre at the height of the upper attic cornice.',
     },

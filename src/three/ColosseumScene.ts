@@ -728,7 +728,7 @@ export class ColosseumScene {
       L.add(cMesh);
 
       // Authentic Dark Arched Vomitoria Portals lining the High Praecinctio Balteus Wall (offset 19.6 m, y = 24.4 m)
-      // AND the Lower Ima/Media Praecinctio (offset 34.4 m, y = 13.7 m) — matches ETSA cutaway p9_img5!
+      // AND the Lower Ima/Media Praecinctio (offset 34.4 m, y = 13.7 m) — matches Archivo cutaway p9_img5!
       const secBays = this.frames.bays.filter((f) => getBaySector(f.index) === sec && f.index % 2 === 0);
       this.addInstancedOverFrames(L,detail.aperture,vomDarkMat,secBays,'vomitoria',24.162,19.8,sec,'caveaMarble',false,false);
       this.addInstancedOverFrames(L,detail.frame,vomFrameMat,secBays,'vomitoria',24.162,19.8,sec,'caveaMarble');
@@ -828,7 +828,7 @@ export class ColosseumScene {
     const liftTimberMat = this.pbrMat('hypogeumLifts', this.textures.timberDeck, { color: 0xb68b60, roughness: 0.8, bumpScale: 0.15 });
 
     // Build West Half (x <= 0: ALWAYS present when arenaFloor layer is ON)
-    // and East Half (x >= 0: opens automatically in Cutaway & Ruin states to expose the Hypogeum like ETSA p9_img5!)
+    // and East Half (x >= 0: opens automatically in Cutaway & Ruin states to expose the Hypogeum like Archivo p9_img5!)
     const makeHalfArena = (eastSide: boolean) => {
       const g = new THREE.Group();
       const s = new THREE.Shape();
@@ -859,7 +859,7 @@ export class ColosseumScene {
       deckMesh.position.y = -0.52;
       g.add(deckMesh);
 
-      // Visible timber support piers along x = 0 cutaway edge (authentic reconstruction detail seen in colosseum-hypogeum-etsa.jpg!)
+      // Visible timber support piers along x = 0 cutaway edge (authentic reconstruction detail seen in colosseum-hypogeum-plate.jpg!)
       if (!eastSide) {
         for (let iz = -20; iz <= 20; iz += 4.0) {
           const post = new THREE.Mesh(new THREE.BoxGeometry(0.45, COL_SURVEY.hypDepth - 0.5, 0.45), timberMat);
@@ -1054,7 +1054,7 @@ export class ColosseumScene {
       L.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
     });
 
-    // Major (188 m) & Minor (156 m) cardinal axes + 4-Centre Pythagorean 3-4-5 Triangles (ETSA Plate N1 #3!)
+    // Major (188 m) & Minor (156 m) cardinal axes + 4-Centre Pythagorean 3-4-5 Triangles (archival plate N1 #3!)
     const fX = 24.0; // Major axis focal centers
     const fZ = 32.0; // Minor axis focal centers (3:4:5 triangle: 24, 32, hypotenuse 40!)
     const triPts = [

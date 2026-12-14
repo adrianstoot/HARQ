@@ -427,7 +427,7 @@ function createArenaSand(): PBRTextureSet {
   gC.putImageData(imgC, 0, 0);
   gB.putImageData(imgB, 0, 0);
 
-  // Subtle wooden trapdoor hatches outline under thin sand cover (matching ETSA cutaway!)
+  // Subtle wooden trapdoor hatches outline under thin sand cover (matching Archivo cutaway!)
   gC.strokeStyle = 'rgba(110, 92, 70, 0.42)';
   gC.lineWidth = 3;
   gB.strokeStyle = '#555555';

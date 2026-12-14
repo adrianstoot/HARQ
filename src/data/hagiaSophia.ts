@@ -167,9 +167,9 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'Los 40 nervios concentran la compresión entre las ventanas y descargan sobre la cornisa circular, dejando que la luz entre justo en la zona donde la cúpula romana clásica era más maciza.',
       en: '40 ribs channel compressive forces between the 40 windows right into the ring cornice — opening daylight precisely where classical Roman domes were thickest.',
     },
-    etsaNote: {
-      es: 'HARQ 1: Pregunta clásica de examen — por qué la cúpula de 537 cayó en 558 (demasiado rebajada = excesivo empuje lateral) y cómo la solución de 562 (más peraltada + 40 nervios) lleva en pie casi 1.500 años.',
-      en: 'HARQ 1 exam essential: why the flatter 537 dome collapsed in 558 (excessive outward thrust) and how the steeper 40-rib 562 rebuild has endured nearly 1,500 years.',
+    archiveNote: {
+      es: 'Clave arquitectónica: Punto clave de estudio: por qué la cúpula de 537 cayó en 558 (demasiado rebajada = excesivo empuje lateral) y cómo la solución de 562 (más peraltada + 40 nervios) lleva en pie casi 1.500 años.',
+      en: 'Key structural insight: why the flatter 537 dome collapsed in 558 (excessive outward thrust) and how the steeper 40-rib 562 rebuild has endured nearly 1,500 years.',
     },
   },
   sphericalPendentives: {
@@ -192,9 +192,9 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'Recogen de forma continua el peso anular de toda la cúpula de Ø 31,2 m y lo concentran puntualmente en las 4 esquinas sobre los 4 pilares principales de caliza.',
       en: 'Continuously collect the circular dome load and funnel it cleanly down into four discrete corner points atop the 4 colossal limestone piers.',
     },
-    etsaNote: {
-      es: 'HARQ 1: Diferencia obligatoria — Pechina (triángulo esférico continuo que lleva directamente al círculo) frente a Trompa (bovedilla semicónica en esquina que forma primero un octógono). Activa «Corte Pechinas + Empujes» para verlas aisladas.',
-      en: 'HARQ 1 distinction: Pendentive (continuous spherical triangle leading straight to a circle) vs. Squinch (corner arch forming an octagon). Toggle "Pendentives & Thrusts 3D" to isolate them.',
+    archiveNote: {
+      es: 'Clave arquitectónica: Diferencia obligatoria — Pechina (triángulo esférico continuo que lleva directamente al círculo) frente a Trompa (bovedilla semicónica en esquina que forma primero un octógono). Activa «Corte Pechinas + Empujes» para verlas aisladas.',
+      en: 'Key typological distinction: Pendentive (continuous spherical triangle leading straight to a circle) vs. Squinch (corner arch forming an octagon). Toggle "Pendentives & Thrusts 3D" to isolate them.',
     },
   },
   halfDomesCascade: {
@@ -217,9 +217,9 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'Actúan como gigantescos arbotantes curvos en el eje Este–Oeste: reciben el empuje longitudinal de la cúpula central y lo escalonan progresivamente hacia el suelo a través de las exedras.',
       en: 'Serve as colossal curved buttresses along the East–West axis, stepping the main dome’s longitudinal thrust gently downward through the exedrae.',
     },
-    etsaNote: {
-      es: 'En «Sección» (al igual que en la lámina oficial de ETSA) se lee de inmediato esta cascada descendente: Cúpula (55,6 m) → Semicúpulas (38,6 m) → Exedras/Ábside (24 m).',
-      en: 'In "Section" view (mirroring the official ETSA plate) you immediately read the cascading hierarchy: Dome (55.6 m) → Half-Domes (38.6 m) → Exedrae/Apse (24 m).',
+    archiveNote: {
+      es: 'En «Sección» (al igual que en la lámina de archivo) se lee de inmediato esta cascada descendente: Cúpula (55,6 m) → Semicúpulas (38,6 m) → Exedras/Ábside (24 m).',
+      en: 'In "Section" view (mirroring the archival plate) you immediately read the cascading hierarchy: Dome (55.6 m) → Half-Domes (38.6 m) → Exedrae/Apse (24 m).',
     },
   },
   fourExedraeConches: {
@@ -242,9 +242,9 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'Completan el último escalón del sistema de contrarresto en cascada desde las grandes semicúpulas hasta las esquinas del edificio.',
       en: 'Form the final tier in the cascading buttressing chain carrying thrusts from the half-domes down to the corners.',
     },
-    etsaNote: {
-      es: 'Fíjate en la planta HD de ETSA en la pestaña «Planos ETSA»: las 4 exedras diagonales convierten el espacio interior en un óvalo trilobulado fluido y continuo.',
-      en: 'Inspect the HD ETSA plan in "ETSA Plates": the 4 diagonal exedrae transform the nave into a fluid, undulating spatial volume.',
+    archiveNote: {
+      es: 'Fíjate en la planta HD de archivo en la pestaña «Láminas»: las 4 exedras diagonales convierten el espacio interior en un óvalo trilobulado fluido y continuo.',
+      en: 'Inspect the HD archival plan in "Archival Plates": the 4 diagonal exedrae transform the nave into a fluid, undulating spatial volume.',
     },
   },
   mainLimestonePiers: {
@@ -267,9 +267,9 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'Mientras las semicúpulas contrarrestan el eje Este–Oeste, en el eje Norte–Sur (donde no hay semicúpulas) estos 4 contrafuertes gigantes absorben TODO el empuje transversal de la cúpula.',
       en: 'While half-domes brace the East–West axis, these 4 colossal buttresses absorb the ENTIRE North–South lateral thrust of the dome.',
     },
-    etsaNote: {
-      es: 'HARQ 1 (Arq_medieval p. 4): Santa Sofía inicia el tránsito histórico desde el muro masivo romano hacia el «sistema de esqueleto» que culminará en las catedrales góticas.',
-      en: 'HARQ 1 lecture anchor: Hagia Sophia pioneers the historical leap from Roman mass-wall construction toward the Gothic structural skeleton.',
+    archiveNote: {
+      es: 'Clave arquitectónica: Santa Sofía inicia el tránsito histórico desde el muro masivo romano hacia el «sistema de esqueleto» que culminará en las catedrales góticas.',
+      en: 'Archival research note: Hagia Sophia pioneers the historical leap from Roman mass-wall construction toward the Gothic structural skeleton.',
     },
   },
   northSouthTympana: {
@@ -292,7 +292,7 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'Demuestran el principio del «muro cortina» estructural diez siglos antes de la arquitectura moderna y seis siglos antes del vitral gótico.',
       en: 'Demonstrate the structural "curtain wall" principle six centuries before Gothic stained glass and a millennium before modernism.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'En el modo «Corte Pechinas + Empujes» el tímpano Sur se retira para que compruebes que la cúpula y sus arcos torales se sostienen íntegramente sin él.',
       en: 'In "Pendentives & Thrusts 3D" mode the South tympanum is removed, proving the dome and great arches stand completely independently of it.',
     },
@@ -317,9 +317,9 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'No cargan la cúpula central: sostienen únicamente el forjado abovedado de la tribuna y el ligero tímpano cortina superior.',
       en: 'Carry zero dome load — supporting solely the vaulted gallery floor and light curtain tympanum above.',
     },
-    etsaNote: {
-      es: 'HARQ 1: Pregunta frecuente — el capitel bizantino abandona las proporciones clásicas por una pirámide truncada invertida con tallado a trépano (calado) y cimacio que recibe el arranque del arco.',
-      en: 'HARQ 1 detail: the Byzantine capital replaces classical orders with a deeply drill-carved inverted truncated pyramid (impost capital) designed to receive arches.',
+    archiveNote: {
+      es: 'Clave arquitectónica: Pregunta frecuente — el capitel bizantino abandona las proporciones clásicas por una pirámide truncada invertida con tallado a trépano (calado) y cimacio que recibe el arranque del arco.',
+      en: 'Key architectural detail: the Byzantine capital replaces classical orders with a deeply drill-carved inverted truncated pyramid (impost capital) designed to receive arches.',
     },
   },
   upperGalleriesTribuna: {
@@ -342,7 +342,7 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'Las bóvedas de arista de las naves y tribunas arriostran lateralmente los pilares principales contra los muros perimetrales y contrafuertes.',
       en: 'The stacked aisle and gallery groin vaults brace the main piers horizontally against the perimeter walls and buttress towers.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Pulsa la vista «Tribunas» para recorrer este espacio elevado desde el que se aprecian los capiteles bizantinos y las 40 ventanas de la cúpula.',
       en: 'Click the "Galleries" camera preset to experience the elevated royal loggia overlooking the nave, capitals, and 40-window dome.',
     },
@@ -367,7 +367,7 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'Remata axialmente la semicúpula oriental cerrando el escalonamiento telescópico de bóvedas hacia Oriente.',
       en: 'Terminates the Eastern half-dome cleanly, completing the telescoping cascade of vaults toward the rising sun.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'En «Estambul (4 Minaretes)», el mihrab otomano se colocó ligeramente girado hacia el Sureste (La Meca) dentro del mismo ábside oriental.',
       en: 'In "Istanbul (4 Minarets)" mode, the Ottoman mihrab sits angled slightly southeast toward Mecca inside the East apse.',
     },
@@ -392,7 +392,7 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'Contrarresta el frente Oeste y soporta la galería occidental donde se ubicaba la gran pantalla de acceso a las tribunas.',
       en: 'Braces the West front while carrying the wide West gallery uniting both side tribunes.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Al cruzar la Puerta Imperial (vista «Eje Basilical») se experimenta el golpe escenográfico de pasar de un vestíbulo bajo a los 55,6 m de la cúpula flotante.',
       en: 'Crossing the Imperial Gate ("Basilical Axis" preset) recreates the breathtaking transition from the compressed narthex to the soaring 55.6 m floating dome.',
     },
@@ -417,7 +417,7 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'Estilizan verticalmente el volumen escalonado bizantino y enmarcan la cúpula en el horizonte del Bósforo.',
       en: 'Frame the broad stepped Byzantine silhouette with soaring vertical needles along the Bosphorus skyline.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Alterna entre «562 d.C. (Bizancio)» y «Estambul (4 Minaretes)» para leer claramente la estratigrafía histórica original frente a las adiciones otomanas.',
       en: 'Toggle between "AD 562 (Byzantium)" and "Istanbul (4 Minarets)" to separate Justinian’s original basilica cleanly from Ottoman additions.',
     },
@@ -442,9 +442,9 @@ export const HAGIA_ELEMENTS: Record<string, HagiaElementDetail> = {
       es: 'Representa el eslabón estructural maestro entre el Panteón de Roma (cúpula sobre cilindro) y la catedral gótica (esqueleto puntual con arbotantes).',
       en: 'Represents the pivotal structural bridge between the Roman Pantheon (cylindrical drum) and the Gothic cathedral (point-loaded skeleton & flying buttresses).',
     },
-    etsaNote: {
-      es: 'Abre la pestaña «Panteón vs. Sofía» del panel derecho para consultar la tabla comparativa directa de examen HARQ 1.',
-      en: 'Open the "Pantheon vs. Sophia" tab in the right panel for the side-by-side HARQ 1 exam comparison matrix.',
+    archiveNote: {
+      es: 'Abre la pestaña «Panteón vs. Sofía» del panel derecho para consultar la tabla comparativa directa de análisis arquitectónico.',
+      en: 'Open the "Pantheon vs. Sophia" tab in the right panel for the side-by-side architectural comparison matrix.',
     },
   },
 };

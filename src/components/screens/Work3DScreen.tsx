@@ -711,7 +711,7 @@ export const Work3DScreen: React.FC<Work3DScreenProps> = ({ settings, onBackToCa
         <div className={`px-6 pt-5 pb-4 border-b space-y-3 ${dark ? 'border-white/10' : 'border-black/10'}`}>
           <div>
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] opacity-55">
-              HARQ 1 · {lang === 'es' ? 'ROMA IMPERIAL · RECONSTRUCCIÓN 3D' : 'IMPERIAL ROME · 3D RECONSTRUCTION'}
+              VOL. I · {lang === 'es' ? 'ROMA IMPERIAL · RECONSTRUCCIÓN 3D' : 'IMPERIAL ROME · 3D RECONSTRUCTION'}
             </div>
             <h1 className="text-xl font-semibold tracking-tight">
               {lang === 'es' ? 'Panteón de Roma (Agripa / Adriano)' : 'Pantheon of Rome (Agrippa / Hadrian)'}
@@ -765,7 +765,7 @@ export const Work3DScreen: React.FC<Work3DScreenProps> = ({ settings, onBackToCa
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>{lang === 'es' ? 'Planos ETSA' : 'ETSA Plans'}</span>
+              <span>{lang === 'es' ? 'Láminas' : 'Archival Plates'}</span>
             </button>
           </div>
         </div>
@@ -831,9 +831,9 @@ export const Work3DScreen: React.FC<Work3DScreenProps> = ({ settings, onBackToCa
 
                     <div className={`p-3.5 rounded-xl border space-y-1 ${dark ? 'bg-white/[0.04] border-white/15' : 'bg-black/[0.04] border-black/15'}`}>
                       <span className="text-[10px] font-mono uppercase tracking-wider opacity-65">
-                        {lang === 'es' ? 'Clave Docente ETSA · HARQ 1' : 'ETSA Academic Key · HARQ 1'}
+                        {lang === 'es' ? 'Nota de Archivo e Investigación' : 'Archive & Research Key'}
                       </span>
-                      <p className="text-xs leading-relaxed">{t(activeElement.etsaNote, lang)}</p>
+                      <p className="text-xs leading-relaxed">{t(activeElement.archiveNote, lang)}</p>
                     </div>
                   </div>
                 </div>
@@ -948,17 +948,17 @@ export const Work3DScreen: React.FC<Work3DScreenProps> = ({ settings, onBackToCa
             </div>
           )}
 
-          {/* TAB 3: ETSA PLANIMETRY & ACADEMIC SOURCES */}
+          {/* TAB 3: ARCHIVAL PLANIMETRY & RESEARCH SOURCES */}
           {rightTab === 'sheets' && (
             <div className="space-y-4">
               {[
                 {
-                  src: 'assets/works/pantheon-plan-etsa.jpg',
+                  src: 'assets/works/pantheon-plan-plate.jpg',
                   title: lang === 'es' ? 'Planta General · Rotonda, 8 Machones y Cámaras Ocultas' : 'Master Floor Plan · Rotunda, 8 Piers & Hidden Chambers',
                 },
                 {
-                  src: 'assets/works/pantheon-sheets-etsa.jpg',
-                  title: lang === 'es' ? 'Sección Longitudinal y Alzados · Lámina Docente HARQ 1' : 'Longitudinal Section & Elevations · HARQ 1 Sheet',
+                  src: 'assets/works/pantheon-sheets-plate.jpg',
+                  title: lang === 'es' ? 'Sección Longitudinal y Alzados · Lámina de Archivo' : 'Longitudinal Section & Elevations · Archival Plate',
                 },
                 {
                   src: 'assets/works/pantheon-interior.jpg',
@@ -990,7 +990,7 @@ export const Work3DScreen: React.FC<Work3DScreenProps> = ({ settings, onBackToCa
                 <p>· Graßhoff, G. et al. — The Bern Digital Pantheon Project (Univ. Bern / ETH Zürich, 2009).</p>
                 <p>· Wilson Jones, Mark — Principles of Roman Architecture (Yale UP, 2000) &amp; The Pantheon (CUP, 2015).</p>
                 <p>· Lancaster, Lynne C. — Concrete Vaulted Construction in Imperial Rome (Cambridge UP, 2005).</p>
-                <p>· Desgodetz, A. (1682) · Palladio, A. (I Quattro Libri, Lib. IV) · Temario HARQ 1 ETSA-UPV.</p>
+                <p>· Desgodetz, A. (1682) · Palladio, A. (I Quattro Libri, Lib. IV) · Archivo Planimétrico HARQ.</p>
               </div>
             </div>
           )}

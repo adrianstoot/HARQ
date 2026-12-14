@@ -11,7 +11,7 @@ function createWindow() {
     minWidth: 1120,
     minHeight: 720,
     backgroundColor: '#070709',
-    title: 'HARQ — Historia de la Arquitectura',
+    title: 'HARQ — Interactive Architecture Archive',
     frame: false,
     titleBarStyle: 'hidden',
     autoHideMenuBar: true,

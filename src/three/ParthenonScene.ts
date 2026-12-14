@@ -1342,7 +1342,7 @@ export class ParthenonScene {
       naosInterior: { pos: [19.8, 3.05, 0.0], target: [2.0, 6.84, 0] },     // Centered between open bronze doors -> full 11.5m Athena + Helmet + 2-tier U-colonnade!
       opisthodomosIonic: { pos: [-9.6, 8.8, 8.8], target: [-16.4, 11.4, -2.0] }, // Wide diagonal view across West Treasury showcasing all 4 Ionic shafts & spiral volute capitals!
       section: { pos: [0, 14.5, 80], target: [0, 8.8, 0] },               // Full Longitudinal E–W Section (Pronaos -> Naos + Athena -> Ionic Treasury -> Roof)!
-      plan2d: { pos: [0, 114, 0.1], target: [0, 0, 0] },                  // Top-Down 4:9 Floor Plan comparing directly with ETSA sheet!
+      plan2d: { pos: [0, 114, 0.1], target: [0, 0, 0] },                  // Top-Down 4:9 Floor Plan comparing directly with archival plate!
       elevation: { pos: [88, 10.2, 0.01], target: [0, 10.2, 0] },         // Pure East Elevation — ideal for watching live Penrose Optical Curvature!
     };
     const p = presets[preset];

@@ -4,16 +4,16 @@ export const t = (text: BilingualText, lang: Language): string => text[lang];
 
 export const UI_TEXT = {
   subtitleApp: {
-    es: 'Historia de la Arquitectura · ETSA I & II',
-    en: 'History of Architecture · ETSA I & II',
+    es: 'Archivo Interactivo de Arquitectura',
+    en: 'Interactive Architecture Archive',
   },
   heroHeadline: {
     es: 'La materia, la luz y la estructura a través del tiempo.',
     en: 'Matter, light, and structure across time.',
   },
   heroDescription: {
-    es: 'Estudio interactivo 3D, archivo docente riguroso de HARQ 1 y HARQ 2, y Códex de maestros de la arquitectura.',
-    en: 'Interactive 3D studio, rigorous academic archive of HARQ 1 & HARQ 2, and Codex of architectural masters.',
+    es: 'Archivo interactivo de arquitectura en 3D para educación e investigación, con análisis constructivo multicapa y Códex de maestros.',
+    en: 'Interactive 3D architecture archive for education and research, featuring multi-layer tectonic analysis and a Codex of masters.',
   },
   startButton: {
     es: 'Iniciar Estudio',
@@ -52,12 +52,12 @@ export const UI_TEXT = {
     en: 'By Historical Eras',
   },
   viewBySyllabus: {
-    es: 'Por Temario ETSA (HARQ 1 / 2)',
-    en: 'By ETSA Syllabus (HARQ 1 / 2)',
+    es: 'Por Bloques Temáticos',
+    en: 'By Thematic Index',
   },
   allCourses: {
-    es: 'Todo el Temario',
-    en: 'Full Curriculum',
+    es: 'Todo el Archivo',
+    en: 'Full Archive',
   },
   searchPlaceholder: {
     es: 'Buscar obra, arquitecto, época o técnica...',
@@ -76,8 +76,8 @@ export const UI_TEXT = {
     en: 'Archival Sheet',
   },
   mandatoryBadge: {
-    es: 'Obligado Reconocimiento',
-    en: 'Mandatory Recognition',
+    es: 'Obra Canónica',
+    en: 'Canonical Work',
   },
   layersTitle: {
     es: 'Capas Constructivas',

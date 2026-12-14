@@ -28,7 +28,7 @@ export type Work3DId =
   | 'villa-savoye'
   | 'villa-mairea'
   | 'guggenheim-bilbao';
-export type CourseId = 'HARQ1' | 'HARQ2';
+export type ArchiveVolume = 'VOL1' | 'VOL2';
 
 export type EraId =
   | 'grecia'
@@ -57,7 +57,7 @@ export interface AppSettings {
 
 export interface EraDefinition {
   id: EraId;
-  course: CourseId;
+  volume: ArchiveVolume;
   code: string;
   name: BilingualText;
   period: BilingualText;
@@ -72,7 +72,7 @@ export interface WorkItem {
   title: BilingualText;
   architect: BilingualText;
   architectId?: string;
-  course: CourseId;
+  volume: ArchiveVolume;
   eraId: EraId;
   syllabusTopic: BilingualText;
   dateLabel: BilingualText;
@@ -129,7 +129,7 @@ export interface PantheonElementDetail {
   whatIsIt: BilingualText;
   howItWasBuilt: BilingualText;
   structuralRole: BilingualText;
-  etsaNote: BilingualText;
+  archiveNote: BilingualText;
 }
 
 export type ColosseumLayerKey =
@@ -168,7 +168,7 @@ export interface ColosseumElementDetail {
   whatIsIt: BilingualText;
   howItWasBuilt: BilingualText;
   structuralRole: BilingualText;
-  etsaNote: BilingualText;
+  archiveNote: BilingualText;
 }
 
 export type DomusLayerKey =
@@ -213,7 +213,7 @@ export interface DomusElementDetail {
   whatIsIt: BilingualText;
   howItWasBuilt: BilingualText;
   structuralRole: BilingualText;
-  etsaNote: BilingualText;
+  archiveNote: BilingualText;
 }
 
 export type TheatreLayerKey =
@@ -252,7 +252,7 @@ export interface TheatreElementDetail {
   whatIsIt: BilingualText;
   howItWasBuilt: BilingualText;
   structuralRole: BilingualText;
-  etsaNote: BilingualText;
+  archiveNote: BilingualText;
 }
 
 export type ParthenonLayerKey =
@@ -290,7 +290,7 @@ export interface ParthenonElementDetail {
   whatIsIt: BilingualText;
   howItWasBuilt: BilingualText;
   structuralRole: BilingualText;
-  etsaNote: BilingualText;
+  archiveNote: BilingualText;
 }
 
 export type ThermaeLayerKey =
@@ -329,7 +329,7 @@ export interface ThermaeElementDetail {
   whatIsIt: BilingualText;
   howItWasBuilt: BilingualText;
   structuralRole: BilingualText;
-  etsaNote: BilingualText;
+  archiveNote: BilingualText;
 }
 
 export type HagiaLayerKey =
@@ -367,7 +367,7 @@ export interface HagiaElementDetail {
   whatIsIt: BilingualText;
   howItWasBuilt: BilingualText;
   structuralRole: BilingualText;
-  etsaNote: BilingualText;
+  archiveNote: BilingualText;
 }
 
 export interface CodexWorkEntry {
@@ -390,7 +390,7 @@ export interface ArchitectCodexProfile {
   lifespan: string;
   birthPlace: BilingualText;
   deathPlace: BilingualText;
-  course: CourseId;
+  volume: ArchiveVolume;
   syllabusTopic: BilingualText;
   portrait: string;
   quote: BilingualText;

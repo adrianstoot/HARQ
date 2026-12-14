@@ -5,7 +5,7 @@ import { mergeSafe } from './colosseumGeometry';
  * High-precision 1:1 architectural geometry builders for the Roman Domus (Pompeian House).
  * 1 unit = 1 meter.
  * Grounded in Vitruvius (De Architectura Book VI, ch. 3-5), Jean-Pierre Adam (Roman Building),
- * Andrew Wallace-Hadrill (1994), and ETSA-UPV HARQ 1 (Arq. Clásica II, pp. 6-7 / Roth p. 242).
+ * Andrew Wallace-Hadrill (1994), and Archivo HARQ el Archivo HARQ (Arq. Clásica II, pp. 6-7 / Roth p. 242).
  */
 
 export const DOM_SURVEY = {
@@ -28,7 +28,7 @@ export const DOM_SURVEY = {
   xTablinum: 2.4,     // Tablinum half-width = 2.40 m (4.80 m = exact Vitruvian 2/3 of atrium!)
   xGarden: 3.8,       // Peristyle viridarium half-width = 3.80 m (7.60 m × 6.00 m garden)
 
-  // Key Heights (matching ETSA section in Arq. Clásica II p. 6!)
+  // Key Heights (matching Archivo section in Arq. Clásica II p. 6!)
   hSide: 4.05,        // Side cubicula, tabernae & peristyle portico wall height
   hAtriumWall: 5.45,  // Tall atrium interior wall up to trabes cross-beams
   hTablinum: 5.75,    // Elevated axial tablinum volume (focal hinge!)

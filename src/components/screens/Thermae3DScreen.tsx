@@ -604,7 +604,7 @@ export const Thermae3DScreen: React.FC<Thermae3DScreenProps> = ({
         <div className={`px-6 pt-5 pb-4 border-b space-y-3 ${dark ? 'border-white/10' : 'border-black/10'}`}>
           <div>
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] opacity-55">
-              HARQ 1 · ARQUITECTURA ROMANA · INGENIERÍA TÉRMICA
+              VOL. I · ARQUITECTURA ROMANA · INGENIERÍA TÉRMICA
             </div>
             <h2 className="text-xl font-semibold tracking-[-0.025em] mt-0.5">
               {lang === 'es' ? 'Termas Imperiales de Caracalla' : 'Imperial Baths of Caracalla'}
@@ -619,7 +619,7 @@ export const Thermae3DScreen: React.FC<Thermae3DScreenProps> = ({
               [
                 { id: 'inspect', icon: Box, es: 'Pieza 3D', en: '3D Part' },
                 { id: 'circuit', icon: Flame, es: 'Circuito', en: 'Circuit' },
-                { id: 'sheets', icon: FileText, es: 'Planos ETSA', en: 'ETSA Plates' },
+                { id: 'sheets', icon: FileText, es: 'Láminas', en: 'Archival Plates' },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -682,9 +682,9 @@ export const Thermae3DScreen: React.FC<Thermae3DScreenProps> = ({
                   <div className={`rounded-xl border p-3.5 space-y-1 ${dark ? 'bg-white/[0.04] border-white/15' : 'bg-zinc-100 border-black/15'}`}>
                     <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.16em] opacity-75">
                       <Info className="w-3.5 h-3.5" />
-                      <span>{lang === 'es' ? 'Clave docente ETSA · HARQ 1' : 'ETSA Academic Key · HARQ 1'}</span>
+                      <span>{lang === 'es' ? 'Nota de Archivo e Investigación' : 'Archive & Research Key'}</span>
                     </div>
-                    <p className="text-xs leading-relaxed font-medium">{t(activeElement.etsaNote, lang)}</p>
+                    <p className="text-xs leading-relaxed font-medium">{t(activeElement.archiveNote, lang)}</p>
                   </div>
                 </div>
               ) : null}
@@ -769,22 +769,22 @@ export const Thermae3DScreen: React.FC<Thermae3DScreenProps> = ({
             <div className="space-y-4">
               {[
                 {
-                  src: 'assets/works/caracalla-plan-etsa.jpg',
+                  src: 'assets/works/caracalla-plan-plate.jpg',
                   caption: lang === 'es'
-                    ? 'Planta completa del Bloque Central de las Termas de Caracalla (Natatio, Frigidarium 3 bóvedas de arista, Tepidarium, Caldarium Ø 35 m y Palestras) · HARQ 1 ETSA'
-                    : 'Full Floor Plan of the Central Block of the Baths of Caracalla · ETSA HARQ 1',
+                    ? 'Planta completa del Bloque Central de las Termas de Caracalla (Natatio, Frigidarium 3 bóvedas de arista, Tepidarium, Caldarium Ø 35 m y Palestras) · Lámina de Archivo'
+                    : 'Full Floor Plan of the Central Block of the Baths of Caracalla · Archival Plate',
                 },
                 {
-                  src: 'assets/works/caracalla-frigidarium-etsa.jpg',
+                  src: 'assets/works/caracalla-frigidarium-plate.jpg',
                   caption: lang === 'es'
-                    ? 'Restitución interior del Frigidarium de las Termas de Caracalla (bóvedas de arista casetonadas, columnas corintias de granito y ventanas termales) · HARQ 1 ETSA'
-                    : 'Interior Reconstruction of the Frigidarium of the Baths of Caracalla · ETSA HARQ 1',
+                    ? 'Restitución interior del Frigidarium de las Termas de Caracalla (bóvedas de arista casetonadas, columnas corintias de granito y ventanas termales) · Lámina de Archivo'
+                    : 'Interior Reconstruction of the Frigidarium of the Baths of Caracalla · Archival Plate',
                 },
                 {
-                  src: 'assets/works/caracalla-rome-map-etsa.jpg',
+                  src: 'assets/works/caracalla-rome-map-plate.jpg',
                   caption: lang === 'es'
-                    ? 'Escala urbana de las Termas de Caracalla y Diocleciano en el plano de la Roma imperial · HARQ 1 (Arq. Clásica II)'
-                    : 'Urban Scale of the Baths of Caracalla & Diocletian in Imperial Rome · ETSA HARQ 1',
+                    ? 'Escala urbana de las Termas de Caracalla y Diocleciano en el plano de la Roma imperial · Lámina de Archivo Histórico'
+                    : 'Urban Scale of the Baths of Caracalla & Diocletian in Imperial Rome · Archival Plate',
                 },
               ].map((sheet) => (
                 <button
@@ -808,7 +808,7 @@ export const Thermae3DScreen: React.FC<Thermae3DScreenProps> = ({
         </div>
       </aside>
 
-      {/* Lightbox Modal for Official ETSA Plates */}
+      {/* Lightbox Modal for Archival Plates */}
       {lightboxImg && (
         <div
           className="fixed inset-0 z-50 bg-black/88 backdrop-blur-md flex items-center justify-center p-6"

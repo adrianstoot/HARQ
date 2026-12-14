@@ -3,7 +3,7 @@ import { mergeSafe } from './colosseumGeometry';
 
 /**
  * 1:1 Archaeological Geometry Builders for the Imperial Baths of Caracalla (AD 212–216).
- * Matches the official ETSA plan (`caracalla-plan-etsa.jpg`) & Frigidarium plate (`caracalla-frigidarium-etsa.jpg`).
+ * Matches the archival plan (`caracalla-plan-plate.jpg`) & Frigidarium plate (`caracalla-frigidarium-plate.jpg`).
  *
  * Coordinate Convention (1 unit = 1 meter):
  *  - Origin (0,0,0) = center of central bathing block at main bathing floor level.
@@ -263,7 +263,7 @@ export function createFrigidariumColumnParts(shaftH = 11.4, radius = 0.84): {
   ab.translate(0, yCap + capH * 0.9, 0);
   trimParts.push(bell, ab);
 
-  // Iconic Projecting Ressauted Imperial Entablature Block (matching caracalla-frigidarium-etsa.jpg!)
+  // Iconic Projecting Ressauted Imperial Entablature Block (matching caracalla-frigidarium-plate.jpg!)
   const yEnt = yCap + capH;
   const architrave = new THREE.BoxGeometry(radius * 2.85, entH * 0.38, radius * 3.5);
   architrave.translate(0, yEnt + entH * 0.19, 0);

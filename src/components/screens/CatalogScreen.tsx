@@ -11,7 +11,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { AppScreen, AppSettings, CourseId, EraId, WorkItem } from '@/types/harq';
+import { AppScreen, AppSettings, ArchiveVolume, EraId, WorkItem } from '@/types/harq';
 import { ERAS, WORKS } from '@/data/catalog';
 import { t, UI_TEXT } from '@/data/translations';
 
@@ -31,7 +31,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
   const dark = theme === 'dark';
 
   const [groupMode, setGroupMode] = useState<'eras' | 'syllabus'>('eras');
-  const [courseFilter, setCourseFilter] = useState<'ALL' | CourseId>('ALL');
+  const [volumeFilter, setVolumeFilter] = useState<'ALL' | ArchiveVolume>('ALL');
   const [eraFilter, setEraFilter] = useState<'ALL' | EraId>('ALL');
   const [query, setQuery] = useState('');
   const [inspectedWork, setInspectedWork] = useState<WorkItem | null>(null);
@@ -39,7 +39,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
   const filteredWorks = useMemo(() => {
     const q = query.trim().toLowerCase();
     return WORKS.filter((w) => {
-      if (courseFilter !== 'ALL' && w.course !== courseFilter) return false;
+      if (volumeFilter !== 'ALL' && w.volume !== volumeFilter) return false;
       if (eraFilter !== 'ALL' && w.eraId !== eraFilter) return false;
       if (!q) return true;
       const hay = [
@@ -54,27 +54,27 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [courseFilter, eraFilter, query, lang]);
+  }, [volumeFilter, eraFilter, query, lang]);
 
   const visibleEras = useMemo(() => {
     return ERAS.filter((era) => {
-      if (courseFilter !== 'ALL' && era.course !== courseFilter) return false;
+      if (volumeFilter !== 'ALL' && era.volume !== volumeFilter) return false;
       if (eraFilter !== 'ALL' && era.id !== eraFilter) return false;
       return filteredWorks.some((w) => w.eraId === era.id);
     });
-  }, [courseFilter, eraFilter, filteredWorks]);
+  }, [volumeFilter, eraFilter, filteredWorks]);
 
   return (
     <div className="relative flex-1 flex overflow-hidden">
       {/* Main Scrollable Editorial Catalog */}
       <div className="flex-1 overflow-y-auto px-6 lg:px-12 py-8 space-y-8">
         {/* Top Editorial Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-current/10">
-          <div className="space-y-2 max-w-2xl">
+        <div className="flex flex-col gap-5 pb-6 border-b border-current/10">
+          <div className="space-y-2 max-w-3xl">
             <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] opacity-55">
-              <span>ETSA · UPV</span>
+              <span>HARQ</span>
               <span>/</span>
-              <span>HARQ 1 &amp; HARQ 2</span>
+              <span>INTERACTIVE ARCHITECTURE ARCHIVE</span>
               <span>/</span>
               <span>{WORKS.length} {lang === 'es' ? 'OBRAS INDEXADAS' : 'INDEXED WORKS'}</span>
             </div>
@@ -83,13 +83,13 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
             </h1>
             <p className={`text-sm leading-relaxed ${dark ? 'text-zinc-400' : 'text-zinc-600'}`}>
               {lang === 'es'
-                ? 'Recorrido cronológico y docente completo desde la Acrópolis clásica hasta la arquitectura contemporánea. Las 25 obras del catálogo —incluyendo Santa Sofía, Panteón, Partenón, Coliseo, Domus, Teatro, Termas, Notre-Dame y Villa Savoye de Le Corbusier— cuentan con Estudio 3D interactivo.'
-                : 'Complete chronological and academic journey from the classical Acropolis to contemporary architecture. All 25 catalog works — including Hagia Sophia, Pantheon, Parthenon, Colosseum, Domus, Theatre, Thermae, Notre-Dame, and Le Corbusier’s Villa Savoye — feature interactive 3D Studios.'}
+                ? 'Archivo interactivo para educación e investigación desde la Acrópolis clásica hasta la arquitectura contemporánea. Las 25 obras del catálogo —incluyendo Santa Sofía, Panteón, Partenón, Coliseo, Domus, Teatro, Termas, Notre-Dame y Villa Savoye de Le Corbusier— cuentan con Estudio 3D interactivo.'
+                : 'Interactive archive for education and research from the classical Acropolis to contemporary architecture. All 25 catalog works — including Hagia Sophia, Pantheon, Parthenon, Colosseum, Domus, Theatre, Thermae, Notre-Dame, and Le Corbusier’s Villa Savoye — feature interactive 3D Studios.'}
             </p>
           </div>
 
           {/* Highlighted Quick Launch Pills for the Active 3D Masterpieces */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => onOpenWork3D('santa-sofia')}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition shadow-sm ${
@@ -212,7 +212,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                 <button
                   onClick={() => {
                     setGroupMode('eras');
-                    setCourseFilter('ALL');
+                    setVolumeFilter('ALL');
                   }}
                   className={`px-3.5 py-1 rounded-full text-xs font-medium transition ${
                     groupMode === 'eras'
@@ -238,28 +238,36 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                 </button>
               </div>
 
-              {/* HARQ 1 / HARQ 2 Filter */}
+              {/* Historical Volume Filter */}
               <div
                 className={`inline-flex p-1 rounded-full border ${
                   dark ? 'bg-white/[0.03] border-white/10' : 'bg-black/[0.03] border-black/10'
                 }`}
               >
-                {(['ALL', 'HARQ1', 'HARQ2'] as const).map((c) => (
+                {(['ALL', 'VOL1', 'VOL2'] as const).map((v) => (
                   <button
-                    key={c}
+                    key={v}
                     onClick={() => {
-                      setCourseFilter(c);
+                      setVolumeFilter(v);
                       setEraFilter('ALL');
                     }}
                     className={`px-3 py-1 rounded-full text-xs font-medium transition ${
-                      courseFilter === c
+                      volumeFilter === v
                         ? dark
                           ? 'bg-white/20 text-white'
                           : 'bg-black/15 text-black font-semibold'
                         : 'opacity-60 hover:opacity-100'
                     }`}
                   >
-                    {c === 'ALL' ? t(UI_TEXT.allCourses, lang) : c === 'HARQ1' ? 'HARQ 1' : 'HARQ 2'}
+                    {v === 'ALL'
+                      ? t(UI_TEXT.allCourses, lang)
+                      : v === 'VOL1'
+                        ? lang === 'es'
+                          ? 'Antigüedad – Barroco'
+                          : 'Antiquity – Baroque'
+                        : lang === 'es'
+                          ? 'Industrial – Contemp.'
+                          : 'Industrial – Contemp.'}
                   </button>
                 ))}
               </div>
@@ -306,7 +314,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
             >
               {lang === 'es' ? 'Todas las épocas' : 'All eras'}
             </button>
-            {ERAS.filter((e) => courseFilter === 'ALL' || e.course === courseFilter).map((era) => (
+            {ERAS.filter((e) => volumeFilter === 'ALL' || e.volume === volumeFilter).map((era) => (
               <button
                 key={era.id}
                 onClick={() => setEraFilter(era.id === eraFilter ? 'ALL' : era.id)}
@@ -346,7 +354,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                           dark ? 'bg-white/10 text-white' : 'bg-black/10 text-black'
                         }`}
                       >
-                        {era.course}
+                        {era.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'}
                       </span>
                       <span>{groupMode === 'syllabus' ? t(era.syllabusRef, lang) : t(era.period, lang)}</span>
                     </div>
@@ -405,7 +413,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                           {/* Top Badges */}
                           <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                             <span className="px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md text-white font-mono text-[10px] tracking-wider border border-white/15">
-                              {work.course} · #{work.numberCode}
+                              {work.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · #{work.numberCode}
                             </span>
 
                             {is3D ? (
@@ -486,7 +494,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-[0.2em] opacity-55">
-                {inspectedWork.course} · #{inspectedWork.numberCode}
+                {inspectedWork.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · #{inspectedWork.numberCode}
               </span>
               <h2 className="text-xl font-semibold tracking-tight">{t(inspectedWork.title, lang)}</h2>
               <p className="text-xs opacity-75">{t(inspectedWork.architect, lang)}</p>
@@ -516,7 +524,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>{t(UI_TEXT.mandatoryBadge, lang)} · ETSA</span>
+              <span>{t(UI_TEXT.mandatoryBadge, lang)}</span>
             </div>
           )}
 

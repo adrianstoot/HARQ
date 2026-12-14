@@ -173,9 +173,9 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'Concentrar el empuje en 8 contrafuertes transversales liberó los muros altos laterales para abrir enormes ventanas semicirculares (ventanas termales), logrando una iluminación cenital sin precedentes.',
       en: 'Channeling thrusts into 8 transverse buttress piers freed the upper lunettes for huge semicircular thermal windows — revolutionizing interior Roman light.',
     },
-    etsaNote: {
-      es: 'HARQ 1: En los apuntes se destaca que este mismo esquema estructural de 3 bóvedas de arista + contrafuertes transversales pasó directamente a la Basílica de Majencio (#05) y siglos después a las grandes estaciones ferroviarias y catedrales.',
-      en: 'HARQ 1 exam link: this exact 3-bay groin-vault + transverse buttress system directly generated the Basilica of Maxentius (#05) and later Gothic vaulted bays.',
+    archiveNote: {
+      es: 'Clave arquitectónica: El análisis constructivo destaca que este mismo esquema estructural de 3 bóvedas de arista + contrafuertes transversales pasó directamente a la Basílica de Majencio (#05) y siglos después a las grandes estaciones ferroviarias y catedrales.',
+      en: 'Key analytical focus: this exact 3-bay groin-vault + transverse buttress system directly generated the Basilica of Maxentius (#05) and later Gothic vaulted bays.',
     },
   },
   caldariumSolarDome: {
@@ -198,7 +198,7 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'Las ánforas huecas insertadas en los riñones de la cúpula reducían el peso muerto y el empuje horizontal sobre los 8 pilares perimetrales.',
       en: 'Hollow terracotta amphorae embedded in the dome haunches reduced dead weight and lateral thrust on the 8 isolated piers.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Activa el modo «Corte Térmico (Hypocaustum)» o «Sección» para ver cómo todo el pavimento del Caldarium flota sobre pilae de ladrillo calentadas por hornos inferiores.',
       en: 'Switch to "Thermal Cutaway (Hypocaust)" or "Section" to see the entire Caldarium floor floating on brick pilae above glowing subterranean ovens.',
     },
@@ -223,7 +223,7 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'Mantenía suelos y paredes a 40–55 °C de forma constante sin que entrase jamás humo en las salas de baño (los bañistas debían calzar sandalias de madera).',
       en: 'Sustained 40–55 °C floor and wall temperatures cleanly without smoke ever entering the bathing halls (bathers wore wooden clogs).',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Pulsa la cámara «Hypocaustum» y activa «Corte Térmico (Hypocaustum)» para inspeccionar en primer plano las pilae, la losa suspensura y los tubuli ascendentes.',
       en: 'Select the "Hypocaust" camera and "Thermal Cutaway" mode to inspect the pilae stacks, suspensura floor, and vertical wall tubuli up close.',
     },
@@ -248,7 +248,7 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'Separaba radicalmente el mundo servil, ruidoso e industrial (leña, cenizas, drenajes y molinos hidráulicos) del palacio marmóreo superior dedicado al ocio.',
       en: 'Completely segregated noisy industrial operations (fuel carts, ash, drainage, water mills) from the serene marble leisure palace overhead.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Además de calentar las termas, los sótanos albergaban el mayor Mitreo conservado de Roma y molinos accionados por el agua sobrante de las piscinas.',
       en: 'The subterranean galleries also housed Rome’s largest preserved Mithraeum and water-powered grain mills driven by bath runoff.',
     },
@@ -273,7 +273,7 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'Cerraba el recorrido termal al aire libre refrescando el cuerpo y ofreciendo un gran espejo de agua monumental al sol.',
       en: 'Crowned the bathing ritual in open air while creating a dazzling luminous mirror reflecting the sky and marble facade.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Pulsa la cámara «Natatio» para contemplar el telón escenográfico marmóreo reflejándose sobre la piscina de 50 metros.',
       en: 'Select the "Natatio" camera preset to inspect the theatrical marble nymphaeum screen facing the 50-meter swimming pool.',
     },
@@ -298,7 +298,7 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'Actúa como esclusa térmica que evita pérdidas bruscas de calor del Caldarium hacia la enorme nave fría del Frigidarium.',
       en: 'Functions as a thermal airlock preventing heat loss from the Caldarium into the vast unheated Frigidarium nave.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'En la vista «Sección» se percibe claramente el contraste dramático de escala: catedral de 38 m → esclusa íntima de 22 m → rotonda solar de 38 m.',
       en: 'In "Section" view you can immediately read the dramatic spatial rhythm: 38 m cathedral nave → 22 m hinge hall → 38 m solar dome.',
     },
@@ -323,9 +323,9 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'Función dual: transmiten parte de la carga vertical de las aristas de la bóveda y humanizan mediante el lenguaje clásico griego la titánica masa estructural de hormigón romano.',
       en: 'Dual role: carry partial vertical vault loads while translating colossal Roman concrete engineering into legible classical proportion.',
     },
-    etsaNote: {
-      es: 'Observa el grabado oficial de ETSA en la pestaña «Planos ETSA» junto a la vista 3D «Frigidarium»: los entablamentos resaltados sobre columnas corintias son la firma visual de las termas imperiales.',
-      en: 'Compare the official ETSA engraving in the "ETSA Plates" tab beside the 3D "Frigidarium" preset: ressauted entablatures atop giant granite columns define imperial bath interiors.',
+    archiveNote: {
+      es: 'Observa el grabado oficial de Archivo en la pestaña «Láminas» junto a la vista 3D «Frigidarium»: los entablamentos resaltados sobre columnas corintias son la firma visual de las termas imperiales.',
+      en: 'Compare the archival engraving in the "Archival Plates" tab beside the 3D "Frigidarium" preset: ressauted entablatures atop giant granite columns define imperial bath interiors.',
     },
   },
   thermalClerestoryWindows: {
@@ -348,9 +348,9 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'Solo posibles gracias a la bóveda de arista (que descarga el muro de luneto); sería imposible abrirlas bajo una bóveda de cañón continua.',
       en: 'Made structurally possible solely by the groin vault (which relieves the lunette wall of load) — impossible under a continuous barrel vault.',
     },
-    etsaNote: {
-      es: 'Palladio recuperaría siglos después esta misma «ventana termal» en sus villas e iglesias venecianas (Il Redentore, San Giorgio Maggiore), clave de HARQ 1 Renacimiento.',
-      en: 'Palladio revived this exact "thermal window" in his Renaissance villas and Venetian churches (Il Redentore, San Giorgio Maggiore) — directly linking HARQ 1 Rome to Renaissance!',
+    archiveNote: {
+      es: 'Palladio recuperaría siglos después esta misma «ventana termal» en sus villas e iglesias venecianas (Il Redentore, San Giorgio Maggiore), clave del archivo arquitectónico Renacimiento.',
+      en: 'Palladio revived this exact "thermal window" in his Renaissance villas and Venetian churches (Il Redentore, San Giorgio Maggiore) — directly linking HARQ Archive Rome to Renaissance!',
     },
   },
   palaestraeGymnasia: {
@@ -373,9 +373,9 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'Equilibran compositivamente la fachada de 214 m y demuestran que las termas imperiales eran auténticos centros culturales y cívicos (deporte, filosofía, bibliotecas y negocios), no solo baños.',
       en: 'Balance the 214 m symmetrical plan while proving imperial thermae functioned as civic cultural campuses (athletics, philosophy, libraries, social life), not merely baths.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Compara en «Planta 2D» la simetría especular perfecta de ambas palestras y sus exedras exactamente como aparece en la lámina oficial de Arq. Clásica II.',
-      en: 'Inspect the mirror symmetry of both palaestrae and semicircular exedrae in "2D Plan" directly alongside the official ETSA plan.',
+      en: 'Inspect the mirror symmetry of both palaestrae and semicircular exedrae in "2D Plan" directly alongside the archival plan.',
     },
   },
   sudatoriaLaconica: {
@@ -398,7 +398,7 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'Concentrar todos los espacios calientes en el borde Sur optimizaba drásticamente el consumo de leña y centralizaba los túneles de servicio subterráneos.',
       en: 'Clustering every heated room along the South edge minimized fuel loss and consolidated subterranean furnace logistics.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Vitruvio (Lib. V.10) prescribía orientar las salas calientes al Suroeste para aprovechar el sol desde mediodía hasta el atardecer, hora habitual del baño romano.',
       en: 'Vitruvius (Book V.10) explicitly mandated Southwest orientation for heated bath rooms to harness solar warmth from midday to evening — prime Roman bathing hours.',
     },
@@ -423,9 +423,9 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'En las salas calientes, el espesor de 30–40 cm de la losa suspensura acumulaba enorme inercia térmica, irradiando calor suave y uniforme durante horas.',
       en: 'In heated rooms, the 30–40 cm suspensura slab provided massive thermal inertia, radiating even heat for hours.',
     },
-    etsaNote: {
-      es: 'Recuerda el contraste clásico de HARQ 1: al igual que en el Panteón, el exterior era de ladrillo/estuco sobrio mientras el interior desplegaba todo el lujo cromático del Imperio.',
-      en: 'Key HARQ 1 theme: just like the Pantheon, a sober brick/stucco exterior concealed a jewel-box interior of imported Imperial marbles.',
+    archiveNote: {
+      es: 'Recuerda el contraste clásico de Clave arquitectónica: al igual que en el Panteón, el exterior era de ladrillo/estuco sobrio mientras el interior desplegaba todo el lujo cromático del Imperio.',
+      en: 'Key architectural theme: just like the Pantheon, a sober brick/stucco exterior concealed a jewel-box interior of imported Imperial marbles.',
     },
   },
   thermalSymmetryAxis: {
@@ -448,7 +448,7 @@ export const THERMAE_ELEMENTS: Record<string, ThermaeElementDetail> = {
       es: 'Crea grandiosas perspectivas visuales cruzadas a través de pantallas de columnas que multiplican la sensación de inmensidad del espacio interior romano.',
       en: 'Generates sweeping cross-axial vistas through colossal colonnade screens, amplifying the grandeur of Roman interior space.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Activa el botón «Flujo Térmico» en Capas Constructivas para visualizar las trayectorias de agua fría, gases calientes ascendentes y los ejes de simetría.',
       en: 'Toggle "Thermal Flow" in Construction Layers to visualize cold water circulation, rising furnace heat convection, and both symmetry axes.',
     },

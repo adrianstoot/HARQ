@@ -102,7 +102,7 @@ export class HagiaScene {
   private dimsGroup = new THREE.Group();
   private ground: THREE.Mesh;
 
-  // Longitudinal West–East Axial Section Cut at Z = +1.6 m (keeps North half Z <= +1.6 m, mirroring ETSA plate!)
+  // Longitudinal West–East Axial Section Cut at Z = +1.6 m (keeps North half Z <= +1.6 m, mirroring archival plate!)
   private clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1.6);
   private sectionOn = false;
   private userDimsEnabled = true;
@@ -999,9 +999,9 @@ export class HagiaScene {
       pendentiveClose: { pos: [3, 35, 64], target: [0, 31, -2] },
       // Interior Nave/Gallery perspective framing both tiers of Verde Antico columns, Byzantine capitals & North 12-window Tympanum!
       galleryColonnade: { pos: [-9.5, 16.5, 11.2], target: [2.5, 19.5, -15.6] },
-      // Full West–East Longitudinal Axial Section (mirroring official ETSA hagia-section-etsa.jpg plate!)
+      // Full West–East Longitudinal Axial Section (mirroring archival hagia-section-plate.jpg plate!)
       section: { pos: [-8, 25, 134], target: [-8, 24, 0] },
-      // Pure Top-Down Architectural Floor Plan mirroring official ETSA hagia-plan-hd-etsa.jpg plate!
+      // Pure Top-Down Architectural Floor Plan mirroring archival hagia-plan-hd-plate.jpg plate!
       plan2d: { pos: [-11, 178, 0.1], target: [-11, 0, 0] },
     };
     const p = presets[preset];

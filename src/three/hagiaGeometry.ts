@@ -4,7 +4,7 @@ import { archGeo, archShape, wall } from './vaultDetails';
 
 /**
  * 1:1 Archaeological Geometry Builders for Hagia Sophia of Constantinople (AD 532–537 / 562).
- * Grounded in Rowland Mainstone (1988) & Robert Van Nice architectural surveys + ETSA HARQ 1 plates.
+ * Grounded in Rowland Mainstone (1988) & Robert Van Nice architectural surveys + Archivo HARQ plates.
  *
  * Coordinate Convention (1 unit = 1 meter):
  *  - Origin (0,0,0) = exact center of the 31.2 × 31.2 m central crossing at marble floor datum.

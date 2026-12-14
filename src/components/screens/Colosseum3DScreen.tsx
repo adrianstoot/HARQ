@@ -711,7 +711,7 @@ export const Colosseum3DScreen: React.FC<Colosseum3DScreenProps> = ({
         <div className={`px-6 pt-5 pb-4 border-b space-y-3 ${dark ? 'border-white/10' : 'border-black/10'}`}>
           <div>
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] opacity-55">
-              HARQ 1 · OBRA Nº 03 · DINASTÍA FLAVIA (72–80 d.C.)
+              VOL. I · OBRA Nº 03 · DINASTÍA FLAVIA (72–80 d.C.)
             </div>
             <h1 className="text-xl font-semibold tracking-tight">
               {lang === 'es' ? 'Coliseo · Anfiteatro Flavio' : 'Colosseum · Flavian Amphitheatre'}
@@ -765,7 +765,7 @@ export const Colosseum3DScreen: React.FC<Colosseum3DScreenProps> = ({
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>{lang === 'es' ? 'Planos ETSA' : 'ETSA Plans'}</span>
+              <span>{lang === 'es' ? 'Láminas' : 'Archival Plates'}</span>
             </button>
           </div>
         </div>
@@ -831,9 +831,9 @@ export const Colosseum3DScreen: React.FC<Colosseum3DScreenProps> = ({
 
                     <div className={`p-3.5 rounded-xl border space-y-1 ${dark ? 'bg-white/[0.04] border-white/15' : 'bg-black/[0.04] border-black/15'}`}>
                       <span className="text-[10px] font-mono uppercase tracking-wider opacity-65">
-                        {lang === 'es' ? 'Clave Docente ETSA · HARQ 1' : 'ETSA Academic Key · HARQ 1'}
+                        {lang === 'es' ? 'Nota de Archivo e Investigación' : 'Archive & Research Key'}
                       </span>
-                      <p className="text-xs leading-relaxed">{t(activeElement.etsaNote, lang)}</p>
+                      <p className="text-xs leading-relaxed">{t(activeElement.archiveNote, lang)}</p>
                     </div>
                   </div>
                 </div>
@@ -941,28 +941,28 @@ export const Colosseum3DScreen: React.FC<Colosseum3DScreenProps> = ({
             </div>
           )}
 
-          {/* TAB 3: ETSA PLANIMETRY & ACADEMIC SOURCES */}
+          {/* TAB 3: ARCHIVAL PLANIMETRY & RESEARCH SOURCES */}
           {rightTab === 'sheets' && (
             <div className="space-y-4">
               {[
                 {
-                  src: 'assets/works/colosseum-plan-etsa.jpg',
-                  title: lang === 'es' ? 'Planta de 4 Niveles (Trazado Oval 4 Centros) y Alzado · Lámina ETSA' : '4-Level Plan (4-Centre Oval) & Elevation · ETSA Plate',
+                  src: 'assets/works/colosseum-plan-plate.jpg',
+                  title: lang === 'es' ? 'Planta de 4 Niveles (Trazado Oval 4 Centros) y Alzado · Lámina de Archivo' : '4-Level Plan (4-Centre Oval) & Elevation · Archival Plate',
                 },
                 {
-                  src: 'assets/works/colosseum-cutaway-etsa.jpg',
-                  title: lang === 'es' ? 'Sección Axonométrica · Hipogeo, Cavea, Vomitoria y Mástiles · HARQ 1' : 'Axonometric Cutaway · Hypogeum, Cavea, Vomitoria & Masts · HARQ 1',
+                  src: 'assets/works/colosseum-cutaway-plate.jpg',
+                  title: lang === 'es' ? 'Sección Axonométrica · Hipogeo, Cavea, Vomitoria y Mástiles · Archivo HARQ' : 'Axonometric Cutaway · Hypogeum, Cavea, Vomitoria & Masts · Archivo HARQ',
                 },
                 {
-                  src: 'assets/works/colosseum-facade-etsa.jpg',
+                  src: 'assets/works/colosseum-facade-plate.jpg',
                   title: lang === 'es' ? 'Fachada Norte Superviviente · 4 Órdenes Superpuestos y Ménsulas' : 'Surviving North Façade · 4 Superimposed Orders & Corbels',
                 },
                 {
-                  src: 'assets/works/colosseum-hypogeum-etsa.jpg',
+                  src: 'assets/works/colosseum-hypogeum-plate.jpg',
                   title: lang === 'es' ? 'Interior y Hipogeo · Corredores de Toba/Ladrillo y Arena Parcial' : 'Interior & Hypogeum · Tuff/Brick Corridors & Partial Arena',
                 },
                 {
-                  src: 'assets/works/colosseum-aerial-etsa.jpg',
+                  src: 'assets/works/colosseum-aerial-plate.jpg',
                   title: lang === 'es' ? 'Vista Aérea · Anillo Exterior Norte y Espolones Stern / Valadier' : 'Aerial View · North Outer Ring & Stern / Valadier Buttresses',
                 },
               ].map((item, idx) => (
@@ -990,7 +990,7 @@ export const Colosseum3DScreen: React.FC<Colosseum3DScreenProps> = ({
                 <p>· Wilson Jones, Mark — Designing Amphitheatres (RM, 1993) &amp; Principles of Roman Architecture (Yale UP, 2000).</p>
                 <p>· Lancaster, Lynne C. — The Process of Building the Colosseum (JRA, 2005) &amp; Concrete Vaulted Construction in Imperial Rome (CUP, 2005).</p>
                 <p>· Beste, Heinz-Jürgen — Neue Forschungsergebnisse zu einem Aufzugssystem im Untergeschoß des Kolosseums (DAI Roma).</p>
-                <p>· Rea, Rossella (ed.) — Rota Colisei &amp; Parco Archeologico del Colosseo · Temario HARQ 1 ETSA-UPV (Lámina N1 nº 3).</p>
+                <p>· Rea, Rossella (ed.) — Rota Colisei &amp; Parco Archeologico del Colosseo · Archivo Planimétrico HARQ.</p>
               </div>
             </div>
           )}

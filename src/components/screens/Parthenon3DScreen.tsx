@@ -639,7 +639,7 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({
         <div className={`px-6 pt-5 pb-4 border-b space-y-3 ${dark ? 'border-white/10' : 'border-black/10'}`}>
           <div>
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] opacity-55">
-              HARQ 1 · GRECIA CLÁSICA · OBRA OBLIGATORIA #02
+              VOL. I · GRECIA CLÁSICA · ARQUITECTURA DÓRICA
             </div>
             <h2 className="text-xl font-semibold tracking-[-0.025em] mt-0.5">
               {lang === 'es' ? 'Partenón de Atenas' : 'Parthenon of Athens'}
@@ -654,7 +654,7 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({
               [
                 { id: 'inspect', icon: Box, es: 'Pieza 3D', en: '3D Part' },
                 { id: 'optics', icon: Landmark, es: 'Óptica 4:9', en: '4:9 Optics' },
-                { id: 'sheets', icon: FileText, es: 'Planos ETSA', en: 'ETSA Plates' },
+                { id: 'sheets', icon: FileText, es: 'Láminas', en: 'Archival Plates' },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -719,9 +719,9 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({
                   <div className={`rounded-xl border p-3.5 space-y-1 ${dark ? 'bg-white/[0.04] border-white/15' : 'bg-zinc-100 border-black/15'}`}>
                     <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.16em] opacity-75">
                       <Info className="w-3.5 h-3.5" />
-                      <span>{lang === 'es' ? 'Clave docente ETSA · HARQ 1' : 'ETSA Academic Key · HARQ 1'}</span>
+                      <span>{lang === 'es' ? 'Nota de Archivo e Investigación' : 'Archive & Research Key'}</span>
                     </div>
-                    <p className="text-xs leading-relaxed font-medium">{t(activeElement.etsaNote, lang)}</p>
+                    <p className="text-xs leading-relaxed font-medium">{t(activeElement.archiveNote, lang)}</p>
                   </div>
                 </div>
               ) : null}
@@ -809,28 +809,28 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({
             <div className="space-y-4">
               {[
                 {
-                  src: 'assets/works/parthenon-plan-elev-etsa.jpg',
+                  src: 'assets/works/parthenon-plan-elev-plate.jpg',
                   caption: lang === 'es'
-                    ? 'Alzado Oeste acotado y Planta Completa del Partenón (8×17, Naos en U y Sala Jónica) · HARQ 1 ETSA'
-                    : 'West Elevation & Full Floor Plan of the Parthenon (8×17, U-Naos & Ionic Chamber) · ETSA HARQ 1',
+                    ? 'Alzado Oeste acotado y Planta Completa del Partenón (8×17, Naos en U y Sala Jónica) · Lámina de Archivo'
+                    : 'West Elevation & Full Floor Plan of the Parthenon (8×17, U-Naos & Ionic Chamber) · Archival Plate',
                 },
                 {
-                  src: 'assets/works/parthenon-doric-order-etsa.png',
+                  src: 'assets/works/parthenon-doric-order-plate.png',
                   caption: lang === 'es'
-                    ? 'Anatomía del Orden Dórico (Crepidoma, Fuste 20 estrías, Equino, Ábaco, Triglifos y Metopas) · HARQ 1 ETSA'
-                    : 'Anatomy of the Doric Order (Krepis, 20-flute Shaft, Echinus, Abacus, Triglyphs & Metopes) · ETSA HARQ 1',
+                    ? 'Anatomía del Orden Dórico (Crepidoma, Fuste 20 estrías, Equino, Ábaco, Triglifos y Metopas) · Lámina de Archivo'
+                    : 'Anatomy of the Doric Order (Krepis, 20-flute Shaft, Echinus, Abacus, Triglyphs & Metopes) · Archival Plate',
                 },
                 {
-                  src: 'assets/works/parthenon-acropolis-plan-etsa.png',
+                  src: 'assets/works/parthenon-acropolis-plan-plate.png',
                   caption: lang === 'es'
-                    ? 'Planta de la Acrópolis de Atenas: relación visual Propileos → Partenón → Erecteión · HARQ 1 (Arq. Clásica I)'
-                    : 'Plan of the Athenian Acropolis: Propylaea → Parthenon → Erechtheion · ETSA HARQ 1',
+                    ? 'Planta de la Acrópolis de Atenas: relación visual Propileos → Partenón → Erecteión · Lámina de Archivo Histórico'
+                    : 'Plan of the Athenian Acropolis: Propylaea → Parthenon → Erechtheion · Archival Plate',
                 },
                 {
-                  src: 'assets/works/parthenon-acropolis-engraving-etsa.jpg',
+                  src: 'assets/works/parthenon-acropolis-engraving-plate.jpg',
                   caption: lang === 'es'
-                    ? 'Restitución histórica de la Acrópolis de Atenas y el Partenón · HARQ 1 (Arq. Clásica I)'
-                    : 'Historical Architectural Reconstruction of the Athenian Acropolis · ETSA HARQ 1',
+                    ? 'Restitución histórica de la Acrópolis de Atenas y el Partenón · Lámina de Archivo Histórico'
+                    : 'Historical Architectural Reconstruction of the Athenian Acropolis · Archival Plate',
                 },
               ].map((sheet) => (
                 <button
@@ -854,7 +854,7 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({
         </div>
       </aside>
 
-      {/* Lightbox Modal for Official ETSA Plates */}
+      {/* Lightbox Modal for Archival Plates */}
       {lightboxImg && (
         <div
           className="fixed inset-0 z-50 bg-black/88 backdrop-blur-md flex items-center justify-center p-6"

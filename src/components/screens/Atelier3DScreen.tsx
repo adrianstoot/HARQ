@@ -432,7 +432,7 @@ export const Atelier3DScreen: React.FC<Atelier3DScreenProps> = ({
         <div className={`px-6 pt-5 pb-4 border-b space-y-3 ${dark ? 'border-white/10' : 'border-black/10'}`}>
           <div>
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] opacity-55">
-              {work.course} · #{work.numberCode} · ATELIER 3D
+              {work.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · #{work.numberCode} · ATELIER 3D
             </div>
             <h2 className="text-xl font-semibold tracking-[-0.025em] mt-0.5">{t(work.title, lang)}</h2>
             <p className="text-xs opacity-65 mt-0.5">
@@ -508,7 +508,7 @@ export const Atelier3DScreen: React.FC<Atelier3DScreenProps> = ({
 
               <div className={`rounded-2xl border p-4 space-y-2 ${dark ? 'bg-white/[0.03] border-white/10' : 'bg-zinc-50 border-black/10'}`}>
                 <div className="text-[10px] font-mono uppercase tracking-[0.16em] opacity-55">
-                  {lang === 'es' ? 'Síntesis Docente ETSA' : 'ETSA Academic Synthesis'}
+                  {lang === 'es' ? 'Síntesis de Archivo e Investigación' : 'Archive & Research Synthesis'}
                 </div>
                 <p className={`text-xs leading-relaxed ${dark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                   {t(work.summary, lang)}

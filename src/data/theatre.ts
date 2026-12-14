@@ -143,9 +143,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Además de soporte iconográfico del poder imperial (con la estatua del Emperador en el eje central sobre la valva regia), actúa como gigantesco reflector acústico vertical que proyecta la voz de los actores hacia el graderío.',
       en: 'Beyond projecting imperial iconography (with the Emperor’s statue crowning the central valva regia axis), it acts as a massive vertical acoustic baffle reflecting actors’ voices into the seats.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Arq. Clásica II (p. 6, Norberg-Schulz): «La elevada scaenae frons crea una poderosa sensación de espacio interior... confirmando la tendencia romana a crear recintos cerrados y axiales».',
-      en: 'HARQ 1 · Classical Arch. II (p. 6, Norberg-Schulz): Highlights how the towering scaenae frons transforms the open Greek hillside into a closed, axial Roman interior.',
+    archiveNote: {
+      es: 'Archivo HARQ · Arq. Clásica II (p. 6, Norberg-Schulz): «La elevada scaenae frons crea una poderosa sensación de espacio interior... confirmando la tendencia romana a crear recintos cerrados y axiales».',
+      en: 'HARQ Archive · Highlights how the towering scaenae frons transforms the open Greek hillside into a closed, axial Roman interior.',
     },
   },
 
@@ -169,9 +169,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Fija visualmente el eje simétrico del teatro: la mirada de todos los espectadores converge en la valva regia y en la estatua imperial situada encima.',
       en: 'Fixes the theatre’s strict bilateral axis so every spectator’s gaze converges upon the valva regia and imperial effigy above.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Arq. Clásica II (p. 6): «En el centro de la scaenae frons, sobre la puerta principal, se elevaba la estatua de una autoridad y frente a ella, más allá de los espectadores, un pequeño templo».',
-      en: 'HARQ 1 · Classical Arch. II (p. 6): Notes the deliberate axial dialogue between the imperial statue over the valva regia and the small temple (sacellum) crowning the cavea opposite.',
+    archiveNote: {
+      es: 'Archivo HARQ · Arq. Clásica II (p. 6): «En el centro de la scaenae frons, sobre la puerta principal, se elevaba la estatua de una autoridad y frente a ella, más allá de los espectadores, un pequeño templo».',
+      en: 'HARQ Archive · Notes the deliberate axial dialogue between the imperial statue over the valva regia and the small temple (sacellum) crowning the cavea opposite.',
     },
   },
 
@@ -195,9 +195,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Vitruvio (V.6.2) limita su altura a 5 pies (≈ 1,50 m) para que los senadores sentados en la orchestra pudieran ver cómodamente el cuerpo entero de los actores sin alzar la vista.',
       en: 'Vitruvius (V.6.2) caps its height at 5 Roman feet (≈ 1.50 m) so senators seated in the orchestra had an unobstructed sightline to actors’ feet and gestures.',
     },
-    etsaNote: {
-      es: 'HARQ 1: En el teatro griego el protagonismo era del coro en la orchestra circular; en el romano el espectáculo pasa al escenario (pulpitum) y la orchestra se cede a los asientos de élite.',
-      en: 'HARQ 1: While Greek drama centred on the chorus in the round orchestra, Roman spectacle moved onto the broad pulpitum.',
+    archiveNote: {
+      es: 'Clave arquitectónica: En el teatro griego el protagonismo era del coro en la orchestra circular; en el romano el espectáculo pasa al escenario (pulpitum) y la orchestra se cede a los asientos de élite.',
+      en: 'Architectural key: While Greek drama centred on the chorus in the round orchestra, Roman spectacle moved onto the broad pulpitum.',
     },
   },
 
@@ -211,7 +211,7 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
     material: { es: 'Potentes cerchas de madera de cedro/abeto y tejas tegulae/imbrices', en: 'Heavy cedar/fir timber trusses & terracotta tegulae/imbrices' },
     whatIsIt: {
       es: 'Tejado inclinado proyectado desde la coronación de la scaenae frons sobre el pulpitum (visible claramente en la maqueta del Teatro de Marcelo en tus apuntes de Arq. Clásica II p. 6 y reconstruido en Orange), que protegía las columnas de mármol y actuaba como gran tornavoz.',
-      en: 'Sloping roof projecting from the top of the scaenae frons over the stage (prominently visible in the ETSA Theatre of Marcellus model on p. 6 and at Orange), protecting the marble orders while functioning as a giant sounding board.',
+      en: 'Sloping roof projecting from the top of the scaenae frons over the stage (prominently visible in the archival Theatre of Marcellus model on p. 6 and at Orange), protecting the marble orders while functioning as a giant sounding board.',
     },
     howItWasBuilt: {
       es: 'Armado con cerchas de madera de gran escuadría empotradas en la coronación del muro de escena (en el Teatro de Orange se conservan intactas las ménsulas de anclaje a 36 m de altura) y cubierto con teja cerámica.',
@@ -221,9 +221,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Evita que la voz del actor se pierda verticalmente hacia el cielo, reflejando las ondas sonoras directamente hacia la media y summa cavea a casi 50 metros de distancia.',
       en: 'Prevents actors’ voices from dispersing skyward, bouncing sound waves cleanly toward the media and summa cavea nearly 50 m away.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Lámina Arq. Clásica II p. 6: Oculta esta capa en el visor para observar la coronación de la scaenae frons desde arriba.',
-      en: 'HARQ 1 · Plate p. 6: Toggle off this layer to inspect the upper cornice of the scaenae frons from above.',
+    archiveNote: {
+      es: 'Archivo HARQ · Lámina Arq. Clásica II p. 6: Oculta esta capa en el visor para observar la coronación de la scaenae frons desde arriba.',
+      en: 'HARQ Archive · Toggle off this layer to inspect the upper cornice of the scaenae frons from above.',
     },
   },
 
@@ -247,9 +247,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Es el círculo generador de toda la geometría vitruviana del edificio: tanto los 4 triángulos romanos como los 3 cuadrados griegos se inscriben exactamente en su circunferencia.',
       en: 'Forms the generative master circle of Vitruvian layout: both Rome’s 4 triangles and Greece’s 3 squares are inscribed directly within it.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Contraste fundamental de examen: Semicírculo (180°) para autoridades en Roma ↔ Círculo completo (360°) para el coro trágico en Grecia.',
-      en: 'HARQ 1 · Core exam contrast: 180° elite semicircle in Rome ↔ 360° chorus circle in Greece.',
+    archiveNote: {
+      es: 'Archivo HARQ · Contraste tipológico clave: Semicírculo (180°) para autoridades en Roma ↔ Círculo completo (360°) para el coro trágico en Grecia.',
+      en: 'HARQ Archive · Core typological contrast: 180° elite semicircle in Rome ↔ 360° chorus circle in Greece.',
     },
   },
 
@@ -273,9 +273,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Su inclinación progresiva (≈ 30°–35°) optimiza tanto la isóptica visual hacia el pulpitum como la propagación acústica directa sin ecos parásitos.',
       en: 'Its steepening 30°–35° bowl optimizes both unobstructed sightlines to the pulpitum and clear acoustic propagation.',
     },
-    etsaNote: {
-      es: 'HARQ 1: Cambia a "vs. Teatro Griego (210°)" para ver cómo el koilon helénico desborda el semicírculo abrazando la orchestra sobre la ladera natural.',
-      en: 'HARQ 1: Toggle "vs. Greek Theatre (210°)" to compare how the Hellenic koilon wraps past 180° directly onto the hillside.',
+    archiveNote: {
+      es: 'Clave arquitectónica: Cambia a "vs. Teatro Griego (210°)" para ver cómo el koilon helénico desborda el semicírculo abrazando la orchestra sobre la ladera natural.',
+      en: 'Architectural key: Toggle "vs. Greek Theatre (210°)" to compare how the Hellenic koilon wraps past 180° directly onto the hillside.',
     },
   },
 
@@ -299,9 +299,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Equilibra volumétricamente la altura del frente escénico y estabiliza el muro curvo exterior con su carga vertical continua.',
       en: 'Balances the vertical height of the stage wall and anchors the curved outer perimeter.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Arq. Clásica II (p. 6): Norberg-Schulz subraya el eje simbólico entre la estatua de la valva regia y este pequeño templo enfrentado en lo alto de la cavea.',
-      en: 'HARQ 1 · Classical Arch. II (p. 6): Norberg-Schulz specifically highlights this axial dialogue with the small upper temple.',
+    archiveNote: {
+      es: 'Archivo HARQ · Arq. Clásica II (p. 6): Norberg-Schulz subraya el eje simbólico entre la estatua de la valva regia y este pequeño templo enfrentado en lo alto de la cavea.',
+      en: 'HARQ Archive · Norberg-Schulz specifically highlights this axial dialogue with the small upper temple.',
     },
   },
 
@@ -325,9 +325,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Sostiene los deambulatorios exteriores y contrarresta los empujes radiales de las bóvedas que cargan la summa cavea.',
       en: 'Supports outer perimeter ambulatories and resists radial thrusts from the upper cavea vaults.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Arq. Clásica II (p. 6) y Tema 2 (p. 8): Observa la maqueta histórica del Teatro de Marcelo en la pestaña "Planos ETSA" y compárala con la vista "Fachada" del modelo 3D.',
-      en: 'HARQ 1 · Classical Arch. II (p. 6): Compare the ETSA historical model of the Theatre of Marcellus directly with the 3D "Façade" camera view.',
+    archiveNote: {
+      es: 'Archivo HARQ · Arq. Clásica II (p. 6) y Tema 2 (p. 8): Observa la maqueta histórica del Teatro de Marcelo en la pestaña "Láminas" y compárala con la vista "Fachada" del modelo 3D.',
+      en: 'HARQ Archive · Compare the archival historical model of the Theatre of Marcellus directly with the 3D "Façade" camera view.',
     },
   },
 
@@ -351,9 +351,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Es la innovación decisiva respecto a Grecia: el edificio ya no depende de la geografía natural, sino que puede implantarse en el centro geométrico de cualquier ciudad de nueva planta.',
       en: 'The decisive break from Greece: freed from natural topography, the theatre could now be sited anywhere within a planned Roman city grid.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Activa el botón "Corte Bóvedas" arriba para abrir el cuadrante Este y estudiar cómo estas bóvedas sostienen las gradas de mármol.',
-      en: 'HARQ 1 · Click "Vault Cutaway" above to dissect the East quadrant and examine how these vaults carry the marble tiers.',
+    archiveNote: {
+      es: 'Archivo HARQ · Activa el botón "Corte Bóvedas" arriba para abrir el cuadrante Este y estudiar cómo estas bóvedas sostienen las gradas de mármol.',
+      en: 'HARQ Archive · Click "Vault Cutaway" above to dissect the East quadrant and examine how these vaults carry the marble tiers.',
     },
   },
 
@@ -377,9 +377,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Integra el edificio teatral con el tejido urbano adyacente como gran jardín público y espacio de paseo en los entreactos.',
       en: 'Knits the theatre block into the surrounding city fabric as a shaded public park and intermission promenade.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Teatro de Mérida: El conjunto Teatro + Porticus Post Scaenam + Anfiteatro demuestra la planificación integral de los recintos de ocio en las capitales provinciales.',
-      en: 'HARQ 1 · Theatre of Mérida: Demonstrates integrated civic leisure planning in Roman provincial capitals.',
+    archiveNote: {
+      es: 'Archivo HARQ · Teatro de Mérida: El conjunto Teatro + Porticus Post Scaenam + Anfiteatro demuestra la planificación integral de los recintos de ocio en las capitales provinciales.',
+      en: 'HARQ Archive · Theatre of Mérida: Demonstrates integrated civic leisure planning in Roman provincial capitals.',
     },
   },
 
@@ -403,9 +403,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Expresa la cosmovisión griega de armonía con el paisaje sagrado, en contraposición directa con la afirmación romana de control espacial e ingeniería autónoma.',
       en: 'Expresses the Greek ethos of harmony with sacred landscape, directly contrasting with Roman autonomous engineering and interior enclosure.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Arq. Clásica I (p. 8) y II (p. 6): Incluye la planta original de Epidauro y la perspectiva griega en la pestaña "Planos ETSA" para cotejarlas con el modelo 3D.',
-      en: 'HARQ 1 · Classical Arch. I & II: Includes the original ETSA Epidaurus plan and Greek perspective plates in the "ETSA Plans" tab.',
+    archiveNote: {
+      es: 'Archivo HARQ · Arq. Clásica I (p. 8) y II (p. 6): Incluye la planta original de Epidauro y la perspectiva griega en la pestaña "Láminas" para cotejarlas con el modelo 3D.',
+      en: 'HARQ Archive · Includes the original archival Epidaurus plan and Greek perspective plates in the "Archival Plates" tab.',
     },
   },
 
@@ -429,9 +429,9 @@ export const THEATRE_ELEMENTS: Record<string, TheatreElementDetail> = {
       es: 'Vincula la acústica (armonías musicales antiguas), la geometría estelar de 12 divisiones y el replanteo constructivo real.',
       en: 'Unifies ancient musical harmonics, 12-fold circular symmetry, and practical architectural surveying.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Activa "Vitruvio V" y pulsa "Planta 2D" alternando entre "Teatro Romano" y "vs. Teatro Griego" para ver cambiar instantáneamente los 4 triángulos por los 3 cuadrados.',
-      en: 'HARQ 1 · Enable "Vitruvius V" in "2D Plan" and switch between Roman and Greek modes to see the 4 triangles transform live into 3 squares.',
+    archiveNote: {
+      es: 'Archivo HARQ · Activa "Vitruvio V" y pulsa "Planta 2D" alternando entre "Teatro Romano" y "vs. Teatro Griego" para ver cambiar instantáneamente los 4 triángulos por los 3 cuadrados.',
+      en: 'HARQ Archive · Enable "Vitruvius V" in "2D Plan" and switch between Roman and Greek modes to see the 4 triangles transform live into 3 squares.',
     },
   },
 };

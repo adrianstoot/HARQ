@@ -167,9 +167,9 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'Sistema adintelado puro a compresión vertical: recibe el peso del arquitrabe monolítico y lo conduce al estilóbato sin generar empujes horizontales.',
       en: 'Pure post-and-lintel compression system carrying the monolithic architrave down to the stylobate with zero lateral thrust.',
     },
-    etsaNote: {
-      es: 'HARQ 1: Pregunta clásica de examen — ausencia de basa, 20 estrías de arista viva, collarino, equino hiperbólico muy tenso y ábaco cuadrangular. Usa el deslizador de Correcciones Ópticas para ver su inclinación interior.',
-      en: 'HARQ 1 exam staple: no base, 20 sharp-edged flutes, necking rings, taut classical echinus, and square abacus. Drag the Optical Refinements slider to watch all 46 shafts tilt inward live.',
+    archiveNote: {
+      es: 'Clave arquitectónica: Punto clave de estudio: ausencia de basa, 20 estrías de arista viva, collarino, equino hiperbólico muy tenso y ábaco cuadrangular. Usa el deslizador de Correcciones Ópticas para ver su inclinación interior.',
+      en: 'Key analytical focus: no base, 20 sharp-edged flutes, necking rings, taut classical echinus, and square abacus. Drag the Optical Refinements slider to watch all 46 shafts tilt inward live.',
     },
   },
   doricEntablature: {
@@ -192,7 +192,7 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'Viga perimetral adintelada formada por 3 bloques paralelos de mármol que salva vanos de 4,30 m y ata todo el perímetro del peristilo.',
       en: 'Perimeter stone lintel beam composed of three parallel marble blocks spanning 4.30 m bays and tying the entire peristyle together.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Activa el modo «Policromía Original» para ver el contraste cromático azul egipcio / rojo cinabrio y los escudos votivos dorados de Alejandro Magno en el arquitrabe Este.',
       en: 'Switch to "Original Polychromy" mode to see the vivid Egyptian-blue / cinnabar-red contrast and gilded votive shields on the East architrave.',
     },
@@ -217,7 +217,7 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'Para evitar sobrecargar la cornisa horizontal bajo estatuas de varias toneladas, los constructores insertaron barras de hierro en voladizo empotradas en el muro del tímpano.',
       en: 'To prevent cracking the horizontal cornice beneath multi-ton statues, builders embedded cantilevered iron bars into the backing tympanum wall.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'En el modo «Ruina Acrópolis (Hoy)», observa cómo el centro de ambos frontones quedó destruido tras el bombardeo de 1687 y el posterior traslado de los mármoles por Lord Elgin.',
       en: 'Switch to "Acropolis Ruin" mode to see how the pediment centers collapsed after 1687 and Lord Elgin’s subsequent removals.',
     },
@@ -242,9 +242,9 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'Aprovechó y amplió hacia el Norte y Oeste la colosal cimentación de piedra poros (hasta 11 m de profundidad en el borde Sur) construida para el Pre-Partenón destruido por los persas en 480 a.C.',
       en: 'Reused and widened northward the massive Poros limestone foundation platform (up to 11 m deep on the South slope) laid for the Pre-Parthenon destroyed by the Persians in 480 BC.',
     },
-    etsaNote: {
-      es: 'HARQ 1: Distinción clave de vocabulario — Crepidoma (conjunto de 3 escalones) = Estereóbato (2 inferiores) + Estilóbato (escalón superior).',
-      en: 'HARQ 1 vocabulary essential: Krepis / Crepidoma (all 3 steps) = Stereobate (lower 2) + Stylobate (top column-bearing deck).',
+    archiveNote: {
+      es: 'Clave arquitectónica: Distinción clave de vocabulario — Crepidoma (conjunto de 3 escalones) = Estereóbato (2 inferiores) + Estilóbato (escalón superior).',
+      en: 'Terminology note: Krepis / Crepidoma (all 3 steps) = Stereobate (lower 2) + Stylobate (top column-bearing deck).',
     },
   },
   opticalRefinements: {
@@ -267,7 +267,7 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'Además de corregir aberraciones ópticas de la visión humana, la curvatura del estilóbato evacuaba el agua de lluvia y la inclinación interior mejoraba la estabilidad sísmica de las columnatas.',
       en: 'Beyond correcting visual perception, stylobate camber shed rainwater while the inward inclination subtly improved seismic stability.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Mueve el deslizador «Correcciones Ópticas (1× ↔ 10×)» en la barra inferior y observa en «Alzado» o «Esquina Dórica» cómo se arquean el estilóbato y el entablamento y convergen las 46 columnas.',
       en: 'Drag the "Optical Refinements (1× ↔ 10×)" slider on the bottom bar while in Elevation or Doric Corner view to watch the stylobate arch and all 46 columns tilt inward.',
     },
@@ -292,9 +292,9 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'Corona el arquitrabe de la cella bajo los casetones de mármol del techo del pteroma, vinculando simbólicamente a la democracia ateniense (procesión cívica) con los dioses olímpicos del frente Este.',
       en: 'Crowns the cella architrave beneath the coffered marble pteroma ceiling, uniting Athenian citizens in procession with the Olympian gods on the East front.',
     },
-    etsaNote: {
-      es: 'HARQ 1: Detalle esencial que convierte al Partenón en una obra excepcional — combina exterior dórico con friso corrido jónico y 4 columnas jónicas interiores.',
-      en: 'HARQ 1 hallmark detail: the Parthenon breaks rigid Doric orthodoxy by inserting both an Ionic continuous frieze and 4 interior Ionic columns.',
+    archiveNote: {
+      es: 'Clave arquitectónica: Detalle esencial que convierte al Partenón en una obra excepcional — combina exterior dórico con friso corrido jónico y 4 columnas jónicas interiores.',
+      en: 'Key architectural detail: the Parthenon breaks rigid Doric orthodoxy by inserting both an Ionic continuous frieze and 4 interior Ionic columns.',
     },
   },
   cellaNaosUColonnade: {
@@ -317,7 +317,7 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'Reduce la luz libre de las grandes vigas de cedro de la cubierta desde 19,2 m hasta solo ≈ 11 m en la nave central, creando además un telón arquitectónico monumental tras Atenea.',
       en: 'Cuts the clear roof-beam span from 19.2 m down to ~11 m over the central nave while framing Athena against a dramatic two-story architectural backdrop.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Cambia a la vista «Interior Naos» o «Corte Axial (Sección)» para recorrer la columnata superpuesta en U enmarcando a Atenea Partenos.',
       en: 'Click "Naos Interior" or "Axial Section" to inspect the two-tier U-shaped colonnade framing Athena Parthenos.',
     },
@@ -342,9 +342,9 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'La escala colosal proyectada por Fidias fue la razón directa que obligó a ensanchar el Partenón de 6 a 8 columnas frontales.',
       en: 'Phidias’s colossal cult statue was the primary catalyst behind widening the Parthenon from 6 to 8 front columns.',
     },
-    etsaNote: {
-      es: 'HARQ 1: Pregunta frecuente — la estatua crisoelefantina de Fidias condicionó la planta excepcionalmente ancha de la cella y la columnata interior en U.',
-      en: 'HARQ 1 highlight: Phidias’s chryselephantine colossus directly motivated the unusually wide cella and U-shaped colonnade.',
+    archiveNote: {
+      es: 'Clave arquitectónica: Pregunta frecuente — la estatua crisoelefantina de Fidias condicionó la planta excepcionalmente ancha de la cella y la columnata interior en U.',
+      en: 'Key insight: Phidias’s chryselephantine colossus directly motivated the unusually wide cella and U-shaped colonnade.',
     },
   },
   westTreasuryIonic: {
@@ -367,7 +367,7 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'Sostiene cuatro grandes vigas maestras de techo artesonado dejando un amplio espacio diáfano central para vitrinas y cofres del tesoro.',
       en: 'Supports four primary coffered ceiling girders while leaving an uncluttered central chamber for treasury chests and votives.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Pulsa la vista «Tesoro Jónico» para ver las 4 columnas jónicas con basa y volutas dentro de un templo exteriormente dórico.',
       en: 'Select the "Ionic Treasury" camera preset to inspect the 4 volute Ionic columns inside an externally Doric temple.',
     },
@@ -392,9 +392,9 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'Soportan los tramos Este y Oeste del Friso de las Panateneas y gradúan la penumbra sagrada antes de cruzar los colosales portones de bronce de la cella.',
       en: 'Carry the East and West sections of the Panathenaic frieze while stepping light down gently before the towering bronze cella doors.',
     },
-    etsaNote: {
-      es: 'En «Planta 2D» podrás verificar esta disposición exacta sobre el plano oficial de ETSA: 8 columnas exteriores + 6 columnas interiores próstilas.',
-      en: 'Switch to "2D Plan" to compare this exact 8-outer / 6-inner column rhythm directly beside the official ETSA plan.',
+    archiveNote: {
+      es: 'En «Planta 2D» podrás verificar esta disposición exacta sobre el plano oficial de Archivo: 8 columnas exteriores + 6 columnas interiores próstilas.',
+      en: 'Switch to "2D Plan" to compare this exact 8-outer / 6-inner column rhythm directly beside the archival plan.',
     },
   },
   timberRoofTruss: {
@@ -417,7 +417,7 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'Transmite el enorme peso de las tejas de mármol directamente en vertical hacia las columnatas interiores y los muros de la cella, evitando empujes oblicuos.',
       en: 'Transfers the heavy Pentelic marble tile load vertically onto the interior colonnades and cella walls without outward thrust.',
     },
-    etsaNote: {
+    archiveNote: {
       es: 'Pulsa «Sin cubierta» en Capas Constructivas o activa «Despiece Constructivo» para descubrir la carpintería de cedro y los casetones del pteroma.',
       en: 'Click "Hide roof" in Construction Layers or drag the Exploded View slider to inspect the cedar roof beams and marble pteroma coffers.',
     },
@@ -442,9 +442,9 @@ export const PARTHENON_ELEMENTS: Record<string, ParthenonElementDetail> = {
       es: 'Protege la estructura de madera interior y deja pasar una tenue luz marmórea difusa cuando no hay cielorraso opaco.',
       en: 'Shields the cedar roof carpentry from Mediterranean storms while imparting crisp luminous geometry to the silhouette.',
     },
-    etsaNote: {
-      es: 'HARQ 1: En los apuntes se subraya expresamente que «las tejas que cubren el tejado también eran de mármol», rasgo de máximo lujo constructivo.',
-      en: 'HARQ 1 lecture highlight: even the roof tiles were painstakingly carved in marble — an extraordinary display of Periclean civic wealth.',
+    archiveNote: {
+      es: 'Clave arquitectónica: En los apuntes se subraya expresamente que «las tejas que cubren el tejado también eran de mármol», rasgo de máximo lujo constructivo.',
+      en: 'Research note: even the roof tiles were painstakingly carved in marble — an extraordinary display of Periclean civic wealth.',
     },
   },
 };

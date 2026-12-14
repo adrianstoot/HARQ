@@ -102,7 +102,7 @@ function AuthorSheet({ author, lang, zoom, open }: {
   return (
     <article className="cdx-sheet">
       <header>
-        <div className="cdx-label">{author.course} · {t(author.eraLabel, lang)} · {years(author, lang)}</div>
+        <div className="cdx-label">{author.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · {t(author.eraLabel, lang)} · {years(author, lang)}</div>
         <h1>{authorName(author, lang)}</h1>
         <p>{es ? spanish : english}</p>
         <div className="cdx-key">{es ? 'Obras de referencia' : 'Selected works'} &nbsp; / &nbsp; {t(author.keyWork, lang)}</div>
@@ -217,7 +217,7 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork3D
 
           <div className="flex-1 space-y-5">
             <div className="space-y-2">
-              <span className="cdx-label">{author.course} · {t(author.eraLabel,lang)} · {author.lifespan}</span>
+              <span className="cdx-label">{author.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · {t(author.eraLabel,lang)} · {author.lifespan}</span>
               <h1 className="text-4xl lg:text-5xl font-semibold tracking-[-0.035em]">{profile.name}</h1>
             </div>
 
@@ -263,7 +263,7 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork3D
         <section className="space-y-6">
           <div className="space-y-1">
             <div className="text-[11px] font-mono uppercase tracking-[0.2em] opacity-55">
-              {lang === 'es' ? 'ESQUEMAS INTERACTIVOS DE CÁTEDRA' : 'INTERACTIVE TECTONIC DIAGRAMS'}
+              {lang === 'es' ? 'ESQUEMAS INTERACTIVOS DE ARCHIVO' : 'INTERACTIVE TECTONIC DIAGRAMS'}
             </div>
             <h2 className="text-2xl font-semibold tracking-tight">
               {lang === 'es'
@@ -634,11 +634,11 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork3D
           </div>
         </section>
 
-        {/* 3. CANONICAL WORKS GALLERY (OBRAS DE OBLIGADO RECONOCIMIENTO · HARQ 2) */}
+        {/* 3. CANONICAL WORKS GALLERY */}
         <section className="space-y-6">
           <div className="space-y-1">
             <div className="text-[11px] font-mono uppercase tracking-[0.2em] opacity-55">
-              {es ? 'HARQ 2 · Tema 9 · Obras de reconocimiento' : 'HARQ 2 · Unit 9 · Works to recognise'}
+              {es ? 'Archivo Moderno · Obras de referencia' : 'Modern Archive · Reference works'}
             </div>
             <h2 className="text-2xl font-semibold tracking-tight">
               {lang === 'es'

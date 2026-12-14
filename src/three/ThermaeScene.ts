@@ -859,7 +859,7 @@ export class ThermaeScene {
       [rOuter, rN, rS].forEach((r) => this.registerMode(r, 'hideInRuin'));
       pG.add(rOuter, rN, rS);
 
-      // Giant Concave SEMICIRCULAR EXEDRA opening cleanly INTO the Palaestra courtyard (exact match to ETSA plan!)
+      // Giant Concave SEMICIRCULAR EXEDRA opening cleanly INTO the Palaestra courtyard (exact match to Archivo plan!)
       // Build in local space curving into +X (open toward -X), then rotate Y by PI for West Wing so BOTH align 100%!
       const exG = new THREE.Group();
       const exWall = new THREE.Mesh(
@@ -1166,7 +1166,7 @@ export class ThermaeScene {
       palaestra: { pos: [-88, 11.5, 14], target: [-58, 8.5, -8] },
       // Full North–South Longitudinal Axial Section framed cleanly to the right of the Capas HUD!
       section: { pos: [154, 24, 6], target: [-4, 12, 6] },
-      // Pure Symmetrical Top-Down Floor Plan mirroring official ETSA Caracalla plate!
+      // Pure Symmetrical Top-Down Floor Plan mirroring archival Caracalla plate!
       plan2d: { pos: [0, 275, 4.0], target: [0, 0, 4] },
     };
     const p = presets[preset];

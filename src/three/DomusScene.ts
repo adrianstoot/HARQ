@@ -109,7 +109,7 @@ export class DomusScene {
   private dimsGroup = new THREE.Group();
   private ground: THREE.Mesh;
 
-  // Longitudinal Axial Section Cut along X=0 (keeps West half X <= 0; viewed from East +X so Street is LEFT & Peristyle is RIGHT — matching ETSA drawing!)
+  // Longitudinal Axial Section Cut along X=0 (keeps West half X <= 0; viewed from East +X so Street is LEFT & Peristyle is RIGHT — matching Archivo drawing!)
   private clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
   private sectionOn = false;
   private userDimsEnabled = true;
@@ -1017,7 +1017,7 @@ export class DomusScene {
       'alaeCubicula',
     );
 
-    // 3) Elevated Axial Tablinum Roof (prominent focal volume matching ETSA section p. 6!)
+    // 3) Elevated Axial Tablinum Roof (prominent focal volume matching Archivo section p. 6!)
     addShed(
       new THREE.Vector3(-S.xAtrium - 0.1, 6.28, S.zAtriumS + 0.1),
       new THREE.Vector3(S.xAtrium + 0.1, 6.28, S.zAtriumS + 0.1),
@@ -1538,7 +1538,7 @@ export class DomusScene {
       atriumDetail: { pos: [-1.55, 1.74, 11.48], target: [0.34, 1.83, 5.52] },   // Centered cleanly inside Atrium between all 5 Vitruvian column grids!
       peristyleGarden: { pos: [-1.46, 1.69, -4.11], target: [0.68, 1.92, -10.6] }, // Sweeping unobstructed vista across the entire Peristylium, Viridarium & Exedra!
       triclinium: { pos: [-4.4, 2.15, -10.9], target: [-5.0, 1.0, -14.8] }, // Inside Summer Triclinium showing U-shaped 3 lecti + mensa!
-      section: { pos: [33, 4.8, 0], target: [-2, 1.8, 0] },                 // Exact ETSA Longitudinal Section (Street LEFT, Cistern & Atrium CENTER, Peristyle RIGHT)!
+      section: { pos: [33, 4.8, 0], target: [-2, 1.8, 0] },                 // Exact Archivo Longitudinal Section (Street LEFT, Cistern & Atrium CENTER, Peristyle RIGHT)!
       plan2d: { pos: [0, 52, 0.1], target: [0, 0, 0] },
       elevation: { pos: [0, 4.2, 34], target: [0, 2.8, 16] },               // Roman Street Elevation (Via, Stepping Stones, Tabernae & Fauces)!
     };

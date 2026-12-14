@@ -131,9 +131,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Asume el orden visualmente más pesado y austero en la base para transmitir solidez tectónica (principio de gradación visual hacia arriba), mientras los pilares de travertino descargan todo el peso de los 48,5 m de fachada al anillo de cimentación.',
       en: 'Establishes the heaviest, most austere order at the base for visual tectonic grounding, while the travertine piers carry the full vertical load of the 48.5 m façade down to the ring foundation.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 1 y 2: Las 76 entradas numeradas (I–LXXVI) correspondían a sectores exactos de la cavea impresos en la tessera (entrada) del espectador; los 4 vanos axiales sin numerar servían al emperador, magistrados y procesiones.',
-      en: 'HARQ 1 · Units 1–2: The 76 numbered arches (I–LXXVI) matched each spectator’s ticket (tessera), while the 4 unnumbered axial bays served the emperor, magistrates, and triumphal processions.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·: Las 76 entradas numeradas (I–LXXVI) correspondían a sectores exactos de la cavea impresos en la tessera (entrada) del espectador; los 4 vanos axiales sin numerar servían al emperador, magistrados y procesiones.',
+      en: 'HARQ Archive · The 76 numbered arches (I–LXXVI) matched each spectator’s ticket (tessera), while the 4 unnumbered axial bays served the emperor, magistrates, and triumphal processions.',
     },
   },
 
@@ -157,9 +157,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Actúa como transición proporcional entre la gravedad dórica-toscana inferior y la esbeltez corintia superior, consolidando la fórmula renacentista de la superposición clásica que inspiraría a Alberti (Palazzo Rucellai) y Bramante.',
       en: 'Provides the proportional transition between ground-level Tuscan gravity and third-tier Corinthian slenderness—codifying the canon of superimposed orders later revived by Alberti and Bramante.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Clave tipológica: Al comparar el Teatro de Marcelo (2 órdenes conservados) con el Coliseo (3 órdenes + ático), los apuntes destacan la codificación definitiva de la superposición canónica romana.',
-      en: 'HARQ 1 · Typological key: Comparing the Theatre of Marcellus with the Colosseum highlights the definitive Roman codification of superimposed classical orders.',
+    archiveNote: {
+      es: 'Archivo HARQ · Clave tipológica: Al comparar el Teatro de Marcelo (2 órdenes conservados) con el Coliseo (3 órdenes + ático), los apuntes destacan la codificación definitiva de la superposición canónica romana.',
+      en: 'HARQ Archive · Typological key: Comparing the Theatre of Marcellus with the Colosseum highlights the definitive Roman codification of superimposed classical orders.',
     },
   },
 
@@ -183,9 +183,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Cierra el anillo perimetral de tres pisos abovedados que recoge los empujes laterales de las bóvedas radiales de la media y summa cavea, transfiriendo el peso a los grandes pilares continuos de travertino.',
       en: 'Completes the three-storey vaulted perimeter ring that counteracts the outward thrusts of the media and summa cavea radial vaults, transferring loads down the travertine piers.',
     },
-    etsaNote: {
-      es: 'HARQ 1: El progreso ascendente Toscano → Jónico → Corintio traduce el paso de lo tectónico-masivo a lo esbelto-ornamental, convirtiendo la ingeniería repetitiva de 80 arcos en un frente urbano monumental.',
-      en: 'HARQ 1: The ascending Tuscan → Ionic → Corinthian sequence translates mass into slenderness, turning a repetitive 80-bay engineering frame into a monumental civic façade.',
+    archiveNote: {
+      es: 'Clave arquitectónica: El progreso ascendente Toscano → Jónico → Corintio traduce el paso de lo tectónico-masivo a lo esbelto-ornamental, convirtiendo la ingeniería repetitiva de 80 arcos en un frente urbano monumental.',
+      en: 'Architectural key: The ascending Tuscan → Ionic → Corinthian sequence translates mass into slenderness, turning a repetitive 80-bay engineering frame into a monumental civic façade.',
     },
   },
 
@@ -209,9 +209,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Actúa como gran viga-pared anular de arriostramiento superior y contrapeso de carga vertical que estabiliza el perímetro frente al empuje de las bóvedas inferiores y las tensiones de viento de las velas del velarium.',
       en: 'Acts as an upper annular stiffening wall and vertical dead-load counterweight stabilizing the outer perimeter against both vault thrusts below and wind uplift from the velarium sails.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 1 (p. 9): El 4.º nivel abandona los arcos y adopta pilastras para cerrar la composición con un remate macizo que resalta visualmente el ritmo alterno de ventanas y las 240 ménsulas del toldo.',
-      en: 'HARQ 1 · Unit 1: The 4th tier drops the arcade in favour of flat pilasters, giving the façade a solid visual cap punctuated by alternating windows and the 240 awning corbels.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·(p. 9): El 4.º nivel abandona los arcos y adopta pilastras para cerrar la composición con un remate macizo que resalta visualmente el ritmo alterno de ventanas y las 240 ménsulas del toldo.',
+      en: 'HARQ Archive · The 4th tier drops the arcade in favour of flat pilasters, giving the façade a solid visual cap punctuated by alternating windows and the 240 awning corbels.',
     },
   },
 
@@ -235,9 +235,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Desdobla con claridad la función estructural (el arco desvía cargas lateralmente hacia los machones) de la función compositiva (la retícula ortogonal de columnas y cornisas ordena los 540 metros de perímetro elíptico).',
       en: 'Separates real structural mechanics (the arch channels forces around openings into piers) from compositional grammar (the orthogonal grid of columns and cornices orders 540 metres of curved elevation).',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 2 (Arquitectura Romana, p. 8): Es el canon que León Battista Alberti, Bramante y Miguel Ángel estudiarán en Roma para crear la fachada palaciega y eclesial del Renacimiento.',
-      en: 'HARQ 1 · Unit 2: The canonical Roman syntax later studied by Alberti, Bramante, and Michelangelo to forge Renaissance civic and ecclesiastical façades.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·(Arquitectura Romana, p. 8): Es el canon que León Battista Alberti, Bramante y Miguel Ángel estudiarán en Roma para crear la fachada palaciega y eclesial del Renacimiento.',
+      en: 'HARQ Archive · The canonical Roman syntax later studied by Alberti, Bramante, and Michelangelo to forge Renaissance civic and ecclesiastical façades.',
     },
   },
 
@@ -261,9 +261,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Actúan como diafragmas rígidos horizontales que atan entre sí los anillos concéntricos de pilares de travertino y toba, equilibrando los empujes radiales del graderío en todo el perímetro.',
       en: 'Act as rigid horizontal ring diaphragms tying the concentric rings of travertine and tuff piers together, equilibrating the outward radial thrusts of the seating bowl.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Clave constructiva: La interacción entre anillos concéntricos (bóvedas anulares) y muros radiales forma una estructura celular tridimensional hiperestática sin precedentes en la Antigüedad.',
-      en: 'HARQ 1 · Tectonic key: The interplay of concentric annular vaults and radial walls forms an unprecedented 3D cellular honeycomb structure.',
+    archiveNote: {
+      es: 'Archivo HARQ · Clave constructiva: La interacción entre anillos concéntricos (bóvedas anulares) y muros radiales forma una estructura celular tridimensional hiperestática sin precedentes en la Antigüedad.',
+      en: 'HARQ Archive · Tectonic key: The interplay of concentric annular vaults and radial walls forms an unprecedented 3D cellular honeycomb structure.',
     },
   },
 
@@ -287,9 +287,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'A diferencia del teatro griego (tallado sobre la ladera natural de una colina), esta subestructura radial autoportante permite levantar una montaña artificial exenta en el centro llano de Roma.',
       en: 'Unlike Greek theatres carved into natural hillsides, this freestanding radial vaulted substructure creates a self-supporting artificial mountain in the flat valley of Rome.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 1 y 2: La emancipación de la topografía mediante el binomio hormigón romano + bóveda radial es la gran revolución estructural del anfiteatro romano.',
-      en: 'HARQ 1 · Units 1–2: Emancipation from natural topography via Roman concrete + radial vaulting is the defining structural revolution of the Roman amphitheatre.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·: La emancipación de la topografía mediante el binomio hormigón romano + bóveda radial es la gran revolución estructural del anfiteatro romano.',
+      en: 'HARQ Archive · Emancipation from natural topography via Roman concrete + radial vaulting is the defining structural revolution of the Roman amphitheatre.',
     },
   },
 
@@ -313,9 +313,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Las rampas escalonadas y sus bóvedas inclinadas actúan como tornapuntas diagonales que rigidizan longitudinalmente los muros radiales, funcionando como modelo directo de todos los estadios modernos.',
       en: 'Raking stair vaults act as diagonal stiffening struts bracing the radial walls—establishing the circulation diagram still used by every modern stadium.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 2: El Coliseo se estudia como obra maestra de logística y distribución funcional, capaz de llenar y vaciar ≈ 50.000 personas ordenadamente.',
-      en: 'HARQ 1 · Unit 2: Studied as a masterwork of functional crowd distribution capable of filling and clearing ≈ 50,000 spectators safely.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·: El Coliseo se estudia como obra maestra de logística y distribución funcional, capaz de llenar y vaciar ≈ 50.000 personas ordenadamente.',
+      en: 'HARQ Archive · Studied as a masterwork of functional crowd distribution capable of filling and clearing ≈ 50,000 spectators safely.',
     },
   },
 
@@ -339,9 +339,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'El muro curvo del podium funciona como anillo de contención inferior que recoge las cargas de la ima cavea y delimita con nitidez el foso del hipogeo.',
       en: 'The curved podium wall forms the inner retaining ring anchoring the foot of the ima cavea and sharply bounding the sunken hypogeum basin.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 1 (p. 9): Los apuntes subrayan que la planta ovalada no es caprichosa: acorta la distancia visual desde el eje menor, privilegiando al máximo el palco del Emperador y los magistrados.',
-      en: 'HARQ 1 · Unit 1: Course notes emphasize that the oval plan deliberately brings the minor-axis Imperial and Magistrate boxes closest to the centre of the spectacle.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·(p. 9): Los apuntes subrayan que la planta ovalada no es caprichosa: acorta la distancia visual desde el eje menor, privilegiando al máximo el palco del Emperador y los magistrados.',
+      en: 'HARQ Archive · Architectural studies emphasize that the oval plan deliberately brings the minor-axis Imperial and Magistrate boxes closest to the centre of the spectacle.',
     },
   },
 
@@ -365,9 +365,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Reparte uniformemente la sobrecarga viva de 50.000 personas (~3.500 toneladas) sobre las bóvedas radiales inclinadas, al tiempo que su brillante superficie blanca reflejaba la luz solar hacia el interior.',
       en: 'Distributes the live load of 50,000 people (~3,500 tonnes) evenly into the raking radial vaults, while its bright white marble reflected daylight across the bowl.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 1 y 2: La cavea materializa físicamente la pirámide social de la Roma imperial: la proximidad a la arena refleja exactamente el estatus jurídico del ciudadano.',
-      en: 'HARQ 1 · Units 1–2: The cavea physically encodes Roman imperial social stratification—proximity to the arena mirrors legal rank.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·: La cavea materializa físicamente la pirámide social de la Roma imperial: la proximidad a la arena refleja exactamente el estatus jurídico del ciudadano.',
+      en: 'HARQ Archive · The cavea physically encodes Roman imperial social stratification—proximity to the arena mirrors legal rank.',
     },
   },
 
@@ -391,9 +391,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Su cubierta ligera de madera servía además de plataforma de paso y trabajo para los marineros de la flota de Miseno encargados de maniobrar las cuerdas y poleas del velarium.',
       en: 'Its timber roof deck doubled as the elevated catwalk from which sailors of the Misenum fleet rigged and hauled the velarium ropes.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Apuntes Tema 2 (p. 7): Destacan explícitamente que el anillo superior se ejecutó en madera para aligerar peso en el coronamiento (y sufrió el gran incendio del 217 d.C., restaurado bajo Alejandro Severo).',
-      en: 'HARQ 1 · Unit 2 notes: Explicitly note the timber upper gallery built to lighten the crown—later damaged in the great fire of AD 217 and restored under Severus Alexander.',
+    archiveNote: {
+      es: 'Archivo HARQ · Apuntes Tema 2 (p. 7): Destacan explícitamente que el anillo superior se ejecutó en madera para aligerar peso en el coronamiento (y sufrió el gran incendio del 217 d.C., restaurado bajo Alejandro Severo).',
+      en: 'HARQ Archive ·otes: Explicitly note the timber upper gallery built to lighten the crown—later damaged in the great fire of AD 217 and restored under Severus Alexander.',
     },
   },
 
@@ -417,9 +417,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'En el año 80 d.C. (antes de que Domiciano construyera el hipogeo de fábrica) el entarimado podía desmontarse por completo para inundar la cuenca en batallas navales (naumaquias). Oculta la capa Arena en el visor para estudiar todo el hipogeo.',
       en: 'In AD 80 (before Domitian’s masonry hypogeum), the timber floor could be dismantled entirely to flood the basin for mock naval battles (naumachiae). Toggle off the Arena layer to inspect the full hypogeum beneath.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Lámina N1 nº 3: La famosa sección axonométrica docente muestra exactamente media arena colocada y media retirada para revelar la maquinaria subterránea.',
-      en: 'HARQ 1 · Plate N1 #3: The classic course cutaway explicitly shows half the timber arena deck in place and half removed to expose the subterranean machinery.',
+    archiveNote: {
+      es: 'Archivo HARQ · Lámina N1 nº 3: La famosa sección axonométrica docente muestra exactamente media arena colocada y media retirada para revelar la maquinaria subterránea.',
+      en: 'HARQ Archive · The archival cutaway clearly shows half the timber arena deck in place and half removed to expose the subterranean machinery.',
     },
   },
 
@@ -443,9 +443,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Sus muros paralelos actúan como cimientos y apoyos intermedios de corta luz para el pesado entarimado de madera de la arena, a la vez que contienen el empuje del terreno y el drenaje perimetral.',
       en: 'Its closely spaced parallel walls provide short-span masonry bearings for the heavy timber arena floor while managing perimeter drainage.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 1 (p. 9) y Levantamiento de Heinz-Jürgen Beste (DAI): El hipogeo convierte el anfiteatro en la máquina escenográfica más sofisticada del mundo antiguo.',
-      en: 'HARQ 1 · Unit 1 & Heinz-Jürgen Beste survey (DAI): The hypogeum turned the amphitheatre into the most sophisticated theatrical machine of Antiquity.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·(p. 9) y Levantamiento de Heinz-Jürgen Beste (DAI): El hipogeo convierte el anfiteatro en la máquina escenográfica más sofisticada del mundo antiguo.',
+      en: 'HARQ Archive ·Heinz-Jürgen Beste survey (DAI): The hypogeum turned the amphitheatre into the most sophisticated theatrical machine of Antiquity.',
     },
   },
 
@@ -469,9 +469,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Funcionaba como una máquina de teatro sincronizada que permitía "hacer brotar" súbitamente fieras, árboles o plataformas desde el subsuelo sin interrumpir el espectáculo.',
       en: 'Operated as a synchronized theatrical engine allowing beasts, props, and gladiators to materialize anywhere across the sand without halting the show.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 1 (p. 9): Los apuntes citan expresamente "poleas y montacargas con los que subían las jaulas de animales directamente a la arena".',
-      en: 'HARQ 1 · Unit 1: Course notes explicitly highlight the pulleys and lifts raising animal cages directly up onto the arena.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·(p. 9): Los apuntes citan expresamente "poleas y montacargas con los que subían las jaulas de animales directamente a la arena".',
+      en: 'HARQ Archive · Structural studies highlight the pulleys and lifts raising animal cages directly up onto the arena.',
     },
   },
 
@@ -495,9 +495,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Primera gran estructura tensada de membrana de la historia (precursora directa de Frei Otto y las cubiertas textiles contemporáneas): daba sombra a la cavea y generaba efecto chimenea de ventilación natural.',
       en: 'History’s first monumental tensile membrane canopy (direct ancestor of Frei Otto and modern stadium tension roofs): shaded spectators and drove natural chimney ventilation.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 1 y 2: Las 240 ménsulas y los orificios de la cornisa del ático conservados hoy en Roma constituyen la prueba material indiscutible de este sistema.',
-      en: 'HARQ 1 · Units 1–2: The 240 projecting corbels and cornice sockets still visible in Rome provide direct physical proof of this tensile awning system.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·: Las 240 ménsulas y los orificios de la cornisa del ático conservados hoy en Roma constituyen la prueba material indiscutible de este sistema.',
+      en: 'HARQ Archive · The 240 projecting corbels and cornice sockets still visible in Rome provide direct physical proof of this tensile awning system.',
     },
   },
 
@@ -521,9 +521,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Reparte uniformemente las más de 250.000 toneladas de peso propio sobre un valle aluvial húmedo. Su notable diferencia de asentamiento entre la mitad Norte (suelo firme) y Sur (terreno blando) explica por qué el terremoto de 1349 colapsó precisamente el anillo exterior Sur.',
       en: 'Spreads over 250,000 tonnes of dead load across a wet alluvial valley. Differential soil stiffness between the firmer North side and softer South valley explains why the 1349 earthquake collapsed specifically the South outer ring.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 2 (p. 7): Vespasiano eligió deliberadamente el terreno del estanque privado de Nerón como gesto político de restitución del espacio al pueblo de Roma.',
-      en: 'HARQ 1 · Unit 2: Vespasian deliberately chose Nero’s private pleasure lake as a political gesture restoring imperial land to the Roman people.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·(p. 7): Vespasiano eligió deliberadamente el terreno del estanque privado de Nerón como gesto político de restitución del espacio al pueblo de Roma.',
+      en: 'HARQ Archive · Vespasian deliberately chose Nero’s private pleasure lake as a political gesture restoring imperial land to the Roman people.',
     },
   },
 
@@ -547,9 +547,9 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       es: 'Actúan como grandes estribos de gravedad que absorben el empuje horizontal acumulado de los arcos del anillo exterior interrumpido, impidiendo el efecto dominó del resto de la fachada Norte. Activa el estado "Ruina Actual" arriba para verlos en su contexto exacto.',
       en: 'Serve as gravity abutments arresting the unbalanced lateral arch thrusts at the broken ends of the outer ring. Switch to "Present Ruin" above to inspect them in context.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 1 (p. 10): Los apuntes citan explícitamente el "Espolón de Valadier" como hito fundacional de la teoría moderna de la restauración arquitectónica (Carta de Venecia).',
-      en: 'HARQ 1 · Unit 1 (p. 10): Course notes specifically highlight the "Valadier Buttress" as a foundational landmark in modern architectural conservation theory.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·(p. 10): Los apuntes citan explícitamente el "Espolón de Valadier" como hito fundacional de la teoría moderna de la restauración arquitectónica (Carta de Venecia).',
+      en: 'HARQ Archive ·(p. 10): Course notes specifically highlight the "Valadier Buttress" as a foundational landmark in modern architectural conservation theory.',
     },
   },
 
@@ -566,16 +566,16 @@ export const COLOSSEUM_ELEMENTS: Record<string, ColosseumElementDetail> = {
       en: 'Polycentric 4-centre oval geometry (closely approximating a true ellipse) that let Roman surveyors lay out 80 uniform bays with ropes and keep the radial cavea depth constant (~51.5 m) around the entire perimeter.',
     },
     howItWasBuilt: {
-      es: 'Según Mark Wilson Jones (1993), los agrimensores romanos trazaron sobre el terreno un par de triángulos pitagóricos 3-4-5 (visible en la planta ETSA) fijando 4 centros con estacas; desde ellos trazaron arcos concéntricos paralelos para la arena, los 4 anillos y la fachada exterior.',
-      en: 'As Mark Wilson Jones (1993) proved, Roman surveyors pegged paired 3-4-5 Pythagorean triangles on the ground (visible in the ETSA plan) to fix four centres, striking parallel concentric arcs for the arena, rings, and outer façade.',
+      es: 'Según Mark Wilson Jones (1993), los agrimensores romanos trazaron sobre el terreno un par de triángulos pitagóricos 3-4-5 (visible en la planta Archivo) fijando 4 centros con estacas; desde ellos trazaron arcos concéntricos paralelos para la arena, los 4 anillos y la fachada exterior.',
+      en: 'As Mark Wilson Jones (1993) proved, Roman surveyors pegged paired 3-4-5 Pythagorean triangles on the ground (visible in the archival plan) to fix four centres, striking parallel concentric arcs for the arena, rings, and outer façade.',
     },
     structuralRole: {
       es: 'La curva cerrada sin esquinas elimina puntos débiles a tracción y convierte todo el perímetro en un gran anillo resistente en compresión, optimizando a la vez la visibilidad hacia el eje menor.',
       en: 'The closed cornerless curve eliminates weak tension corners, working as a continuous closed compression shell while optimizing sightlines toward the minor axis.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Lámina N1 nº 3 (Planta): Observa las líneas discontinuas en cruz/triángulo dentro de la arena en la pestaña "Planos ETSA" — corresponden exactamente a este trazado de 4 centros.',
-      en: 'HARQ 1 · Plate N1 #3 (Plan): Notice the dashed triangular construction lines inside the arena in the "ETSA Plans" tab—they map this exact 4-centre survey.',
+    archiveNote: {
+      es: 'Archivo HARQ · Lámina N1 nº 3 (Planta): Observa las líneas discontinuas en cruz/triángulo dentro de la arena en la pestaña "Láminas" — corresponden exactamente a este trazado de 4 centros.',
+      en: 'HARQ Archive · Notice the dashed triangular construction lines inside the arena in the "Archival Plates" tab—they map this exact 4-centre survey.',
     },
   },
 };

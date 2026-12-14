@@ -67,9 +67,9 @@ export const StartScreen: React.FC<StartScreenProps> = ({
       {/* Top Metadata Strip */}
       <div className="relative z-10 px-10 lg:px-20 pt-8 flex items-center justify-between">
         <div className="flex items-center gap-3 text-[11px] font-mono tracking-[0.24em] text-zinc-400 uppercase">
-          <span>ETSA · HARQ I &amp; HARQ II</span>
+          <span>HARQ · INTERACTIVE ARCHITECTURE ARCHIVE</span>
           <span className="opacity-40">/</span>
-          <span>INTERACTIVE ARCHITECTURAL ARCHIVE</span>
+          <span>{lang === 'es' ? 'EDUCACIÓN E INVESTIGACIÓN' : 'EDUCATION & RESEARCH'}</span>
         </div>
 
         {/* Language Flag Selector Pill */}
@@ -100,7 +100,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-[11px] font-mono tracking-[0.18em] text-zinc-200 uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-white" />
-            <span>{lang === 'es' ? 'Edición Académica Interactiva' : 'Interactive Academic Edition'}</span>
+            <span>{lang === 'es' ? 'Archivo Interactivo · Educación e Investigación' : 'Interactive Archive · Education & Research'}</span>
           </div>
 
           <h1 className="text-6xl sm:text-7xl lg:text-[88px] font-semibold tracking-[-0.04em] leading-none text-white">

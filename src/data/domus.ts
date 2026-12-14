@@ -112,8 +112,8 @@ export const DOMUS_TYPOLOGY_INFO: Record<
     label: { es: 'Helenística (Pompeya)', en: 'Hellenistic (Pompeii)' },
     period: 's. II a.C. – 79 d.C.',
     summary: {
-      es: 'Arquetipo canónico de HARQ 1 (lámina Roth / Casa del Poeta Trágico): une el atrio itálico con el peristilo griego y triclinium.',
-      en: 'Canonical HARQ 1 archetype (Roth plate / House of the Tragic Poet): fuses the Italic atrium with the Greek peristyle & triclinium.',
+      es: 'Arquetipo canónico de Clave arquitectónica: une el atrio itálico con el peristilo griego y triclinium.',
+      en: 'Canonical HARQ Archive archetype (Roth plate / House of the Tragic Poet): fuses the Italic atrium with the Greek peristyle & triclinium.',
     },
   },
   upperFloor: {
@@ -178,9 +178,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Controla la transición térmica, acústica y social entre la calle ruidosa y la casa introvertida; desde su umbral se alinea la visual recta atravesando impluvium, tablinum y peristilo.',
       en: 'Regulates thermal, acoustic, and social transition from noisy street to introverted sanctuary, aligning the uninterrupted gaze through impluvium, tablinum, and peristyle.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Arq. Clásica II (p. 7): «Desde la puerta de la calle [fauces] se accedía al vestibulum, de ahí a un patio interior... creando un eje longitudinal que atraviesa toda la vivienda».',
-      en: 'HARQ 1 · Classical Arch. II (p. 7): Highlights the symmetrical longitudinal axis beginning directly at the fauces threshold.',
+    archiveNote: {
+      es: 'Archivo HARQ · Arq. Clásica II (p. 7): «Desde la puerta de la calle [fauces] se accedía al vestibulum, de ahí a un patio interior... creando un eje longitudinal que atraviesa toda la vivienda».',
+      en: 'HARQ Archive · Highlights the symmetrical longitudinal axis beginning directly at the fauces threshold.',
     },
   },
 
@@ -204,9 +204,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Funcionan como colchón acústico y fachada comercial activa hacia la calle, permitiendo que el núcleo noble de la domus permanezca cerrado e introvertido sin ventanas bajas a la vía pública.',
       en: 'Act as an acoustic buffer and active commercial street frontage, allowing the noble core of the domus to turn inward with almost blank lower exterior walls.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Urbanismo romano: Explica la convivencia funcional entre vivienda patricia y actividad comercial en una misma parcela urbana (a diferencia de la separación moderna).',
-      en: 'HARQ 1 · Roman urbanism: Illustrates mixed-use integration of patrician dwelling and street commerce within a single urban plot.',
+    archiveNote: {
+      es: 'Archivo HARQ · Urbanismo romano: Explica la convivencia funcional entre vivienda patricia y actividad comercial en una misma parcela urbana (a diferencia de la separación moderna).',
+      en: 'HARQ Archive · Roman urbanism: Illustrates mixed-use integration of patrician dwelling and street commerce within a single urban plot.',
     },
   },
 
@@ -230,9 +230,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Actúa como pulmón bioclimático: el agua del impluvium refresca el aire entrante por evaporación mientras el aire cálido asciende y escapa por el compluvium (efecto chimenea natural).',
       en: 'Operates as a passive bioclimatic engine: water in the impluvium cools incoming air by evaporation while warm air vents out through the compluvium.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Clave tipológica: El atrio es la herencia arquitectónica propiamente etrusco-itálica de la casa romana, anterior a la adopción del peristilo helenístico.',
-      en: 'HARQ 1 · Typological key: The atrium represents the authentic Etruscan-Italic lineage of Roman housing, predating the Greek peristyle.',
+    archiveNote: {
+      es: 'Archivo HARQ · Clave tipológica: El atrio es la herencia arquitectónica propiamente etrusco-itálica de la casa romana, anterior a la adopción del peristilo helenístico.',
+      en: 'HARQ Archive · Typological key: The atrium represents the authentic Etruscan-Italic lineage of Roman housing, predating the Greek peristyle.',
     },
   },
 
@@ -256,9 +256,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Define los 5 tipos de atrio clasificados por Vitruvio según si las trabes van exentas (Toscano), sobre 4 columnas (Tetrástilo), sobre columnata (Corintio), con pendiente invertida hacia fuera (Displuviado) o totalmente cerradas (Testudinado).',
       en: 'Defines Vitruvius’s five atrium classes depending on whether beams span free (Tuscan), rest on 4 columns (Tetrastyle) or a colonnade (Corinthian), pitch outward (Displuviate), or close completely (Testudinate).',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Prueba interactiva: Oculta la capa "Tejas Cerámicas" y alterna los 5 tipos de Atrio en la barra superior para ver exactamente cómo trabaja la carpintería de madera en cada variante.',
-      en: 'HARQ 1 · Interactive tip: Hide "Terracotta Roof Tiles" and cycle all 5 Atrium buttons above to inspect the real timber mechanics of each Vitruvian type.',
+    archiveNote: {
+      es: 'Archivo HARQ · Prueba interactiva: Oculta la capa "Tejas Cerámicas" y alterna los 5 tipos de Atrio en la barra superior para ver exactamente cómo trabaja la carpintería de madera en cada variante.',
+      en: 'HARQ Archive · Interactive tip: Hide "Terracotta Roof Tiles" and cycle all 5 Atrium buttons above to inspect the real timber mechanics of each Vitruvian type.',
     },
   },
 
@@ -282,9 +282,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Garantizaba el abastecimiento hídrico autónomo incluso antes de la llegada de los acueductos públicos a Pompeya y actuaba como espejo reflejante que multiplicaba la luz natural en el atrio.',
       en: 'Guaranteed household water autonomy even prior to municipal aqueducts, while its reflective surface bounced sky light up onto the painted walls.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Activa "Sección" o mueve el "Despiece Constructivo" para observar la cisterna abovedada subterránea y el conducto vertical del puteal debajo del impluvium.',
-      en: 'HARQ 1 · Click "Section" or drag "Exploded Assembly" to inspect the barrel-vaulted cistern and puteal shaft directly beneath the impluvium.',
+    archiveNote: {
+      es: 'Archivo HARQ · Activa "Sección" o mueve el "Despiece Constructivo" para observar la cisterna abovedada subterránea y el conducto vertical del puteal debajo del impluvium.',
+      en: 'HARQ Archive · Click "Section" or drag "Exploded Assembly" to inspect the barrel-vaulted cistern and puteal shaft directly beneath the impluvium.',
     },
   },
 
@@ -308,9 +308,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Ancla la dimensión religiosa y jurídica de la familia romana en el propio umbral público de la casa.',
       en: 'Anchors Roman religious identity and family prestige visibly within the house’s public reception hall.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Vida cotidiana en Pompeya: La arquitectura doméstica romana integraba vivienda, despacho político, comercio y templo familiar en un solo organismo.',
-      en: 'HARQ 1 · Pompeian life: Roman domestic space fused home, political office, commerce, and family shrine into one unified organism.',
+    archiveNote: {
+      es: 'Archivo HARQ · Vida cotidiana en Pompeya: La arquitectura doméstica romana integraba vivienda, despacho político, comercio y templo familiar en un solo organismo.',
+      en: 'HARQ Archive · Pompeian life: Roman domestic space fused home, political office, commerce, and family shrine into one unified organism.',
     },
   },
 
@@ -334,9 +334,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Las crujías laterales de menor altura (4,0 m frente a los 5,4 m del atrio) arriostran lateralmente los muros altos del atrio y recogen las aguas de las cubiertas perimetrales.',
       en: 'The lower side bays (4.0 m vs. 5.4 m atrium walls) laterally brace the tall atrium walls while framing clean secondary roof pitches.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Observa la simetría estricta de las crujías laterales en la vista "Planta 2D" y las pinturas de los cuatro estilos pompeyanos en la pestaña "Vivienda Romana".',
-      en: 'HARQ 1 · Inspect the strict bilateral symmetry in "2D Plan" and the Four Pompeian Painting Styles in the "Roman Housing" tab.',
+    archiveNote: {
+      es: 'Archivo HARQ · Observa la simetría estricta de las crujías laterales en la vista "Planta 2D" y las pinturas de los cuatro estilos pompeyanos en la pestaña "Vivienda Romana".',
+      en: 'HARQ Archive · Inspect the strict bilateral symmetry in "2D Plan" and the Four Pompeian Painting Styles in the "Roman Housing" tab.',
     },
   },
 
@@ -353,16 +353,16 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       en: 'Most prestigious chamber of the domus, placed squarely on axis facing the fauces. Served as family archive (tabulae) and political study; left wide open front and back (screened only by curtains or folding wooden partitions).',
     },
     howItWasBuilt: {
-      es: 'Su volumen sobresale ligeramente en altura respecto al atrio y al peristilo (tal como refleja la sección oficial de HARQ 1 en Arq. Clásica II p. 6), permitiendo claraboyas altas y un marco arquitectónico teatral con grandes pilastras angulares.',
-      en: 'Its roof rises prominently above both atrium and peristyle (exactly as drawn in the ETSA HARQ 1 section on p. 6), creating a theatrical framed threshold.',
+      es: 'Su volumen sobresale ligeramente en altura respecto al atrio y al peristilo (tal como refleja la sección oficial del archivo arquitectónico en Arq. Clásica II p. 6), permitiendo claraboyas altas y un marco arquitectónico teatral con grandes pilastras angulares.',
+      en: 'Its roof rises prominently above both atrium and peristyle (exactly as drawn in the archival HARQ section on p. 6), creating a theatrical framed threshold.',
     },
     structuralRole: {
       es: 'Es la rótula espacial de la casa: separa el bloque itálico público (atrio) del bloque helenístico privado (peristilo) mientras preserva la continuidad absoluta del eje visual.',
       en: 'Acts as the spatial hinge bridging the public Italic front block and private Hellenistic rear block while preserving the uninterrupted axial vista.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Pulsa el botón "Eje Axial" arriba para experimentar la perspectiva exacta que veía un cliente desde la calle hacia el dominus sentado en el tablinum con el jardín luminoso detrás.',
-      en: 'HARQ 1 · Click "Axial Vista" above to experience the exact framing a visitor saw from the street looking past the dominus toward the sunlit garden.',
+    archiveNote: {
+      es: 'Archivo HARQ · Pulsa el botón "Eje Axial" arriba para experimentar la perspectiva exacta que veía un cliente desde la calle hacia el dominus sentado en el tablinum con el jardín luminoso detrás.',
+      en: 'HARQ Archive · Click "Axial Vista" above to experience the exact framing a visitor saw from the street looking past the dominus toward the sunlit garden.',
     },
   },
 
@@ -386,9 +386,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Demuestra el temprano principio funcionalista romano de separar circulaciones nobles (eje central) de circulaciones de servicio (crujía lateral).',
       en: 'Demonstrates early Roman functional planning separating ceremonial axial circulation from lateral service corridors.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Compara la riqueza ornamental del eje central (fauces-atrio-tablinum-peristilo) frente a la austeridad utilitaria de la zona de servicio.',
-      en: 'HARQ 1 · Contrast the ornate central ceremonial spine against the austere utilitarian service quarters.',
+    archiveNote: {
+      es: 'Archivo HARQ · Compara la riqueza ornamental del eje central (fauces-atrio-tablinum-peristilo) frente a la austeridad utilitaria de la zona de servicio.',
+      en: 'HARQ Archive · Contrast the ornate central ceremonial spine against the austere utilitarian service quarters.',
     },
   },
 
@@ -412,9 +412,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Sus cuatro pórticos perimetrales de cubierta inclinada hacia el jardín generan galerías sombreadas de paseo (ambulationes) que protegen del sol mediterráneo las estancias del fondo.',
       en: 'Its four inward-sloping porticoes create shaded perimeter walkways (ambulationes) shielding rear reception rooms from harsh summer sun.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Arq. Clásica II (p. 7): «Sólo las familias más acomodadas podían tener a continuación un patio columnario a cielo abierto... por influencia helenística». Alterna "Itálica Antigua" y "Helenística" arriba para ver exactamente esta evolución.',
-      en: 'HARQ 1 · Classical Arch. II (p. 7): Toggle between "Early Italic" and "Hellenistic" above to witness this exact historical expansion in 3D.',
+    archiveNote: {
+      es: 'Archivo HARQ · Arq. Clásica II (p. 7): «Sólo las familias más acomodadas podían tener a continuación un patio columnario a cielo abierto... por influencia helenística». Alterna "Itálica Antigua" y "Helenística" arriba para ver exactamente esta evolución.',
+      en: 'HARQ Archive · Toggle between "Early Italic" and "Hellenistic" above to witness this exact historical expansion in 3D.',
     },
   },
 
@@ -438,9 +438,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Regula el microclima del fondo de la parcela mediante evapotranspiración vegetal y agua corriente, convirtiendo el corazón privado de la casa en un oasis acústico y visual.',
       en: 'Moderates the rear microclimate through evapotranspiration and flowing water, turning the private half of the house into a cool oasis.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Evolución tipológica: Al cambiar a "Itálica Antigua" el viridarium helenístico se transforma en el sencillo hortus agrícola primitivo.',
-      en: 'HARQ 1 · Typological shift: Switching to "Early Italic" transforms the formal viridarium back into the primitive agricultural hortus.',
+    archiveNote: {
+      es: 'Archivo HARQ · Evolución tipológica: Al cambiar a "Itálica Antigua" el viridarium helenístico se transforma en el sencillo hortus agrícola primitivo.',
+      en: 'HARQ Archive · Typological shift: Switching to "Early Italic" transforms the formal viridarium back into the primitive agricultural hortus.',
     },
   },
 
@@ -464,9 +464,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Suele ostentar la decoración pictórica más rica de toda la domus (como el triclinium rojo-negro de la Casa de los Vettii), diseñada para ser contemplada en reposo desde el ángulo de los lechos.',
       en: 'Typically carried the finest wall paintings in the entire house (as in the House of the Vettii), composed specifically for viewing while reclining.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Pulsa el botón de cámara "Triclinium" para situarte dentro del comedor y ver los 3 lecti en U, la mensa y la fuga visual hacia las columnas del peristilo.',
-      en: 'HARQ 1 · Click the "Triclinium" camera preset to step inside and inspect the U-shaped lecti, mensa, and sightline toward the peristyle.',
+    archiveNote: {
+      es: 'Archivo HARQ · Pulsa el botón de cámara "Triclinium" para situarte dentro del comedor y ver los 3 lecti en U, la mensa y la fuga visual hacia las columnas del peristilo.',
+      en: 'HARQ Archive · Click the "Triclinium" camera preset to step inside and inspect the U-shaped lecti, mensa, and sightline toward the peristyle.',
     },
   },
 
@@ -490,9 +490,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Cierra la composición axial simétrica de la domus con una masa arquitectónica más elevada que equilibra el volumen del tablinum en el extremo opuesto del patio.',
       en: 'Closes the symmetrical axial composition with a taller architectural volume balancing the tablinum across the garden.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Composición romana (Norberg-Schulz): La axialidad culmina siempre en un foco visual definido, tanto en foros y templos como en la vivienda patricia.',
-      en: 'HARQ 1 · Roman composition (Norberg-Schulz): Axial sequences always culminate in a clear focal terminus, from forums to patrician homes.',
+    archiveNote: {
+      es: 'Archivo HARQ · Composición romana (Norberg-Schulz): La axialidad culmina siempre en un foco visual definido, tanto en foros y templos como en la vivienda patricia.',
+      en: 'HARQ Archive · Roman composition (Norberg-Schulz): Axial sequences always culminate in a clear focal terminus, from forums to patrician homes.',
     },
   },
 
@@ -516,9 +516,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Representa el eslabón intermedio entre la domus horizontal tradicional y la insula plurifamiliar de 4–5 alturas típica de la Roma imperial y Ostia Antica.',
       en: 'Represents the urban transitional link between the horizontal single-family domus and the 4–5 storey imperial insula of Rome and Ostia.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Activa arriba la variante "Planta Alta" para estudiar cómo el crecimiento demográfico romano impulsó la verticalización de la vivienda urbana.',
-      en: 'HARQ 1 · Activate the "Upper Storey" variant above to see how Roman urban density drove vertical domestic expansion.',
+    archiveNote: {
+      es: 'Archivo HARQ · Activa arriba la variante "Planta Alta" para estudiar cómo el crecimiento demográfico romano impulsó la verticalización de la vivienda urbana.',
+      en: 'HARQ Archive · Activate the "Upper Storey" variant above to see how Roman urban density drove vertical domestic expansion.',
     },
   },
 
@@ -542,9 +542,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Trabaja exclusivamente a compresión formando cajas murarias rígidas casi ciegas hacia la calle y medianeras, absorbiendo los empujes moderados de las cubiertas de madera.',
       en: 'Works purely in compression as rigid nearly windowless perimeter masonry boxes carrying timber roofs.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Tema 2 (Aparejos romanos): Oculta la capa "Frescos Pompeyanos" o activa el modo Maqueta para estudiar la trama geométrica pura de los muros portantes.',
-      en: 'HARQ 1 · Unit 2 (Roman masonry): Toggle off "Pompeian Frescoes" to inspect the pure load-bearing wall network.',
+    archiveNote: {
+      es: 'Volumen de Archivo ·(Aparejos romanos): Oculta la capa "Frescos Pompeyanos" o activa el modo Maqueta para estudiar la trama geométrica pura de los muros portantes.',
+      en: 'HARQ Archive ·(Roman masonry): Toggle off "Pompeian Frescoes" to inspect the pure load-bearing wall network.',
     },
   },
 
@@ -568,9 +568,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Establece la cota urbana y el límite físico entre el espacio cívico colectivo y el dominio privado cerrado de la domus.',
       en: 'Establishes the urban datum and sharp boundary between public civic space and the enclosed private realm.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Ciudad Romana: Permite entender la domus no como un objeto aislado, sino incrustada entre medianeras dentro de una manzana (insula urbana) de la retícula ortogonal.',
-      en: 'HARQ 1 · Roman City: Shows the domus embedded within an orthogonal urban block rather than standing as an isolated object.',
+    archiveNote: {
+      es: 'Archivo HARQ · Ciudad Romana: Permite entender la domus no como un objeto aislado, sino incrustada entre medianeras dentro de una manzana (insula urbana) de la retícula ortogonal.',
+      en: 'HARQ Archive · Roman City: Shows the domus embedded within an orthogonal urban block rather than standing as an isolated object.',
     },
   },
 
@@ -594,9 +594,9 @@ export const DOMUS_ELEMENTS: Record<string, DomusElementDetail> = {
       es: 'Ordena tanto la lectura espacial como la distribución bioclimática de luz y brisas cruzadas desde el atrio hasta el jardín.',
       en: 'Orders both spatial legibility and natural cross-ventilation breezes linking atrium and garden.',
     },
-    etsaNote: {
-      es: 'HARQ 1 · Arq. Clásica II (p. 6): «Las plantas solían ser simétricas en la medida de lo posible, creando un eje longitudinal que atraviesa toda la vivienda».',
-      en: 'HARQ 1 · Classical Arch. II (p. 6): Emphasizes bilateral symmetry and the continuous longitudinal axis running the length of the house.',
+    archiveNote: {
+      es: 'Archivo HARQ · Arq. Clásica II (p. 6): «Las plantas solían ser simétricas en la medida de lo posible, creando un eje longitudinal que atraviesa toda la vivienda».',
+      en: 'HARQ Archive · Emphasizes bilateral symmetry and the continuous longitudinal axis running the length of the house.',
     },
   },
 };
