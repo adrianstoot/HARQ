@@ -21,6 +21,66 @@ interface RomanTimelineProps {
   onInspectWork: (work: WorkItem) => void;
 }
 
+const DYNASTY_MINIATURE_PATH: Record<string, string> = {
+  flavia: 'assets/miniatures3d/coliseo.webp',
+  antonina: 'assets/miniatures3d/panteon.webp',
+  severa: 'assets/miniatures3d/volubilis.webp',
+  'crisis-iii': 'assets/miniatures3d/el-djem.webp',
+};
+
+const DYNASTY_ROMAN_NUMERAL: Record<string, string> = {
+  republica: 'I',
+  'julio-claudia': 'II',
+  flavia: 'III',
+  antonina: 'IV',
+  severa: 'V',
+  'crisis-iii': 'VI',
+  'tetrarquia-constantino': 'VII',
+  'bajo-imperio': 'VIII',
+};
+
+/** Fine engraved gold architectural miniature glyphs for dynasties rendered in linework */
+const DynastyLineGlyph: React.FC<{ id: string }> = ({ id }) => {
+  switch (id) {
+    case 'republica':
+      return (
+        <svg viewBox="0 0 48 48" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.3">
+          <path d="M8 20L24 10l16 10H8Z" strokeLinejoin="round" />
+          <path d="M12 20v14M18 20v14M24 20v14M30 20v14M36 20v14" strokeLinecap="round" />
+          <path d="M6 36h36M9 39h30" strokeLinecap="round" />
+        </svg>
+      );
+    case 'julio-claudia':
+      return (
+        <svg viewBox="0 0 48 48" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.3">
+          <path d="M8 28a16 16 0 0 1 32 0" />
+          <path d="M13 28a11 11 0 0 1 22 0" />
+          <path d="M18 28a6 6 0 0 1 12 0" />
+          <path d="M7 28h34M10 34h28M14 28v6M24 28v6M34 28v6" strokeLinecap="round" />
+        </svg>
+      );
+    case 'tetrarquia-constantino':
+      return (
+        <svg viewBox="0 0 48 48" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.3">
+          <path d="M7 38h34" strokeLinecap="round" />
+          <path d="M10 38V23a6 6 0 0 1 12 0v15M26 38V23a6 6 0 0 1 12 0v15" />
+          <path d="M14 16a10 10 0 0 1 20 0" strokeDasharray="2 1.5" />
+          <path d="M8 38V18h32v20" strokeOpacity="0.6" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 48 48" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.3">
+          <path d="M15 38V24l9-9 9 9v14" strokeLinejoin="round" />
+          <path d="M8 38V27l7-3M40 38V27l-7-3" strokeLinejoin="round" />
+          <path d="M21 38v-8a3 3 0 0 1 6 0v8" />
+          <path d="M24 9v6M21.5 11.5h5" strokeLinecap="round" />
+          <path d="M6 38h36" strokeLinecap="round" />
+        </svg>
+      );
+  }
+};
+
 export const RomanTimeline: React.FC<RomanTimelineProps> = ({
   lang,
   dark,
@@ -46,7 +106,7 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
     [activeDynastyId],
   );
 
-  // When no dynasty filter is locked, preview the Antonine Golden Age or let user click any dynasty directly
+  // When no dynasty filter is locked, preview Antonina (Pantheon era)
   const previewDynasty = activeDynasty ?? ROMAN_DYNASTIES[3];
   const safeEmpIdx = Math.min(selectedEmperorIdx, Math.max(0, previewDynasty.emperors.length - 1));
   const activeEmperor = previewDynasty.emperors[safeEmpIdx];
@@ -60,47 +120,61 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
     }
   };
 
+  const goldBorder = dark ? 'border-[#b99760]/30' : 'border-[#8c6428]/30';
+  const mutedText = dark ? 'text-[#a49987]' : 'text-[#6c5f4c]';
+  const headingText = dark ? 'text-[#faeed8]' : 'text-[#231b11]';
+  const bodyText = dark ? 'text-[#c8bfb0]' : 'text-[#4e4334]';
+  const giltText = dark ? 'text-[#ddb878]' : 'text-[#8c6428]';
+
   return (
     <section
       dir={rtl ? 'rtl' : 'ltr'}
-      className={`rounded-2xl border overflow-hidden transition-all duration-300 ${
-        dark
-          ? 'bg-gradient-to-b from-[#101016] to-[#0B0B0F] border-white/14 text-[#F5F5F7] shadow-[0_16px_48px_rgba(0,0,0,0.45)]'
-          : 'bg-gradient-to-b from-white to-[#F7F7FA] border-black/12 text-[#09090B] shadow-md'
-      }`}
+      className="rome-frame rome-grain overflow-hidden transition-all duration-300"
     >
-      {/* Featured 3D Documentary Expansion Simulation Launch Strip (Obras -> Roma direct entry!) */}
+      {/* Featured 3D Documentary Expansion Simulation Launch Strip — Museum Bronze & Gold Edition */}
       <div
-        className={`px-5 lg:px-6 py-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+        className={`px-6 lg:px-7 py-4 border-b ${goldBorder} flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
           dark
-            ? 'bg-gradient-to-r from-[#240B12]/90 via-[#150C10]/90 to-[#111016] border-[#A62B3E]/35'
-            : 'bg-gradient-to-r from-[#FDF3F5] via-[#FAF6F0] to-white border-[#A62B3E]/25'
+            ? 'bg-[radial-gradient(ellipse_at_12%_50%,rgba(166,43,62,0.16),rgba(18,16,13,0.92)_62%)]'
+            : 'bg-[radial-gradient(ellipse_at_12%_50%,rgba(166,43,62,0.08),rgba(250,247,240,0.96)_62%)]'
         }`}
       >
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[#A62B3E]/20 border border-[#A62B3E]/50 flex items-center justify-center text-[#E8CC6E] shrink-0 mt-0.5">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div
+            className={`w-10 h-10 rounded-[4px] flex items-center justify-center shrink-0 mt-0.5 border ${
+              dark
+                ? 'bg-[#1a1612] border-[#c5a475]/45 text-[#e5c694] shadow-[0_0_16px_rgba(221,184,120,0.12)]'
+                : 'bg-[#f4ede0] border-[#8c6428]/40 text-[#7a5824]'
+            }`}
+          >
             <RomanLaurelIcon className="w-5 h-5" />
           </div>
-          <div className="space-y-0.5 min-w-0">
-            <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] text-[#E57D8C]">
+          <div className="space-y-1 min-w-0">
+            <div className={`flex flex-wrap items-center gap-2 text-[10px] font-medium uppercase tracking-[0.2em] ${giltText}`}>
               <Film className="w-3 h-3" />
-              <span>IMPERIVM ROMANVM · 509 a.C. – 476 d.C.</span>
+              <span>IMPERIVM ROMANVM</span>
+              <span className="rome-diamond" />
+              <span>509 A.C. – 476 D.C.</span>
             </div>
-            <h3 className="text-sm lg:text-[15px] font-semibold tracking-tight">
+            <h3 className={`rome-font-book text-base lg:text-[17px] tracking-tight ${headingText}`}>
               {t(UI_TEXT.launchRomanDocBannerTitle, lang)}
             </h3>
-            <p className="text-[11.5px] opacity-75 max-w-2xl leading-snug">
+            <p className={`text-[11.5px] max-w-2xl leading-relaxed ${mutedText}`}>
               {t(UI_TEXT.launchRomanDocBannerSub, lang)}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             onClick={() => onLaunchRomanTimeTravel({ documentary: true, epochId: 'rep-509bc' })}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-[#A62B3E] hover:bg-[#BE3348] text-white transition shadow-[0_6px_22px_rgba(166,43,62,0.45)]"
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-[3px] text-[11px] font-medium uppercase tracking-[0.14em] border transition ${
+              dark
+                ? 'bg-[#211b14] hover:bg-[#2d2419] border-[#ffdc91]/70 text-[#faeed8] shadow-[0_0_20px_rgba(236,159,53,0.22)]'
+                : 'bg-[#231b11] hover:bg-[#382b1c] border-[#8c6428] text-[#faeed8] shadow-md'
+            }`}
           >
-            <Play className="w-3.5 h-3.5 fill-current" />
+            <Play className="w-3 h-3 fill-current text-[#ddb878]" />
             <span>{t(UI_TEXT.docSimBtn, lang)}</span>
           </button>
 
@@ -111,35 +185,40 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
                 epochId: getEpochIdForDynasty(previewDynasty.id),
               })
             }
-            className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full text-xs font-medium border transition ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-[3px] text-[11px] font-medium uppercase tracking-[0.12em] border transition ${
               dark
-                ? 'bg-white/[0.06] hover:bg-white hover:text-black border-white/18 text-zinc-100'
-                : 'bg-black/[0.05] hover:bg-black hover:text-white border-black/15 text-zinc-900'
+                ? 'bg-[#171512]/90 hover:bg-[#231f1a] border-[#bc9d66]/35 text-[#e5c694]'
+                : 'bg-white/90 hover:bg-[#f2ebde] border-[#8c6428]/35 text-[#2c2419]'
             }`}
           >
-            <Globe2 className="w-3.5 h-3.5" />
+            <Globe2 className="w-3.5 h-3.5 opacity-80" />
             <span>{t(UI_TEXT.exploreDynastyOnGlobe, lang)}</span>
           </button>
         </div>
       </div>
 
-      {/* Top Bar: Header + Interactive Mode Switcher (Dynasties Timeline vs Imperial Cities) */}
-      <div className="px-5 lg:px-6 pt-5 pb-4 border-b border-current/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      {/* Top Section Header & Minimalist Dock Mode Switcher */}
+      <div className={`px-6 lg:px-7 pt-5 pb-4 border-b ${goldBorder} flex flex-col lg:flex-row lg:items-center justify-between gap-3`}>
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] opacity-60">
-            <Crown className="w-3.5 h-3.5" />
+          <div className={`flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.22em] font-medium ${giltText}`}>
+            <Crown className="w-3.5 h-3.5 opacity-85" />
             <span>
               {lang === 'es'
-                ? 'CRONOLOGÍA IMPERIAL ROMANA · 509 a.C. – 476 d.C.'
-                : 'ROMAN IMPERIAL CHRONOLOGY · 509 BC – 476 AD'}
+                ? 'CRONOLOGÍA IMPERIAL ROMANA'
+                : 'ROMAN IMPERIAL CHRONOLOGY'}
             </span>
-            <span className="opacity-45">·</span>
+            <span className="rome-diamond" />
+            <span>509 A.C. – 476 D.C.</span>
+            <span className="rome-diamond" />
             <span>
-              {ROMAN_DYNASTIES.length} {lang === 'es' ? 'DINASTÍAS' : 'DYNASTIES'} · {romanWorks.length}{' '}
-              {lang === 'es' ? 'OBRAS VINCULADAS' : 'LINKED WORKS'}
+              {ROMAN_DYNASTIES.length} {lang === 'es' ? 'DINASTÍAS' : 'DYNASTIES'}
+            </span>
+            <span className="rome-diamond" />
+            <span>
+              {romanWorks.length} {lang === 'es' ? 'OBRAS VINCULADAS' : 'LINKED WORKS'}
             </span>
           </div>
-          <h3 className="text-base lg:text-lg font-semibold tracking-tight">
+          <h3 className={`rome-font-book text-lg lg:text-xl tracking-tight ${headingText}`}>
             {lang === 'es'
               ? 'República, Dinastías Imperiales y Ciudades del Imperio'
               : 'Republic, Imperial Dynasties & Cities of the Empire'}
@@ -150,10 +229,10 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
           {activeDynastyId && (
             <button
               onClick={() => onSelectDynasty(null)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-[10.5px] uppercase tracking-[0.12em] font-medium border transition ${
                 dark
-                  ? 'bg-white text-black border-white hover:bg-zinc-200'
-                  : 'bg-black text-white border-black hover:bg-zinc-800'
+                  ? 'bg-[#2a2216] border-[#ffdc91]/65 text-[#faeed8] hover:bg-[#352a1b]'
+                  : 'bg-[#231b11] border-[#8c6428] text-[#faeed8] hover:bg-[#382b1c]'
               }`}
             >
               <RotateCcw className="w-3 h-3" />
@@ -162,18 +241,18 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
           )}
 
           <div
-            className={`inline-flex p-0.5 rounded-full border text-[11px] ${
-              dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
+            className={`inline-flex p-0.5 rounded-[4px] border text-[10.5px] uppercase tracking-[0.12em] ${
+              dark ? 'bg-[#12100e] border-[#bc9d66]/30' : 'bg-[#efe8da] border-[#8c6428]/25'
             }`}
           >
             <button
               onClick={() => setPanelTab('timeline')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-medium transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] font-medium transition ${
                 panelTab === 'timeline'
                   ? dark
-                    ? 'bg-white text-black font-semibold'
-                    : 'bg-black text-white font-semibold'
-                  : 'opacity-70 hover:opacity-100'
+                    ? 'bg-[#201c16] text-[#faeed8] border border-[#e6bf86]/70 shadow-[0_0_12px_rgba(221,184,120,0.16)]'
+                    : 'bg-white text-[#231b11] border border-[#8c6428]/60 shadow-sm'
+                  : `${mutedText} hover:opacity-100 border border-transparent`
               }`}
             >
               <Landmark className="w-3 h-3" />
@@ -181,12 +260,12 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
             </button>
             <button
               onClick={() => setPanelTab('empire')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-medium transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] font-medium transition ${
                 panelTab === 'empire'
                   ? dark
-                    ? 'bg-white text-black font-semibold'
-                    : 'bg-black text-white font-semibold'
-                  : 'opacity-70 hover:opacity-100'
+                    ? 'bg-[#201c16] text-[#faeed8] border border-[#e6bf86]/70 shadow-[0_0_12px_rgba(221,184,120,0.16)]'
+                    : 'bg-white text-[#231b11] border border-[#8c6428]/60 shadow-sm'
+                  : `${mutedText} hover:opacity-100 border border-transparent`
               }`}
             >
               <Compass className="w-3 h-3" />
@@ -197,64 +276,97 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
       </div>
 
       {panelTab === 'timeline' ? (
-        <div className="p-5 lg:p-6 space-y-5">
-          {/* Interactive Chronological Rail (8 Roman Phases from 509 BC to 476 AD) */}
-          <div className="relative">
-            {/* Horizontal Architectural Axis Line (Desktop) */}
-            <div
-              className={`hidden xl:block absolute left-6 right-6 top-[22px] h-px ${
-                dark ? 'bg-gradient-to-r from-white/15 via-white/35 to-white/15' : 'bg-gradient-to-r from-black/15 via-black/35 to-black/15'
-              }`}
-            />
+        <div className="p-6 lg:p-7 space-y-6">
+          {/* Circular Coin Medallion Rail (Reference HARQ-2 Museum Epigraphic Epoch Rail) */}
+          <div className="relative pt-1">
+            {/* Subtle Gold Horizontal Axis Behind Medallions (Desktop) */}
+            <div className="hidden xl:block absolute left-10 right-10 top-[40px] rome-hairline pointer-events-none" />
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5 relative z-10">
+            <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3 relative z-10">
               {ROMAN_DYNASTIES.map((dyn) => {
                 const isSelected = activeDynastyId === dyn.id;
                 const isPreview = !activeDynastyId && previewDynasty.id === dyn.id;
+                const isLit = isSelected || isPreview;
                 const linkedCount = dyn.linkedWorkIds.filter((id) => workById.has(id)).length;
+                const miniSrc = DYNASTY_MINIATURE_PATH[dyn.id];
+                const romanNum = DYNASTY_ROMAN_NUMERAL[dyn.id] ?? dyn.code;
 
                 return (
                   <button
                     key={dyn.id}
                     onClick={() => handleDynastyClick(dyn.id)}
-                    className={`group relative text-left rounded-xl p-3 border transition-all duration-200 hover:-translate-y-0.5 ${
+                    className={`group flex flex-col items-center text-center px-1.5 py-2 rounded-[4px] transition-all duration-200 ${
                       isSelected
                         ? dark
-                          ? 'bg-white text-black border-white shadow-[0_8px_28px_rgba(255,255,255,0.18)]'
-                          : 'bg-black text-white border-black shadow-lg'
-                        : isPreview
-                          ? dark
-                            ? 'bg-white/[0.08] border-white/30 text-white'
-                            : 'bg-black/[0.06] border-black/30 text-black'
-                          : dark
-                            ? 'bg-white/[0.025] border-white/10 text-zinc-200 hover:bg-white/[0.065] hover:border-white/28'
-                            : 'bg-white border-black/10 text-zinc-800 hover:bg-black/[0.03] hover:border-black/30'
+                          ? 'bg-[#201b14]/80'
+                          : 'bg-[#ede4d2]/85'
+                        : 'hover:bg-white/[0.025]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1 mb-2">
+                    {/* Circular Museum Medallion */}
+                    <div
+                      className={`rome-medal w-[68px] h-[68px] flex items-center justify-center mb-2.5 ${
+                        isLit ? 'is-active' : ''
+                      }`}
+                    >
+                      {isSelected && <span className="rome-medal-orbit" />}
+
+                      {miniSrc ? (
+                        <img
+                          src={miniSrc}
+                          alt={t(dyn.name, lang)}
+                          className="w-[50px] h-[50px] object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:scale-110"
+                          decoding="async"
+                        />
+                      ) : (
+                        <span className={`${isLit ? giltText : 'text-[#c5a475]/80'} transition-transform duration-300 group-hover:scale-110`}>
+                          <DynastyLineGlyph id={dyn.id} />
+                        </span>
+                      )}
+
+                      {/* Crisp Roman Numeral Seal Top-Right */}
                       <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0 transition-transform duration-200 group-hover:scale-125"
-                        style={{
-                          background: isSelected ? (dark ? '#09090B' : '#FFFFFF') : dyn.accentColor,
-                          boxShadow: isSelected ? 'none' : `0 0 10px ${dyn.accentColor}66`,
-                        }}
-                      />
-                      <span className="font-mono text-[9.5px] opacity-65">{dyn.code}</span>
+                        className={`rome-font-display absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full text-[9px] flex items-center justify-center border ${
+                          isSelected
+                            ? 'bg-[#e5c694] text-[#131210] border-[#faeed8] font-semibold'
+                            : dark
+                              ? 'bg-[#141210] text-[#ddb878] border-[#b99760]/45'
+                              : 'bg-white text-[#7a5824] border-[#8c6428]/45'
+                        }`}
+                      >
+                        {romanNum}
+                      </span>
                     </div>
 
-                    <div className="text-[11.5px] font-semibold leading-tight line-clamp-2 min-h-[28px]">
-                      {t(dyn.name, lang).replace(/^Dinastía\s+/i, '').replace(/\s+\(Nerva–Antoninos\)/i, '')}
+                    {/* Monumental Cinzel Dynasty Title */}
+                    <div
+                      className={`rome-font-display text-[10.5px] tracking-[0.08em] uppercase leading-snug line-clamp-2 min-h-[28px] transition-colors ${
+                        isSelected
+                          ? dark
+                            ? 'text-[#ffdc91] font-semibold'
+                            : 'text-[#7a5824] font-semibold'
+                          : isPreview
+                            ? headingText
+                            : bodyText
+                      }`}
+                    >
+                      {t(dyn.name, lang)
+                        .replace(/^Dinastía\s+/i, '')
+                        .replace(/\s+\(Nerva–Antoninos\)/i, '')}
                     </div>
 
-                    <div className="mt-1.5 font-mono text-[9.5px] opacity-65 truncate">
+                    {/* Chronological Period */}
+                    <div className={`mt-0.5 font-mono text-[9px] tracking-wider truncate ${mutedText}`}>
                       {t(dyn.period, lang)}
                     </div>
 
-                    <div className="mt-2 pt-1.5 border-t border-current/12 flex items-center justify-between text-[9.5px] font-mono">
-                      <span className="opacity-70">
+                    {/* Linked Works & Emperors Metadata (zero data hidden) */}
+                    <div className={`mt-1.5 flex items-center justify-center gap-1.5 text-[9px] font-mono ${mutedText}`}>
+                      <span className={isLit ? giltText : ''}>
                         {linkedCount} {lang === 'es' ? (linkedCount === 1 ? 'obra' : 'obras') : linkedCount === 1 ? 'work' : 'works'}
                       </span>
-                      <span className="opacity-55">{dyn.emperors.length} emp.</span>
+                      <span className="rome-diamond" />
+                      <span>{dyn.emperors.length} emp.</span>
                     </div>
                   </button>
                 );
@@ -262,68 +374,73 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
             </div>
           </div>
 
-          {/* Dynamic Active Dynasty Inspector Stage */}
+          <div className="rome-hairline" />
+
+          {/* Active Dynasty Museum Specimen Stage */}
           <div
-            className={`rounded-2xl border p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 transition-all ${
-              dark ? 'bg-black/45 border-white/12' : 'bg-white border-black/10 shadow-sm'
+            className={`rounded-[5px] border ${goldBorder} p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 transition-all ${
+              dark ? 'bg-[#12110f]/90' : 'bg-[#fbf8f2]'
             }`}
           >
-            {/* Left Column: Dynasty Synthesis, Signature & Territory Horizon */}
-            <div className="lg:col-span-5 space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border"
-                  style={{
-                    borderColor: `${previewDynasty.accentColor}70`,
-                    background: `${previewDynasty.accentColor}1A`,
-                  }}
-                >
-                  <span
-                    className="w-1.5 h-1.5 rounded-full"
-                    style={{ background: previewDynasty.accentColor }}
-                  />
-                  <span>
-                    {previewDynasty.code} · {t(previewDynasty.period, lang)}
-                  </span>
+            {/* Left Column: Dynasty Synthesis, Signature & Territory */}
+            <div className="lg:col-span-5 space-y-3.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className={`inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-medium ${giltText}`}>
+                  <span>{previewDynasty.code}</span>
+                  <span className="rome-diamond" />
+                  <span>{t(previewDynasty.period, lang)}</span>
                 </span>
                 {activeDynastyId ? (
-                  <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/35">
+                  <span
+                    className={`text-[9.5px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-[3px] border ${
+                      dark
+                        ? 'bg-[#2a2216] border-[#ffdc91]/55 text-[#faeed8]'
+                        : 'bg-[#efe6d4] border-[#8c6428]/50 text-[#231b11]'
+                    }`}
+                  >
                     {lang === 'es' ? 'Filtro activo en cuadrícula' : 'Active grid filter'}
                   </span>
                 ) : (
-                  <span className="text-[10px] font-mono opacity-55">
-                    {lang === 'es' ? 'Haz clic en una etapa para filtrar obras' : 'Click any phase to filter works'}
+                  <span className={`text-[10px] font-mono ${mutedText}`}>
+                    {lang === 'es' ? 'Haz clic en una medalla para filtrar obras' : 'Click any medallion to filter works'}
                   </span>
                 )}
               </div>
 
-              <h4 className="text-lg font-semibold tracking-tight">{t(previewDynasty.name, lang)}</h4>
+              <h4 className={`rome-font-display text-xl lg:text-[22px] tracking-[0.04em] uppercase ${headingText}`}>
+                {t(previewDynasty.name, lang)}
+              </h4>
 
-              <p className={`text-xs leading-relaxed ${dark ? 'text-zinc-300' : 'text-zinc-700'}`}>
+              <p className={`rome-font-book text-[13.5px] leading-[1.6] ${bodyText}`}>
                 {t(previewDynasty.summary, lang)}
               </p>
 
+              {/* Architectural Signature Specimen Box */}
               <div
-                className={`rounded-xl px-3.5 py-2.5 border text-[11px] flex items-start gap-2 ${
-                  dark ? 'bg-white/[0.03] border-white/10 text-zinc-200' : 'bg-black/[0.025] border-black/10 text-zinc-800'
+                className={`rounded-[4px] px-4 py-3 border ${goldBorder} text-xs flex items-start gap-2.5 ${
+                  dark ? 'bg-[#1a1713]/85' : 'bg-white'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5 mt-0.5 opacity-70 shrink-0" />
-                <div>
-                  <span className="block font-mono text-[9.5px] uppercase opacity-55">
+                <Sparkles className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${giltText}`} />
+                <div className="space-y-0.5">
+                  <span className={`block text-[9.5px] uppercase tracking-[0.18em] ${giltText}`}>
                     {lang === 'es' ? 'Sello Constructivo' : 'Architectural Signature'}
                   </span>
-                  <span className="font-medium">{t(previewDynasty.architecturalSignature, lang)}</span>
+                  <span className={`font-medium leading-snug block ${headingText}`}>
+                    {t(previewDynasty.architecturalSignature, lang)}
+                  </span>
                 </div>
               </div>
 
-              {/* Active Provinces & Globe Action */}
+              {/* Active Provinces Chips */}
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 {previewDynasty.keyProvinces.map((prov) => (
                   <span
                     key={prov}
-                    className={`px-2 py-0.5 rounded-md font-mono text-[10px] border ${
-                      dark ? 'bg-white/[0.04] border-white/10 text-zinc-300' : 'bg-black/[0.04] border-black/10 text-zinc-700'
+                    className={`px-2.5 py-0.5 rounded-[3px] font-mono text-[10px] tracking-wider border ${
+                      dark
+                        ? 'bg-[#181511] border-[#b99760]/30 text-[#ddb878]'
+                        : 'bg-[#f3ece0] border-[#8c6428]/25 text-[#5a421e]'
                     }`}
                   >
                     {prov}
@@ -332,58 +449,73 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
               </div>
             </div>
 
-            {/* Right Column: Interactive Emperors Sequence + Quick Linked Works Chips */}
-            <div className="lg:col-span-7 flex flex-col justify-between gap-4 lg:border-l lg:pl-5 border-current/10">
+            {/* Right Column: Interactive Emperors Sequence + Gold Underlined Works Links */}
+            <div className={`lg:col-span-7 flex flex-col justify-between gap-4 lg:border-l lg:pl-6 ${goldBorder}`}>
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-60">
-                    {lang === 'es'
-                      ? 'Emperadores y Gobernantes de la Etapa'
-                      : 'Emperors & Rulers of this Horizon'}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className={`inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-medium ${giltText}`}>
+                    <span>
+                      {lang === 'es'
+                        ? 'Emperadores y Gobernantes de la Etapa'
+                        : 'Emperors & Rulers of this Horizon'}
+                    </span>
                   </span>
-                  <span className="text-[10px] font-mono opacity-50">
+                  <span className={`text-[10px] font-mono ${mutedText}`}>
                     {t(previewDynasty.territoryPeakLabel, lang)}
                   </span>
                 </div>
 
-                {/* Clickable Emperors Pills */}
-                <div className="flex flex-wrap gap-1.5">
+                {/* Clickable Emperors Cameo Sequence */}
+                <div className="flex flex-wrap gap-2">
                   {previewDynasty.emperors.map((emp, idx) => {
                     const active = idx === safeEmpIdx;
                     return (
                       <button
                         key={`${previewDynasty.id}-${idx}`}
                         onClick={() => setSelectedEmperorIdx(idx)}
-                        className={`px-3 py-1.5 rounded-xl text-left border transition-all duration-150 ${
+                        className={`px-3 py-1.5 rounded-[4px] text-left border transition-all duration-150 ${
                           active
                             ? dark
-                              ? 'bg-white text-black border-white font-semibold'
-                              : 'bg-black text-white border-black font-semibold'
+                              ? 'bg-[#262018] border-[#ffdc91]/75 text-[#faeed8] shadow-[0_0_14px_rgba(221,184,120,0.18)]'
+                              : 'bg-[#8c6428] border-[#704f1e] text-white font-medium'
                             : dark
-                              ? 'bg-white/[0.03] border-white/12 text-zinc-200 hover:bg-white/[0.08]'
-                              : 'bg-black/[0.025] border-black/12 text-zinc-800 hover:bg-black/[0.06]'
+                              ? 'bg-[#171512] border-[#b99760]/25 text-[#c8bfb0] hover:border-[#b99760]/55'
+                              : 'bg-white border-[#8c6428]/25 text-[#3a3024] hover:border-[#8c6428]/55'
                         }`}
                       >
-                        <span className="block text-[11px] leading-tight">{t(emp.name, lang)}</span>
-                        <span className="block font-mono text-[9.5px] opacity-65">{emp.reign}</span>
+                        <span className="block text-[11px] font-medium leading-tight">{t(emp.name, lang)}</span>
+                        <span
+                          className={`block font-mono text-[9.5px] ${
+                            active ? (dark ? 'text-[#ddb878]' : 'text-[#fae9c8]') : mutedText
+                          }`}
+                        >
+                          {emp.reign}
+                        </span>
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Active Emperor Architectural Legacy Callout */}
+                {/* Active Emperor Architectural Legacy Editorial Plaque */}
                 {activeEmperor && (
                   <div
-                    className={`rounded-xl px-4 py-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                      dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.03] border-black/10'
+                    className={`rounded-[4px] px-4 py-3.5 border ${goldBorder} flex items-center gap-3.5 ${
+                      dark ? 'bg-[#181612]' : 'bg-white'
                     }`}
                   >
+                    <span
+                      className={`rome-cameo w-9 h-9 shrink-0 flex items-center justify-center rome-font-display text-xs ${
+                        dark ? 'bg-[#241e16] text-[#e5c694]' : 'bg-[#f2ebde] text-[#7a5824]'
+                      }`}
+                    >
+                      {t(activeEmperor.name, lang).slice(0, 1)}
+                    </span>
                     <div className="space-y-0.5">
-                      <div className="text-xs font-semibold">
+                      <div className={`text-xs font-semibold ${headingText}`}>
                         {t(activeEmperor.name, lang)}{' '}
-                        <span className="font-mono font-normal opacity-60">({activeEmperor.reign})</span>
+                        <span className={`font-mono font-normal ${giltText}`}>({activeEmperor.reign})</span>
                       </div>
-                      <p className="text-[11.5px] opacity-80">
+                      <p className={`rome-font-book text-[12.5px] leading-snug ${bodyText}`}>
                         {t(activeEmperor.architecturalLegacy, lang)}
                       </p>
                     </div>
@@ -391,10 +523,10 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
                 )}
               </div>
 
-              {/* Linked Works Quick Jump + Filter Button */}
-              <div className="pt-3 border-t border-current/10 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-mono uppercase opacity-55 mr-1">
+              {/* Linked Works Quick Jump + Globe & Dynasty Filter Actions */}
+              <div className={`pt-3.5 border-t ${goldBorder} flex flex-wrap items-center justify-between gap-3`}>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <span className={`text-[10px] uppercase tracking-[0.16em] ${giltText}`}>
                     {lang === 'es' ? 'Obras:' : 'Works:'}
                   </span>
                   {previewDynasty.linkedWorkIds.slice(0, 6).map((wid) => {
@@ -404,24 +536,23 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
                       <button
                         key={wid}
                         onClick={() => onInspectWork(w)}
-                        className={`px-2.5 py-1 rounded-full text-[10.5px] font-medium border transition ${
-                          dark
-                            ? 'bg-white/[0.04] border-white/14 hover:bg-white hover:text-black'
-                            : 'bg-black/[0.04] border-black/14 hover:bg-black hover:text-white'
+                        className={`rome-cta-underline text-[11px] font-medium transition ${
+                          dark ? 'text-[#f3e9d4] hover:text-[#ffdc91]' : 'text-[#231b11] hover:text-[#8c6428]'
                         }`}
                       >
-                        {t(w.title, lang).split('(')[0].trim()}
+                        <span className="rome-diamond" />
+                        <span>{t(w.title, lang).split('(')[0].trim()}</span>
                       </button>
                     );
                   })}
                   {previewDynasty.linkedWorkIds.length > 6 && (
-                    <span className="text-[10.5px] font-mono opacity-60">
+                    <span className={`text-[10.5px] font-mono ${mutedText}`}>
                       +{previewDynasty.linkedWorkIds.length - 6}
                     </span>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() =>
                       onLaunchRomanTimeTravel({
@@ -429,22 +560,22 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
                         epochId: getEpochIdForDynasty(previewDynasty.id),
                       })
                     }
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border transition ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-[10.5px] uppercase tracking-[0.1em] font-medium border transition ${
                       dark
-                        ? 'bg-[#A62B3E]/25 border-[#E57D8C]/45 text-[#FFE5E9] hover:bg-[#A62B3E]'
-                        : 'bg-[#A62B3E]/12 border-[#A62B3E]/40 text-[#5D131F] hover:bg-[#A62B3E] hover:text-white'
+                        ? 'bg-[#211b14] border-[#e6bf86]/45 text-[#faeed8] hover:border-[#ffdc91]'
+                        : 'bg-[#f4ede0] border-[#8c6428]/40 text-[#231b11] hover:bg-[#e9dec8]'
                     }`}
                   >
-                    <Globe2 className="w-3 h-3" />
+                    <Globe2 className="w-3 h-3 text-[#ddb878]" />
                     <span>{t(UI_TEXT.exploreDynastyOnGlobe, lang)}</span>
                   </button>
                   {!activeDynastyId && (
                     <button
                       onClick={() => onSelectDynasty(previewDynasty.id)}
-                      className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition ${
+                      className={`px-3 py-1.5 rounded-[3px] text-[10.5px] uppercase tracking-[0.1em] font-medium border transition ${
                         dark
-                          ? 'bg-white/10 border-white/25 text-white hover:bg-white hover:text-black'
-                          : 'bg-black/10 border-black/25 text-black hover:bg-black hover:text-white'
+                          ? 'bg-transparent border-[#b99760]/40 text-[#e5c694] hover:bg-[#2a2216]'
+                          : 'bg-transparent border-[#8c6428]/40 text-[#5a421e] hover:bg-[#231b11] hover:text-white'
                       }`}
                     >
                       {L(lang, { es: 'Filtrar esta dinastía', en: 'Filter this dynasty', fr: 'Filtrer cette dynastie', pt: 'Filtrar esta dinastia', de: 'Dynastie filtern', ar: 'تصفية هذه السلالة', zh: '筛选该王朝' })}
@@ -456,11 +587,12 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
           </div>
         </div>
       ) : (
-        /* ─────────────── TAB 2: FUTURE EMPIRE ATLAS BLUEPRINT (NO 3D YET) ─────────────── */
-        <div className="p-5 lg:p-6 space-y-4">
+        /* ─────────────── TAB 2: ROMAN IMPERIAL CITIES ATLAS NETWORK ─────────────── */
+        <div className="p-6 lg:p-7 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider border border-[#A62B3E]/45 text-[#E57D8C]">
+            <div className="space-y-1.5">
+              <div className={`inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] ${giltText}`}>
+                <span className="rome-diamond" />
                 <span>
                   {L(lang, {
                     es: 'Atlas Histórico Activo · Viaje en el Tiempo sobre Globo 360°',
@@ -473,7 +605,7 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
                   })}
                 </span>
               </div>
-              <p className="text-xs opacity-75">
+              <p className={`rome-font-book text-xs ${bodyText}`}>
                 {L(lang, {
                   es: 'Red estructurada de 12 nodos urbanos y provincias romanas vinculadas al archivo HARQ y a nuestra Simulación Documental 3D.',
                   en: 'Structured network of 12 Roman urban hubs & provinces connected to HARQ monographs and our 3D Documentary Expansion Simulation.',
@@ -488,15 +620,21 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => onLaunchRomanTimeTravel({ documentary: true, epochId: 'rep-509bc' })}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-[#A62B3E] hover:bg-[#BE3348] text-white transition"
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-[3px] text-[11px] uppercase tracking-[0.12em] font-medium border transition ${
+                  dark
+                    ? 'bg-[#211b14] hover:bg-[#2d2419] border-[#ffdc91]/70 text-[#faeed8]'
+                    : 'bg-[#231b11] border-[#8c6428] text-[#faeed8]'
+                }`}
               >
-                <Play className="w-3.5 h-3.5 fill-current" />
+                <Play className="w-3 h-3 fill-current text-[#ddb878]" />
                 <span>{t(UI_TEXT.docSimBtn, lang)}</span>
               </button>
               <button
                 onClick={onOpenGlobe}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition ${
-                  dark ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-[3px] text-[11px] uppercase tracking-[0.12em] font-medium border transition ${
+                  dark
+                    ? 'bg-[#171512] border-[#b99760]/35 text-[#e5c694] hover:bg-[#231f1a]'
+                    : 'bg-white border-[#8c6428]/35 text-[#231b11]'
                 }`}
               >
                 <Globe2 className="w-3.5 h-3.5" />
@@ -505,28 +643,33 @@ export const RomanTimeline: React.FC<RomanTimelineProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {ROMAN_IMPERIAL_CITIES_BLUEPRINT.map((node) => (
               <div
                 key={node.ancientName}
-                className={`rounded-xl border p-3.5 space-y-2 transition hover:-translate-y-0.5 ${
-                  dark
-                    ? 'bg-white/[0.03] border-white/12 hover:border-white/30'
-                    : 'bg-white border-black/10 hover:border-black/30 shadow-sm'
-                }`}
+                className="rome-card p-4 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-xs font-semibold tracking-tight">{node.ancientName}</div>
-                    <div className="text-[10.5px] opacity-65">{t(node.modernName, lang)}</div>
+                    <div className={`rome-font-display text-xs tracking-wider ${headingText}`}>
+                      {node.ancientName}
+                    </div>
+                    <div className={`text-[11px] ${mutedText}`}>{t(node.modernName, lang)}</div>
                   </div>
-                  <span className="font-mono text-[9.5px] px-2 py-0.5 rounded-full bg-current/10 opacity-75 shrink-0">
+                  <span
+                    className={`font-mono text-[9.5px] px-2 py-0.5 rounded-[3px] border shrink-0 ${
+                      dark
+                        ? 'bg-[#1a1712] border-[#b99760]/30 text-[#ddb878]'
+                        : 'bg-[#f4ede0] border-[#8c6428]/25 text-[#7a5824]'
+                    }`}
+                  >
                     {node.workIds.length} {lang === 'es' ? (node.workIds.length === 1 ? 'obra' : 'obras') : 'works'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[10px] font-mono opacity-60">
+                <div className="rome-hairline" />
+                <div className={`flex items-center justify-between text-[10px] font-mono ${mutedText}`}>
                   <span className="inline-flex items-center gap-1 truncate">
-                    <MapPin className="w-3 h-3 shrink-0" />
+                    <MapPin className={`w-3 h-3 shrink-0 ${giltText}`} />
                     <span className="truncate">{node.province}</span>
                   </span>
                   <span className="shrink-0">

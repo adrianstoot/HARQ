@@ -149,32 +149,63 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
     );
   }, [inspectedWork]);
 
+  const isRomanView = activeEra?.id === 'roma' && viewMode === 'portfolio';
+
   return (
     <div className="relative flex-1 flex overflow-hidden">
       {/* Main Full-Width Scrollable Editorial Portfolio */}
-      <div className="flex-1 overflow-y-auto px-6 lg:px-10 py-7 space-y-7">
+      <div
+        className={`flex-1 overflow-y-auto px-6 lg:px-10 py-7 space-y-7 transition-colors duration-300 ${
+          isRomanView ? 'rome-museum-canvas rome-grain' : ''
+        }`}
+      >
         {/* Top Portfolio Header & Controls */}
-        <div className="flex flex-col gap-4 pb-5 border-b border-current/10">
+        <div
+          className={`flex flex-col gap-4 pb-5 border-b ${
+            isRomanView
+              ? dark
+                ? 'border-[#b99760]/25'
+                : 'border-[#8c6428]/25'
+              : 'border-current/10'
+          }`}
+        >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-[10.5px] font-mono uppercase tracking-[0.22em] opacity-55">
+              <div
+                className={`flex items-center flex-wrap gap-2 text-[10.5px] uppercase tracking-[0.22em] ${
+                  isRomanView
+                    ? dark
+                      ? 'rome-font-display text-[#c5a475]/85'
+                      : 'rome-font-display text-[#7a5824]/85'
+                    : 'font-mono opacity-55'
+                }`}
+              >
                 <span>HARQ</span>
-                <span>/</span>
+                {isRomanView ? <span className="rome-diamond" /> : <span>/</span>}
                 <span>{lang === 'es' ? 'PORTFOLIO DE ARQUITECTURA' : 'ARCHITECTURE PORTFOLIO'}</span>
-                <span>/</span>
+                {isRomanView ? <span className="rome-diamond" /> : <span>/</span>}
                 <span>
                   {historicalEraCount} {lang === 'es' ? 'ÉPOCAS' : 'ERAS'} · {totalWondersCount}{' '}
                   {lang === 'es' ? 'MARAVILLAS' : 'WONDERS'} · {WORKS.length}{' '}
                   {lang === 'es' ? 'OBRAS' : 'WORKS'}
                 </span>
               </div>
-              <h1 className="text-3xl lg:text-4xl font-semibold tracking-[-0.03em]" dir={rtl ? 'rtl' : 'ltr'}>
+              <h1
+                className={`text-3xl lg:text-4xl ${
+                  isRomanView
+                    ? `rome-font-display font-normal uppercase tracking-[0.06em] ${
+                        dark ? 'text-[#faeed8]' : 'text-[#231b11]'
+                      }`
+                    : 'font-semibold tracking-[-0.03em]'
+                }`}
+                dir={rtl ? 'rtl' : 'ltr'}
+              >
                 {activeEra && viewMode === 'portfolio'
                   ? `${activeEra.code} · ${t(activeEra.name, lang)}`
                   : L(lang, {
                       es: 'Obras por Épocas',
                       en: 'Works by Historical Era',
-                      fr: 'Œuvres par Époques Historiques',
+                      fr: 'Œuvres par Époques Históricas',
                       pt: 'Obras por Épocas Históricas',
                       de: 'Bauwerke nach Epochen',
                       ar: 'الأعمال المعمارية حسب العصور',
@@ -186,25 +217,33 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => onNavigate('globe')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium border transition ${
-                  dark
-                    ? 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 text-zinc-100'
-                    : 'bg-black/[0.05] hover:bg-black/[0.1] border-black/15 text-zinc-900'
+                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium border transition ${
+                  isRomanView
+                    ? dark
+                      ? 'rounded-[5px] bg-[#171410] hover:bg-[#231d15] border-[#b99760]/40 text-[#faeed8] rome-font-display uppercase tracking-[0.14em] text-[10.5px]'
+                      : 'rounded-[5px] bg-[#faf7f0] hover:bg-[#efe6d4] border-[#8c6428]/40 text-[#231b11] rome-font-display uppercase tracking-[0.14em] text-[10.5px]'
+                    : dark
+                      ? 'rounded-full bg-white/[0.06] hover:bg-white/[0.12] border-white/15 text-zinc-100'
+                      : 'rounded-full bg-black/[0.05] hover:bg-black/[0.1] border-black/15 text-zinc-900'
                 }`}
               >
-                <Globe2 className="w-3.5 h-3.5" />
+                <Globe2 className={`w-3.5 h-3.5 ${isRomanView ? (dark ? 'text-[#e5c694]' : 'text-[#8c6428]') : ''}`} />
                 <span>{t(UI_TEXT.navGlobe, lang)}</span>
               </button>
 
               <button
                 onClick={() => onOpenCodex('le-corbusier')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium border transition ${
-                  dark
-                    ? 'bg-white/[0.04] hover:bg-white/[0.1] border-white/15 text-zinc-200'
-                    : 'bg-black/[0.04] hover:bg-black/[0.09] border-black/15 text-zinc-800'
+                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium border transition ${
+                  isRomanView
+                    ? dark
+                      ? 'rounded-[5px] bg-[#13110e] hover:bg-[#1f1a13] border-[#b99760]/30 text-[#f3e9d4] rome-font-display uppercase tracking-[0.14em] text-[10.5px]'
+                      : 'rounded-[5px] bg-white hover:bg-[#f3ebdc] border-[#8c6428]/30 text-[#2c2419] rome-font-display uppercase tracking-[0.14em] text-[10.5px]'
+                    : dark
+                      ? 'rounded-full bg-white/[0.04] hover:bg-white/[0.1] border-white/15 text-zinc-200'
+                      : 'rounded-full bg-black/[0.04] hover:bg-black/[0.09] border-black/15 text-zinc-800'
                 }`}
               >
-                <BookOpen className="w-3.5 h-3.5" />
+                <BookOpen className={`w-3.5 h-3.5 ${isRomanView ? (dark ? 'text-[#c5a475]' : 'text-[#7a5824]') : ''}`} />
                 <span>{t(UI_TEXT.navCodex, lang)}</span>
               </button>
             </div>
@@ -216,10 +255,14 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
               {activeEra && viewMode === 'portfolio' && (
                 <button
                   onClick={() => selectEra(null)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
-                    dark
-                      ? 'bg-white text-black border-white hover:bg-zinc-200'
-                      : 'bg-black text-white border-black hover:bg-zinc-800'
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold border transition ${
+                    isRomanView
+                      ? dark
+                        ? 'rounded-[5px] bg-[#e5c694] text-[#110f0c] border-[#e5c694] hover:bg-[#faeed8]'
+                        : 'rounded-[5px] bg-[#8c6428] text-white border-[#8c6428] hover:bg-[#704f1e]'
+                      : dark
+                        ? 'rounded-full bg-white text-black border-white hover:bg-zinc-200'
+                        : 'rounded-full bg-black text-white border-black hover:bg-zinc-800'
                   }`}
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
@@ -229,8 +272,14 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
 
               {/* Mode Switch: Era Portfolio vs All Works */}
               <div
-                className={`inline-flex p-1 rounded-full border ${
-                  dark ? 'bg-white/[0.03] border-white/10' : 'bg-black/[0.03] border-black/10'
+                className={`inline-flex p-1 border ${
+                  isRomanView
+                    ? dark
+                      ? 'rounded-[5px] bg-[#14120f] border-[#b99760]/30'
+                      : 'rounded-[5px] bg-[#f7f2e8] border-[#8c6428]/25'
+                    : dark
+                      ? 'rounded-full bg-white/[0.03] border-white/10'
+                      : 'rounded-full bg-black/[0.03] border-black/10'
                 }`}
               >
                 <button
@@ -241,11 +290,17 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                     setStatusFilter('ALL');
                     setDistinctionFilter('ALL');
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-medium transition ${
+                    isRomanView ? 'rounded-[4px]' : 'rounded-full'
+                  } ${
                     viewMode === 'portfolio'
-                      ? dark
-                        ? 'bg-white text-black'
-                        : 'bg-black text-white'
+                      ? isRomanView
+                        ? dark
+                          ? 'bg-[#e5c694]/20 text-[#faeed8] border border-[#e5c694]/45'
+                          : 'bg-[#8c6428] text-white'
+                        : dark
+                          ? 'bg-white text-black'
+                          : 'bg-black text-white'
                       : 'opacity-65 hover:opacity-100'
                   }`}
                 >
@@ -254,7 +309,9 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                 </button>
                 <button
                   onClick={() => setViewMode('all')}
-                  className={`px-3.5 py-1 rounded-full text-xs font-medium transition ${
+                  className={`px-3.5 py-1 text-xs font-medium transition ${
+                    isRomanView ? 'rounded-[4px]' : 'rounded-full'
+                  } ${
                     viewMode === 'all'
                       ? dark
                         ? 'bg-white text-black'
@@ -276,8 +333,14 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
 
               {/* Volume Filter */}
               <div
-                className={`inline-flex p-1 rounded-full border ${
-                  dark ? 'bg-white/[0.03] border-white/10' : 'bg-black/[0.03] border-black/10'
+                className={`inline-flex p-1 border ${
+                  isRomanView
+                    ? dark
+                      ? 'rounded-[5px] bg-[#14120f] border-[#b99760]/25'
+                      : 'rounded-[5px] bg-[#f7f2e8] border-[#8c6428]/25'
+                    : dark
+                      ? 'rounded-full bg-white/[0.03] border-white/10'
+                      : 'rounded-full bg-black/[0.03] border-black/10'
                 }`}
               >
                 {(['ALL', 'VOL1', 'VOL2'] as const).map((v) => (
@@ -287,11 +350,17 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                       setVolumeFilter(v);
                       selectEra(null);
                     }}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition ${
+                    className={`px-3 py-1 text-xs font-medium transition ${
+                      isRomanView ? 'rounded-[4px]' : 'rounded-full'
+                    } ${
                       volumeFilter === v
-                        ? dark
-                          ? 'bg-white/20 text-white'
-                          : 'bg-black/15 text-black font-semibold'
+                        ? isRomanView
+                          ? dark
+                            ? 'bg-[#b99760]/25 text-[#faeed8]'
+                            : 'bg-[#8c6428]/15 text-[#231b11] font-semibold'
+                          : dark
+                            ? 'bg-white/20 text-white'
+                            : 'bg-black/15 text-black font-semibold'
                         : 'opacity-60 hover:opacity-100'
                     }`}
                   >
@@ -306,8 +375,14 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
 
               {/* Green/Red 3D Status Filter */}
               <div
-                className={`inline-flex p-1 rounded-full border text-xs ${
-                  dark ? 'bg-white/[0.03] border-white/10' : 'bg-black/[0.03] border-black/10'
+                className={`inline-flex p-1 border text-xs ${
+                  isRomanView
+                    ? dark
+                      ? 'rounded-[5px] bg-[#14120f] border-[#b99760]/25'
+                      : 'rounded-[5px] bg-[#f7f2e8] border-[#8c6428]/25'
+                    : dark
+                      ? 'rounded-full bg-white/[0.03] border-white/10'
+                      : 'rounded-full bg-black/[0.03] border-black/10'
                 }`}
               >
                 {(
@@ -320,11 +395,17 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                   <button
                     key={s.id}
                     onClick={() => setStatusFilter(s.id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium transition ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-medium transition ${
+                      isRomanView ? 'rounded-[4px]' : 'rounded-full'
+                    } ${
                       statusFilter === s.id
-                        ? dark
-                          ? 'bg-white text-black'
-                          : 'bg-black text-white'
+                        ? isRomanView
+                          ? dark
+                            ? 'bg-[#e5c694] text-[#110f0c]'
+                            : 'bg-[#8c6428] text-white'
+                          : dark
+                            ? 'bg-white text-black'
+                            : 'bg-black text-white'
                         : 'opacity-65 hover:opacity-100'
                     }`}
                   >
@@ -339,12 +420,18 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                 value={distinctionFilter}
                 onChange={(e) => setDistinctionFilter(e.target.value as DistinctionFilter)}
                 aria-label={lang === 'es' ? 'Filtrar por distinción mundial' : 'Filter by global distinction'}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium border outline-none transition cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-medium border outline-none transition cursor-pointer ${
+                  isRomanView ? 'rounded-[5px]' : 'rounded-full'
+                } ${
                   distinctionFilter !== 'ALL'
                     ? 'bg-[#171309] border-[#D4AF37]/60 text-[#E8CC6E]'
-                    : dark
-                      ? 'bg-[#0E0E13] border-white/12 text-zinc-200 hover:border-white/30'
-                      : 'bg-white border-black/15 text-zinc-800 hover:border-black/35'
+                    : isRomanView
+                      ? dark
+                        ? 'bg-[#14120f] border-[#b99760]/30 text-[#f3e9d4] hover:border-[#e5c694]/55'
+                        : 'bg-[#faf7f0] border-[#8c6428]/30 text-[#231b11] hover:border-[#8c6428]'
+                      : dark
+                        ? 'bg-[#0E0E13] border-white/12 text-zinc-200 hover:border-white/30'
+                        : 'bg-white border-black/15 text-zinc-800 hover:border-black/35'
                 }`}
               >
                 <option value="ALL" className="bg-zinc-950 text-zinc-100">
@@ -373,16 +460,20 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
 
             {/* Search Input */}
             <div className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-45" />
+              <Search className={`w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 ${isRomanView ? (dark ? 'text-[#c5a475]' : 'text-[#7a5824]') : 'opacity-45'}`} />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={lang === 'es' ? 'Buscar obra, ciudad, arquitecto...' : 'Search work, city, architect...'}
-                className={`w-full pl-9 pr-8 py-1.5 rounded-full text-xs border outline-none transition ${
-                  dark
-                    ? 'bg-white/[0.04] border-white/12 focus:border-white/40 placeholder:text-zinc-500 text-white'
-                    : 'bg-black/[0.03] border-black/12 focus:border-black/40 placeholder:text-zinc-400 text-black'
+                className={`w-full pl-9 pr-8 py-1.5 text-xs border outline-none transition ${
+                  isRomanView
+                    ? dark
+                      ? 'rounded-[5px] bg-[#14120f] border-[#b99760]/30 focus:border-[#e5c694] placeholder:text-[#a49987]/70 text-[#faeed8]'
+                      : 'rounded-[5px] bg-[#faf7f0] border-[#8c6428]/30 focus:border-[#8c6428] placeholder:text-[#6c5f4c]/70 text-[#231b11]'
+                    : dark
+                      ? 'rounded-full bg-white/[0.04] border-white/12 focus:border-white/40 placeholder:text-zinc-500 text-white'
+                      : 'rounded-full bg-black/[0.03] border-black/12 focus:border-black/40 placeholder:text-zinc-400 text-black'
                 }`}
               />
               {query && (
@@ -533,21 +624,32 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                         <button
                           key={era.id}
                           onClick={() => selectEra(era.id)}
-                          className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium border transition ${
-                            active
-                              ? isWondersChip
-                                ? 'bg-[#E8CC6E] text-black border-[#E8CC6E] font-semibold'
+                          className={`shrink-0 px-3 py-1.5 text-[11px] font-medium border transition inline-flex items-center gap-1.5 ${
+                            isRomanView ? 'rounded-[5px]' : 'rounded-full'
+                          } ${
+                            isRomanView
+                              ? active
+                                ? dark
+                                  ? 'bg-[#2a2115] border-[#e5c694] text-[#faeed8] font-semibold shadow-[0_0_16px_rgba(229,198,148,0.18)]'
+                                  : 'bg-[#8c6428] border-[#8c6428] text-white font-semibold'
                                 : dark
-                                  ? 'bg-white text-black border-white font-semibold'
-                                  : 'bg-black text-white border-black font-semibold'
-                              : isWondersChip
-                                ? 'bg-[#D4AF37]/10 border-[#D4AF37]/45 text-[#E8CC6E] hover:border-[#E8CC6E]'
-                                : dark
-                                  ? 'bg-white/[0.03] border-white/10 text-zinc-300 hover:border-white/30'
-                                  : 'bg-black/[0.03] border-black/10 text-zinc-700 hover:border-black/30'
+                                  ? 'bg-[#14120f] border-[#b99760]/25 text-[#c8bfb0] hover:border-[#e5c694]/55 hover:text-[#faeed8]'
+                                  : 'bg-[#faf7f0] border-[#8c6428]/25 text-[#4e4334] hover:border-[#8c6428]'
+                              : active
+                                ? isWondersChip
+                                  ? 'bg-[#E8CC6E] text-black border-[#E8CC6E] font-semibold'
+                                  : dark
+                                    ? 'bg-white text-black border-white font-semibold'
+                                    : 'bg-black text-white border-black font-semibold'
+                                : isWondersChip
+                                  ? 'bg-[#D4AF37]/10 border-[#D4AF37]/45 text-[#E8CC6E] hover:border-[#E8CC6E]'
+                                  : dark
+                                    ? 'bg-white/[0.03] border-white/10 text-zinc-300 hover:border-white/30'
+                                    : 'bg-black/[0.03] border-black/10 text-zinc-700 hover:border-black/30'
                           }`}
                         >
-                          <span className="font-mono opacity-75 mr-1.5">{era.code}</span>
+                          {isRomanView && active && <span className="rome-diamond" />}
+                          <span className="font-mono opacity-75">{era.code}</span>
                           <span>{t(era.name, lang)}</span>
                         </button>
                       );
@@ -556,26 +658,67 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
 
                 {/* Full-Width Panoramic Era Header Banner */}
                 <div
-                  className={`relative w-full rounded-2xl overflow-hidden border h-48 lg:h-56 flex items-end p-7 ${
-                    activeEra.id === 'maravillas' ? 'border-[#D4AF37]/45' : 'border-white/15'
+                  className={`relative w-full overflow-hidden flex items-end p-7 lg:p-8 ${
+                    isRomanView
+                      ? 'rome-frame min-h-[215px] lg:min-h-[245px]'
+                      : `rounded-2xl border h-48 lg:h-56 ${
+                          activeEra.id === 'maravillas' ? 'border-[#D4AF37]/45' : 'border-white/15'
+                        }`
                   }`}
                 >
                   <img
                     src={activeEra.bannerImage}
                     alt={t(activeEra.name, lang)}
-                    className="absolute inset-0 w-full h-full object-cover object-center"
+                    className={`absolute inset-0 w-full h-full object-cover object-center ${
+                      isRomanView ? 'brightness-[0.82] contrast-[1.06]' : ''
+                    }`}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/25" />
+                  <div
+                    className={`absolute inset-0 ${
+                      isRomanView
+                        ? 'bg-gradient-to-t from-[#0b0a08]/95 via-[#0e0c09]/60 to-[#120f0b]/25'
+                        : 'bg-gradient-to-t from-black/90 via-black/45 to-black/25'
+                    }`}
+                  />
                   <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 w-full text-white">
-                    <div className="space-y-1">
-                      <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-300">
-                        {activeEra.code} · {t(activeEra.period, lang)}
+                    <div className="space-y-1.5">
+                      <div
+                        className={`flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] ${
+                          isRomanView ? 'rome-font-display text-[#e5c694]' : 'font-mono text-zinc-300'
+                        }`}
+                      >
+                        {isRomanView && <span className="rome-diamond" />}
+                        <span>{activeEra.code}</span>
+                        <span>·</span>
+                        <span>{t(activeEra.period, lang)}</span>
                       </div>
-                      <h2 className="text-2xl lg:text-3xl font-semibold tracking-tight">{t(activeEra.name, lang)}</h2>
-                      <p className="text-xs lg:text-sm text-zinc-300 max-w-2xl">{t(activeEra.tagline, lang)}</p>
+                      <h2
+                        className={
+                          isRomanView
+                            ? 'rome-font-display text-3xl lg:text-4xl font-normal uppercase tracking-[0.08em] text-[#faeed8]'
+                            : 'text-2xl lg:text-3xl font-semibold tracking-tight'
+                        }
+                      >
+                        {t(activeEra.name, lang)}
+                      </h2>
+                      <p
+                        className={`max-w-2xl ${
+                          isRomanView
+                            ? 'rome-font-book text-[13px] lg:text-[14.5px] leading-relaxed text-[#dfd5c2]'
+                            : 'text-xs lg:text-sm text-zinc-300'
+                        }`}
+                      >
+                        {t(activeEra.tagline, lang)}
+                      </p>
                     </div>
-                    <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-mono text-zinc-200 self-start md:self-auto">
-                      <Layers className="w-3.5 h-3.5 opacity-75" />
+                    <div
+                      className={`inline-flex items-center gap-2 px-4 py-2 backdrop-blur-md text-[11px] self-start md:self-auto ${
+                        isRomanView
+                          ? 'rounded-[5px] bg-[#12100d]/85 border border-[#b99760]/40 text-[#e5c694] rome-font-display uppercase tracking-[0.12em]'
+                          : 'rounded-full bg-black/70 border border-white/15 font-mono text-zinc-200'
+                      }`}
+                    >
+                      <Layers className="w-3.5 h-3.5 opacity-80" />
                       <span>{t(activeEra.structuralKey, lang)}</span>
                     </div>
                   </div>
@@ -608,44 +751,78 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                 const selected = inspectedWork?.id === work.id;
                 const isModernWonder = work.wonderKind === 'modern' || work.wonderKind === 'both';
                 const isAncientWonder = work.wonderKind === 'ancient';
-                const cardBorderStyle = selected
-                  ? dark
-                    ? 'bg-[#15151C] border-white/55 shadow-xl'
-                    : 'bg-white border-black/55 shadow-xl'
-                  : isModernWonder
-                    ? dark
-                      ? 'bg-[#100F0C] border-[#D4AF37]/35 hover:border-[#E8CC6E]/75'
-                      : 'bg-white border-[#B89222]/45 hover:border-[#8F6D0F] shadow-sm hover:shadow-md'
-                    : isAncientWonder
-                      ? dark
-                        ? 'bg-[#0F0E15] border-dashed border-[#C4B5FD]/35 hover:border-[#DDD6FE]/75'
-                        : 'bg-white border-dashed border-[#7C3AED]/40 hover:border-[#6D28D9] shadow-sm hover:shadow-md'
-                      : dark
-                        ? 'bg-[#0E0E13] border-white/12 hover:border-white/35'
-                        : 'bg-white border-black/12 hover:border-black/35 shadow-sm hover:shadow-md';
+                const cardBorderStyle = isRomanView
+                  ? `rome-card ${selected ? 'is-selected' : ''}`
+                  : `rounded-2xl border ${
+                      selected
+                        ? dark
+                          ? 'bg-[#15151C] border-white/55 shadow-xl'
+                          : 'bg-white border-black/55 shadow-xl'
+                        : isModernWonder
+                          ? dark
+                            ? 'bg-[#100F0C] border-[#D4AF37]/35 hover:border-[#E8CC6E]/75'
+                            : 'bg-white border-[#B89222]/45 hover:border-[#8F6D0F] shadow-sm hover:shadow-md'
+                          : isAncientWonder
+                            ? dark
+                              ? 'bg-[#0F0E15] border-dashed border-[#C4B5FD]/35 hover:border-[#DDD6FE]/75'
+                              : 'bg-white border-dashed border-[#7C3AED]/40 hover:border-[#6D28D9] shadow-sm hover:shadow-md'
+                            : dark
+                              ? 'bg-[#0E0E13] border-white/12 hover:border-white/35'
+                              : 'bg-white border-black/12 hover:border-black/35 shadow-sm hover:shadow-md'
+                    }`;
 
                 return (
                   <article
                     key={work.id}
                     onClick={() => setInspectedWork(work)}
-                    className={`group cursor-pointer rounded-2xl overflow-hidden border transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(0,0,0,0.38)] flex flex-col ${cardBorderStyle}`}
+                    className={`group cursor-pointer overflow-hidden transition-all duration-300 hover:-translate-y-1 flex flex-col ${
+                      isRomanView ? '' : 'hover:shadow-[0_18px_42px_rgba(0,0,0,0.38)]'
+                    } ${cardBorderStyle}`}
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
+                    <div
+                      className={`relative aspect-[16/10] w-full overflow-hidden ${
+                        isRomanView ? 'bg-[#12100d] border-b border-[#b99760]/25' : 'bg-zinc-900'
+                      }`}
+                    >
                       <img
                         src={work.image}
                         alt={t(work.title, lang)}
                         className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                         decoding="async"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/18 to-transparent" />
+                      <div
+                        className={`absolute inset-0 ${
+                          isRomanView
+                            ? 'bg-gradient-to-t from-[#0c0b09]/95 via-[#0e0c09]/25 to-transparent'
+                            : 'bg-gradient-to-t from-black/85 via-black/20 to-transparent'
+                        }`}
+                      />
 
                       <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-md text-white font-mono text-[10px] tracking-wider border border-white/15">
-                          #{work.numberCode} · {t(work.country, lang)}
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 backdrop-blur-md text-[10px] tracking-wider border ${
+                            isRomanView
+                              ? 'rounded-[4px] bg-[#0e0d0b]/85 border-[#b99760]/40 text-[#f3e9d4] rome-font-display uppercase'
+                              : 'rounded-md bg-black/75 border-white/15 text-white font-mono'
+                          }`}
+                        >
+                          {isRomanView ? (
+                            <>
+                              <span>#{work.numberCode}</span>
+                              <span className="rome-diamond" />
+                              <span className="text-[#e5c694]">{t(work.country, lang)}</span>
+                            </>
+                          ) : (
+                            <span>
+                              #{work.numberCode} · {t(work.country, lang)}
+                            </span>
+                          )}
                         </span>
 
                         <span
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-[10px] font-semibold border"
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 backdrop-blur-md text-[10px] font-semibold border ${
+                            isRomanView ? 'rounded-[4px] bg-[#0e0d0b]/85' : 'rounded-full bg-black/75'
+                          }`}
                           style={{
                             color: isReady ? '#4ade80' : '#f87171',
                             borderColor: isReady ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)',
@@ -662,35 +839,93 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                       <div className="absolute bottom-3 left-3 right-3 space-y-1.5">
                         <CardDistinctionBadges work={work} lang={lang} />
                         <div className="flex items-center justify-between gap-3 text-[11px] text-zinc-200">
-                          <span className="font-mono truncate">{t(work.dateLabel, lang)}</span>
-                          <span className="shrink-0 max-w-[44%] truncate opacity-90">{t(work.city, lang)}</span>
+                          <span
+                            className={`truncate ${
+                              isRomanView ? 'font-mono text-[#e5c694] tracking-wider' : 'font-mono'
+                            }`}
+                          >
+                            {t(work.dateLabel, lang)}
+                          </span>
+                          <span
+                            className={`shrink-0 max-w-[44%] truncate opacity-95 ${
+                              isRomanView ? 'rome-font-book text-[#f3e9d4]' : ''
+                            }`}
+                          >
+                            {t(work.city, lang)}
+                          </span>
                         </div>
                       </div>
                     </div>
 
                     <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                       <div className="space-y-1.5">
-                        <h3 className="text-base font-semibold tracking-tight leading-snug">
+                        <h3
+                          className={
+                            isRomanView
+                              ? `rome-font-display text-[15px] lg:text-base font-medium tracking-[0.04em] leading-snug ${
+                                  dark ? 'text-[#faeed8]' : 'text-[#231b11]'
+                                }`
+                              : 'text-base font-semibold tracking-tight leading-snug'
+                          }
+                        >
                           {t(work.title, lang)}
                         </h3>
-                        <p className="text-xs opacity-65">{t(work.architect, lang)}</p>
-                        <p className={`text-xs leading-relaxed line-clamp-2 pt-1 ${dark ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                        <p
+                          className={
+                            isRomanView
+                              ? `rome-font-book italic text-xs ${
+                                  dark ? 'text-[#c5a475]' : 'text-[#7a5824]'
+                                }`
+                              : 'text-xs opacity-65'
+                          }
+                        >
+                          {t(work.architect, lang)}
+                        </p>
+                        <p
+                          className={
+                            isRomanView
+                              ? `rome-font-book text-[12.5px] leading-relaxed line-clamp-2 pt-0.5 ${
+                                  dark ? 'text-[#c8bfb0]' : 'text-[#4e4334]'
+                                }`
+                              : `text-xs leading-relaxed line-clamp-2 pt-1 ${dark ? 'text-zinc-400' : 'text-zinc-600'}`
+                          }
+                        >
                           {t(work.summary, lang)}
                         </p>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 pt-3 border-t border-current/10">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] opacity-75 min-w-0">
+                      {isRomanView && <div className="rome-hairline" />}
+
+                      <div
+                        className={`flex items-center justify-between gap-2 ${
+                          isRomanView ? 'pt-0.5' : 'pt-3 border-t border-current/10'
+                        }`}
+                      >
+                        <span
+                          className={`inline-flex items-center gap-2 text-[11px] min-w-0 ${
+                            isRomanView
+                              ? dark
+                                ? 'text-[#c8bfb0]'
+                                : 'text-[#4e4334]'
+                              : 'opacity-75'
+                          }`}
+                        >
                           <span
-                            className={`w-6 h-6 rounded-lg inline-flex items-center justify-center shrink-0 border transition-colors ${
-                              dark
-                                ? 'bg-white/[0.04] border-white/12 text-zinc-200 group-hover:bg-white/12'
-                                : 'bg-black/[0.04] border-black/10 text-zinc-800 group-hover:bg-black/10'
+                            className={`w-6 h-6 inline-flex items-center justify-center shrink-0 border transition-colors ${
+                              isRomanView
+                                ? dark
+                                  ? 'rounded-[4px] bg-[#1a1610] border-[#b99760]/30 text-[#ddb878] group-hover:border-[#e5c694]/60'
+                                  : 'rounded-[4px] bg-[#f4ede0] border-[#8c6428]/30 text-[#8c6428] group-hover:border-[#8c6428]'
+                                : dark
+                                  ? 'rounded-lg bg-white/[0.04] border-white/12 text-zinc-200 group-hover:bg-white/12'
+                                  : 'rounded-lg bg-black/[0.04] border-black/10 text-zinc-800 group-hover:bg-black/10'
                             }`}
                           >
                             <WorkTypologyIcon work={work} className="w-3.5 h-3.5" />
                           </span>
-                          <span className="truncate">{t(work.typology, lang)}</span>
+                          <span className={`truncate ${isRomanView ? 'rome-font-book text-[11.5px]' : ''}`}>
+                            {t(work.typology, lang)}
+                          </span>
                         </span>
                         {work.hasInteractive3D ? (
                           <button
@@ -698,24 +933,40 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                               e.stopPropagation();
                               onOpenWork3D(work.id);
                             }}
-                            className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition ${
-                              isReady
-                                ? dark
-                                  ? 'bg-white text-black hover:bg-zinc-200'
-                                  : 'bg-black text-white hover:bg-zinc-800'
-                                : dark
-                                  ? 'bg-white/10 text-white hover:bg-white/20'
-                                  : 'bg-black/10 text-black hover:bg-black/20'
-                            }`}
+                            className={
+                              isRomanView
+                                ? `rome-cta-underline shrink-0 rome-font-display text-[10px] uppercase tracking-[0.16em] ${
+                                    dark
+                                      ? 'text-[#e5c694] hover:text-[#faeed8]'
+                                      : 'text-[#8c6428] hover:text-[#231b11]'
+                                  }`
+                                : `shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition ${
+                                    isReady
+                                      ? dark
+                                        ? 'bg-white text-black hover:bg-zinc-200'
+                                        : 'bg-black text-white hover:bg-zinc-800'
+                                      : dark
+                                        ? 'bg-white/10 text-white hover:bg-white/20'
+                                        : 'bg-black/10 text-black hover:bg-black/20'
+                                  }`
+                            }
                           >
                             <Box className="w-3 h-3" />
                             <span>{isReady ? '3D 360°' : lang === 'es' ? 'Maqueta 3D' : '3D Model'}</span>
                           </button>
                         ) : (
                           <span
-                            className={`shrink-0 px-2.5 py-1 rounded-full text-[10.5px] font-medium border opacity-70 ${
-                              dark ? 'border-white/15 text-zinc-300' : 'border-black/15 text-zinc-700'
-                            }`}
+                            className={
+                              isRomanView
+                                ? `shrink-0 px-2.5 py-0.5 rounded-[4px] border rome-font-display text-[9.5px] uppercase tracking-[0.14em] ${
+                                    dark
+                                      ? 'border-[#b99760]/30 text-[#c5a475]'
+                                      : 'border-[#8c6428]/30 text-[#7a5824]'
+                                  }`
+                                : `shrink-0 px-2.5 py-1 rounded-full text-[10.5px] font-medium border opacity-70 ${
+                                    dark ? 'border-white/15 text-zinc-300' : 'border-black/15 text-zinc-700'
+                                  }`
+                            }
                           >
                             {lang === 'es' ? 'Ficha' : 'Sheet'}
                           </span>
@@ -816,15 +1067,23 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
       {/* Right Slide-Over Monograph Drawer when inspecting any Work */}
       {inspectedWork && (
         <aside
-          className={`w-full sm:w-[410px] xl:w-[445px] shrink-0 border-l overflow-y-auto p-6 space-y-5 ${
-            dark ? 'bg-[#0A0A0E] border-white/12 text-[#F5F5F7]' : 'bg-white border-black/12 text-[#09090B]'
+          className={`w-full sm:w-[415px] xl:w-[450px] shrink-0 border-l overflow-y-auto p-6 space-y-5 ${
+            isRomanView
+              ? dark
+                ? 'rome-grain bg-[#0d0c0a] border-[#b99760]/30 text-[#f3e9d4]'
+                : 'rome-grain bg-[#faf7f0] border-[#8c6428]/25 text-[#231b11]'
+              : dark
+                ? 'bg-[#0A0A0E] border-white/12 text-[#F5F5F7]'
+                : 'bg-white border-black/12 text-[#09090B]'
           }`}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-semibold ${
+                    isRomanView ? 'rounded-[4px]' : 'rounded-full'
+                  }`}
                   style={{
                     background: inspectedWork.hasFull3DStudio ? 'rgba(34,197,94,0.16)' : 'rgba(239,68,68,0.16)',
                     color: inspectedWork.hasFull3DStudio ? '#22c55e' : '#ef4444',
@@ -842,17 +1101,54 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                       ? '3D Realista Pendiente'
                       : 'Photoreal 3D Planned'}
                 </span>
-                <span className="text-[10px] font-mono opacity-55">#{inspectedWork.numberCode}</span>
+                <span
+                  className={`text-[10px] font-mono ${
+                    isRomanView ? (dark ? 'text-[#c5a475]' : 'text-[#7a5824]') : 'opacity-55'
+                  }`}
+                >
+                  #{inspectedWork.numberCode}
+                </span>
               </div>
-              <h3 className="text-lg font-semibold tracking-tight">{t(inspectedWork.title, lang)}</h3>
-              <p className="text-xs opacity-65">{t(inspectedWork.architect, lang)}</p>
+              <h3
+                className={
+                  isRomanView
+                    ? `rome-font-display text-lg uppercase tracking-[0.04em] leading-snug pt-0.5 ${
+                        dark ? 'text-[#faeed8]' : 'text-[#231b11]'
+                      }`
+                    : 'text-lg font-semibold tracking-tight'
+                }
+              >
+                {t(inspectedWork.title, lang)}
+              </h3>
+              <p
+                className={
+                  isRomanView
+                    ? `rome-font-book italic text-xs ${dark ? 'text-[#c5a475]' : 'text-[#7a5824]'}`
+                    : 'text-xs opacity-65'
+                }
+              >
+                {t(inspectedWork.architect, lang)}
+              </p>
             </div>
-            <button onClick={() => setInspectedWork(null)} className="p-1.5 rounded-full hover:bg-current/10 transition">
+            <button
+              onClick={() => setInspectedWork(null)}
+              className={`p-1.5 transition ${
+                isRomanView
+                  ? dark
+                    ? 'rounded-[5px] border border-[#b99760]/30 text-[#e5c694] hover:bg-[#1e1912]'
+                    : 'rounded-[5px] border border-[#8c6428]/30 text-[#8c6428] hover:bg-[#efe6d4]'
+                  : 'rounded-full hover:bg-current/10'
+              }`}
+            >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="relative rounded-2xl overflow-hidden aspect-[16/10] bg-zinc-900 border border-current/10">
+          <div
+            className={`relative overflow-hidden aspect-[16/10] ${
+              isRomanView ? 'rome-frame bg-[#12100d]' : 'rounded-2xl bg-zinc-900 border border-current/10'
+            }`}
+          >
             <img src={inspectedWork.image} alt={t(inspectedWork.title, lang)} className="w-full h-full object-cover" />
             {VANISHED_WONDER_IDS.has(inspectedWork.id) && (
               <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-md border border-dashed border-[#C4B5FD]/55 text-[10px] font-mono text-[#E9D5FF]">
@@ -866,8 +1162,12 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
             {inspectedWork.hasInteractive3D ? (
               <button
                 onClick={() => onOpenWork3D(inspectedWork.id)}
-                className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold transition ${
-                  dark ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'
+                className={`w-full flex items-center justify-center gap-2 py-3 px-4 text-xs font-semibold transition ${
+                  isRomanView
+                    ? dark
+                      ? 'rounded-[5px] bg-gradient-to-r from-[#d4af68] via-[#f1d59f] to-[#c89f58] text-[#110f0c] hover:brightness-105 rome-font-display uppercase tracking-[0.12em] text-[10.5px]'
+                      : 'rounded-[5px] bg-[#8c6428] text-white hover:bg-[#704f1e] rome-font-display uppercase tracking-[0.12em] text-[10.5px]'
+                    : `rounded-xl ${dark ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'}`
                 }`}
               >
                 <Box className="w-4 h-4" />
@@ -884,8 +1184,12 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
               </button>
             ) : (
               <div
-                className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-medium border border-dashed opacity-75 ${
-                  dark ? 'bg-white/[0.03] border-white/20 text-zinc-300' : 'bg-black/[0.03] border-black/20 text-zinc-700'
+                className={`w-full flex items-center justify-center gap-2 py-3 px-4 text-xs font-medium border border-dashed ${
+                  isRomanView
+                    ? dark
+                      ? 'rounded-[5px] bg-[#15120e] border-[#b99760]/30 text-[#c8bfb0]'
+                      : 'rounded-[5px] bg-[#f4ede0] border-[#8c6428]/30 text-[#4e4334]'
+                    : `rounded-xl opacity-75 ${dark ? 'bg-white/[0.03] border-white/20 text-zinc-300' : 'bg-black/[0.03] border-black/20 text-zinc-700'}`
                 }`}
               >
                 <Box className="w-4 h-4 opacity-70" />
@@ -900,10 +1204,16 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
             {matchingCodexAuthor && (
               <button
                 onClick={() => onOpenCodex(matchingCodexAuthor.id)}
-                className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-medium border transition ${
-                  dark
-                    ? 'bg-white/[0.04] hover:bg-white/[0.1] border-white/15 text-zinc-200'
-                    : 'bg-black/[0.04] hover:bg-black/[0.08] border-black/15 text-zinc-800'
+                className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-medium border transition ${
+                  isRomanView
+                    ? dark
+                      ? 'rounded-[5px] bg-[#16130f] hover:bg-[#211b14] border-[#b99760]/35 text-[#faeed8]'
+                      : 'rounded-[5px] bg-white hover:bg-[#f2eadb] border-[#8c6428]/35 text-[#231b11]'
+                    : `rounded-xl ${
+                        dark
+                          ? 'bg-white/[0.04] hover:bg-white/[0.1] border-white/15 text-zinc-200'
+                          : 'bg-black/[0.04] hover:bg-black/[0.08] border-black/15 text-zinc-800'
+                      }`
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
@@ -919,23 +1229,49 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
           <DistinctionPanel work={inspectedWork} lang={lang} dark={dark} />
 
           <div
-            className={`rounded-2xl border p-4 space-y-2.5 text-xs ${
-              dark ? 'bg-white/[0.03] border-white/10' : 'bg-black/[0.025] border-black/10'
+            className={`p-4 space-y-2.5 text-xs ${
+              isRomanView
+                ? 'rome-frame'
+                : `rounded-2xl border ${dark ? 'bg-white/[0.03] border-white/10' : 'bg-black/[0.025] border-black/10'}`
             }`}
           >
             <div className="flex items-start gap-2.5">
-              <Calendar className="w-3.5 h-3.5 mt-0.5 opacity-60 shrink-0" />
+              <Calendar
+                className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
+                  isRomanView ? (dark ? 'text-[#ddb878]' : 'text-[#8c6428]') : 'opacity-60'
+                }`}
+              />
               <div>
-                <span className="opacity-50 block text-[10px] font-mono uppercase">
+                <span
+                  className={`block text-[10px] uppercase ${
+                    isRomanView
+                      ? dark
+                        ? 'rome-font-display tracking-[0.14em] text-[#c5a475]'
+                        : 'rome-font-display tracking-[0.14em] text-[#7a5824]'
+                      : 'opacity-50 font-mono'
+                  }`}
+                >
                   {lang === 'es' ? 'Cronología' : 'Chronology'}
                 </span>
                 <span className="font-medium">{t(inspectedWork.dateLabel, lang)}</span>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <MapPin className="w-3.5 h-3.5 mt-0.5 opacity-60 shrink-0" />
+              <MapPin
+                className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
+                  isRomanView ? (dark ? 'text-[#ddb878]' : 'text-[#8c6428]') : 'opacity-60'
+                }`}
+              />
               <div>
-                <span className="opacity-50 block text-[10px] font-mono uppercase">
+                <span
+                  className={`block text-[10px] uppercase ${
+                    isRomanView
+                      ? dark
+                        ? 'rome-font-display tracking-[0.14em] text-[#c5a475]'
+                        : 'rome-font-display tracking-[0.14em] text-[#7a5824]'
+                      : 'opacity-50 font-mono'
+                  }`}
+                >
                   {lang === 'es' ? 'Ubicación' : 'Location'}
                 </span>
                 <span className="font-medium">
@@ -945,9 +1281,22 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <WorkTypologyIcon work={inspectedWork} className="w-4 h-4 mt-0.5 opacity-80 shrink-0" />
+              <WorkTypologyIcon
+                work={inspectedWork}
+                className={`w-4 h-4 mt-0.5 shrink-0 ${
+                  isRomanView ? (dark ? 'text-[#ddb878]' : 'text-[#8c6428]') : 'opacity-80'
+                }`}
+              />
               <div>
-                <span className="opacity-50 block text-[10px] font-mono uppercase">
+                <span
+                  className={`block text-[10px] uppercase ${
+                    isRomanView
+                      ? dark
+                        ? 'rome-font-display tracking-[0.14em] text-[#c5a475]'
+                        : 'rome-font-display tracking-[0.14em] text-[#7a5824]'
+                      : 'opacity-50 font-mono'
+                  }`}
+                >
                   {lang === 'es' ? 'Tipología y Cotas' : 'Typology & Dimensions'}
                 </span>
                 <span className="font-medium block">{t(inspectedWork.typology, lang)}</span>
@@ -955,9 +1304,21 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <Layers className="w-3.5 h-3.5 mt-0.5 opacity-60 shrink-0" />
+              <Layers
+                className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
+                  isRomanView ? (dark ? 'text-[#ddb878]' : 'text-[#8c6428]') : 'opacity-60'
+                }`}
+              />
               <div>
-                <span className="opacity-50 block text-[10px] font-mono uppercase">
+                <span
+                  className={`block text-[10px] uppercase ${
+                    isRomanView
+                      ? dark
+                        ? 'rome-font-display tracking-[0.14em] text-[#c5a475]'
+                        : 'rome-font-display tracking-[0.14em] text-[#7a5824]'
+                      : 'opacity-50 font-mono'
+                  }`}
+                >
                   {lang === 'es' ? 'Materialidad' : 'Materials'}
                 </span>
                 <span className="font-medium">{t(inspectedWork.materials, lang)}</span>
@@ -965,17 +1326,40 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <h4 className="text-[10.5px] font-mono uppercase tracking-[0.18em] opacity-55">
-              {lang === 'es' ? 'Síntesis Arquitectónica' : 'Architectural Synthesis'}
+          <div className="space-y-2.5">
+            <h4
+              className={`flex items-center gap-2 text-[10.5px] uppercase tracking-[0.18em] ${
+                isRomanView
+                  ? dark
+                    ? 'rome-font-display text-[#e5c694]'
+                    : 'rome-font-display text-[#8c6428]'
+                  : 'font-mono opacity-55'
+              }`}
+            >
+              {isRomanView && <span className="rome-diamond" />}
+              <span>{lang === 'es' ? 'Síntesis Arquitectónica' : 'Architectural Synthesis'}</span>
             </h4>
-            <p className={`text-xs leading-relaxed ${dark ? 'text-zinc-300' : 'text-zinc-700'}`}>
+            <p
+              className={`text-xs leading-relaxed ${
+                isRomanView
+                  ? dark
+                    ? 'rome-font-book text-[13px] text-[#dfd5c2]'
+                    : 'rome-font-book text-[13px] text-[#4e4334]'
+                  : dark
+                    ? 'text-zinc-300'
+                    : 'text-zinc-700'
+              }`}
+            >
               {t(inspectedWork.summary, lang)}
             </p>
             <ul className="space-y-1.5 pt-1">
               {inspectedWork.highlights.map((h, i) => (
-                <li key={i} className="text-xs flex items-start gap-2 opacity-85">
-                  <span className="mt-1.5 w-1 h-1 rounded-full bg-current shrink-0" />
+                <li key={i} className={`text-xs flex items-start gap-2.5 ${isRomanView ? 'rome-font-book' : 'opacity-85'}`}>
+                  {isRomanView ? (
+                    <span className="rome-diamond mt-1.5" />
+                  ) : (
+                    <span className="mt-1.5 w-1 h-1 rounded-full bg-current shrink-0" />
+                  )}
                   <span>{t(h, lang)}</span>
                 </li>
               ))}
@@ -987,26 +1371,46 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
 
           {/* Reserved Audiovisual Slot (Future Voice & Video Clip) */}
           <div
-            className={`rounded-2xl border border-dashed p-4 space-y-2 ${
-              dark ? 'bg-white/[0.02] border-white/15' : 'bg-black/[0.02] border-black/15'
+            className={`border border-dashed p-4 space-y-2 ${
+              isRomanView
+                ? dark
+                  ? 'rounded-[5px] bg-[#14120e]/85 border-[#b99760]/35'
+                  : 'rounded-[5px] bg-[#f5efe4] border-[#8c6428]/35'
+                : `rounded-2xl ${dark ? 'bg-white/[0.02] border-white/15' : 'bg-black/[0.02] border-black/15'}`
             }`}
           >
-            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] opacity-60">
+            <div
+              className={`flex items-center justify-between text-[10px] uppercase tracking-[0.16em] ${
+                isRomanView
+                  ? dark
+                    ? 'rome-font-display text-[#c5a475]'
+                    : 'rome-font-display text-[#7a5824]'
+                  : 'font-mono opacity-60'
+              }`}
+            >
               <span>{lang === 'es' ? 'Cápsula Audiovisual' : 'Audiovisual Capsule'}</span>
               <span>{lang === 'es' ? 'Próximamente' : 'Coming Soon'}</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div
-                className={`rounded-xl px-3 py-2 border flex items-center gap-2 text-[11px] opacity-65 ${
-                  dark ? 'bg-black/40 border-white/10' : 'bg-white border-black/10'
+                className={`px-3 py-2 border flex items-center gap-2 text-[11px] opacity-75 ${
+                  isRomanView
+                    ? dark
+                      ? 'rounded-[4px] bg-[#0e0d0a] border-[#b99760]/25'
+                      : 'rounded-[4px] bg-white border-[#8c6428]/25'
+                    : `rounded-xl opacity-65 ${dark ? 'bg-black/40 border-white/10' : 'bg-white border-black/10'}`
                 }`}
               >
                 <Mic className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{lang === 'es' ? 'Narración de voz' : 'Voice narration'}</span>
               </div>
               <div
-                className={`rounded-xl px-3 py-2 border flex items-center gap-2 text-[11px] opacity-65 ${
-                  dark ? 'bg-black/40 border-white/10' : 'bg-white border-black/10'
+                className={`px-3 py-2 border flex items-center gap-2 text-[11px] opacity-75 ${
+                  isRomanView
+                    ? dark
+                      ? 'rounded-[4px] bg-[#0e0d0a] border-[#b99760]/25'
+                      : 'rounded-[4px] bg-white border-[#8c6428]/25'
+                    : `rounded-xl opacity-65 ${dark ? 'bg-black/40 border-white/10' : 'bg-white border-black/10'}`
                 }`}
               >
                 <Film className="w-3.5 h-3.5 shrink-0" />
