@@ -5,6 +5,7 @@ import { WONDERS_WORKS } from './wonders';
 import { ROMAN_NORTH_AFRICA_WORKS } from './romanNorthAfrica';
 import { MOROCCO_WORKS } from './morocco';
 import { ASIA_WORKS } from './asiaWorks';
+import { EMBLEMATIC_WORKS } from './emblematicWorks';
 import { enrichWorkWithDistinctions } from './distinctions';
 
 /**
@@ -15,11 +16,11 @@ export const ERAS: EraDefinition[] = [
     id: 'antiguedad-oriental',
     volume: 'VOL1',
     code: 'I.0',
-    name: { es: 'Antigüedad Oriental y Persia', en: 'Ancient Near East & Persia' },
-    period: { es: 'c. 1250 – 200 a.C.', en: 'c. 1250 – 200 BC' },
-    syllabusRef: { es: 'Vol. I · Bloque 0 · Persia Elamita, Aqueménida y China Dinastía Qin', en: 'Vol. I · Section 0 · Elamite & Achaemenid Persia, Qin Dynasty China' },
-    tagline: { es: 'Terrazas monumentales, zigurats, jardines chaharbagh e ingeniería fluvial antigua.', en: 'Monumental terraces, ziggurats, fourfold gardens and ancient hydraulic engineering.' },
-    structuralKey: { es: 'Adobe estratificado, sillería aqueménida e hipóstilo de cedro', en: 'Stepped brick, Achaemenid stone ashlar & cedarwood hypostyle' },
+    name: { es: 'Antigüedad Universal y Oriental', en: 'Universal & Ancient Near East' },
+    period: { es: 'c. 2500 a.C. – 200 d.C.', en: 'c. 2500 BC – 200 AD' },
+    syllabusRef: { es: 'Vol. I · Bloque 0 · Egipto, Mesopotamia, Persia, China y Mesoamérica', en: 'Vol. I · Section 0 · Egypt, Mesopotamia, Persia, China & Mesoamerica' },
+    tagline: { es: 'Santuarios megalíticos, templos hipóstilos, zigurats, jardines y grandes pirámides.', en: 'Megalithic sanctuaries, hypostyle temples, ziggurats, fourfold gardens and ancient pyramids.' },
+    structuralKey: { es: 'Bloque megalítico, adintelado egipcio, adobe y sillería aqueménida', en: 'Megalithic lintel, Egyptian trabeation, stepped brick & Achaemenid stone ashlar' },
     bannerImage: 'assets/works/persepolis.jpg',
   },
   {
@@ -1065,6 +1066,7 @@ export const WORKS: WorkItem[] = [
   ...ROMAN_NORTH_AFRICA_WORKS,
   ...MOROCCO_WORKS,
   ...ASIA_WORKS,
+  ...EMBLEMATIC_WORKS,
 ]
   .map(enrichWorkWithDistinctions)
   .sort((a, b) => {

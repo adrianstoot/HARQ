@@ -970,6 +970,58 @@ export const CODEX_DIRECTORY: CodexDirectoryItem[] = [
     },
     isPrototypeActive: false,
   },
+  {
+    id: 'sinan',
+    name: 'Mimar Sinan',
+    lifespan: 'c. 1489 – 1588',
+    volume: 'VOL1',
+    eraLabel: { es: 'Arquitectura Clásica Otomana', en: 'Classical Ottoman Architecture' },
+    keyWork: { es: 'Mezquita de Süleymaniye (Estambul) · Mezquita Selimiye (Edirne)', en: 'Süleymaniye Mosque (Istanbul) · Selimiye Mosque (Edirne)' },
+    bio: {
+      es: 'Arquitecto jefe del Imperio Otomano durante casi medio siglo bajo Solimán el Magnífico, Selim II y Murad III. Proyectó más de trescientas obras unificando el gran espacio central cupulado —diáfano, luminoso y acústicamente calibrado— como vértice urbano de la ciudad islámica.',
+      en: 'Chief imperial architect to Sultans Suleiman the Magnificent, Selim II and Murad III for nearly fifty years. Across over 300 works he perfected the luminous centralized Ottoman domed space as the crowning civic node of the urban skyline.',
+    },
+    isPrototypeActive: false,
+  },
+  {
+    id: 'eiffel',
+    name: 'Gustave Eiffel',
+    lifespan: '1832 – 1923',
+    volume: 'VOL2',
+    eraLabel: { es: 'Ingeniería del Hierro · Siglo XIX', en: '19th-Century Structural Iron Engineering' },
+    keyWork: { es: 'Torre Eiffel (París) · Armadura Estatua de la Libertad · Viaducto de Garabit', en: 'Eiffel Tower (Paris) · Statue of Liberty Armature · Garabit Viaduct' },
+    bio: {
+      es: 'Ingeniero civil francés pionero en la aerodinámica estructural, el hierro pudelado prefabricado y la separación radical entre esqueleto portante y piel no estructural, transformando el cálculo gráfico en una nueva estética industrial.',
+      en: 'French civil engineer who pioneered wind-moment structural aerodynamics, prefabricated wrought-iron latticework and the separation of load-bearing pylon from thin metal cladding.',
+    },
+    isPrototypeActive: false,
+  },
+  {
+    id: 'i-m-pei',
+    name: 'Ieoh Ming Pei (I. M. Pei)',
+    lifespan: '1917 – 2019',
+    volume: 'VOL2',
+    eraLabel: { es: 'Tardomodernismo Geométrico · High-Tech', en: 'Geometric Late Modernism' },
+    keyWork: { es: 'Pirámide del Louvre · Galería Nacional (Ala Este) · Museo de Arte Islámico (Doha)', en: 'Louvre Pyramid · National Gallery East Building · Museum of Islamic Art (Doha)' },
+    bio: {
+      es: 'Arquitecto chino-estadounidense galardonado con el Premio Pritzker en 1983. Maestro en la síntesis de geometrías puras —triángulos, pirámides y prismas—, hormigón de alta precisión, luz cenital y vidrio ultraligero en diálogo con contextos históricos complejos.',
+      en: 'Chinese-American architect awarded the 1983 Pritzker Prize. Celebrated for pure crystalline geometries, precision architectural concrete, sculptural daylighting and ultra-light structural glass conversing boldly with historic monuments.',
+    },
+    isPrototypeActive: false,
+  },
+  {
+    id: 'jean-nouvel',
+    name: 'Jean Nouvel',
+    lifespan: '1945 –',
+    volume: 'VOL2',
+    eraLabel: { es: 'Arquitectura Contemporánea y Luz', en: 'Contemporary Architecture & Light' },
+    keyWork: { es: 'Louvre Abu Dhabi · Instituto del Mundo Árabe (París) · Museo Quai Branly', en: 'Louvre Abu Dhabi · Arab World Institute (Paris) · Musée du Quai Branly' },
+    bio: {
+      es: 'Arquitecto francés Premio Pritzker 2008 cuya obra investiga la desmaterialización mediante velos, celosías cinéticas, transparencias superpuestas y fenómenos climáticos de sombra y reflejo específicos de cada lugar.',
+      en: 'French architect awarded the 2008 Pritzker Prize whose work explores atmospheric dematerialization through perforated brise-soleil screens, layered light filtering and site-specific microclimatic theater.',
+    },
+    isPrototypeActive: false,
+  },
 ];
 
 export const LE_CORBUSIER_PROFILE: ArchitectCodexProfile = {

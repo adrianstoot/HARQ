@@ -32,6 +32,8 @@ export const ARCHITECT_PRITZKER: Record<string, { year: number; note?: Bilingual
   'tadao-ando': { year: 1995 },
   'wang-shu': { year: 2012 },
   'toyo-ito': { year: 2013 },
+  'i-m-pei': { year: 1983 },
+  'jean-nouvel': { year: 2008 },
 };
 
 /**
@@ -254,6 +256,44 @@ export const WORK_DISTINCTIONS: Record<string, WorkDistinctionMeta> = {
   'nakagin-capsule': { docomomo: true, conservationState: 'lost' },
   'mediateca-sendai': {
     majorAward: { es: 'Good Design Gold Award 2001 · AIJ Prize 2003', en: 'Good Design Gold Award 2001 · AIJ Prize 2003' },
+  },
+  // 50 Emblematic Global Landmarks
+  stonehenge: { unescoYear: 1986 },
+  'ziggurat-ur': { unescoYear: 2016 },
+  'templo-karnak': { unescoYear: 1979 },
+  'templo-hatshepsut': { unescoYear: 1979 },
+  'abu-simbel': { unescoYear: 1979 },
+  teotihuacan: { unescoYear: 1987 },
+  'pont-du-gard': { unescoYear: 1985 },
+  'maison-carree': { unescoYear: 2023 },
+  'acueducto-segovia': { unescoYear: 1985 },
+  'palacio-diocleciano': { unescoYear: 1979 },
+  'cupula-roca': { unescoYear: 1981 },
+  'mezquita-damasco': { unescoYear: 1979 },
+  borobudur: { unescoYear: 1991 },
+  'mezquita-samarra': { unescoYear: 2007 },
+  'san-marcos-venecia': { unescoYear: 1987 },
+  'angkor-wat': { unescoYear: 1992 },
+  'torre-pisa': { unescoYear: 1987 },
+  'catedral-chartres': { unescoYear: 1979 },
+  lalibela: { unescoYear: 1978 },
+  'gran-mezquita-djenne': { unescoYear: 1988 },
+  'mont-saint-michel': { unescoYear: 1979 },
+  'gran-zimbabue': { unescoYear: 1986 },
+  registan: { unescoYear: 2001 },
+  'chateau-chambord': { unescoYear: 1981 },
+  'mezquita-suleymaniye': { unescoYear: 1985 },
+  'catedral-san-basilio': { unescoYear: 1990 },
+  'el-escorial': { unescoYear: 1984 },
+  'mezquita-azul': { unescoYear: 1985 },
+  'palacio-schonbrunn': { unescoYear: 1996 },
+  'ermitage-invierno': { unescoYear: 1990 },
+  'big-ben': { unescoYear: 1987 },
+  'estatua-libertad': { unescoYear: 1984 },
+  'torre-eiffel': { unescoYear: 1991 },
+  'sagrada-familia': { unescoYear: 2005 },
+  'heydar-aliyev': {
+    majorAward: { es: 'Design Museum · Design of the Year 2014', en: 'Design Museum · Design of the Year 2014' },
   },
 };
 

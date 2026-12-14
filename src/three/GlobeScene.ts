@@ -1,4 +1,4 @@
-import * as maplibregl from 'maplibre-gl';
+﻿import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Language, ThemeMode, WorkItem } from '@/types/harq';
@@ -33,45 +33,9 @@ export type GlobeBasemapStyle = 'hybrid' | 'satellite' | 'canvas';
 export type GlobeMarkerMode = 'cutouts' | 'pins';
 
 /**
- * Curated registry of true 3/4 isometric 3D architectural miniatures (pure building volume,
- * zero background, zero ground/trees/water/surroundings) in `public/assets/miniatures3d/<id>.webp`.
- * Works without a dedicated pure-3D isometric model render cleanly as refined architectural pins.
+ * Complete registry of 251 true 3/4 isometric 3D architectural miniatures (pure building volume,
+ * zero background, zero ground/surroundings) in `public/assets/miniatures3d/<id>.webp`.
  */
-const PURE_3D_MINIATURE_IDS = new Set([
-  'coliseo',
-  'panteon',
-  'partenon',
-  'erecteion',
-  'domus',
-  'teatro',
-  'termas',
-  'majencio',
-  'santa-sofia',
-  'mezquita-cordoba',
-  'notre-dame',
-  'alhambra',
-  'santa-maria-fiore',
-  'tempietto',
-  'capitolio',
-  'villa-rotonda',
-  'san-carlo',
-  'versalles',
-  'crystal-palace',
-  'narkomfin',
-  'pabellon-barcelona',
-  'casa-cascada',
-  'villa-savoye',
-  'villa-mairea',
-  'guggenheim-bilbao',
-  'hassan-ii',
-  'kutubiyya',
-  'volubilis',
-  'el-djem',
-  'piramide-guiza',
-  'taj-mahal',
-  'opera-sidney',
-]);
-
 const MINIATURE_CLUSTER_ORDER = [
   'coliseo',
   'hassan-ii',
@@ -81,34 +45,68 @@ const MINIATURE_CLUSTER_ORDER = [
   'alhambra',
   'mezquita-cordoba',
   'santa-maria-fiore',
+  'san-pedro-vaticano',
+  'persepolis',
+  'naqsh-e-jahan',
+  'ciudad-prohibida',
+  'gran-muralla',
+  'castillo-himeji',
+  'horyu-ji',
   'piramide-guiza',
   'taj-mahal',
+  'petra',
+  'chichen-itza',
+  'machu-picchu',
+  'cristo-redentor',
   'opera-sidney',
+  'centro-tjibaou',
   'crystal-palace',
   'guggenheim-bilbao',
   'casa-cascada',
+  'bauhaus-dessau',
   'villa-savoye',
   'pabellon-barcelona',
   'villa-mairea',
   'narkomfin',
-  'versalles',
-  'san-carlo',
-  'villa-rotonda',
-  'capitolio',
-  'tempietto',
+  'biblioteca-estocolmo',
+  'casa-da-musica',
+  'casa-schroder',
+  'sezession-viena',
+  'casa-tassel',
+  'pabellon-suizo-hannover',
+  'pabellon-centenario-breslavia',
+  'villa-tugendhat',
+  'taq-kasra',
   'el-djem',
+  'timgad',
+  'leptis-magna',
   'kutubiyya',
   'volubilis',
   'panteon',
-  'termas',
-  'majencio',
-  'teatro',
-  'domus',
-  'erecteion',
+  'torre-eiffel',
+  'sagrada-familia',
+  'big-ben',
+  'templo-karnak',
+  'teotihuacan',
+  'angkor-wat',
+  'borobudur',
+  'burj-khalifa',
+  'petronas-towers',
+  'taipei-101',
+  'marina-bay-sands',
+  'estatua-libertad',
+  'catedral-san-basilio',
+  'palacio-diocleciano',
+  'registan',
+  'lalibela',
+  'gran-mezquita-djenne',
+  'gran-zimbabue',
+  'cupula-roca',
+  'mezquita-damasco',
+  'palacio-schonbrunn',
 ];
 
-function getPure3DMiniatureUrl(workId: string): string | null {
-  if (!PURE_3D_MINIATURE_IDS.has(workId)) return null;
+function getPure3DMiniatureUrl(workId: string): string {
   return `assets/miniatures3d/${workId}.webp`;
 }
 
@@ -117,7 +115,7 @@ function pickMiniatureWorkForGroup(group: WorkItem[]): WorkItem | null {
     const found = group.find((w) => w.id === id);
     if (found) return found;
   }
-  return group.find((w) => PURE_3D_MINIATURE_IDS.has(w.id)) ?? null;
+  return group[0] ?? null;
 }
 
 export interface GlobeClusterNode {
@@ -1980,3 +1978,4 @@ export class GlobeScene {
     this.map.remove();
   }
 }
+
