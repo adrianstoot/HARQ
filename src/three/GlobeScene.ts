@@ -26,6 +26,53 @@ maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 export type GlobeZoomTier = 'global' | 'country' | 'city';
 export type GlobeBasemapStyle = 'hybrid' | 'satellite' | 'canvas';
+export type GlobeMarkerMode = 'cutouts' | 'pins';
+
+const ICONIC_CLUSTER_PRIORITY = new Set([
+  'coliseo',
+  'partenon',
+  'hassan-ii',
+  'koutoubia',
+  'alhambra',
+  'sagrada-familia',
+  'notre-dame',
+  'santa-sofia',
+  'opera-sidney',
+  'piramide-guiza',
+  'taj-mahal',
+  'gran-muralla',
+  'petra',
+  'chichen-itza',
+  'machu-picchu',
+  'cristo-redentor',
+  'timgad',
+  'cartago-antonino',
+  'leptis-magna',
+  'panteon',
+  'casa-cascada',
+  'guggenheim-bilbao',
+  'bauhaus-dessau',
+  'crystal-palace',
+  'villa-savoye',
+  'catedral-brasilia',
+  'volubilis',
+  'santa-maria-fiore',
+]);
+
+function getCutoutUrl(work: WorkItem): string {
+  return work.image
+    .replace(/^assets\/works\//, 'assets/cutouts/')
+    .replace(/\.(jpg|jpeg|png|webp)$/i, '.webp');
+}
+
+function pickRepresentativeWork(group: WorkItem[]): WorkItem {
+  return (
+    group.find((w) => w.wonderKind === 'modern' || w.wonderKind === 'both') ??
+    group.find((w) => ICONIC_CLUSTER_PRIORITY.has(w.id)) ??
+    group.find((w) => Boolean(w.hasFull3DStudio)) ??
+    group[0]
+  );
+}
 
 export interface GlobeClusterNode {
   key: string;
@@ -45,6 +92,7 @@ export interface GlobeSceneOptions {
   lang: Language;
   works: WorkItem[];
   basemap?: GlobeBasemapStyle;
+  markerMode?: GlobeMarkerMode;
   onSelectWork: (work: WorkItem) => void;
   onTierChange?: (tier: GlobeZoomTier, zoom: number) => void;
   onSelectHistoricalPower?: (power: ContemporaryPower) => void;
@@ -241,6 +289,7 @@ export class GlobeScene {
   private theme: ThemeMode;
   private lang: Language;
   private basemap: GlobeBasemapStyle;
+  private markerMode: GlobeMarkerMode;
   private ghostMode: GhostOverlayMode = '3d';
   private selectedWorkId: string | null = null;
   private opts: GlobeSceneOptions;
@@ -270,6 +319,7 @@ export class GlobeScene {
     this.lang = opts.lang;
     this.works = opts.works;
     this.basemap = opts.basemap ?? 'hybrid';
+    this.markerMode = opts.markerMode ?? 'cutouts';
 
     this.map = new maplibregl.Map({
       container,
@@ -982,11 +1032,234 @@ export class GlobeScene {
     this.clearMarkers();
     const nodes = this.computeClusters(nextTier);
     const dark = this.theme === 'dark';
+    const useCutouts = this.markerMode === 'cutouts';
 
     for (const node of nodes) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.style.cursor = 'pointer';
+
+      if (useCutouts) {
+        // ═══════════════ LIVING 3D REAL-CUTOUT MINIATURES MODE ═══════════════
+        const phaseDelay = -((Math.abs(node.lat * 17.3 + node.lng * 11.7)) % 4.2);
+        const phaseDuration = (3.8 + ((Math.abs(node.lat * 3.1 + node.lng * 7.3)) % 1.3)).toFixed(2);
+        const delayStr = `${phaseDelay.toFixed(2)}s`;
+
+        if (node.kind === 'work' && node.work) {
+          const w = node.work;
+          const isReady = Boolean(w.hasFull3DStudio);
+          const isSel = this.selectedWorkId === w.id;
+          const wk = w.wonderKind;
+          const isModernWonder = wk === 'modern' || wk === 'both';
+          const isAncientOnly = wk === 'ancient';
+          const showWonderDirect =
+            this.works.length > 0 && this.works.length <= 16 && this.works.every((x) => Boolean(x.wonderKind));
+
+          const accentColor = isModernWonder
+            ? '#E8CC6E'
+            : isAncientOnly
+              ? '#C4B5FD'
+              : isReady
+                ? '#22c55e'
+                : '#ef4444';
+
+          const baseTitle = node.label.split('(')[0].trim();
+          const shortLabel =
+            baseTitle.length > 24
+              ? `${baseTitle.slice(0, 23).replace(/\s+\S*$/, '')}…`
+              : baseTitle;
+
+          const showLabelAlways = nextTier !== 'global' || showWonderDirect || isSel;
+          const dim = isSel
+            ? 88
+            : nextTier === 'city'
+              ? 74
+              : nextTier === 'country'
+                ? 64
+                : wk
+                  ? 64
+                  : 54;
+
+          const cutoutUrl = getCutoutUrl(w);
+          const ringW = Math.round(dim * 0.56);
+          const pillBorder = isSel
+            ? accentColor
+            : isModernWonder
+              ? 'rgba(232,204,110,0.62)'
+              : isAncientOnly
+                ? 'rgba(196,181,253,0.58)'
+                : dark
+                  ? 'rgba(255,255,255,0.22)'
+                  : 'rgba(0,0,0,0.16)';
+
+          btn.className = `group harq-mini3d${isSel ? ' is-selected' : ''}`;
+          btn.title = node.sublabel ? `${node.label} — ${node.sublabel}` : node.label;
+          btn.innerHTML = `
+            <span class="harq-mini3d-stage" style="width:${dim}px;height:${dim}px;">
+              ${(isReady || isModernWonder || isSel) ? `<span class="harq-mini3d-pulse" style="width:${ringW}px;height:${ringW}px;border:1.8px solid ${accentColor};animation-delay:${delayStr};"></span>` : ''}
+              <span class="harq-mini3d-ring" style="width:${ringW}px;height:${ringW}px;border:${isAncientOnly ? '1.8px dashed' : '2px solid'} ${accentColor};box-shadow:0 0 12px ${accentColor}88;"></span>
+              <span class="harq-mini3d-shadow" style="animation-delay:${delayStr};animation-duration:${phaseDuration}s;"></span>
+              <span class="harq-mini3d-body" style="width:${dim}px;height:${dim}px;animation-delay:${delayStr};animation-duration:${phaseDuration}s;">
+                <img
+                  src="${cutoutUrl}"
+                  alt=""
+                  draggable="false"
+                  decoding="async"
+                  class="harq-mini3d-img"
+                  onerror="this.onerror=null;this.src='${w.image}';"
+                />
+              </span>
+              <span style="
+                position:absolute;
+                right:2px;
+                bottom:3px;
+                z-index:6;
+                width:${wk ? 14 : 10}px;
+                height:${wk ? 14 : 10}px;
+                border-radius:9999px;
+                background:${isModernWonder ? 'linear-gradient(135deg,#F5E096,#C89B2B)' : (isAncientOnly ? '#181326' : accentColor)};
+                border:1.5px ${isAncientOnly ? 'dashed #C4B5FD' : 'solid #FFFFFF'};
+                box-shadow:0 2px 8px rgba(0,0,0,0.75);
+                display:inline-flex;
+                align-items:center;
+                justify-content:center;
+              ">${isModernWonder ? '<svg viewBox="0 0 24 24" width="8" height="8" fill="#141108"><path d="M12 2l2.6 6.8 7.2 3-7.2 3-2.6 6.8-2.6-6.8-7.2-3 7.2-3z"/></svg>' : (isAncientOnly ? '<svg viewBox="0 0 24 24" width="8" height="8" fill="none" stroke="#E9D5FF" stroke-width="2.5"><path d="M12 4L20 12 12 20 4 12z"/></svg>' : '')}</span>
+            </span>
+            <span style="
+              margin-top:2px;
+              padding:2px 8px;
+              border-radius:9999px;
+              font-size:10px;
+              font-weight:600;
+              letter-spacing:0.015em;
+              white-space:nowrap;
+              backdrop-filter:blur(10px);
+              background:${isSel ? '#ffffff' : (dark ? 'rgba(8,9,13,0.88)' : 'rgba(255,255,255,0.95)')};
+              color:${isSel ? '#09090b' : (isModernWonder && dark ? '#F5DE93' : (isAncientOnly && dark ? '#E9D5FF' : (dark ? '#f4f4f5' : '#09090b')))};
+              border:1px ${isAncientOnly && !isSel ? 'dashed' : 'solid'} ${pillBorder};
+              box-shadow:0 4px 14px rgba(0,0,0,0.52);
+              transition:opacity 160ms ease, transform 160ms ease;
+              ${!showLabelAlways ? 'position:absolute;top:100%;left:50%;transform:translateX(-50%);pointer-events:none;z-index:25;' : ''}
+            " class="${!showLabelAlways ? 'opacity-0 group-hover:opacity-100' : ''}">${shortLabel}</span>
+          `;
+
+          btn.onclick = (ev) => {
+            ev.stopPropagation();
+            this.selectedWorkId = node.work!.id;
+            const isVanished = VANISHED_WONDER_IDS.has(node.work!.id);
+            this.flyTo(
+              node.work!.lat,
+              node.work!.lng,
+              Math.max(this.map.getZoom(), isVanished ? 16.6 : 16.4),
+              isVanished ? (this.ghostMode === '2d' ? 0 : 56) : 48,
+              isVanished ? -22 : -14,
+            );
+            this.rebuildMarkers(true);
+            this.opts.onSelectWork(node.work!);
+          };
+        } else {
+          // Country or City Cluster featuring a living 3D cutout of its iconic flagship monument + compact count pill!
+          const count = node.works.length;
+          const rep = pickRepresentativeWork(node.works);
+          const cutoutUrl = getCutoutUrl(rep);
+          const hasModernW = node.works.some((x) => x.wonderKind === 'modern' || x.wonderKind === 'both');
+          const greenPct = Math.round((node.readyCount / Math.max(1, count)) * 100);
+          const ringBg =
+            node.readyCount > 0 && node.pendingCount > 0
+              ? `conic-gradient(#22c55e 0% ${greenPct}%, #ef4444 ${greenPct}% 100%)`
+              : node.readyCount > 0
+                ? '#22c55e'
+                : '#ef4444';
+          const ringAccent = hasModernW ? '#E8CC6E' : node.readyCount > 0 ? '#22c55e' : '#ef4444';
+          const isGlobalCluster = node.kind === 'country';
+          const dim = isGlobalCluster ? 54 : 62;
+          const ringW = Math.round(dim * 0.56);
+
+          btn.className = 'group harq-mini3d';
+          btn.title = `${node.label} · ${count}`;
+          btn.innerHTML = `
+            <span class="harq-mini3d-stage" style="width:${dim}px;height:${dim}px;">
+              ${node.readyCount > 0 || hasModernW ? `<span class="harq-mini3d-pulse" style="width:${ringW}px;height:${ringW}px;border:1.6px solid ${ringAccent};animation-delay:${delayStr};"></span>` : ''}
+              <span class="harq-mini3d-ring" style="width:${ringW}px;height:${ringW}px;border:1.8px solid ${ringAccent};box-shadow:0 0 10px ${ringAccent}66;"></span>
+              <span class="harq-mini3d-shadow" style="animation-delay:${delayStr};animation-duration:${phaseDuration}s;"></span>
+              <span class="harq-mini3d-body" style="width:${dim}px;height:${dim}px;animation-delay:${delayStr};animation-duration:${phaseDuration}s;">
+                <img
+                  src="${cutoutUrl}"
+                  alt=""
+                  draggable="false"
+                  decoding="async"
+                  class="harq-mini3d-img"
+                  onerror="this.onerror=null;this.src='${rep.image}';"
+                />
+              </span>
+              <span style="
+                position:absolute;
+                right:-3px;
+                bottom:-2px;
+                z-index:8;
+                padding:2px;
+                border-radius:9999px;
+                background:${ringBg};
+                box-shadow:0 3px 10px rgba(0,0,0,0.75);
+                display:inline-flex;
+                align-items:center;
+                justify-content:center;
+              ">
+                <span style="
+                  min-width:19px;
+                  height:19px;
+                  padding:0 5px;
+                  border-radius:9999px;
+                  background:#090a0e;
+                  color:#ffffff;
+                  font-size:10px;
+                  font-weight:700;
+                  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+                  display:inline-flex;
+                  align-items:center;
+                  justify-content:center;
+                ">${count}</span>
+              </span>
+            </span>
+            <span style="
+              margin-top:2px;
+              padding:2px 8px;
+              border-radius:9999px;
+              font-size:10px;
+              font-weight:600;
+              letter-spacing:0.02em;
+              white-space:nowrap;
+              backdrop-filter:blur(10px);
+              background:${dark ? 'rgba(8,9,13,0.9)' : 'rgba(255,255,255,0.96)'};
+              color:${dark ? '#ffffff' : '#09090b'};
+              border:1px solid ${dark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.16)'};
+              box-shadow:0 4px 14px rgba(0,0,0,0.5);
+              transition:opacity 160ms ease;
+              ${isGlobalCluster ? 'position:absolute;top:100%;left:50%;transform:translateX(-50%);pointer-events:none;z-index:25;' : ''}
+            " class="${isGlobalCluster ? 'opacity-0 group-hover:opacity-100' : ''}">${node.label}</span>
+          `;
+
+          btn.onclick = (ev) => {
+            ev.stopPropagation();
+            if (node.kind === 'country') {
+              this.flyTo(node.lat, node.lng, 5.75, 22, 0);
+            } else {
+              this.flyTo(node.lat, node.lng, 13.2, 42, -8);
+            }
+          };
+        }
+
+        const marker = new maplibregl.Marker({
+          element: btn,
+          anchor: 'bottom',
+          offset: [0, 8],
+        })
+          .setLngLat([node.lng, node.lat])
+          .addTo(this.map);
+        this.markers.push(marker);
+        continue;
+      }
+
       btn.className = 'group flex items-center gap-1.5 focus:outline-none select-none';
 
       if (node.kind === 'work' && node.work) {
@@ -1376,6 +1649,14 @@ export class GlobeScene {
     this.basemap = style;
     if (!this.historicalMode) {
       this.map.setStyle(buildMapStyle(this.basemap, this.theme, false));
+    }
+  }
+
+  public setMarkerMode(mode: GlobeMarkerMode) {
+    if (this.markerMode === mode) return;
+    this.markerMode = mode;
+    if (!this.historicalMode) {
+      this.rebuildMarkers(true);
     }
   }
 

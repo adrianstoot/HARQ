@@ -21,7 +21,7 @@ import {
 import { AppSettings, ArchCategoryId, DistinctionFilter, EraId, WorkItem } from '@/types/harq';
 import { ERAS, WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY } from '@/data/codex';
-import { GlobeBasemapStyle, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
+import { GlobeBasemapStyle, GlobeMarkerMode, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
 import { GhostOverlayMode, VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
 import {
   ContemporaryPower,
@@ -127,6 +127,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [searchFocused, setSearchFocused] = useState(false);
   const [zoomTier, setZoomTier] = useState<GlobeZoomTier>('global');
   const [basemap, setBasemap] = useState<GlobeBasemapStyle>('hybrid');
+  const [markerMode, setMarkerMode] = useState<GlobeMarkerMode>('cutouts');
   const [ghostMode, setGhostMode] = useState<GhostOverlayMode>('3d');
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
 
@@ -236,6 +237,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       lang: settings.lang,
       works: filteredWorks,
       basemap,
+      markerMode,
       onSelectWork: (work) => {
         setSelectedWork(work);
         ambientAudio.playSubtleClick();
@@ -323,6 +325,10 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   useEffect(() => {
     sceneRef.current?.setBasemap(basemap);
   }, [basemap]);
+
+  useEffect(() => {
+    sceneRef.current?.setMarkerMode(markerMode);
+  }, [markerMode]);
 
   useEffect(() => {
     sceneRef.current?.setGhostMode(ghostMode);
@@ -916,34 +922,87 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                 </div>
               )}
 
-              {/* ESRI Basemap Mode Switcher */}
-              <div
-                className={`inline-flex items-center gap-0.5 p-1 rounded-full border backdrop-blur-xl text-[10.5px] ${
-                  dark ? 'bg-black/85 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
-                }`}
-              >
-                <Satellite className="w-3.5 h-3.5 ml-2 mr-1 opacity-60" />
-                {(
-                  [
-                    { id: 'hybrid', es: 'ESRI Híbrido', en: 'ESRI Hybrid' },
-                    { id: 'satellite', es: 'Satélite', en: 'Satellite' },
-                    { id: 'canvas', es: 'Mapa', en: 'Map' },
-                  ] as { id: GlobeBasemapStyle; es: string; en: string }[]
-                ).map((b) => (
-                  <button
-                    key={b.id}
-                    onClick={() => setBasemap(b.id)}
-                    className={`px-2.5 py-1 rounded-full font-medium transition ${
-                      basemap === b.id
-                        ? dark
-                          ? 'bg-white text-black font-semibold'
-                          : 'bg-black text-white font-semibold'
-                        : 'opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    {t(b, lang)}
-                  </button>
-                ))}
+              {/* Living 3D Cutout Miniatures vs Classic Pins Switcher + ESRI Basemap Switcher */}
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                <div
+                  className={`inline-flex items-center gap-0.5 p-1 rounded-full border backdrop-blur-xl text-[10.5px] ${
+                    dark ? 'bg-black/85 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
+                  }`}
+                >
+                  <Box className="w-3.5 h-3.5 ml-2 mr-1 opacity-65" />
+                  {(
+                    [
+                      {
+                        id: 'cutouts' as GlobeMarkerMode,
+                        label: L(lang, {
+                          es: 'Miniaturas 3D',
+                          en: '3D Cutouts',
+                          fr: 'Miniatures 3D',
+                          pt: 'Miniaturas 3D',
+                          de: '3D-Miniaturen',
+                          ar: 'مجسمات ٣D',
+                          zh: '3D 实景微缩',
+                        }),
+                      },
+                      {
+                        id: 'pins' as GlobeMarkerMode,
+                        label: L(lang, {
+                          es: 'Pines',
+                          en: 'Pins',
+                          fr: 'Repères',
+                          pt: 'Pinos',
+                          de: 'Pins',
+                          ar: 'دبابيس',
+                          zh: '标记点',
+                        }),
+                      },
+                    ]
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      onClick={() => setMarkerMode(m.id)}
+                      className={`px-2.5 py-1 rounded-full font-medium transition ${
+                        markerMode === m.id
+                          ? dark
+                            ? 'bg-white text-black font-semibold'
+                            : 'bg-black text-white font-semibold'
+                          : 'opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* ESRI Basemap Mode Switcher */}
+                <div
+                  className={`inline-flex items-center gap-0.5 p-1 rounded-full border backdrop-blur-xl text-[10.5px] ${
+                    dark ? 'bg-black/85 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
+                  }`}
+                >
+                  <Satellite className="w-3.5 h-3.5 ml-2 mr-1 opacity-60" />
+                  {(
+                    [
+                      { id: 'hybrid', es: 'ESRI Híbrido', en: 'ESRI Hybrid' },
+                      { id: 'satellite', es: 'Satélite', en: 'Satellite' },
+                      { id: 'canvas', es: 'Mapa', en: 'Map' },
+                    ] as { id: GlobeBasemapStyle; es: string; en: string }[]
+                  ).map((b) => (
+                    <button
+                      key={b.id}
+                      onClick={() => setBasemap(b.id)}
+                      className={`px-2.5 py-1 rounded-full font-medium transition ${
+                        basemap === b.id
+                          ? dark
+                            ? 'bg-white text-black font-semibold'
+                            : 'bg-black text-white font-semibold'
+                          : 'opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      {t(b, lang)}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Quick Region Jump Chips */}

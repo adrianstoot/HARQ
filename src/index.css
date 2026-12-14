@@ -158,4 +158,140 @@ html:not(.dark) .maplibregl-ctrl-attrib {
   border: 1px solid rgba(9, 9, 11, 0.12);
 }
 
+/* ═══════════════ LIVING 3D ARCHITECTURAL CUTOUT MARKERS ON 360° GLOBE ═══════════════ */
+
+@keyframes harqMiniFloat {
+  0%, 100% {
+    transform: perspective(420px) translate3d(0, 0px, 0) rotateX(6deg) rotateY(-4deg);
+  }
+  50% {
+    transform: perspective(420px) translate3d(0, -5px, 0) rotateX(2deg) rotateY(4deg);
+  }
+}
+
+@keyframes harqShadowBreathe {
+  0%, 100% {
+    transform: scale(1, 1);
+    opacity: 0.62;
+  }
+  50% {
+    transform: scale(0.84, 0.84);
+    opacity: 0.36;
+  }
+}
+
+@keyframes harqBeaconPulse {
+  0% {
+    transform: translate(-50%, -50%) rotateX(64deg) scale(0.82);
+    opacity: 0.72;
+  }
+  70% {
+    transform: translate(-50%, -50%) rotateX(64deg) scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotateX(64deg) scale(1.65);
+    opacity: 0;
+  }
+}
+
+.harq-mini3d {
+  /* NEVER override position:absolute or transform on MapLibre's root .maplibregl-marker element! */
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  user-select: none;
+  outline: none;
+}
+
+.harq-mini3d-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.harq-mini3d-body {
+  position: relative;
+  z-index: 3;
+  animation: harqMiniFloat 4.2s ease-in-out infinite;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.harq-mini3d-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
+  transition: filter 220ms ease;
+}
+
+.harq-mini3d:hover .harq-mini3d-body,
+.harq-mini3d.is-selected .harq-mini3d-body {
+  animation-play-state: paused;
+  transform: perspective(420px) translate3d(0, -9px, 14px) scale(1.26) rotateX(0deg) rotateY(0deg);
+}
+
+.harq-mini3d:hover .harq-mini3d-img,
+.harq-mini3d.is-selected .harq-mini3d-img {
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 6px rgba(255, 245, 220, 0.6));
+}
+
+.harq-mini3d-shadow {
+  position: absolute;
+  bottom: 0px;
+  left: 50%;
+  margin-left: -34%;
+  width: 68%;
+  height: 12px;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.32) 55%, rgba(0, 0, 0, 0) 76%);
+  z-index: 1;
+  pointer-events: none;
+  animation: harqShadowBreathe 4.2s ease-in-out infinite;
+}
+
+.harq-mini3d:hover .harq-mini3d-shadow,
+.harq-mini3d.is-selected .harq-mini3d-shadow {
+  animation-play-state: paused;
+  transform: scale(0.75);
+  opacity: 0.35;
+}
+
+.harq-mini3d-ring {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  transform: translate(-50%, 36%) rotateX(64deg);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.harq-mini3d-pulse {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  transform: translate(-50%, 36%) rotateX(64deg);
+  z-index: 1;
+  pointer-events: none;
+  animation: harqBeaconPulse 2.8s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+}
+
+
 
