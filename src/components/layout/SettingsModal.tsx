@@ -153,7 +153,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5 text-sm font-medium">
                   {settings.soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 opacity-60" />}
-                  <span>{settings.soundEnabled ? t(UI_TEXT.soundOn, lang) : t(UI_TEXT.soundOff, lang)}</span>
+                  <div>
+                    <span className="block leading-tight">
+                      {settings.soundEnabled ? t(UI_TEXT.soundOn, lang) : t(UI_TEXT.soundOff, lang)}
+                    </span>
+                    <span className="block text-[10px] font-mono opacity-55">
+                      {lang === 'es' ? 'Banda Sonora HARQ · Bucle continuo' : 'HARQ Ambient Soundtrack · Seamless loop'}
+                    </span>
+                  </div>
                 </div>
                 <button
                   onClick={() => onUpdate({ soundEnabled: !settings.soundEnabled })}

@@ -14,7 +14,6 @@ import {
   Minus,
   Plus,
   RotateCcw,
-  Ruler,
   Satellite,
   Search,
   X,
@@ -23,12 +22,14 @@ import { AppSettings, ArchCategoryId, DistinctionFilter, EraId, WorkItem } from 
 import { ERAS, WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY } from '@/data/codex';
 import { GlobeBasemapStyle, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
+import { GhostOverlayMode, VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
 import {
   AncientWonderIcon,
   DistinctionPanel,
   ModernWonderIcon,
 } from '@/components/ui/DistinctionBadges';
 import { ArchitecturalPlanCard } from '@/components/ui/ArchitecturalPlanCard';
+import { WorkTypologyIcon } from '@/components/ui/WorkIcons';
 import { t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
 
@@ -89,6 +90,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
   const [zoomTier, setZoomTier] = useState<GlobeZoomTier>('global');
   const [basemap, setBasemap] = useState<GlobeBasemapStyle>('hybrid');
+  const [ghostMode, setGhostMode] = useState<GhostOverlayMode>('3d');
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
 
   const architectOptions = useMemo(() => {
@@ -200,6 +202,10 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     sceneRef.current?.setBasemap(basemap);
   }, [basemap]);
 
+  useEffect(() => {
+    sceneRef.current?.setGhostMode(ghostMode);
+  }, [ghostMode]);
+
   const clearFilters = () => {
     setQuery('');
     setEraFilter('ALL');
@@ -212,9 +218,23 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const focusWork = (w: WorkItem) => {
     setSelectedWork(w);
     setSearchFocused(false);
-    sceneRef.current?.flyTo(w.lat, w.lng, 16.4, 48, -14);
+    const isVanished = VANISHED_WONDER_IDS.has(w.id);
+    sceneRef.current?.flyTo(
+      w.lat,
+      w.lng,
+      isVanished ? 16.6 : 16.4,
+      isVanished ? (ghostMode === '2d' ? 0 : 56) : 48,
+      isVanished ? -22 : -14,
+    );
     ambientAudio.playSubtleClick();
   };
+
+  const selectedIsVanishedWonder = Boolean(selectedWork && VANISHED_WONDER_IDS.has(selectedWork.id));
+  const showGhostControls =
+    selectedIsVanishedWonder ||
+    eraFilter === 'maravillas' ||
+    distinctionFilter === 'WONDERS' ||
+    distinctionFilter === 'WONDERS_ANCIENT';
 
   const matchingCodexAuthor = useMemo(() => {
     if (!selectedWork) return null;
@@ -302,6 +322,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                           className="w-2.5 h-2.5 rounded-full shrink-0"
                           style={{ background: w.hasFull3DStudio ? '#22c55e' : '#ef4444' }}
                         />
+                        <WorkTypologyIcon work={w} className="w-3.5 h-3.5 opacity-70 shrink-0" />
                         <div className="min-w-0">
                           <div className="text-xs font-semibold truncate">{t(w.title, lang)}</div>
                           <div className="text-[10.5px] opacity-60 truncate">
@@ -491,8 +512,43 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         </div>
       </div>
 
-      {/* BOTTOM-RIGHT: ESRI BASEMAP + QUICK REGION + 3D TILT & ZOOM CONTROLS */}
+      {/* BOTTOM-RIGHT: GHOST FOOTPRINT + ESRI BASEMAP + QUICK REGION + 3D TILT & ZOOM CONTROLS */}
       <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end gap-2">
+        {/* Ancient Wonders Non-Destructive Ghost Shadow Overlay Switcher */}
+        {showGhostControls && (
+          <div
+            className={`inline-flex items-center gap-0.5 p-1 rounded-full border border-dashed backdrop-blur-xl text-[10.5px] ${
+              dark
+                ? 'bg-[#120F1D]/90 border-[#C4B5FD]/50 text-[#E9D5FF] shadow-[0_8px_28px_rgba(124,58,237,0.28)]'
+                : 'bg-white/96 border-[#7C3AED]/45 text-[#4C1D95] shadow-md'
+            }`}
+          >
+            <AncientWonderIcon className="w-3.5 h-3.5 ml-2 mr-1 opacity-85" />
+            <span className="hidden md:inline font-mono text-[9.5px] uppercase tracking-wider opacity-75 mr-1">
+              {lang === 'es' ? 'Huella' : 'Shadow'}
+            </span>
+            {(
+              [
+                { id: '3d', es: 'Silueta 3D', en: '3D Shadow' },
+                { id: '2d', es: 'Planta 2D', en: '2D Plan' },
+                { id: 'off', es: 'Ocultar', en: 'Hide' },
+              ] as { id: GhostOverlayMode; es: string; en: string }[]
+            ).map((m) => (
+              <button
+                key={m.id}
+                onClick={() => setGhostMode(m.id)}
+                className={`px-2.5 py-1 rounded-full font-medium transition ${
+                  ghostMode === m.id
+                    ? 'bg-[#C4B5FD] text-[#140E24] font-semibold'
+                    : 'opacity-75 hover:opacity-100'
+                }`}
+              >
+                {m[lang]}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* ESRI Basemap Mode Switcher */}
         <div
           className={`inline-flex items-center gap-0.5 p-1 rounded-full border backdrop-blur-xl text-[10.5px] ${
@@ -648,7 +704,62 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               alt={t(selectedWork.title, lang)}
               className="w-full h-full object-cover"
             />
+            {selectedIsVanishedWonder && (
+              <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-md border border-dashed border-[#C4B5FD]/55 text-[10px] font-mono text-[#E9D5FF]">
+                <AncientWonderIcon className="w-3 h-3" />
+                <span>{lang === 'es' ? 'Reconstrucción Histórica' : 'Historical Reconstruction'}</span>
+              </span>
+            )}
           </div>
+
+          {/* Non-Destructive Ghost Shadow Footprint Control for Vanished Ancient Wonders */}
+          {selectedIsVanishedWonder && (
+            <div
+              className={`rounded-2xl border border-dashed p-3.5 space-y-2.5 ${
+                dark
+                  ? 'bg-[#131021]/85 border-[#C4B5FD]/40 text-[#EDE9FE]'
+                  : 'bg-[#F5F3FF] border-[#7C3AED]/40 text-[#3B0764]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.16em]">
+                  <AncientWonderIcon className="w-3.5 h-3.5" />
+                  <span>
+                    {lang === 'es' ? 'Huella sobre Mapa ESRI' : 'ESRI Map Ghost Footprint'}
+                  </span>
+                </span>
+                <span className="text-[10px] font-mono opacity-65">1:1 GPS</span>
+              </div>
+              <p className="text-[11px] leading-snug opacity-80">
+                {lang === 'es'
+                  ? 'Proyección traslúcida a escala exacta sobre la fotografía satelital real (sin alterar la cartografía base).'
+                  : 'Translucent exact-scale projection over live satellite imagery without altering the real map.'}
+              </p>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    { id: '3d', es: 'Silueta 3D', en: '3D Shadow' },
+                    { id: '2d', es: 'Planta 2D', en: '2D Plan' },
+                    { id: 'off', es: 'Ocultar', en: 'Hide' },
+                  ] as { id: GhostOverlayMode; es: string; en: string }[]
+                ).map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => setGhostMode(m.id)}
+                    className={`py-1.5 px-2 rounded-xl text-[11px] font-semibold transition border ${
+                      ghostMode === m.id
+                        ? 'bg-[#C4B5FD] text-[#140E24] border-[#DDD6FE]'
+                        : dark
+                          ? 'bg-white/[0.04] border-white/12 text-zinc-200 hover:bg-white/10'
+                          : 'bg-white border-black/10 text-zinc-800 hover:bg-black/5'
+                    }`}
+                  >
+                    {m[lang]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Primary 3D Action + Codex Link */}
           <div className="space-y-2">
@@ -736,7 +847,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <Ruler className="w-3.5 h-3.5 mt-0.5 opacity-60 shrink-0" />
+              <WorkTypologyIcon work={selectedWork} className="w-4 h-4 mt-0.5 opacity-80 shrink-0" />
               <div>
                 <span className="opacity-50 block text-[10px] font-mono uppercase">
                   {lang === 'es' ? 'Tipología y Dimensiones' : 'Typology & Dimensions'}

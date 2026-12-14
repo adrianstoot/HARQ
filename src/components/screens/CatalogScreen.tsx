@@ -11,13 +11,14 @@ import {
   LayoutGrid,
   MapPin,
   Mic,
-  Ruler,
   Search,
   X,
 } from 'lucide-react';
 import { AppScreen, AppSettings, ArchiveVolume, DistinctionFilter, EraId, WorkItem } from '@/types/harq';
 import { ERAS, WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY } from '@/data/codex';
+import { ROMAN_DYNASTIES } from '@/data/romanTimeline';
+import { VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
 import { t } from '@/data/translations';
 import {
   AncientWonderIcon,
@@ -26,6 +27,8 @@ import {
   ModernWonderIcon,
 } from '@/components/ui/DistinctionBadges';
 import { ArchitecturalPlanCard } from '@/components/ui/ArchitecturalPlanCard';
+import { RomanTimeline } from '@/components/ui/RomanTimeline';
+import { WorkTypologyIcon } from '@/components/ui/WorkIcons';
 
 interface CatalogScreenProps {
   settings: AppSettings;
@@ -48,8 +51,16 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
   const [volumeFilter, setVolumeFilter] = useState<'ALL' | ArchiveVolume>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'READY' | 'PENDING'>('ALL');
   const [distinctionFilter, setDistinctionFilter] = useState<DistinctionFilter>('ALL');
+  const [activeRomanDynastyId, setActiveRomanDynastyId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [inspectedWork, setInspectedWork] = useState<WorkItem | null>(null);
+
+  const selectEra = (eraId: EraId | null) => {
+    setSelectedEraId(eraId);
+    if (eraId !== 'roma') setActiveRomanDynastyId(null);
+  };
+
+  const romanWorksAll = useMemo(() => WORKS.filter((w) => w.eraId === 'roma'), []);
 
   const historicalEraCount = useMemo(() => ERAS.filter((e) => e.id !== 'maravillas').length, []);
   const totalWondersCount = useMemo(() => WORKS.filter((w) => Boolean(w.wonderKind)).length, []);
@@ -71,12 +82,21 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
 
   const filteredWorks = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const activeDynasty =
+      activeEra?.id === 'roma' && activeRomanDynastyId
+        ? ROMAN_DYNASTIES.find((d) => d.id === activeRomanDynastyId) ?? null
+        : null;
+    const activeDynastyWorkSet = activeDynasty ? new Set(activeDynasty.linkedWorkIds) : null;
+
     return WORKS.filter((w) => {
       if (volumeFilter !== 'ALL' && w.volume !== volumeFilter) return false;
       if (activeEra && viewMode === 'portfolio' && !q) {
         if (activeEra.id === 'maravillas') {
           if (!w.wonderKind) return false;
         } else if (w.eraId !== activeEra.id) {
+          return false;
+        }
+        if (activeDynastyWorkSet && !activeDynastyWorkSet.has(w.id)) {
           return false;
         }
       }
@@ -106,7 +126,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [volumeFilter, activeEra, viewMode, statusFilter, distinctionFilter, query, lang]);
+  }, [volumeFilter, activeEra, activeRomanDynastyId, viewMode, statusFilter, distinctionFilter, query, lang]);
 
   const showEraGrid =
     viewMode === 'portfolio' &&
@@ -186,7 +206,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               {activeEra && viewMode === 'portfolio' && (
                 <button
-                  onClick={() => setSelectedEraId(null)}
+                  onClick={() => selectEra(null)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
                     dark
                       ? 'bg-white text-black border-white hover:bg-zinc-200'
@@ -207,7 +227,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                 <button
                   onClick={() => {
                     setViewMode('portfolio');
-                    setSelectedEraId(null);
+                    selectEra(null);
                     setQuery('');
                     setStatusFilter('ALL');
                     setDistinctionFilter('ALL');
@@ -248,7 +268,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                     key={v}
                     onClick={() => {
                       setVolumeFilter(v);
-                      setSelectedEraId(null);
+                      selectEra(null);
                     }}
                     className={`px-3 py-1 rounded-full text-xs font-medium transition ${
                       volumeFilter === v
@@ -380,7 +400,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
               return (
                 <button
                   key={era.id}
-                  onClick={() => setSelectedEraId(era.id)}
+                  onClick={() => selectEra(era.id)}
                   className={`group relative w-full text-left rounded-2xl overflow-hidden border transition-all duration-500 flex flex-col justify-between p-6 lg:p-7 ${
                     isWonders
                       ? 'xl:col-span-2 aspect-[21/9] xl:aspect-[30/8] min-h-[235px] bg-[#0E0D0A] border-[#D4AF37]/45 hover:border-[#E8CC6E]/85 shadow-[0_18px_55px_rgba(0,0,0,0.55)]'
@@ -501,7 +521,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                       return (
                         <button
                           key={era.id}
-                          onClick={() => setSelectedEraId(era.id)}
+                          onClick={() => selectEra(era.id)}
                           className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium border transition ${
                             active
                               ? isWondersChip
@@ -549,6 +569,19 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                     </div>
                   </div>
                 </div>
+
+                {/* Dynamic Roman Imperial Chronology (below Rome Hero, before Roman Works Grid) */}
+                {activeEra.id === 'roma' && (
+                  <RomanTimeline
+                    lang={lang}
+                    dark={dark}
+                    romanWorks={romanWorksAll}
+                    activeDynastyId={activeRomanDynastyId}
+                    onSelectDynasty={setActiveRomanDynastyId}
+                    onOpenGlobe={() => onNavigate('globe')}
+                    onInspectWork={(w) => setInspectedWork(w)}
+                  />
+                )}
               </>
             )}
 
@@ -583,14 +616,14 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                   <article
                     key={work.id}
                     onClick={() => setInspectedWork(work)}
-                    className={`group cursor-pointer rounded-2xl overflow-hidden border transition-all duration-300 flex flex-col ${cardBorderStyle}`}
+                    className={`group cursor-pointer rounded-2xl overflow-hidden border transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(0,0,0,0.38)] flex flex-col ${cardBorderStyle}`}
                   >
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
                       <img
                         src={work.image}
                         alt={t(work.title, lang)}
                         className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                        loading="lazy"
+                        decoding="async"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/18 to-transparent" />
 
@@ -635,7 +668,18 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                       </div>
 
                       <div className="flex items-center justify-between gap-2 pt-3 border-t border-current/10">
-                        <span className="text-[11px] opacity-60 truncate">{t(work.typology, lang)}</span>
+                        <span className="inline-flex items-center gap-1.5 text-[11px] opacity-75 min-w-0">
+                          <span
+                            className={`w-6 h-6 rounded-lg inline-flex items-center justify-center shrink-0 border transition-colors ${
+                              dark
+                                ? 'bg-white/[0.04] border-white/12 text-zinc-200 group-hover:bg-white/12'
+                                : 'bg-black/[0.04] border-black/10 text-zinc-800 group-hover:bg-black/10'
+                            }`}
+                          >
+                            <WorkTypologyIcon work={work} className="w-3.5 h-3.5" />
+                          </span>
+                          <span className="truncate">{t(work.typology, lang)}</span>
+                        </span>
                         {work.hasInteractive3D ? (
                           <button
                             onClick={(e) => {
@@ -796,8 +840,14 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
             </button>
           </div>
 
-          <div className="rounded-2xl overflow-hidden aspect-[16/10] bg-zinc-900 border border-current/10">
+          <div className="relative rounded-2xl overflow-hidden aspect-[16/10] bg-zinc-900 border border-current/10">
             <img src={inspectedWork.image} alt={t(inspectedWork.title, lang)} className="w-full h-full object-cover" />
+            {VANISHED_WONDER_IDS.has(inspectedWork.id) && (
+              <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-md border border-dashed border-[#C4B5FD]/55 text-[10px] font-mono text-[#E9D5FF]">
+                <AncientWonderIcon className="w-3 h-3" />
+                <span>{lang === 'es' ? 'Reconstrucción Histórica' : 'Historical Reconstruction'}</span>
+              </span>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -883,7 +933,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <Ruler className="w-3.5 h-3.5 mt-0.5 opacity-60 shrink-0" />
+              <WorkTypologyIcon work={inspectedWork} className="w-4 h-4 mt-0.5 opacity-80 shrink-0" />
               <div>
                 <span className="opacity-50 block text-[10px] font-mono uppercase">
                   {lang === 'es' ? 'Tipología y Cotas' : 'Typology & Dimensions'}

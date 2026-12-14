@@ -2,6 +2,11 @@ import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Language, ThemeMode, WorkItem } from '@/types/harq';
+import {
+  buildAncientWondersGhostGeoJSON,
+  GhostOverlayMode,
+  VANISHED_WONDER_IDS,
+} from '@/data/ancientFootprints';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -143,6 +148,7 @@ export class GlobeScene {
   private theme: ThemeMode;
   private lang: Language;
   private basemap: GlobeBasemapStyle;
+  private ghostMode: GhostOverlayMode = '3d';
   private selectedWorkId: string | null = null;
   private opts: GlobeSceneOptions;
 
@@ -178,6 +184,7 @@ export class GlobeScene {
       } catch {
         // Projection already set via style spec
       }
+      this.installAncientGhostLayers();
       this.rebuildMarkers(true);
     });
 
@@ -192,8 +199,87 @@ export class GlobeScene {
 
     this.map.on('load', () => {
       if (this.disposed) return;
+      this.installAncientGhostLayers();
       this.rebuildMarkers(true);
     });
+  }
+
+  /**
+   * Projects exact-scale, non-destructive 3D/2D translucent ghost silhouettes of the
+   * 6 vanished Ancient Wonders directly onto live ESRI imagery without altering the base map.
+   */
+  private installAncientGhostLayers() {
+    if (this.disposed) return;
+    const sourceId = 'ancient-wonders-ghost';
+    if (!this.map.getSource(sourceId)) {
+      this.map.addSource(sourceId, {
+        type: 'geojson',
+        data: buildAncientWondersGhostGeoJSON(),
+      });
+    }
+
+    if (!this.map.getLayer('ancient-ghost-2d-fill')) {
+      this.map.addLayer({
+        id: 'ancient-ghost-2d-fill',
+        type: 'fill',
+        source: sourceId,
+        paint: {
+          'fill-color': ['get', 'color'],
+          'fill-opacity': 0.28,
+        },
+        layout: {
+          visibility: this.ghostMode === '2d' ? 'visible' : 'none',
+        },
+      });
+    }
+
+    if (!this.map.getLayer('ancient-ghost-2d-line')) {
+      this.map.addLayer({
+        id: 'ancient-ghost-2d-line',
+        type: 'line',
+        source: sourceId,
+        paint: {
+          'line-color': '#F3E8FF',
+          'line-width': 2.0,
+          'line-dasharray': [2.5, 1.8],
+          'line-opacity': 0.92,
+        },
+        layout: {
+          visibility: this.ghostMode === 'off' ? 'none' : 'visible',
+        },
+      });
+    }
+
+    if (!this.map.getLayer('ancient-ghost-3d')) {
+      this.map.addLayer({
+        id: 'ancient-ghost-3d',
+        type: 'fill-extrusion',
+        source: sourceId,
+        paint: {
+          'fill-extrusion-color': ['get', 'color'],
+          'fill-extrusion-base': ['get', 'base'],
+          'fill-extrusion-height': ['get', 'height'],
+          'fill-extrusion-opacity': 0.56,
+          'fill-extrusion-vertical-gradient': true,
+        },
+        layout: {
+          visibility: this.ghostMode === '3d' ? 'visible' : 'none',
+        },
+      });
+    }
+  }
+
+  private applyGhostVisibility() {
+    if (this.disposed) return;
+    if (this.map.getLayer('ancient-ghost-3d')) {
+      this.map.setLayoutProperty('ancient-ghost-3d', 'visibility', this.ghostMode === '3d' ? 'visible' : 'none');
+    }
+    if (this.map.getLayer('ancient-ghost-2d-fill')) {
+      this.map.setLayoutProperty('ancient-ghost-2d-fill', 'visibility', this.ghostMode === '2d' ? 'visible' : 'none');
+    }
+    if (this.map.getLayer('ancient-ghost-2d-line')) {
+      this.map.setLayoutProperty('ancient-ghost-2d-line', 'visibility', this.ghostMode === 'off' ? 'none' : 'visible');
+    }
   }
 
   private getTierForZoom(zoom: number): GlobeZoomTier {
@@ -507,8 +593,15 @@ export class GlobeScene {
         btn.onclick = (ev) => {
           ev.stopPropagation();
           this.selectedWorkId = node.work!.id;
-          // Swoop smoothly onto the real satellite rooftop of the monument in 3D tilted Google-Earth view!
-          this.flyTo(node.work!.lat, node.work!.lng, Math.max(this.map.getZoom(), 16.4), 48, -14);
+          const isVanished = VANISHED_WONDER_IDS.has(node.work!.id);
+          // Swoop smoothly onto the real satellite rooftop (with steeper cinematic pitch for vanished Ancient Wonder 3D ghost shadows!)
+          this.flyTo(
+            node.work!.lat,
+            node.work!.lng,
+            Math.max(this.map.getZoom(), isVanished ? 16.6 : 16.4),
+            isVanished ? (this.ghostMode === '2d' ? 0 : 56) : 48,
+            isVanished ? -22 : -14,
+          );
           this.rebuildMarkers(true);
           this.opts.onSelectWork(node.work!);
         };
@@ -612,6 +705,19 @@ export class GlobeScene {
     if (this.basemap === style) return;
     this.basemap = style;
     this.map.setStyle(buildMapStyle(this.basemap, this.theme));
+  }
+
+  public setGhostMode(mode: GhostOverlayMode) {
+    if (this.ghostMode === mode) return;
+    this.ghostMode = mode;
+    this.applyGhostVisibility();
+    // Smoothly adjust camera pitch when switching 3D silhouette vs 2D planimetric footprint over a vanished wonder
+    if (this.selectedWorkId && VANISHED_WONDER_IDS.has(this.selectedWorkId)) {
+      this.map.easeTo({
+        pitch: mode === '2d' ? 0 : mode === '3d' ? 56 : 36,
+        duration: 520,
+      });
+    }
   }
 
   public setTheme(theme: ThemeMode) {
