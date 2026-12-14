@@ -531,6 +531,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
           {[
             { label: lang === 'es' ? 'Europa' : 'Europe', lat: 46.8, lng: 10.5, z: 4.85, p: 8 },
             { label: lang === 'es' ? 'Roma' : 'Rome', lat: 41.894, lng: 12.482, z: 13.8, p: 42 },
+            { label: lang === 'es' ? 'N. África' : 'N. Africa', lat: 34.8, lng: 6.2, z: 4.65, p: 10 },
             { label: lang === 'es' ? 'Atenas' : 'Athens', lat: 37.9718, lng: 23.7266, z: 16.5, p: 45 },
             { label: lang === 'es' ? 'América' : 'Americas', lat: 24.0, lng: -80.0, z: 2.75, p: 0 },
             { label: lang === 'es' ? 'Asia' : 'Asia', lat: 34.5, lng: 112.0, z: 3.35, p: 0 },

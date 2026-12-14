@@ -2,6 +2,7 @@ import { EraDefinition, WorkItem } from '@/types/harq';
 import { EXTRA_WORKS_VOL1 } from './catalogExtraVol1';
 import { EXTRA_WORKS_VOL2 } from './catalogExtraVol2';
 import { WONDERS_WORKS } from './wonders';
+import { ROMAN_NORTH_AFRICA_WORKS } from './romanNorthAfrica';
 import { enrichWorkWithDistinctions } from './distinctions';
 
 /**
@@ -1043,7 +1044,13 @@ const BASE_WORKS: WorkItem[] = [
 
 const ERA_ORDER: Record<string, number> = Object.fromEntries(ERAS.map((e, idx) => [e.id, idx]));
 
-export const WORKS: WorkItem[] = [...BASE_WORKS, ...EXTRA_WORKS_VOL1, ...EXTRA_WORKS_VOL2, ...WONDERS_WORKS]
+export const WORKS: WorkItem[] = [
+  ...BASE_WORKS,
+  ...EXTRA_WORKS_VOL1,
+  ...EXTRA_WORKS_VOL2,
+  ...WONDERS_WORKS,
+  ...ROMAN_NORTH_AFRICA_WORKS,
+]
   .map(enrichWorkWithDistinctions)
   .sort((a, b) => {
     const ea = ERA_ORDER[a.eraId] ?? 99;
