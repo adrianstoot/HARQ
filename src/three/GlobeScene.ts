@@ -28,50 +28,54 @@ export type GlobeZoomTier = 'global' | 'country' | 'city';
 export type GlobeBasemapStyle = 'hybrid' | 'satellite' | 'canvas';
 export type GlobeMarkerMode = 'cutouts' | 'pins';
 
-const ICONIC_CLUSTER_PRIORITY = new Set([
+/**
+ * Curated registry of true 3/4 isometric 3D architectural miniatures (pure building volume,
+ * zero background, zero ground/trees/water/surroundings) in `public/assets/miniatures3d/<id>.webp`.
+ * Works without a dedicated pure-3D isometric model render cleanly as refined architectural pins.
+ */
+const PURE_3D_MINIATURE_IDS = new Set([
   'coliseo',
+  'panteon',
   'partenon',
-  'hassan-ii',
-  'koutoubia',
-  'alhambra',
-  'sagrada-familia',
-  'notre-dame',
   'santa-sofia',
-  'opera-sidney',
+  'notre-dame',
+  'alhambra',
+  'hassan-ii',
+  'kutubiyya',
+  'volubilis',
+  'el-djem',
   'piramide-guiza',
   'taj-mahal',
-  'gran-muralla',
-  'petra',
-  'chichen-itza',
-  'machu-picchu',
-  'cristo-redentor',
-  'timgad',
-  'cartago-antonino',
-  'leptis-magna',
-  'panteon',
-  'casa-cascada',
-  'guggenheim-bilbao',
-  'bauhaus-dessau',
-  'crystal-palace',
-  'villa-savoye',
-  'catedral-brasilia',
-  'volubilis',
-  'santa-maria-fiore',
+  'opera-sidney',
 ]);
 
-function getCutoutUrl(work: WorkItem): string {
-  return work.image
-    .replace(/^assets\/works\//, 'assets/cutouts/')
-    .replace(/\.(jpg|jpeg|png|webp)$/i, '.webp');
+const MINIATURE_CLUSTER_ORDER = [
+  'coliseo',
+  'hassan-ii',
+  'partenon',
+  'santa-sofia',
+  'notre-dame',
+  'alhambra',
+  'piramide-guiza',
+  'taj-mahal',
+  'opera-sidney',
+  'el-djem',
+  'kutubiyya',
+  'volubilis',
+  'panteon',
+];
+
+function getPure3DMiniatureUrl(workId: string): string | null {
+  if (!PURE_3D_MINIATURE_IDS.has(workId)) return null;
+  return `assets/miniatures3d/${workId}.webp`;
 }
 
-function pickRepresentativeWork(group: WorkItem[]): WorkItem {
-  return (
-    group.find((w) => w.wonderKind === 'modern' || w.wonderKind === 'both') ??
-    group.find((w) => ICONIC_CLUSTER_PRIORITY.has(w.id)) ??
-    group.find((w) => Boolean(w.hasFull3DStudio)) ??
-    group[0]
-  );
+function pickMiniatureWorkForGroup(group: WorkItem[]): WorkItem | null {
+  for (const id of MINIATURE_CLUSTER_ORDER) {
+    const found = group.find((w) => w.id === id);
+    if (found) return found;
+  }
+  return group.find((w) => PURE_3D_MINIATURE_IDS.has(w.id)) ?? null;
 }
 
 export interface GlobeClusterNode {
@@ -1039,13 +1043,17 @@ export class GlobeScene {
       btn.type = 'button';
       btn.style.cursor = 'pointer';
 
-      if (useCutouts) {
-        // ═══════════════ LIVING 3D REAL-CUTOUT MINIATURES MODE ═══════════════
+      const singleMiniUrl = node.kind === 'work' && node.work ? getPure3DMiniatureUrl(node.work.id) : null;
+      const clusterMiniWork = node.kind !== 'work' ? pickMiniatureWorkForGroup(node.works) : null;
+      const clusterMiniUrl = clusterMiniWork ? getPure3DMiniatureUrl(clusterMiniWork.id) : null;
+
+      if (useCutouts && (singleMiniUrl || clusterMiniUrl)) {
+        // ═══════════════ PURE 3D ISOMETRIC ARCHITECTURAL MINIATURES (ZERO BACKGROUND, ZERO SURROUNDINGS) ═══════════════
         const phaseDelay = -((Math.abs(node.lat * 17.3 + node.lng * 11.7)) % 4.2);
         const phaseDuration = (3.8 + ((Math.abs(node.lat * 3.1 + node.lng * 7.3)) % 1.3)).toFixed(2);
         const delayStr = `${phaseDelay.toFixed(2)}s`;
 
-        if (node.kind === 'work' && node.work) {
+        if (node.kind === 'work' && node.work && singleMiniUrl) {
           const w = node.work;
           const isReady = Boolean(w.hasFull3DStudio);
           const isSel = this.selectedWorkId === w.id;
@@ -1071,16 +1079,15 @@ export class GlobeScene {
 
           const showLabelAlways = nextTier !== 'global' || showWonderDirect || isSel;
           const dim = isSel
-            ? 88
+            ? 96
             : nextTier === 'city'
-              ? 74
+              ? 82
               : nextTier === 'country'
-                ? 64
+                ? 72
                 : wk
-                  ? 64
-                  : 54;
+                  ? 72
+                  : 64;
 
-          const cutoutUrl = getCutoutUrl(w);
           const ringW = Math.round(dim * 0.56);
           const pillBorder = isSel
             ? accentColor
@@ -1101,12 +1108,11 @@ export class GlobeScene {
               <span class="harq-mini3d-shadow" style="animation-delay:${delayStr};animation-duration:${phaseDuration}s;"></span>
               <span class="harq-mini3d-body" style="width:${dim}px;height:${dim}px;animation-delay:${delayStr};animation-duration:${phaseDuration}s;">
                 <img
-                  src="${cutoutUrl}"
+                  src="${singleMiniUrl}"
                   alt=""
                   draggable="false"
                   decoding="async"
                   class="harq-mini3d-img"
-                  onerror="this.onerror=null;this.src='${w.image}';"
                 />
               </span>
               <span style="
@@ -1157,11 +1163,8 @@ export class GlobeScene {
             this.rebuildMarkers(true);
             this.opts.onSelectWork(node.work!);
           };
-        } else {
-          // Country or City Cluster featuring a living 3D cutout of its iconic flagship monument + compact count pill!
+        } else if (clusterMiniUrl) {
           const count = node.works.length;
-          const rep = pickRepresentativeWork(node.works);
-          const cutoutUrl = getCutoutUrl(rep);
           const hasModernW = node.works.some((x) => x.wonderKind === 'modern' || x.wonderKind === 'both');
           const greenPct = Math.round((node.readyCount / Math.max(1, count)) * 100);
           const ringBg =
@@ -1172,7 +1175,7 @@ export class GlobeScene {
                 : '#ef4444';
           const ringAccent = hasModernW ? '#E8CC6E' : node.readyCount > 0 ? '#22c55e' : '#ef4444';
           const isGlobalCluster = node.kind === 'country';
-          const dim = isGlobalCluster ? 54 : 62;
+          const dim = isGlobalCluster ? 64 : 72;
           const ringW = Math.round(dim * 0.56);
 
           btn.className = 'group harq-mini3d';
@@ -1184,12 +1187,11 @@ export class GlobeScene {
               <span class="harq-mini3d-shadow" style="animation-delay:${delayStr};animation-duration:${phaseDuration}s;"></span>
               <span class="harq-mini3d-body" style="width:${dim}px;height:${dim}px;animation-delay:${delayStr};animation-duration:${phaseDuration}s;">
                 <img
-                  src="${cutoutUrl}"
+                  src="${clusterMiniUrl}"
                   alt=""
                   draggable="false"
                   decoding="async"
                   class="harq-mini3d-img"
-                  onerror="this.onerror=null;this.src='${rep.image}';"
                 />
               </span>
               <span style="
