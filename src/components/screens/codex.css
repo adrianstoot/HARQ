@@ -28,23 +28,32 @@
 .cdx h2 { font-size: clamp(25px,2.4vw,35px); }
 .cdx .cdx-label { font: bold 10px/1.6 Arial,sans-serif; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); }
 .cdx-directory { width: clamp(240px,22vw,316px); display: flex; flex-direction: column; border-right: 1px solid var(--line); }
-.cdx-directory header { padding: 28px 22px 22px; border-bottom: 1px solid var(--line); }
-.cdx-directory h2 { margin: 5px 0 0; }
+.cdx-directory header { padding: 20px 18px 14px; border-bottom: 1px solid var(--line); }
+.cdx-directory h2 { margin: 4px 0 0; }
+.cdx-dir-controls { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.cdx-dir-search { display: flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--wash); color: var(--muted); }
+.cdx-dir-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: 12px; color: var(--ink); }
+.cdx-dir-clear { display: inline-flex !important; width: auto !important; padding: 2px !important; border: 0 !important; color: var(--muted); }
+.cdx-vol-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.cdx-vol-tabs button { display: block !important; width: 100%; padding: 5px 6px !important; border: 1px solid var(--line) !important; border-radius: 999px; text-align: center !important; font-size: 11px !important; color: var(--muted); }
+.cdx-vol-tabs button[data-active] { background: var(--ink); color: var(--paper); border-color: var(--ink) !important; font-weight: 600; }
 .cdx-directory select { display: none; }
-.cdx-directory nav { overflow-y: auto; }
-.cdx-directory button {
+.cdx-directory nav { overflow-y: auto; flex: 1; }
+.cdx-directory nav button {
   display: grid;
   width: 100%;
   grid-template-columns: 29px minmax(0,1fr);
-  padding: 13px 15px 13px 21px;
+  padding: 12px 15px 12px 18px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   font-size: 13px;
 }
-.cdx-directory button:hover { background: var(--wash); }
-.cdx-directory button[aria-current] { color: var(--accent); background: var(--wash); box-shadow: inset 3px 0 #ac4a2d; font-weight: bold; }
-.cdx-directory button span:first-child { font-size: 10px; padding-top: 2px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cdx-directory nav button:hover { background: var(--wash); }
+.cdx-directory nav button[aria-current] { color: var(--accent); background: var(--wash); box-shadow: inset 3px 0 #ac4a2d; font-weight: bold; }
+.cdx-directory nav button span:first-child { font-size: 10px; padding-top: 2px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .cdx-directory small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: normal; }
+.cdx-summary { font-size: 13.5px; line-height: 1.65; color: var(--ink); opacity: 0.88; margin: 0 0 18px; }
+.cdx-pending { display: inline-flex; align-items: center; gap: 9px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--muted); background: var(--wash); }
 .cdx-read { flex: 1; min-width: 0; overflow-y: auto; padding: clamp(24px,3.8vw,64px); user-select: text; }
 .cdx-read > * { max-width: 1250px; margin-inline: auto; }
 .cdx-sheet h1,.cdx-sheet h2 { margin: 10px 0 16px; }

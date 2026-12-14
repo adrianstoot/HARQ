@@ -495,24 +495,34 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
 
                         <div className="flex items-center justify-between gap-2 pt-3 border-t border-current/10">
                           <span className="text-[11px] opacity-60 truncate">{t(work.typology, lang)}</span>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onOpenWork3D(work.id);
-                            }}
-                            className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition ${
-                              isReady
-                                ? dark
-                                  ? 'bg-white text-black hover:bg-zinc-200'
-                                  : 'bg-black text-white hover:bg-zinc-800'
-                                : dark
-                                  ? 'bg-white/10 text-white hover:bg-white/20'
-                                  : 'bg-black/10 text-black hover:bg-black/20'
-                            }`}
-                          >
-                            <Box className="w-3 h-3" />
-                            <span>{isReady ? '3D 360°' : lang === 'es' ? 'Maqueta 3D' : '3D Model'}</span>
-                          </button>
+                          {work.hasInteractive3D ? (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onOpenWork3D(work.id);
+                              }}
+                              className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition ${
+                                isReady
+                                  ? dark
+                                    ? 'bg-white text-black hover:bg-zinc-200'
+                                    : 'bg-black text-white hover:bg-zinc-800'
+                                  : dark
+                                    ? 'bg-white/10 text-white hover:bg-white/20'
+                                    : 'bg-black/10 text-black hover:bg-black/20'
+                              }`}
+                            >
+                              <Box className="w-3 h-3" />
+                              <span>{isReady ? '3D 360°' : lang === 'es' ? 'Maqueta 3D' : '3D Model'}</span>
+                            </button>
+                          ) : (
+                            <span
+                              className={`shrink-0 px-2.5 py-1 rounded-full text-[10.5px] font-medium border opacity-70 ${
+                                dark ? 'border-white/15 text-zinc-300' : 'border-black/15 text-zinc-700'
+                              }`}
+                            >
+                              {lang === 'es' ? 'Ficha' : 'Sheet'}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </article>
@@ -568,24 +578,39 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
           </div>
 
           <div className="space-y-2">
-            <button
-              onClick={() => onOpenWork3D(inspectedWork.id)}
-              className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold transition ${
-                dark ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'
-              }`}
-            >
-              <Box className="w-4 h-4" />
-              <span>
-                {inspectedWork.hasFull3DStudio
-                  ? lang === 'es'
-                    ? 'Abrir Estudio 3D 360° Completo'
-                    : 'Open Full 3D 360° Studio'
-                  : lang === 'es'
-                    ? 'Explorar Maqueta 3D Preliminar'
-                    : 'Explore Preliminary 3D Model'}
-              </span>
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
+            {inspectedWork.hasInteractive3D ? (
+              <button
+                onClick={() => onOpenWork3D(inspectedWork.id)}
+                className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold transition ${
+                  dark ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'
+                }`}
+              >
+                <Box className="w-4 h-4" />
+                <span>
+                  {inspectedWork.hasFull3DStudio
+                    ? lang === 'es'
+                      ? 'Abrir Estudio 3D 360° Completo'
+                      : 'Open Full 3D 360° Studio'
+                    : lang === 'es'
+                      ? 'Explorar Maqueta 3D Preliminar'
+                      : 'Explore Preliminary 3D Model'}
+                </span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <div
+                className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-medium border border-dashed opacity-75 ${
+                  dark ? 'bg-white/[0.03] border-white/20 text-zinc-300' : 'bg-black/[0.03] border-black/20 text-zinc-700'
+                }`}
+              >
+                <Box className="w-4 h-4 opacity-70" />
+                <span>
+                  {lang === 'es'
+                    ? 'Modelo 3D 360° realista en preparación'
+                    : 'Photorealistic 3D 360° model in preparation'}
+                </span>
+              </div>
+            )}
 
             {matchingCodexAuthor && (
               <button

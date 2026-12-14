@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Box, Compass, Layers, MapPin, Maximize2, Ruler, X } from 'lucide-react';
-import type { AppSettings, Language } from '@/types/harq';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, Box, Compass, Layers, MapPin, Maximize2, Ruler, Search, X } from 'lucide-react';
+import type { AppSettings, ArchiveVolume, Language } from '@/types/harq';
 import { CODEX_DIRECTORY, LE_CORBUSIER_PROFILE, type CodexDirectoryItem } from '@/data/codex';
 import { WORKS } from '@/data/catalog';
 import { t } from '@/data/translations';
@@ -9,58 +9,18 @@ import './codex.css';
 interface CodexScreenProps {
   settings: AppSettings;
   onOpenWork3D?: (id: string) => void;
+  initialAuthorId?: string | null;
 }
 
 type Zoom = { src: string; title: string };
 
-// The first field is a catalogue link. It does not imply authorship.
-const entries: Record<string, [string, string, string]> = {
-  'ictino-calicrates': ['partenon',
-    'Ictino y Calícrates proyectaron el Partenón en la Acrópolis de Atenas. En el exterior combinaron el orden dórico de la columnata con un friso jónico continuo sobre los muros de la sala.',
-    'Iktinos and Kallikrates designed the Parthenon on the Athenian Acropolis. They paired a Doric colonnade with a continuous Ionic frieze above the walls of the inner chamber.'],
-  'apolodoro-damasco': ['panteon',
-    'Las fuentes antiguas vinculan a Apolodoro con el Foro de Trajano y su Basílica Ulpia. Su experiencia en las obras imperiales de Roma ha llevado a proponer su intervención en el Panteón. La autoría sigue abierta.',
-    'Ancient sources connect Apollodorus to Trajan’s Forum and its Basilica Ulpia. His work on imperial projects in Rome has led scholars to suggest a role in the Pantheon. Its designer remains unknown.'],
-  brunelleschi: ['santa-maria-fiore',
-    'En Florencia, Brunelleschi resolvió cómo cubrir el gran espacio octogonal del crucero de la catedral. Dos hojas de fábrica unidas por nervios dejan entre ellas un paso que permite ascender hasta la linterna.',
-    'In Florence, Brunelleschi had to span the cathedral’s vast octagonal crossing. Two masonry shells linked by ribs leave a passage that climbs to the lantern.'],
-  bramante: ['tempietto',
-    'Bramante recuperó en Roma el templo circular antiguo para señalar un lugar de memoria cristiana. La columnata y la capilla comparten un centro al que también apunta el eje de la cúpula.',
-    'In Rome, Bramante adapted the ancient round temple to mark a Christian memorial site. The colonnade and chapel share a centre on the vertical axis of the dome.'],
-  'miguel-angel': ['capitolio',
-    'Escultor, pintor y arquitecto, Miguel Ángel reorganizó el Capitolio romano a partir de edificios existentes. Los nuevos frentes de los palacios reúnen la plaza en torno a la estatua ecuestre de Marco Aurelio.',
-    'A sculptor, painter and architect, Michelangelo reshaped Rome’s Capitoline Hill around existing buildings. The new palace fronts draw the square together around the equestrian statue of Marcus Aurelius.'],
-  palladio: ['villa-rotonda',
-    'Palladio estudió los edificios de la Roma antigua y publicó Los cuatro libros de la arquitectura. En las villas del Véneto hizo del pórtico de templo una transición entre la casa y el paisaje.',
-    'Palladio studied ancient Rome and published The Four Books of Architecture. In his villas in the Veneto, he adapted the temple porch to connect the house to its landscape.'],
-  borromini: ['san-carlo',
-    'En una parcela pequeña de Roma, Borromini hizo que los muros de San Carlo se curvaran entre las columnas. La cornisa sigue esas curvas y hace legible la forma de la iglesia desde abajo.',
-    'On a small site in Rome, Borromini curved the walls of San Carlo between the columns. The cornice follows their bends and reveals the shape of the church from below.'],
-  wright: ['casa-cascada',
-    'Wright buscó una continuidad entre vivienda y paisaje. En la casa Kaufmann, las terrazas siguen las líneas de las rocas y una escalera baja desde la sala hasta el agua.',
-    'Wright sought continuity between house and landscape. At the Kaufmann house, terraces follow the lines of the rocks and steps lead from the living room down to the water.'],
-  mies: ['pabellon-barcelona',
-    'En Barcelona, Mies van der Rohe y Lilly Reich combinaron piedra pulida, vidrio y acero. La cubierta se apoya en pilares delgados, lo que deja libertad para colocar los muros y dirigir el recorrido.',
-    'In Barcelona, Mies van der Rohe and Lilly Reich combined polished stone, glass and steel. Slender columns carry the roof, freeing the walls to guide movement through the pavilion.'],
-  aalto: ['villa-mairea',
-    'En Finlandia, Alvar y Aino Aalto llevaron al interior de Villa Mairea el ritmo irregular de los árboles. Los soportes cambian de textura y de agrupación al pasar de la entrada a la sala.',
-    'In Finland, Alvar and Aino Aalto brought the irregular spacing of trees into Villa Mairea. Supports change in texture and grouping between the entrance and the living room.'],
-};
-
 function authorName(author: CodexDirectoryItem, lang: Language) {
-  if (lang === 'es') return author.name.replace(' & ', ' y ');
-  return ({
-    'ictino-calicrates': 'Iktinos and Kallikrates',
-    'apolodoro-damasco': 'Apollodorus of Damascus',
-    'miguel-angel': 'Michelangelo Buonarroti',
-  } as Record<string, string>)[author.id] ?? author.name;
+  if (lang === 'en') return author.nameEn ?? author.name;
+  return author.name.replace(' & ', ' y ');
 }
 
 function years(author: CodexDirectoryItem, lang: Language) {
-  if (lang === 'en') {
-    if (author.id === 'ictino-calicrates') return '5th century BC';
-    if (author.id === 'apolodoro-damasco') return 'c. AD 50 – 130';
-  }
+  if (lang === 'en') return author.lifespanEn ?? author.lifespan;
   return author.lifespan;
 }
 
@@ -87,94 +47,224 @@ function AuthorSheet({ author, lang, zoom, open }: {
   author: CodexDirectoryItem; lang: Language; zoom: (image: Zoom) => void; open?: (id: string) => void;
 }) {
   const es = lang === 'es';
-  const [id, spanish, english] = entries[author.id];
-  const work = WORKS.find(item => item.id === id)!;
-  const title = t(work.title, lang);
-  const related = author.id === 'apolodoro-damasco';
-  const photos = [work.image, ...work.secondaryImages ?? []];
-  const facts = [
-    [es ? 'Lugar' : 'Location', t(work.location, lang)],
-    [es ? 'Tipo' : 'Type', t(work.typology, lang)],
-    [es ? 'Medidas y forma' : 'Size and form', t(work.dimensions, lang)],
-    [es ? 'Materiales' : 'Materials', t(work.materials, lang)],
-  ];
+  const authorWorks = useMemo(
+    () => WORKS.filter((item) => item.architectId === author.id),
+    [author.id],
+  );
+  const related = Boolean(author.unconfirmedAttribution);
+  const allSources = useMemo(() => {
+    const uniq = new Set<string>();
+    for (const w of authorWorks) {
+      for (const s of w.sources) uniq.add(s);
+    }
+    return Array.from(uniq);
+  }, [authorWorks]);
 
   return (
     <article className="cdx-sheet">
       <header>
-        <div className="cdx-label">{author.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · {t(author.eraLabel, lang)} · {years(author, lang)}</div>
-        <h1>{authorName(author, lang)}</h1>
-        <p>{es ? spanish : english}</p>
-        <div className="cdx-key">{es ? 'Obras de referencia' : 'Selected works'} &nbsp; / &nbsp; {t(author.keyWork, lang)}</div>
-      </header>
-      <section className="cdx-work">
-        <figure>
-          {photos.map((src,i) => (
-            <button type="button" key={src} onClick={() => zoom({src,title})}
-              aria-label={`${es ? 'Ampliar' : 'Enlarge'} · ${title} · ${i+1}`}>
-              <img src={src} alt={title} loading={i === 0 ? 'eager' : 'lazy'} />
-              <Maximize2 size={16} aria-hidden />
-            </button>
-          ))}
-        </figure>
-        <div>
-          <div className="cdx-label">{work.numberCode} · {t(work.dateLabel, lang)}</div>
-          <h2>{title}</h2>
-          <div className="cdx-author">
-            <strong>{related ? (es ? 'Atribución sin confirmar' : 'Unconfirmed attribution')
-              : (es ? 'Autoría documentada' : 'Documented authorship')}</strong>
-            <span>{t(work.architect, lang)}</span>
-          </div>
-          <dl>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-          {open && <button className="cdx-action" onClick={() => open(id)}>
-            <Box size={16} />{es ? 'Ver obra en 3D' : 'View in 3D'}<ArrowUpRight size={16} />
-          </button>}
+        <div className="cdx-label">
+          {author.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · {t(author.eraLabel, lang)} · {years(author, lang)}
         </div>
-      </section>
+        <h1>{authorName(author, lang)}</h1>
+        <p>{t(author.bio, lang)}</p>
+        <div className="cdx-key">
+          {es ? 'Obras catalogadas' : 'Catalogued works'} ({authorWorks.length}) &nbsp; / &nbsp; {t(author.keyWork, lang)}
+        </div>
+      </header>
+
+      {authorWorks.map((work) => {
+        const title = t(work.title, lang);
+        const photos = [work.image, ...(work.secondaryImages ?? [])];
+        const facts = [
+          [es ? 'Lugar' : 'Location', t(work.location, lang)],
+          [es ? 'Tipo' : 'Type', t(work.typology, lang)],
+          [es ? 'Medidas y forma' : 'Size and form', t(work.dimensions, lang)],
+          [es ? 'Materiales' : 'Materials', t(work.materials, lang)],
+        ];
+
+        return (
+          <section key={work.id} className="cdx-work">
+            <figure>
+              {photos.map((src, i) => (
+                <button
+                  type="button"
+                  key={`${work.id}-${src}-${i}`}
+                  onClick={() => zoom({ src, title })}
+                  aria-label={`${es ? 'Ampliar' : 'Enlarge'} · ${title} · ${i + 1}`}
+                >
+                  <img src={src} alt={title} loading={i === 0 ? 'eager' : 'lazy'} />
+                  <Maximize2 size={16} aria-hidden />
+                </button>
+              ))}
+            </figure>
+            <div>
+              <div className="cdx-label" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: 999,
+                    background: work.hasFull3DStudio ? '#22c55e' : '#ef4444',
+                    display: 'inline-block',
+                  }}
+                />
+                <span>{work.numberCode} · {t(work.dateLabel, lang)}</span>
+              </div>
+              <h2>{title}</h2>
+              <div className="cdx-author">
+                <strong>
+                  {related
+                    ? (es ? 'Atribución sin confirmar' : 'Unconfirmed attribution')
+                    : (es ? 'Autoría documentada' : 'Documented authorship')}
+                </strong>
+                <span>{t(work.architect, lang)}</span>
+              </div>
+              <p className="cdx-summary">{t(work.summary, lang)}</p>
+              <dl>
+                {facts.map(([label, value]) => (
+                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                ))}
+              </dl>
+              {open && work.hasInteractive3D ? (
+                <button className="cdx-action" onClick={() => open(work.id)}>
+                  <Box size={16} />
+                  {work.hasFull3DStudio
+                    ? (es ? 'Abrir Estudio 3D 360°' : 'Open 360° 3D Studio')
+                    : (es ? 'Ver maqueta 3D' : 'View 3D Model')}
+                  <ArrowUpRight size={16} />
+                </button>
+              ) : (
+                <div className="cdx-pending">
+                  <span style={{ width: 8, height: 8, borderRadius: 999, background: '#ef4444', display: 'inline-block' }} />
+                  {es ? 'Modelo 3D 360° realista en preparación' : 'Photorealistic 360° 3D model in preparation'}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
+
       <section className="cdx-refs">
-        <h2>{es ? 'Fuentes' : 'Sources'}</h2>
-        {related && <div>
-          <a target="_blank" rel="noreferrer" href="https://www.mercatiditraiano.it/en/sede/area_archeologica/foro_di_traiano">
-            Mercati di Traiano · {es ? 'Foro de Trajano' : 'Forum of Trajan'} ↗
-          </a>
-          <a target="_blank" rel="noreferrer" href="https://smarthistory.org/the-pantheon/">
-            Smarthistory · {es ? 'Autoría del Panteón' : 'Attribution of the Pantheon'} ↗
-          </a>
-        </div>}
-        {work.sources.map(source => <p key={source}>{source}</p>)}
+        <h2>{es ? 'Fuentes y bibliografía' : 'Sources & bibliography'}</h2>
+        {related && (
+          <div>
+            <a target="_blank" rel="noreferrer" href="https://www.mercatiditraiano.it/en/sede/area_archeologica/foro_di_traiano">
+              Mercati di Traiano · {es ? 'Foro de Trajano' : 'Forum of Trajan'} ↗
+            </a>
+            <a target="_blank" rel="noreferrer" href="https://smarthistory.org/the-pantheon/">
+              Smarthistory · {es ? 'Autoría del Panteón' : 'Attribution of the Pantheon'} ↗
+            </a>
+          </div>
+        )}
+        {allSources.map((source) => (
+          <p key={source}>{source}</p>
+        ))}
       </section>
     </article>
   );
 }
 
-export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork3D }) => {
+export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork3D, initialAuthorId }) => {
   const { lang, theme } = settings;
   const dark = theme === 'dark';
   const es = lang === 'es';
-  const [author, setAuthor] = useState(CODEX_DIRECTORY[0]);
+  const [author, setAuthor] = useState<CodexDirectoryItem>(() => {
+    if (initialAuthorId) {
+      const found = CODEX_DIRECTORY.find((a) => a.id === initialAuthorId);
+      if (found) return found;
+    }
+    return CODEX_DIRECTORY[0];
+  });
+  const [dirQuery, setDirQuery] = useState('');
+  const [volFilter, setVolFilter] = useState<'ALL' | ArchiveVolume>('ALL');
   const [activeDomIno, setActiveDomIno] = useState<'footings' | 'columns' | 'slabs' | 'stairs'>('slabs');
   const [activePoint, setActivePoint] = useState<'pilotis' | 'roof' | 'plan' | 'window' | 'facade'>('pilotis');
   const [zoomImg, setZoomImg] = useState<Zoom | null>(null);
+
+  useEffect(() => {
+    if (!initialAuthorId) return;
+    const found = CODEX_DIRECTORY.find((a) => a.id === initialAuthorId);
+    if (found) setAuthor(found);
+  }, [initialAuthorId]);
+
+  const filteredDirectory = useMemo(() => {
+    const q = dirQuery.trim().toLowerCase();
+    return CODEX_DIRECTORY.filter((item) => {
+      if (volFilter !== 'ALL' && item.volume !== volFilter) return false;
+      if (!q) return true;
+      const hay = [
+        item.name,
+        item.nameEn ?? '',
+        item.eraLabel.es,
+        item.eraLabel.en,
+        item.keyWork.es,
+        item.keyWork.en,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [dirQuery, volFilter]);
+
   const profile = LE_CORBUSIER_PROFILE;
   const selectedDomInoObj = profile.domInoElements.find((d) => d.id === activeDomIno)!;
   const selectedPointObj = profile.fivePoints.find((p) => p.zoneId === activePoint)!;
-  const directory = es ? 'Autores' : 'Architects';
+  const directory = es ? 'Arquitectos' : 'Architects';
   return (
     <div className="cdx" data-theme={theme}>
       <aside className="cdx-directory">
-        <header><span className="cdx-label">{es ? 'Códex' : 'Codex'} / {CODEX_DIRECTORY.length}</span><h2>{directory}</h2></header>
+        <header>
+          <span className="cdx-label">{es ? 'Códex' : 'Codex'} / {CODEX_DIRECTORY.length}</span>
+          <h2>{directory}</h2>
+          <div className="cdx-dir-controls">
+            <div className="cdx-dir-search">
+              <Search size={13} aria-hidden />
+              <input
+                type="text"
+                value={dirQuery}
+                onChange={(e) => setDirQuery(e.target.value)}
+                placeholder={es ? 'Filtrar arquitecto u obra...' : 'Filter architect or work...'}
+                aria-label={es ? 'Filtrar arquitectos' : 'Filter architects'}
+              />
+              {dirQuery && (
+                <button type="button" className="cdx-dir-clear" onClick={() => setDirQuery('')} aria-label="Clear">
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+            <div className="cdx-vol-tabs">
+              {(['ALL', 'VOL1', 'VOL2'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  data-active={volFilter === v ? 'true' : undefined}
+                  onClick={() => setVolFilter(v)}
+                >
+                  {v === 'ALL' ? (es ? 'Todos' : 'All') : v === 'VOL1' ? 'Vol. I' : 'Vol. II'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </header>
         <select aria-label={directory} value={author.id}
           onChange={e => setAuthor(CODEX_DIRECTORY.find(a => a.id === e.target.value)!)}>
           {CODEX_DIRECTORY.map(item => <option key={item.id} value={item.id}>{authorName(item,lang)}</option>)}
         </select>
         <nav aria-label={directory}>
-          {CODEX_DIRECTORY.map((item, i) => (
-            <button key={item.id} type="button" aria-current={item.id === author.id ? 'true' : undefined}
-              onClick={() => setAuthor(item)}>
-              <span>{String(i + 1).padStart(2, '0')}</span>
-              <span>{authorName(item,lang)}<small>{t(item.eraLabel,lang)}</small></span>
-            </button>
-          ))}
+          {filteredDirectory.map((item, i) => {
+            const count = WORKS.filter((w) => w.architectId === item.id).length;
+            return (
+              <button key={item.id} type="button" aria-current={item.id === author.id ? 'true' : undefined}
+                onClick={() => setAuthor(item)}>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                <span>
+                  {authorName(item,lang)}
+                  <small>{t(item.eraLabel,lang)} · {count} {count === 1 ? (es ? 'obra' : 'work') : (es ? 'obras' : 'works')}</small>
+                </span>
+              </button>
+            );
+          })}
         </nav>
       </aside>
 

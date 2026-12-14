@@ -30,6 +30,7 @@ const DEFAULT_SETTINGS: AppSettings = {
 export const App: React.FC = () => {
   const [screen, setScreen] = useState<AppScreen>('start');
   const [activeWork3D, setActiveWork3D] = useState<Work3DId>('santa-sofia');
+  const [activeCodexAuthorId, setActiveCodexAuthorId] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => {
     try {
@@ -71,6 +72,13 @@ export const App: React.FC = () => {
     setSettings((prev) => ({ ...prev, ...patch }));
   };
 
+  const openCodex = (architectId?: string) => {
+    if (architectId) {
+      setActiveCodexAuthorId(architectId);
+    }
+    setScreen('codex');
+  };
+
   const openWork3D = (workId: string) => {
     if (
       workId === 'partenon' ||
@@ -83,10 +91,8 @@ export const App: React.FC = () => {
       Object.prototype.hasOwnProperty.call(atelierModels, workId)
     ) {
       setActiveWork3D(workId as Work3DId);
-    } else {
-      setActiveWork3D('panteon');
+      setScreen('work3d');
     }
-    setScreen('work3d');
   };
 
   return (
@@ -119,7 +125,7 @@ export const App: React.FC = () => {
         <GlobeScreen
           settings={settings}
           onOpenWork3D={openWork3D}
-          onOpenCodex={() => setScreen('codex')}
+          onOpenCodex={openCodex}
         />
       )}
 
@@ -127,7 +133,7 @@ export const App: React.FC = () => {
         <CatalogScreen
           settings={settings}
           onOpenWork3D={openWork3D}
-          onOpenCodex={() => setScreen('codex')}
+          onOpenCodex={openCodex}
           onNavigate={(s) => setScreen(s)}
         />
       )}
@@ -197,7 +203,13 @@ export const App: React.FC = () => {
         />
       )}
 
-      {screen === 'codex' && <CodexScreen settings={settings} onOpenWork3D={openWork3D} />}
+      {screen === 'codex' && (
+        <CodexScreen
+          settings={settings}
+          onOpenWork3D={openWork3D}
+          initialAuthorId={activeCodexAuthorId}
+        />
+      )}
 
       <SettingsModal
         open={settingsOpen}

@@ -4,6 +4,7 @@ import {
   BookOpen,
   Box,
   Calendar,
+  Compass,
   Film,
   Filter,
   Globe2,
@@ -14,13 +15,14 @@ import {
   Plus,
   RotateCcw,
   Ruler,
+  Satellite,
   Search,
   X,
 } from 'lucide-react';
 import { AppSettings, ArchCategoryId, EraId, WorkItem } from '@/types/harq';
 import { ERAS, WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY } from '@/data/codex';
-import { GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
+import { GlobeBasemapStyle, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
 import { t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
 
@@ -79,6 +81,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [searchFocused, setSearchFocused] = useState(false);
 
   const [zoomTier, setZoomTier] = useState<GlobeZoomTier>('global');
+  const [basemap, setBasemap] = useState<GlobeBasemapStyle>('hybrid');
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
 
   const architectOptions = useMemo(() => {
@@ -129,6 +132,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       theme: settings.theme,
       lang: settings.lang,
       works: filteredWorks,
+      basemap,
       onSelectWork: (work) => {
         setSelectedWork(work);
         ambientAudio.playSubtleClick();
@@ -157,7 +161,13 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
   useEffect(() => {
     sceneRef.current?.setSelectedWorkId(selectedWork?.id ?? null);
+    const id = window.setTimeout(() => sceneRef.current?.resize(), 60);
+    return () => window.clearTimeout(id);
   }, [selectedWork]);
+
+  useEffect(() => {
+    sceneRef.current?.setBasemap(basemap);
+  }, [basemap]);
 
   const clearFilters = () => {
     setQuery('');
@@ -170,7 +180,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const focusWork = (w: WorkItem) => {
     setSelectedWork(w);
     setSearchFocused(false);
-    sceneRef.current?.flyTo(w.lat, w.lng, 1.48);
+    sceneRef.current?.flyTo(w.lat, w.lng, 16.4, 48, -14);
     ambientAudio.playSubtleClick();
   };
 
@@ -401,25 +411,55 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         </div>
       </div>
 
-      {/* BOTTOM-RIGHT: QUICK REGION + ZOOM CONTROLS */}
+      {/* BOTTOM-RIGHT: ESRI BASEMAP + QUICK REGION + 3D TILT & ZOOM CONTROLS */}
       <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end gap-2">
+        {/* ESRI Basemap Mode Switcher */}
+        <div
+          className={`inline-flex items-center gap-0.5 p-1 rounded-full border backdrop-blur-xl text-[10.5px] ${
+            dark ? 'bg-black/85 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
+          }`}
+        >
+          <Satellite className="w-3.5 h-3.5 ml-2 mr-1 opacity-60" />
+          {(
+            [
+              { id: 'hybrid', es: 'ESRI Híbrido', en: 'ESRI Hybrid' },
+              { id: 'satellite', es: 'Satélite', en: 'Satellite' },
+              { id: 'canvas', es: 'Mapa', en: 'Map' },
+            ] as { id: GlobeBasemapStyle; es: string; en: string }[]
+          ).map((b) => (
+            <button
+              key={b.id}
+              onClick={() => setBasemap(b.id)}
+              className={`px-2.5 py-1 rounded-full font-medium transition ${
+                basemap === b.id
+                  ? dark
+                    ? 'bg-white text-black font-semibold'
+                    : 'bg-black text-white font-semibold'
+                  : 'opacity-70 hover:opacity-100'
+              }`}
+            >
+              {b[lang]}
+            </button>
+          ))}
+        </div>
+
         {/* Quick Region Jump Chips */}
         <div
           className={`hidden sm:inline-flex items-center p-1 rounded-full border backdrop-blur-xl text-[10.5px] ${
-            dark ? 'bg-black/80 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
+            dark ? 'bg-black/85 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
           }`}
         >
           {[
-            { label: lang === 'es' ? 'Europa' : 'Europe', lat: 43.0, lng: 11.0, dist: 2.95 },
-            { label: lang === 'es' ? 'Italia' : 'Italy', lat: 42.2, lng: 12.6, dist: 2.15 },
-            { label: lang === 'es' ? 'Roma' : 'Rome', lat: 41.893, lng: 12.485, dist: 1.32 },
-            { label: lang === 'es' ? 'Atenas' : 'Athens', lat: 37.9718, lng: 23.7266, dist: 1.34 },
-            { label: lang === 'es' ? 'España' : 'Spain', lat: 40.1, lng: -3.2, dist: 2.15 },
-            { label: lang === 'es' ? 'América' : 'Americas', lat: 39.9, lng: -79.4, dist: 2.55 },
+            { label: lang === 'es' ? 'Europa' : 'Europe', lat: 46.8, lng: 10.5, z: 4.85, p: 8 },
+            { label: lang === 'es' ? 'Roma' : 'Rome', lat: 41.894, lng: 12.482, z: 13.8, p: 42 },
+            { label: lang === 'es' ? 'Atenas' : 'Athens', lat: 37.9718, lng: 23.7266, z: 16.5, p: 45 },
+            { label: lang === 'es' ? 'América' : 'Americas', lat: 24.0, lng: -80.0, z: 2.75, p: 0 },
+            { label: lang === 'es' ? 'Asia' : 'Asia', lat: 34.5, lng: 112.0, z: 3.35, p: 0 },
+            { label: lang === 'es' ? 'Oceanía' : 'Oceania', lat: -33.8568, lng: 151.2153, z: 15.8, p: 45 },
           ].map((r) => (
             <button
               key={r.label}
-              onClick={() => sceneRef.current?.flyTo(r.lat, r.lng, r.dist)}
+              onClick={() => sceneRef.current?.flyTo(r.lat, r.lng, r.z, r.p, 0)}
               className={`px-2.5 py-1 rounded-full font-medium transition ${
                 dark ? 'hover:bg-white/12 text-zinc-300 hover:text-white' : 'hover:bg-black/8 text-zinc-700 hover:text-black'
               }`}
@@ -429,25 +469,33 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
           ))}
         </div>
 
-        {/* Zoom + / - / Reset */}
+        {/* Zoom + / - / 3D Pitch / Reset */}
         <div
           className={`inline-flex items-center gap-1 p-1 rounded-full border backdrop-blur-xl ${
-            dark ? 'bg-black/80 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
+            dark ? 'bg-black/85 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
           }`}
         >
           <button
-            onClick={() => sceneRef.current?.zoomBy(0.76)}
+            onClick={() => sceneRef.current?.zoomBy(1.35)}
             className="p-2 rounded-full hover:bg-current/10 transition"
             title={lang === 'es' ? 'Acercar' : 'Zoom in'}
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
           <button
-            onClick={() => sceneRef.current?.zoomBy(1.32)}
+            onClick={() => sceneRef.current?.zoomBy(-1.35)}
             className="p-2 rounded-full hover:bg-current/10 transition"
             title={lang === 'es' ? 'Alejar' : 'Zoom out'}
           >
             <Minus className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => sceneRef.current?.togglePitch()}
+            className="px-2.5 py-1.5 rounded-full hover:bg-current/10 transition text-[10.5px] font-mono font-semibold inline-flex items-center gap-1"
+            title={lang === 'es' ? 'Alternar inclinación 3D' : 'Toggle 3D tilt'}
+          >
+            <Compass className="w-3 h-3" />
+            <span>3D</span>
           </button>
           <button
             onClick={() => {
@@ -523,24 +571,39 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
           {/* Primary 3D Action + Codex Link */}
           <div className="space-y-2">
-            <button
-              onClick={() => onOpenWork3D(selectedWork.id)}
-              className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold transition ${
-                dark ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'
-              }`}
-            >
-              <Box className="w-4 h-4" />
-              <span>
-                {selectedWork.hasFull3DStudio
-                  ? lang === 'es'
-                    ? 'Abrir Estudio 3D 360° Completo'
-                    : 'Open Full 3D 360° Studio'
-                  : lang === 'es'
-                    ? 'Explorar Maqueta 3D Preliminar'
-                    : 'Explore Preliminary 3D Model'}
-              </span>
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
+            {selectedWork.hasInteractive3D ? (
+              <button
+                onClick={() => onOpenWork3D(selectedWork.id)}
+                className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold transition ${
+                  dark ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'
+                }`}
+              >
+                <Box className="w-4 h-4" />
+                <span>
+                  {selectedWork.hasFull3DStudio
+                    ? lang === 'es'
+                      ? 'Abrir Estudio 3D 360° Completo'
+                      : 'Open Full 3D 360° Studio'
+                    : lang === 'es'
+                      ? 'Explorar Maqueta 3D Preliminar'
+                      : 'Explore Preliminary 3D Model'}
+                </span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <div
+                className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-medium border border-dashed opacity-75 ${
+                  dark ? 'bg-white/[0.03] border-white/20 text-zinc-300' : 'bg-black/[0.03] border-black/20 text-zinc-700'
+                }`}
+              >
+                <Box className="w-4 h-4 opacity-70" />
+                <span>
+                  {lang === 'es'
+                    ? 'Modelo 3D 360° realista en preparación'
+                    : 'Photorealistic 3D 360° model in preparation'}
+                </span>
+              </div>
+            )}
 
             {matchingCodexAuthor && (
               <button

@@ -1,4 +1,6 @@
 import { EraDefinition, WorkItem } from '@/types/harq';
+import { EXTRA_WORKS_VOL1 } from './catalogExtraVol1';
+import { EXTRA_WORKS_VOL2 } from './catalogExtraVol2';
 
 /**
  * Eras ordered chronologically across Archive Volumes I (Antiquity -> Baroque) and II (Industrial -> Contemporary).
@@ -96,13 +98,14 @@ export const ERAS: EraDefinition[] = [
 
 const A = 'assets/works/';
 
-export const WORKS: WorkItem[] = [
+const BASE_WORKS: WorkItem[] = [
   // ───────────────────────── GRECIA ─────────────────────────
   {
     id: 'partenon',
     numberCode: '02',
     title: { es: 'Partenón', en: 'Parthenon' },
     architect: { es: 'Ictino y Calícrates · Fidias (escultura)', en: 'Iktinos & Kallikrates · Phidias (sculpture)' },
+    architectId: 'ictino-calicrates',
     volume: 'VOL1',
     eraId: 'grecia',
     syllabusTopic: { es: 'Tema 1 · Acrópolis de Atenas', en: 'Unit 1 · Athenian Acropolis' },
@@ -149,6 +152,7 @@ export const WORKS: WorkItem[] = [
     numberCode: '01',
     title: { es: 'Erecteión', en: 'Erechtheion' },
     architect: { es: 'Atribuido a Mnesicles (incierto)', en: 'Attributed to Mnesikles (uncertain)' },
+    architectId: 'mnesicles',
     volume: 'VOL1',
     eraId: 'grecia',
     syllabusTopic: { es: 'Tema 1 · Acrópolis de Atenas', en: 'Unit 1 · Athenian Acropolis' },
@@ -185,6 +189,7 @@ export const WORKS: WorkItem[] = [
     numberCode: '04',
     title: { es: 'Panteón de Roma', en: 'Pantheon, Rome' },
     architect: { es: 'Desconocido (época de Adriano)', en: 'Unknown (reign of Hadrian)' },
+    architectId: 'apolodoro-damasco',
     volume: 'VOL1',
     eraId: 'roma',
     syllabusTopic: { es: 'Tema 1 · Arquitectura romana · El espacio interior', en: 'Unit 1 · Roman architecture · Interior space' },
@@ -290,7 +295,7 @@ export const WORKS: WorkItem[] = [
     typology: { es: 'Vivienda unifamiliar introvertida axial (Atrio + Peristilo)', en: 'Introverted axial townhouse (Atrium + Peristyle)' },
     dimensions: { es: 'Parcela arquetípica ≈ 14,4 × 32,0 m · Atrio proporción 3:2', en: 'Archetypal plot ≈ 14.4 × 32.0 m · 3:2 Atrium ratio' },
     materials: { es: 'Opus reticulatum/incertum, estuco y frescos, opus tessellatum, madera y tegulae', en: 'Opus reticulatum/incertum, painted stucco, opus tessellatum, timber & tegulae' },
-    image: A + 'domus-pompeii-plate.jpg',
+    image: A + 'domus.jpg',
     secondaryImages: [A + 'domus-pompeii-plate.jpg'],
     hasInteractive3D: true,
     isMandatoryRecognition: false,
@@ -331,7 +336,7 @@ export const WORKS: WorkItem[] = [
     typology: { es: 'Teatro semicircular exento (180°) con frente escénico monumental', en: 'Freestanding semicircular theatre (180°) with monumental scaenae frons' },
     dimensions: { es: 'Cavea Ø 96 m · Orchestra Ø 30 m · Scaenae frons 60 × 25 m', en: 'Cavea Ø 96 m · Orchestra Ø 30 m · Scaenae frons 60 × 25 m' },
     materials: { es: 'Travertino, opus caementicium, granito, mármol veteado azul y Carrara', en: 'Travertine, opus caementicium, granite, blue-veined Estremoz & Carrara marble' },
-    image: A + 'roman-theatre-plate.jpg',
+    image: A + 'teatro-romano.jpg',
     secondaryImages: [A + 'roman-theatre-plate.jpg', A + 'greek-theatre-plan-plate.jpg', A + 'greek-theatre-persp-plate.jpg'],
     hasInteractive3D: true,
     isMandatoryRecognition: false,
@@ -372,7 +377,7 @@ export const WORKS: WorkItem[] = [
     typology: { es: 'Termas imperiales simétricas (Bloque central 214 × 110 m)', en: 'Symmetrical imperial thermae (Central block 214 × 110 m)' },
     dimensions: { es: 'Bloque central 214 × 110 m · Frigidarium 58 × 24 × 38 m · Caldarium Ø 35 m', en: 'Central block 214 × 110 m · Frigidarium 58 × 24 × 38 m · Caldarium Ø 35 m' },
     materials: { es: 'Opus caementicium, opus testaceum (ladrillo), granito egipcio, mármoles y terracota', en: 'Opus caementicium, opus testaceum brick, Egyptian granite, marbles & terracotta' },
-    image: A + 'caracalla-frigidarium-plate.jpg',
+    image: A + 'termas-caracalla.jpg',
     secondaryImages: [
       A + 'caracalla-plan-plate.jpg',
       A + 'caracalla-frigidarium-plate.jpg',
@@ -436,6 +441,7 @@ export const WORKS: WorkItem[] = [
     numberCode: '08',
     title: { es: 'Santa Sofía (Hagia Sophia)', en: 'Hagia Sophia' },
     architect: { es: 'Antemio de Tralles e Isidoro de Mileto', en: 'Anthemius of Tralles & Isidore of Miletus' },
+    architectId: 'antemio-isidoro',
     volume: 'VOL1',
     eraId: 'edad-media',
     syllabusTopic: { es: 'Tema 2 · Arquitectura bizantina', en: 'Unit 2 · Byzantine architecture' },
@@ -500,6 +506,7 @@ export const WORKS: WorkItem[] = [
     dimensions: { es: 'Recinto final ≈ 178 × 125 m (con patio)', en: 'Final enclosure ≈ 178 × 125 m (with courtyard)' },
     materials: { es: 'Piedra, ladrillo, columnas reutilizadas', en: 'Stone, brick, reused columns' },
     image: A + 'cordoba.jpg',
+    secondaryImages: [A + 'cordoba-arch-plate.jpg'],
     hasInteractive3D: true,
     summary: {
       es: 'Arquerías dobles superpuestas (herradura abajo, medio punto arriba) con dovelas alternas de piedra y ladrillo para ganar altura con columnas romanas reaprovechadas.',
@@ -533,6 +540,7 @@ export const WORKS: WorkItem[] = [
     dimensions: { es: 'Bóveda de la nave ≈ 33 m de altura', en: 'Nave vault ≈ 33 m high' },
     materials: { es: 'Piedra caliza (lutecio), madera, plomo', en: 'Limestone (Lutetian), timber, lead' },
     image: A + 'notre-dame.jpg',
+    secondaryImages: [A + 'notre-dame-plan-plate.jpg'],
     hasInteractive3D: true,
     isMandatoryRecognition: true,
     summary: {
@@ -567,6 +575,7 @@ export const WORKS: WorkItem[] = [
     dimensions: { es: 'Recinto ≈ 740 × 205 m', en: 'Enclosure ≈ 740 × 205 m' },
     materials: { es: 'Tapial, ladrillo, yesería, madera, alicatado', en: 'Rammed earth, brick, plasterwork, timber, tilework' },
     image: A + 'alhambra.jpg',
+    secondaryImages: [A + 'alhambra-plan-plate.jpg'],
     hasInteractive3D: true,
     isMandatoryRecognition: true,
     summary: {
@@ -583,6 +592,7 @@ export const WORKS: WorkItem[] = [
     numberCode: '13',
     title: { es: 'Cúpula de Santa Maria del Fiore', en: 'Dome of Santa Maria del Fiore' },
     architect: { es: 'Filippo Brunelleschi', en: 'Filippo Brunelleschi' },
+    architectId: 'brunelleschi',
     volume: 'VOL1',
     eraId: 'renacimiento',
     syllabusTopic: { es: 'Tema 3 · Brunelleschi', en: 'Unit 3 · Brunelleschi' },
@@ -615,6 +625,7 @@ export const WORKS: WorkItem[] = [
     numberCode: '17',
     title: { es: 'Tempietto de San Pietro in Montorio', en: 'Tempietto of San Pietro in Montorio' },
     architect: { es: 'Donato Bramante', en: 'Donato Bramante' },
+    architectId: 'bramante',
     volume: 'VOL1',
     eraId: 'renacimiento',
     syllabusTopic: { es: 'Tema 3 · Bramante', en: 'Unit 3 · Bramante' },
@@ -633,6 +644,7 @@ export const WORKS: WorkItem[] = [
     dimensions: { es: '16 columnas dóricas toscanas · Ø exterior ≈ 8 m', en: '16 Tuscan-Doric columns · outer Ø ≈ 8 m' },
     materials: { es: 'Granito, travertino, estuco', en: 'Granite, travertine, stucco' },
     image: A + 'tempietto.jpg',
+    secondaryImages: [A + 'tempietto-plan-plate.jpg'],
     hasInteractive3D: true,
     isMandatoryRecognition: true,
     summary: {
@@ -647,6 +659,7 @@ export const WORKS: WorkItem[] = [
     numberCode: '21',
     title: { es: 'Plaza del Capitolio', en: 'Piazza del Campidoglio' },
     architect: { es: 'Miguel Ángel Buonarroti', en: 'Michelangelo Buonarroti' },
+    architectId: 'miguel-angel',
     volume: 'VOL1',
     eraId: 'renacimiento',
     syllabusTopic: { es: 'Tema 3 · Miguel Ángel', en: 'Unit 3 · Michelangelo' },
@@ -679,6 +692,7 @@ export const WORKS: WorkItem[] = [
     numberCode: '23',
     title: { es: 'Villa Rotonda (Villa Almerico Capra)', en: 'Villa Rotonda (Villa Almerico Capra)' },
     architect: { es: 'Andrea Palladio · completada por V. Scamozzi', en: 'Andrea Palladio · completed by V. Scamozzi' },
+    architectId: 'palladio',
     volume: 'VOL1',
     eraId: 'renacimiento',
     syllabusTopic: { es: 'Tema 3 · Palladio', en: 'Unit 3 · Palladio' },
@@ -697,6 +711,7 @@ export const WORKS: WorkItem[] = [
     dimensions: { es: 'Planta cuadrada con 4 pórticos jónicos hexástilos', en: 'Square plan with 4 hexastyle Ionic porticoes' },
     materials: { es: 'Ladrillo estucado, piedra', en: 'Stuccoed brick, stone' },
     image: A + 'villa-rotonda.jpg',
+    secondaryImages: [A + 'villa-rotonda-plan-plate.jpg'],
     hasInteractive3D: true,
     isMandatoryRecognition: true,
     summary: {
@@ -713,6 +728,7 @@ export const WORKS: WorkItem[] = [
     numberCode: '28',
     title: { es: 'San Carlo alle Quattro Fontane', en: 'San Carlo alle Quattro Fontane' },
     architect: { es: 'Francesco Borromini', en: 'Francesco Borromini' },
+    architectId: 'borromini',
     volume: 'VOL1',
     eraId: 'barroco',
     syllabusTopic: { es: 'Tema 4 · Borromini', en: 'Unit 4 · Borromini' },
@@ -745,6 +761,7 @@ export const WORKS: WorkItem[] = [
     numberCode: '30',
     title: { es: 'Palacio y jardines de Versalles', en: 'Palace and Gardens of Versailles' },
     architect: { es: 'L. Le Vau · J. Hardouin-Mansart · A. Le Nôtre', en: 'L. Le Vau · J. Hardouin-Mansart · A. Le Nôtre' },
+    architectId: 'le-vau-mansart',
     volume: 'VOL1',
     eraId: 'barroco',
     syllabusTopic: { es: 'Tema 4 · Barroco francés', en: 'Unit 4 · French Baroque' },
@@ -779,6 +796,7 @@ export const WORKS: WorkItem[] = [
     numberCode: 'T2',
     title: { es: 'Crystal Palace', en: 'Crystal Palace' },
     architect: { es: 'Joseph Paxton', en: 'Joseph Paxton' },
+    architectId: 'paxton',
     volume: 'VOL2',
     eraId: 'industrial-vanguardias',
     syllabusTopic: { es: 'Tema 2 · Revolución Industrial', en: 'Unit 2 · Industrial Revolution' },
@@ -811,6 +829,7 @@ export const WORKS: WorkItem[] = [
     numberCode: 'T7',
     title: { es: 'Edificio Narkomfin', en: 'Narkomfin Building' },
     architect: { es: 'Moiséi Guinzburg e Ignati Milinis', en: 'Moisei Ginzburg & Ignaty Milinis' },
+    architectId: 'ginzburg',
     volume: 'VOL2',
     eraId: 'industrial-vanguardias',
     syllabusTopic: { es: 'Tema 7 · Las vanguardias europeas', en: 'Unit 7 · European avant-gardes' },
@@ -844,6 +863,7 @@ export const WORKS: WorkItem[] = [
     numberCode: 'T8',
     title: { es: 'Pabellón Alemán de Barcelona', en: 'Barcelona Pavilion' },
     architect: { es: 'Ludwig Mies van der Rohe (con Lilly Reich)', en: 'Ludwig Mies van der Rohe (with Lilly Reich)' },
+    architectId: 'mies',
     volume: 'VOL2',
     eraId: 'movimiento-moderno',
     syllabusTopic: { es: 'Tema 8 · Mies van der Rohe', en: 'Unit 8 · Mies van der Rohe' },
@@ -876,6 +896,7 @@ export const WORKS: WorkItem[] = [
     numberCode: 'T6',
     title: { es: 'Casa de la Cascada (Kaufmann)', en: 'Fallingwater (Kaufmann House)' },
     architect: { es: 'Frank Lloyd Wright', en: 'Frank Lloyd Wright' },
+    architectId: 'wright',
     volume: 'VOL2',
     eraId: 'movimiento-moderno',
     syllabusTopic: { es: 'Tema 6 · Frank Lloyd Wright', en: 'Unit 6 · Frank Lloyd Wright' },
@@ -941,6 +962,7 @@ export const WORKS: WorkItem[] = [
     numberCode: 'T12',
     title: { es: 'Villa Mairea', en: 'Villa Mairea' },
     architect: { es: 'Alvar Aalto (con Aino Aalto)', en: 'Alvar Aalto (with Aino Aalto)' },
+    architectId: 'aalto',
     volume: 'VOL2',
     eraId: 'movimiento-moderno',
     syllabusTopic: { es: 'Tema 12 · Alvar Aalto y la arquitectura nórdica', en: 'Unit 12 · Alvar Aalto and Nordic architecture' },
@@ -959,6 +981,7 @@ export const WORKS: WorkItem[] = [
     dimensions: { es: 'Planta en L abierta a un patio con sauna y piscina', en: 'L-plan open to a courtyard with sauna and pool' },
     materials: { es: 'Madera, ladrillo encalado, hormigón, acero', en: 'Timber, whitewashed brick, concrete, steel' },
     image: A + 'villa-mairea.jpg',
+    secondaryImages: [A + 'villa-mairea-plan-plate.jpg'],
     hasInteractive3D: true,
     isMandatoryRecognition: true,
     summary: {
@@ -975,6 +998,7 @@ export const WORKS: WorkItem[] = [
     numberCode: 'T14',
     title: { es: 'Museo Guggenheim Bilbao', en: 'Guggenheim Museum Bilbao' },
     architect: { es: 'Frank O. Gehry', en: 'Frank O. Gehry' },
+    architectId: 'gehry',
     volume: 'VOL2',
     eraId: 'contemporanea',
     syllabusTopic: { es: 'Tema 14 · Alternativas del presente', en: 'Unit 14 · Present alternatives' },
@@ -1003,3 +1027,12 @@ export const WORKS: WorkItem[] = [
     sources: ['Archivo de Historia de la Arquitectura · T14 Alternativas del presente'],
   },
 ];
+
+const ERA_ORDER: Record<string, number> = Object.fromEntries(ERAS.map((e, idx) => [e.id, idx]));
+
+export const WORKS: WorkItem[] = [...BASE_WORKS, ...EXTRA_WORKS_VOL1, ...EXTRA_WORKS_VOL2].sort((a, b) => {
+  const ea = ERA_ORDER[a.eraId] ?? 99;
+  const eb = ERA_ORDER[b.eraId] ?? 99;
+  if (ea !== eb) return ea - eb;
+  return a.yearSort - b.yearSort;
+});

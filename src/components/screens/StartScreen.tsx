@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { ArrowRight, Settings, Volume2, VolumeX } from 'lucide-react';
 import { AppSettings } from '@/types/harq';
 import { t, UI_TEXT } from '@/data/translations';
+import { ERAS, WORKS } from '@/data/catalog';
+import { CODEX_DIRECTORY } from '@/data/codex';
 import { FlagEN, FlagES } from '@/components/ui/Flags';
 
 interface StartScreenProps {
@@ -122,7 +124,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             onClick={onStart}
             className="group inline-flex items-center gap-3.5 px-10 py-4 rounded-full bg-white text-black text-sm font-semibold tracking-[0.06em] uppercase hover:bg-zinc-200 active:scale-[0.985] transition-all shadow-[0_0_55px_rgba(255,255,255,0.25)]"
           >
-            <span>{lang === 'es' ? 'Entrar al Archivo' : 'Enter Archive'}</span>
+            <span>{lang === 'es' ? 'Entrar' : 'Start'}</span>
             <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
           </button>
         </div>
@@ -153,7 +155,10 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         </div>
 
         <div className="text-right font-mono text-[10.5px] text-zinc-400 tracking-wider">
-          <span className="text-zinc-200">ATLAS 360°</span> · 25 MONUMENTOS · 8 ÉPOCAS · INTERACTIVE 3D
+          <span className="text-zinc-200">ATLAS 360°</span> · {WORKS.length}{' '}
+          {lang === 'es' ? 'OBRAS' : 'WORKS'} · {CODEX_DIRECTORY.length}{' '}
+          {lang === 'es' ? 'ARQUITECTOS' : 'ARCHITECTS'} · {ERAS.length}{' '}
+          {lang === 'es' ? 'ÉPOCAS' : 'ERAS'}
         </div>
       </div>
     </div>

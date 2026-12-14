@@ -116,3 +116,46 @@ html:not(.dark) .harq-dim-label {
   border: 1px solid rgba(9, 9, 11, 0.16);
 }
 
+/* MapLibre GL ESRI 3D Globe refinements */
+.maplibregl-canvas {
+  outline: none !important;
+}
+
+.maplibregl-marker {
+  z-index: 5;
+}
+
+.maplibregl-marker:hover {
+  z-index: 15;
+}
+
+.maplibregl-ctrl-bottom-right {
+  bottom: 14px !important;
+  right: 14px !important;
+  z-index: 18 !important;
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 9.5px !important;
+  padding: 2px 8px !important;
+  border-radius: 9999px !important;
+  backdrop-filter: blur(8px);
+}
+
+html.dark .maplibregl-ctrl-attrib {
+  background: rgba(9, 9, 12, 0.72) !important;
+  color: rgba(212, 212, 216, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html.dark .maplibregl-ctrl-attrib a {
+  color: rgba(244, 244, 245, 0.86) !important;
+}
+
+html:not(.dark) .maplibregl-ctrl-attrib {
+  background: rgba(255, 255, 255, 0.84) !important;
+  color: rgba(39, 39, 42, 0.82) !important;
+  border: 1px solid rgba(9, 9, 11, 0.12);
+}
+
+
