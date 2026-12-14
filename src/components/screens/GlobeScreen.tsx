@@ -983,10 +983,37 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   <Satellite className="w-3.5 h-3.5 ml-2 mr-1 opacity-60" />
                   {(
                     [
-                      { id: 'hybrid', es: 'ESRI Híbrido', en: 'ESRI Hybrid' },
-                      { id: 'satellite', es: 'Satélite', en: 'Satellite' },
-                      { id: 'canvas', es: 'Mapa', en: 'Map' },
-                    ] as { id: GlobeBasemapStyle; es: string; en: string }[]
+                      {
+                        id: 'hybrid',
+                        es: 'Editorial',
+                        en: 'Editorial',
+                        fr: 'Éditorial',
+                        pt: 'Editorial',
+                        de: 'Editorial',
+                        ar: 'أطلس مصغّر',
+                        zh: '极简地图',
+                      },
+                      {
+                        id: 'satellite',
+                        es: 'Satélite',
+                        en: 'Satellite',
+                        fr: 'Satellite',
+                        pt: 'Satélite',
+                        de: 'Satellit',
+                        ar: 'قمر صناعي',
+                        zh: '纯净卫星',
+                      },
+                      {
+                        id: 'canvas',
+                        es: 'Mapa',
+                        en: 'Minimal Map',
+                        fr: 'Plan',
+                        pt: 'Mapa',
+                        de: 'Karte',
+                        ar: 'خريطة',
+                        zh: '单色底图',
+                      },
+                    ] as { id: GlobeBasemapStyle; es: string; en: string; fr: string; pt: string; de: string; ar: string; zh: string }[]
                   ).map((b) => (
                     <button
                       key={b.id}

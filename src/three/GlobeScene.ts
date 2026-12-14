@@ -20,7 +20,11 @@ import {
   HistoricalLayerVisibility,
   ROMAN_HISTORICAL_EPOCHS,
 } from '@/data/historicalWorld';
-import { t } from '@/data/translations';
+import {
+  buildEditorialGraticuleGeoJSON,
+  EDITORIAL_GEO_LABELS,
+} from '@/data/editorialAtlas';
+import { isRtlLanguage, t } from '@/data/translations';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -218,23 +222,19 @@ function buildMapStyle(
     'esri-canvas': {
       type: 'raster',
       tiles: [
-        dark
-          ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
-          : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}',
       ],
       tileSize: 256,
-      maxzoom: 16,
-      attribution: 'Basemap © Esri',
+      maxzoom: 8,
+      attribution: 'Relief © Esri, US National Park Service',
     },
-    'esri-canvas-ref': {
+    'esri-canvas-closeup': {
       type: 'raster',
       tiles: [
-        dark
-          ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
-          : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       ],
       tileSize: 256,
-      maxzoom: 16,
+      maxzoom: 19,
     },
   };
 
@@ -247,37 +247,79 @@ function buildMapStyle(
   ];
 
   if (basemap === 'canvas') {
+    // Pure label-free monochrome obsidian / alabaster architectural relief map
     layers.push(
-      { id: 'esri-canvas-layer', type: 'raster', source: 'esri-canvas' },
-      { id: 'esri-canvas-ref-layer', type: 'raster', source: 'esri-canvas-ref', paint: { 'raster-opacity': 0.9 } },
+      {
+        id: 'esri-canvas-layer',
+        type: 'raster',
+        source: 'esri-canvas',
+        paint: dark
+          ? {
+              'raster-saturation': -0.96,
+              'raster-brightness-min': 0.0,
+              'raster-brightness-max': 0.34,
+              'raster-contrast': 0.28,
+            }
+          : {
+              'raster-saturation': -0.94,
+              'raster-brightness-min': 0.32,
+              'raster-brightness-max': 0.96,
+              'raster-contrast': 0.14,
+            },
+      },
+      {
+        id: 'esri-canvas-closeup-layer',
+        type: 'raster',
+        source: 'esri-canvas-closeup',
+        minzoom: 7,
+        paint: {
+          'raster-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 9.2, 0.92],
+          'raster-saturation': -0.95,
+          'raster-brightness-max': dark ? 0.45 : 0.96,
+          'raster-contrast': 0.2,
+        },
+      },
     );
+  } else if (basemap === 'hybrid') {
+    // Editorial Minimalist Mode: curated museum-graded borderless satellite Earth
+    // (NO loud ESRI World_Boundaries_and_Places raster text — replaced by our Swiss vector overlay!)
+    layers.push({
+      id: 'esri-imagery-layer',
+      type: 'raster',
+      source: 'esri-imagery',
+      paint: dark
+        ? {
+            'raster-saturation': -0.34,
+            'raster-contrast': 0.1,
+            'raster-brightness-min': 0.01,
+            'raster-brightness-max': 0.76,
+          }
+        : {
+            'raster-saturation': -0.26,
+            'raster-contrast': 0.06,
+            'raster-brightness-max': 0.94,
+          },
+    });
   } else {
+    // Pure untouched Satellite photography
     layers.push({
       id: 'esri-imagery-layer',
       type: 'raster',
       source: 'esri-imagery',
       paint: {
-        'raster-saturation': basemap === 'hybrid' ? -0.1 : -0.05,
+        'raster-saturation': -0.05,
         'raster-contrast': 0.06,
       },
     });
-    if (basemap === 'hybrid') {
-      layers.push({
-        id: 'esri-labels-layer',
-        type: 'raster',
-        source: 'esri-labels',
-        paint: { 'raster-opacity': 0.85 },
-      });
-    }
   }
 
   return {
     version: 8,
     projection: { type: 'globe' },
     sky: {
-      'sky-color': dark ? '#0b101b' : '#c7d5e8',
-      'horizon-color': dark ? '#263244' : '#e8eff7',
-      'fog-color': dark ? '#080b12' : '#dce5f0',
+      'sky-color': dark ? '#080b12' : '#cfdbe8',
+      'horizon-color': dark ? '#1f2938' : '#e8eff7',
+      'fog-color': dark ? '#06080d' : '#dde6f0',
       'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.85, 8, 0],
     } as unknown as maplibregl.SkySpecification,
     sources,
@@ -288,6 +330,8 @@ function buildMapStyle(
 export class GlobeScene {
   private map: maplibregl.Map;
   private markers: maplibregl.Marker[] = [];
+  private editorialMarkers: maplibregl.Marker[] = [];
+  private lastEditorialZoomBand: -1 | 0 | 1 | 2 = -1;
 
   private works: WorkItem[] = [];
   private theme: ThemeMode;
@@ -347,10 +391,13 @@ export class GlobeScene {
         // Projection already active
       }
       if (this.historicalMode) {
+        this.clearEditorialMarkers();
         this.installHistoricalVectorLayers();
         this.rebuildHistoricalMarkers();
       } else {
+        this.installEditorialOverlayLayers();
         this.installAncientGhostLayers();
+        this.rebuildEditorialMarkers(true);
         this.rebuildMarkers(true);
       }
     });
@@ -363,15 +410,22 @@ export class GlobeScene {
       if (nextTier !== this.currentTier) {
         this.rebuildMarkers(true);
       }
+      const nextBand = this.getEditorialZoomBand(z);
+      if (nextBand !== this.lastEditorialZoomBand) {
+        this.rebuildEditorialMarkers(false);
+      }
     });
 
     this.map.on('load', () => {
       if (this.disposed) return;
       if (this.historicalMode) {
+        this.clearEditorialMarkers();
         this.installHistoricalVectorLayers();
         this.rebuildHistoricalMarkers();
       } else {
+        this.installEditorialOverlayLayers();
         this.installAncientGhostLayers();
+        this.rebuildEditorialMarkers(true);
         this.rebuildMarkers(true);
       }
     });
@@ -788,6 +842,146 @@ export class GlobeScene {
           .addTo(this.map);
         this.markers.push(m);
       }
+    }
+  }
+
+  // ═══════════════════ EDITORIAL GRAPHIC-DESIGN OVERLAY (GRATICULE + HAIRLINE BORDERS + MINIMALIST TYPE) ═══════════════════
+
+  private getEditorialZoomBand(zoom: number): 0 | 1 | 2 {
+    if (zoom >= 6.4) return 0; // Hide country names cleanly when zoomed into cities/rooftops
+    if (zoom >= 3.2) return 2; // Tier 1 + Tier 2 countries
+    return 1; // Spacious Tier 1 global composition
+  }
+
+  private installEditorialOverlayLayers() {
+    if (this.disposed || this.historicalMode) return;
+    if (this.basemap === 'satellite') return; // Pure untouched satellite photography
+
+    const dark = this.theme === 'dark';
+
+    // 1. Delicate 3D Architectural Graticule (meridians & parallels fading cleanly on city zoom)
+    if (!this.map.getSource('editorial-graticule')) {
+      this.map.addSource('editorial-graticule', {
+        type: 'geojson',
+        data: buildEditorialGraticuleGeoJSON(),
+      });
+    }
+
+    if (!this.map.getLayer('editorial-graticule-grid')) {
+      this.map.addLayer({
+        id: 'editorial-graticule-grid',
+        type: 'line',
+        source: 'editorial-graticule',
+        filter: ['==', ['get', 'kind'], 'grid'],
+        paint: {
+          'line-color': dark ? '#E4E8F0' : '#1E293B',
+          'line-width': 0.55,
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], 1.5, dark ? 0.11 : 0.09, 5.5, 0.05, 7.0, 0],
+        },
+      });
+    }
+
+    if (!this.map.getLayer('editorial-graticule-axes')) {
+      this.map.addLayer({
+        id: 'editorial-graticule-axes',
+        type: 'line',
+        source: 'editorial-graticule',
+        filter: ['!=', ['get', 'kind'], 'grid'],
+        paint: {
+          'line-color': dark ? '#F0ECE1' : '#334155',
+          'line-width': 0.8,
+          'line-dasharray': [4, 4],
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], 1.5, dark ? 0.2 : 0.16, 6.0, 0.07, 7.5, 0],
+        },
+      });
+    }
+
+    // 2. Razor-Sharp Hairline Natural Earth Vector Borders (replaces clunky ESRI raster lines!)
+    if (!this.map.getSource('editorial-borders')) {
+      this.map.addSource('editorial-borders', {
+        type: 'geojson',
+        data: 'assets/geo/world-borders.geojson',
+      });
+    }
+
+    if (!this.map.getLayer('editorial-borders-line')) {
+      this.map.addLayer({
+        id: 'editorial-borders-line',
+        type: 'line',
+        source: 'editorial-borders',
+        paint: {
+          'line-color': dark ? '#F4F4F6' : '#0F172A',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 1.5, 0.65, 5.0, 0.95, 8.0, 1.1],
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], 1.5, dark ? 0.27 : 0.28, 6.5, dark ? 0.34 : 0.32, 10.5, 0.1],
+        },
+      });
+    }
+  }
+
+  private clearEditorialMarkers() {
+    for (const m of this.editorialMarkers) m.remove();
+    this.editorialMarkers = [];
+    this.lastEditorialZoomBand = -1;
+  }
+
+  private rebuildEditorialMarkers(force = false) {
+    if (this.disposed || this.historicalMode) {
+      this.clearEditorialMarkers();
+      return;
+    }
+    if (this.basemap === 'satellite') {
+      this.clearEditorialMarkers();
+      return;
+    }
+
+    const zoom = this.map.getZoom();
+    const band = this.getEditorialZoomBand(zoom);
+    if (!force && band === this.lastEditorialZoomBand) return;
+    this.lastEditorialZoomBand = band;
+
+    for (const m of this.editorialMarkers) m.remove();
+    this.editorialMarkers = [];
+
+    if (band === 0) return;
+
+    const dark = this.theme === 'dark';
+    const rtl = isRtlLanguage(this.lang);
+    const isCjk = this.lang === 'zh';
+
+    for (const item of EDITORIAL_GEO_LABELS) {
+      if (item.tier > band) continue;
+
+      const text = item.labels[this.lang] ?? item.labels.en;
+      const isOcean = item.kind === 'ocean';
+      const el = document.createElement('div');
+      el.className = 'harq-geo-label pointer-events-none select-none';
+      if (rtl) el.setAttribute('dir', 'rtl');
+
+      const letterSpacing = rtl
+        ? '0em'
+        : isCjk
+          ? (isOcean ? '0.28em' : '0.16em')
+          : isOcean
+            ? '0.34em'
+            : '0.24em';
+
+      el.innerHTML = `<span style="
+        display:inline-block;
+        font-family:${isOcean && !rtl && !isCjk ? "Georgia, 'Times New Roman', serif" : "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif"};
+        font-style:${isOcean && !rtl && !isCjk ? 'italic' : 'normal'};
+        font-size:${isOcean ? (rtl || isCjk ? '9.5px' : '8px') : (rtl || isCjk ? '10px' : '8.5px')};
+        font-weight:${isOcean ? '400' : '500'};
+        text-transform:${rtl || isCjk ? 'none' : 'uppercase'};
+        letter-spacing:${letterSpacing};
+        color:${isOcean ? (dark ? 'rgba(182, 206, 232, 0.34)' : 'rgba(38, 66, 102, 0.42)') : (dark ? 'rgba(244, 244, 248, 0.56)' : 'rgba(24, 26, 32, 0.58)')};
+        text-shadow:${dark ? '0 1px 5px rgba(0,0,0,0.85), 0 0 10px rgba(0,0,0,0.5)' : '0 1px 4px rgba(255,255,255,0.88)'};
+        white-space:nowrap;
+      ">${text}</span>`;
+
+      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([item.lng, item.lat])
+        .addTo(this.map);
+      this.editorialMarkers.push(marker);
     }
   }
 
@@ -1514,6 +1708,7 @@ export class GlobeScene {
 
     if (modeChanged) {
       this.clearMarkers();
+      this.clearEditorialMarkers();
       this.map.setStyle(buildMapStyle(this.basemap, this.theme, this.historicalMode));
       if (enabled && epoch) {
         this.map.flyTo({
@@ -1679,7 +1874,7 @@ export class GlobeScene {
   public setTheme(theme: ThemeMode) {
     if (this.theme === theme) return;
     this.theme = theme;
-    if (this.historicalMode || this.basemap === 'canvas') {
+    if (this.historicalMode || this.basemap === 'canvas' || this.basemap === 'hybrid') {
       this.map.setStyle(buildMapStyle(this.basemap, this.theme, this.historicalMode));
     } else {
       this.rebuildMarkers(true);
@@ -1692,6 +1887,7 @@ export class GlobeScene {
     if (this.historicalMode) {
       this.rebuildHistoricalMarkers();
     } else {
+      this.rebuildEditorialMarkers(true);
       this.rebuildMarkers(true);
     }
   }
@@ -1742,6 +1938,7 @@ export class GlobeScene {
   public dispose() {
     this.disposed = true;
     this.clearMarkers();
+    this.clearEditorialMarkers();
     this.map.remove();
   }
 }

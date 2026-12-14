@@ -122,11 +122,17 @@ html:not(.dark) .harq-dim-label {
 }
 
 .maplibregl-marker {
-  z-index: 5;
+  z-index: 6;
+}
+
+.maplibregl-marker:has(.harq-geo-label),
+.harq-geo-label {
+  z-index: 2 !important;
+  pointer-events: none !important;
 }
 
 .maplibregl-marker:hover {
-  z-index: 15;
+  z-index: 18;
 }
 
 .maplibregl-ctrl-bottom-right {
