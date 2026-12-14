@@ -28,6 +28,7 @@ import {
   DistinctionPanel,
   ModernWonderIcon,
 } from '@/components/ui/DistinctionBadges';
+import { ArchitecturalPlanCard } from '@/components/ui/ArchitecturalPlanCard';
 import { t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
 
@@ -772,6 +773,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               ))}
             </ul>
           </div>
+
+          {/* Unified HARQ CAD Architectural Floor Plan */}
+          <ArchitecturalPlanCard work={selectedWork} lang={lang} dark={dark} />
 
           {/* Reserved Media Module: Future Voice Narration & Architectural Video Clip */}
           <div

@@ -25,6 +25,7 @@ import {
   DistinctionPanel,
   ModernWonderIcon,
 } from '@/components/ui/DistinctionBadges';
+import { ArchitecturalPlanCard } from '@/components/ui/ArchitecturalPlanCard';
 
 interface CatalogScreenProps {
   settings: AppSettings;
@@ -918,6 +919,9 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
               ))}
             </ul>
           </div>
+
+          {/* Unified HARQ CAD Architectural Floor Plan */}
+          <ArchitecturalPlanCard work={inspectedWork} lang={lang} dark={dark} />
 
           {/* Reserved Audiovisual Slot (Future Voice & Video Clip) */}
           <div

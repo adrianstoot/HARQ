@@ -109,6 +109,9 @@ export interface WorkItem {
   dimensions: BilingualText;
   materials: BilingualText;
   image: string;
+  /** Optional unified HARQ CAD orthographic floor plan SVG shown inside monograph drawers (never used as cover). */
+  planImage?: string;
+  planCaption?: BilingualText;
   secondaryImages?: string[];
   hasInteractive3D: boolean;
   /** True for full multi-layer 360° flagship studios (green pin on globe); false = pending full photorealistic 3D (red pin on globe, volumetric preview available). */

@@ -3,6 +3,7 @@ import { EXTRA_WORKS_VOL1 } from './catalogExtraVol1';
 import { EXTRA_WORKS_VOL2 } from './catalogExtraVol2';
 import { WONDERS_WORKS } from './wonders';
 import { ROMAN_NORTH_AFRICA_WORKS } from './romanNorthAfrica';
+import { MOROCCO_WORKS } from './morocco';
 import { enrichWorkWithDistinctions } from './distinctions';
 
 /**
@@ -1050,6 +1051,7 @@ export const WORKS: WorkItem[] = [
   ...EXTRA_WORKS_VOL2,
   ...WONDERS_WORKS,
   ...ROMAN_NORTH_AFRICA_WORKS,
+  ...MOROCCO_WORKS,
 ]
   .map(enrichWorkWithDistinctions)
   .sort((a, b) => {
