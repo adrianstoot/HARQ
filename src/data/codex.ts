@@ -918,6 +918,58 @@ export const CODEX_DIRECTORY: CodexDirectoryItem[] = [
     },
     isPrototypeActive: false,
   },
+  {
+    id: 'kurokawa',
+    name: 'Kisho Kurokawa',
+    lifespan: '1934 – 2007',
+    volume: 'VOL2',
+    eraLabel: { es: 'Metabolismo Japonés', en: 'Japanese Metabolism' },
+    keyWork: { es: 'Torre Nakagin Capsule · Museo Nacional de Arte de Tokio', en: 'Nakagin Capsule Tower · National Art Center Tokyo' },
+    bio: {
+      es: 'Miembro fundador del movimiento Metabolista japonés junto a Kenzo Tange. Concibió la ciudad y la arquitectura como organismos metabólicos con núcleos permanentes y cápsulas espaciales prefabricadas sustituibles.',
+      en: 'Co-founder of Japan’s Metabolist movement alongside Kenzo Tange, conceiving buildings as living organisms separating fixed service cores from replaceable plug-in modular capsules.',
+    },
+    isPrototypeActive: false,
+  },
+  {
+    id: 'tadao-ando',
+    name: 'Tadao Ando',
+    lifespan: '1941 –',
+    volume: 'VOL2',
+    eraLabel: { es: 'Minimalismo Tectónico Japonés', en: 'Japanese Tectonic Minimalism' },
+    keyWork: { es: 'Iglesia de la Luz · Casa Koshino · Museo Chichu Art (Naoshima)', en: 'Church of the Light · Koshino House · Chichu Art Museum' },
+    bio: {
+      es: 'Arquitecto autodidacta japonés (Premio Pritzker 1995) maestro del hormigón arquitectónico visto con módulo tatami y de la coreografía entre geometría pura, silencio acústico, agua y haces de luz natural.',
+      en: 'Self-taught Japanese master (1995 Pritzker Laureate) celebrated for silky tatami-proportioned architectural concrete framing elemental dialogues of geometry, stillness, water and sculpted daylight.',
+    },
+    isPrototypeActive: false,
+  },
+  {
+    id: 'toyo-ito',
+    name: 'Toyo Ito',
+    lifespan: '1941 –',
+    volume: 'VOL2',
+    eraLabel: { es: 'Arquitectura Fluida y Digital', en: 'Fluid & Structural Innovation' },
+    keyWork: { es: 'Mediateca de Sendai · Torre de los Vientos · Pabellón Serpentine', en: 'Sendai Mediatheque · Tower of Winds · Serpentine Pavilion' },
+    bio: {
+      es: 'Arquitecto japonés (Premio Pritzker 2013) pionero en disolver la rigidez estructural clásica mediante tubos reticulares orgánicos, pieles ligeras translúcidas y diagramas espaciales inspirados en fluidos naturales.',
+      en: 'Japanese innovator (2013 Pritzker Laureate) famed for dissolving rigid structural orthodoxy into organic tubular networks, luminous thin skins and fluid public landscapes like the Sendai Mediatheque.',
+    },
+    isPrototypeActive: false,
+  },
+  {
+    id: 'wang-shu',
+    name: 'Wang Shu (Amateur Architecture Studio)',
+    lifespan: '1963 –',
+    volume: 'VOL2',
+    eraLabel: { es: 'Regionalismo Crítico Contemporáneo', en: 'Contemporary Critical Regionalism' },
+    keyWork: { es: 'Museo de Historia de Ningbo · Campus Xiangshan (Hangzhou)', en: 'Ningbo History Museum · Xiangshan Campus (Hangzhou)' },
+    bio: {
+      es: 'Primer arquitecto ciudadano de la República Popular China distinguido con el Premio Pritzker (2012 junto a Lu Wenyu). Revaloriza oficios vernáculos como la mampostería reciclada wapan y la memoria urbana china contemporánea.',
+      en: 'First China-based laureate of the Pritzker Architecture Prize (2012, working with Lu Wenyu), championing vernacular recycled *wapan* masonry crafts and poetic mountain landscapes.',
+    },
+    isPrototypeActive: false,
+  },
 ];
 
 export const LE_CORBUSIER_PROFILE: ArchitectCodexProfile = {

@@ -32,6 +32,7 @@ export type ArchiveVolume = 'VOL1' | 'VOL2';
 
 export type EraId =
   | 'maravillas'
+  | 'antiguedad-oriental'
   | 'grecia'
   | 'roma'
   | 'edad-media'

@@ -29,6 +29,9 @@ export const ARCHITECT_PRITZKER: Record<string, { year: number; note?: Bilingual
   utzon: { year: 2003 },
   hadid: { year: 2004 },
   zumthor: { year: 2009 },
+  'tadao-ando': { year: 1995 },
+  'wang-shu': { year: 2012 },
+  'toyo-ito': { year: 2013 },
 };
 
 /**
@@ -226,6 +229,31 @@ export const WORK_DISTINCTIONS: Record<string, WorkDistinctionMeta> = {
   },
   'museo-maxxi': {
     majorAward: { es: 'RIBA Stirling Prize 2010', en: 'RIBA Stirling Prize 2010' },
+  },
+  // ── ASIA: PERSIA / IRÁN, CHINA Y JAPÓN ──
+  'chogha-zanbil': { unescoYear: 1979, conservationState: 'ruin' },
+  pasargada: { unescoYear: 2004, conservationState: 'ruin' },
+  persepolis: { unescoYear: 1979, conservationState: 'ruin' },
+  dujiangyan: { unescoYear: 2000 },
+  'taq-kasra': { conservationState: 'ruin' },
+  'horyu-ji': { unescoYear: 1993 },
+  'gran-pagoda-ganso': { unescoYear: 2014 },
+  'todai-ji': { unescoYear: 1998 },
+  'mezquita-viernes-isfahan': { unescoYear: 2012 },
+  'templo-foguang': { unescoYear: 2009 },
+  'gonbad-e-qabus': { unescoYear: 2012 },
+  'kinkaku-ji': { unescoYear: 1994, conservationState: 'reconstructed' },
+  'ciudad-prohibida': { unescoYear: 1987 },
+  'templo-del-cielo': { unescoYear: 1998 },
+  'ryoan-ji': { unescoYear: 1994 },
+  'jardin-suzhou': { unescoYear: 1997 },
+  'naqsh-e-jahan': { unescoYear: 1979 },
+  'sheikh-lotfollah': { unescoYear: 1979 },
+  'castillo-himeji': { unescoYear: 1993 },
+  'palacio-potala': { unescoYear: 1994 },
+  'nakagin-capsule': { docomomo: true, conservationState: 'lost' },
+  'mediateca-sendai': {
+    majorAward: { es: 'Good Design Gold Award 2001 · AIJ Prize 2003', en: 'Good Design Gold Award 2001 · AIJ Prize 2003' },
   },
 };
 

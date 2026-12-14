@@ -4,12 +4,24 @@ import { EXTRA_WORKS_VOL2 } from './catalogExtraVol2';
 import { WONDERS_WORKS } from './wonders';
 import { ROMAN_NORTH_AFRICA_WORKS } from './romanNorthAfrica';
 import { MOROCCO_WORKS } from './morocco';
+import { ASIA_WORKS } from './asiaWorks';
 import { enrichWorkWithDistinctions } from './distinctions';
 
 /**
  * Eras ordered chronologically across Archive Volumes I (Antiquity -> Baroque) and II (Industrial -> Contemporary).
  */
 export const ERAS: EraDefinition[] = [
+  {
+    id: 'antiguedad-oriental',
+    volume: 'VOL1',
+    code: 'I.0',
+    name: { es: 'Antigüedad Oriental y Persia', en: 'Ancient Near East & Persia' },
+    period: { es: 'c. 1250 – 200 a.C.', en: 'c. 1250 – 200 BC' },
+    syllabusRef: { es: 'Vol. I · Bloque 0 · Persia Elamita, Aqueménida y China Dinastía Qin', en: 'Vol. I · Section 0 · Elamite & Achaemenid Persia, Qin Dynasty China' },
+    tagline: { es: 'Terrazas monumentales, zigurats, jardines chaharbagh e ingeniería fluvial antigua.', en: 'Monumental terraces, ziggurats, fourfold gardens and ancient hydraulic engineering.' },
+    structuralKey: { es: 'Adobe estratificado, sillería aqueménida e hipóstilo de cedro', en: 'Stepped brick, Achaemenid stone ashlar & cedarwood hypostyle' },
+    bannerImage: 'assets/works/persepolis.jpg',
+  },
   {
     id: 'grecia',
     volume: 'VOL1',
@@ -1052,6 +1064,7 @@ export const WORKS: WorkItem[] = [
   ...WONDERS_WORKS,
   ...ROMAN_NORTH_AFRICA_WORKS,
   ...MOROCCO_WORKS,
+  ...ASIA_WORKS,
 ]
   .map(enrichWorkWithDistinctions)
   .sort((a, b) => {
