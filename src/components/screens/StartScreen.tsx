@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowRight, BookOpen, Box, Settings, Volume2, VolumeX } from 'lucide-react';
-import { AppScreen, AppSettings } from '@/types/harq';
+import { ArrowRight, Settings, Volume2, VolumeX } from 'lucide-react';
+import { AppSettings } from '@/types/harq';
 import { t, UI_TEXT } from '@/data/translations';
 import { FlagEN, FlagES } from '@/components/ui/Flags';
 
 interface StartScreenProps {
   settings: AppSettings;
   onStart: () => void;
-  onNavigate: (s: AppScreen) => void;
-  onOpenWork3D: (workId: string) => void;
   onToggleSound: () => void;
   onSetLang: (lang: 'es' | 'en') => void;
   onOpenSettings: () => void;
@@ -17,8 +15,6 @@ interface StartScreenProps {
 export const StartScreen: React.FC<StartScreenProps> = ({
   settings,
   onStart,
-  onNavigate,
-  onOpenWork3D,
   onToggleSound,
   onSetLang,
   onOpenSettings,
@@ -52,28 +48,30 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             draggable={false}
           />
         </div>
-        {/* Studio chiaroscuro gradients for razor-sharp Apple editorial typography */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/92 via-[#060608]/62 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/25 to-[#050507]/50" />
+        {/* Centered radial chiaroscuro vignette for sculptural gallery typography */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,5,8,0.52)_0%,rgba(5,5,8,0.78)_68%,rgba(5,5,8,0.92)_100%)]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-[#050507]/65" />
       </div>
 
-      {/* Subtle Architectural CAD Crosshair Lines */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.08]">
+      {/* Subtle Architectural Framing Hairlines */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.09]">
         <div className="absolute left-12 top-0 bottom-0 w-px bg-white" />
         <div className="absolute right-12 top-0 bottom-0 w-px bg-white" />
         <div className="absolute left-0 right-0 bottom-24 h-px bg-white" />
       </div>
 
       {/* Top Metadata Strip */}
-      <div className="relative z-10 px-10 lg:px-20 pt-8 flex items-center justify-between">
-        <div className="flex items-center gap-3 text-[11px] font-mono tracking-[0.24em] text-zinc-400 uppercase">
+      <div className="relative z-10 px-8 lg:px-16 pt-7 flex items-center justify-between">
+        <div className="flex items-center gap-3 text-[10.5px] font-mono tracking-[0.24em] text-zinc-400 uppercase">
           <span>HARQ · INTERACTIVE ARCHITECTURE ARCHIVE</span>
-          <span className="opacity-40">/</span>
-          <span>{lang === 'es' ? 'EDUCACIÓN E INVESTIGACIÓN' : 'EDUCATION & RESEARCH'}</span>
+          <span className="hidden sm:inline opacity-40">/</span>
+          <span className="hidden sm:inline">
+            {lang === 'es' ? 'EDUCACIÓN E INVESTIGACIÓN' : 'EDUCATION & RESEARCH'}
+          </span>
         </div>
 
         {/* Language Flag Selector Pill */}
-        <div className="flex items-center gap-1 p-1 rounded-full bg-white/[0.07] border border-white/15 backdrop-blur-xl">
+        <div className="flex items-center gap-1 p-1 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-xl">
           <button
             onClick={() => onSetLang('es')}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition ${
@@ -95,113 +93,43 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         </div>
       </div>
 
-      {/* Main Editorial Centerpiece */}
-      <div className="relative z-10 px-10 lg:px-20 my-auto max-w-4xl space-y-7">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-[11px] font-mono tracking-[0.18em] text-zinc-200 uppercase">
-            <span className="w-1.5 h-1.5 rounded-full bg-white" />
-            <span>{lang === 'es' ? 'Archivo Interactivo · Educación e Investigación' : 'Interactive Archive · Education & Research'}</span>
-          </div>
-
-          <h1 className="text-6xl sm:text-7xl lg:text-[88px] font-semibold tracking-[-0.04em] leading-none text-white">
-            HARQ
-          </h1>
-
-          <p className="text-xl sm:text-2xl lg:text-3xl font-light tracking-[-0.015em] text-zinc-200 max-w-2xl leading-snug">
-            {t(UI_TEXT.heroHeadline, lang)}
-          </p>
+      {/* Centered Editorial Monumental Centerpiece — Single Primary START Action */}
+      <div className="relative z-10 px-8 my-auto flex flex-col items-center text-center max-w-3xl mx-auto space-y-6">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-[10.5px] font-mono tracking-[0.22em] text-zinc-200 uppercase">
+          <span className="w-1.5 h-1.5 rounded-full bg-white" />
+          <span>
+            {lang === 'es'
+              ? 'Archivo Interactivo · Educación e Investigación'
+              : 'Interactive Archive · Education & Research'}
+          </span>
         </div>
 
-        <p className="text-sm sm:text-base text-zinc-400 max-w-xl leading-relaxed font-normal">
+        <h1 className="text-7xl sm:text-8xl lg:text-[108px] font-semibold tracking-[-0.045em] leading-[0.95] text-white drop-shadow-[0_10px_40px_rgba(0,0,0,0.45)]">
+          HARQ
+        </h1>
+
+        <p className="text-xl sm:text-2xl lg:text-[28px] font-light tracking-[-0.015em] text-zinc-100 max-w-2xl leading-snug">
+          {t(UI_TEXT.heroHeadline, lang)}
+        </p>
+
+        <p className="text-sm sm:text-[15px] text-zinc-300/85 max-w-xl leading-relaxed font-normal">
           {t(UI_TEXT.heroDescription, lang)}
         </p>
 
-        {/* Primary Action Row: START + Direct Shortcuts + Settings + Sound */}
-        <div className="flex flex-wrap items-center gap-3.5 pt-2">
+        {/* Single Centered Start Button */}
+        <div className="pt-4">
           <button
             onClick={onStart}
-            className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white text-black text-sm font-semibold tracking-wide hover:bg-zinc-200 active:scale-[0.99] transition-all shadow-[0_0_40px_rgba(255,255,255,0.18)]"
+            className="group inline-flex items-center gap-3.5 px-10 py-4 rounded-full bg-white text-black text-sm font-semibold tracking-[0.06em] uppercase hover:bg-zinc-200 active:scale-[0.985] transition-all shadow-[0_0_55px_rgba(255,255,255,0.25)]"
           >
-            <span>{t(UI_TEXT.startButton, lang)}</span>
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-          </button>
-
-          <button
-            onClick={() => onOpenWork3D('santa-sofia')}
-            className="inline-flex items-center gap-2.5 px-5 py-4 rounded-full bg-white/[0.11] hover:bg-white/[0.18] text-white text-xs font-medium border border-white/25 backdrop-blur-xl transition"
-          >
-            <Box className="w-4 h-4 opacity-90" />
-            <span>{lang === 'es' ? 'Estudio 3D · Santa Sofía' : '3D Studio · Hagia Sophia'}</span>
-          </button>
-
-          <button
-            onClick={() => onOpenWork3D('termas')}
-            className="inline-flex items-center gap-2 px-4 py-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs font-medium border border-white/15 backdrop-blur-xl transition"
-          >
-            <Box className="w-4 h-4 opacity-85" />
-            <span>{lang === 'es' ? 'Termas 3D' : 'Thermae 3D'}</span>
-          </button>
-
-          <button
-            onClick={() => onOpenWork3D('partenon')}
-            className="inline-flex items-center gap-2 px-4 py-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs font-medium border border-white/15 backdrop-blur-xl transition"
-          >
-            <Box className="w-4 h-4 opacity-85" />
-            <span>{lang === 'es' ? 'Partenón 3D' : 'Parthenon 3D'}</span>
-          </button>
-
-          <button
-            onClick={() => onOpenWork3D('teatro')}
-            className="inline-flex items-center gap-2 px-4 py-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs font-medium border border-white/15 backdrop-blur-xl transition"
-          >
-            <Box className="w-4 h-4 opacity-85" />
-            <span>{lang === 'es' ? 'Teatro 3D' : 'Theatre 3D'}</span>
-          </button>
-
-          <button
-            onClick={() => onOpenWork3D('domus')}
-            className="inline-flex items-center gap-2 px-4 py-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs font-medium border border-white/15 backdrop-blur-xl transition"
-          >
-            <Box className="w-4 h-4 opacity-85" />
-            <span>Domus 3D</span>
-          </button>
-
-          <button
-            onClick={() => onOpenWork3D('coliseo')}
-            className="inline-flex items-center gap-2 px-4 py-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs font-medium border border-white/15 backdrop-blur-xl transition"
-          >
-            <Box className="w-4 h-4 opacity-85" />
-            <span>{lang === 'es' ? 'Coliseo 3D' : 'Colosseum 3D'}</span>
-          </button>
-
-          <button
-            onClick={() => onOpenWork3D('panteon')}
-            className="inline-flex items-center gap-2 px-4 py-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs font-medium border border-white/15 backdrop-blur-xl transition"
-          >
-            <Box className="w-4 h-4 opacity-85" />
-            <span>{lang === 'es' ? 'Panteón 3D' : 'Pantheon 3D'}</span>
-          </button>
-
-          <button
-            onClick={() => onOpenWork3D('villa-savoye')}
-            className="inline-flex items-center gap-2 px-4 py-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs font-medium border border-white/15 backdrop-blur-xl transition"
-          >
-            <Box className="w-4 h-4 opacity-85" />
-            <span>Villa Savoye 3D</span>
-          </button>
-
-          <button
-            onClick={() => onNavigate('codex')}
-            className="inline-flex items-center gap-2.5 px-5 py-4 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs font-medium border border-white/15 backdrop-blur-xl transition"
-          >
-            <BookOpen className="w-4 h-4 opacity-85" />
-            <span>{lang === 'es' ? 'Códex · Le Corbusier' : 'Codex · Le Corbusier'}</span>
+            <span>{lang === 'es' ? 'Entrar al Archivo' : 'Enter Archive'}</span>
+            <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
           </button>
         </div>
       </div>
 
       {/* Bottom Dock: Ambient Sound + Configuration + Architectural Caption */}
-      <div className="relative z-10 px-10 lg:px-20 pb-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="relative z-10 px-8 lg:px-16 pb-7 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
             onClick={onToggleSound}
@@ -224,8 +152,8 @@ export const StartScreen: React.FC<StartScreenProps> = ({
           </button>
         </div>
 
-        <div className="text-right font-mono text-[11px] text-zinc-400 tracking-wider">
-          <span className="text-zinc-200">PANTHEON · ROMA</span> · Ø 43,30 M · OPUS CAEMENTICIUM · c. 118–125 AD
+        <div className="text-right font-mono text-[10.5px] text-zinc-400 tracking-wider">
+          <span className="text-zinc-200">ATLAS 360°</span> · 25 MONUMENTOS · 8 ÉPOCAS · INTERACTIVE 3D
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { ambientAudio } from '@/utils/ambientAudio';
 import { TitleBar } from '@/components/layout/TitleBar';
 import { SettingsModal } from '@/components/layout/SettingsModal';
 import { StartScreen } from '@/components/screens/StartScreen';
+import { GlobeScreen } from '@/components/screens/GlobeScreen';
 import { CatalogScreen } from '@/components/screens/CatalogScreen';
 import { Work3DScreen } from '@/components/screens/Work3DScreen';
 import { Colosseum3DScreen } from '@/components/screens/Colosseum3DScreen';
@@ -107,12 +108,18 @@ export const App: React.FC = () => {
       {screen === 'start' && (
         <StartScreen
           settings={settings}
-          onStart={() => setScreen('catalog')}
-          onNavigate={(s) => setScreen(s)}
-          onOpenWork3D={openWork3D}
+          onStart={() => setScreen('globe')}
           onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
           onSetLang={(lang) => updateSettings({ lang })}
           onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
+
+      {screen === 'globe' && (
+        <GlobeScreen
+          settings={settings}
+          onOpenWork3D={openWork3D}
+          onOpenCodex={() => setScreen('codex')}
         />
       )}
 

@@ -2,8 +2,9 @@ import React from 'react';
 import {
   BookOpen,
   Box,
-  Compass,
+  Globe2,
   Home,
+  LayoutGrid,
   Maximize2,
   Minus,
   Moon,
@@ -42,9 +43,12 @@ export const TitleBar: React.FC<TitleBarProps> = ({
 
   const navItems: { id: AppScreen; label: string; icon: React.ReactNode }[] = [
     { id: 'start', label: t(UI_TEXT.navStart, lang), icon: <Home className="w-3.5 h-3.5" /> },
-    { id: 'catalog', label: t(UI_TEXT.navCatalog, lang), icon: <Compass className="w-3.5 h-3.5" /> },
-    { id: 'work3d', label: t(UI_TEXT.navStudio3D, lang), icon: <Box className="w-3.5 h-3.5" /> },
+    { id: 'globe', label: lang === 'es' ? 'Globo 360°' : '360° Globe', icon: <Globe2 className="w-3.5 h-3.5" /> },
+    { id: 'catalog', label: lang === 'es' ? 'Obras' : 'Works', icon: <LayoutGrid className="w-3.5 h-3.5" /> },
     { id: 'codex', label: t(UI_TEXT.navCodex, lang), icon: <BookOpen className="w-3.5 h-3.5" /> },
+    ...(screen === 'work3d'
+      ? [{ id: 'work3d' as AppScreen, label: t(UI_TEXT.navStudio3D, lang), icon: <Box className="w-3.5 h-3.5" /> }]
+      : []),
   ];
 
   return (

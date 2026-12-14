@@ -954,7 +954,7 @@ export const Domus3DScreen: React.FC<Domus3DScreenProps> = ({
                     dark ? 'bg-white/[0.03] border-white/12 hover:border-white/35' : 'bg-black/[0.02] border-black/12 hover:border-black/35'
                   }`}
                 >
-                  <div className="relative bg-white p-2">
+                  <div className="relative bg-[#F5F4EF] p-2">
                     <img src={item.src} alt={item.title} className="w-full max-h-72 object-contain mx-auto" />
                     <span className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/70 text-white opacity-0 group-hover:opacity-100 transition">
                       <Maximize2 className="w-3.5 h-3.5" />
@@ -995,7 +995,7 @@ export const Domus3DScreen: React.FC<Domus3DScreenProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-6 bg-white flex items-center justify-center">
+            <div className="p-6 bg-[#F5F4EF] flex items-center justify-center">
               <img src={lightboxImg.src} alt={lightboxImg.caption} className="max-h-[75vh] w-auto object-contain" />
             </div>
           </div>

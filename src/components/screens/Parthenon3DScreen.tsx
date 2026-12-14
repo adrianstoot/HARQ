@@ -840,7 +840,7 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({
                     dark ? 'bg-white/[0.03] border-white/10 hover:border-white/30' : 'bg-zinc-50 border-black/10 hover:border-black/30'
                   }`}
                 >
-                  <div className="relative bg-white p-2 overflow-hidden">
+                  <div className="relative bg-[#F5F4EF] p-2 overflow-hidden">
                     <img src={sheet.src} alt={sheet.caption} className="w-full h-48 object-contain transition-transform duration-500 group-hover:scale-[1.02]" />
                     <div className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/70 text-white opacity-0 group-hover:opacity-100 transition">
                       <Maximize2 className="w-3.5 h-3.5" />
@@ -870,7 +870,7 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="bg-white p-4 flex items-center justify-center max-h-[80vh]">
+            <div className="bg-[#F5F4EF] p-4 flex items-center justify-center max-h-[80vh]">
               <img src={lightboxImg.src} alt={lightboxImg.caption} className="max-h-[74vh] w-auto object-contain" />
             </div>
           </div>

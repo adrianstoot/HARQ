@@ -1,0 +1,663 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  Box,
+  Calendar,
+  Film,
+  Filter,
+  Globe2,
+  Layers,
+  MapPin,
+  Mic,
+  Minus,
+  Plus,
+  RotateCcw,
+  Ruler,
+  Search,
+  X,
+} from 'lucide-react';
+import { AppSettings, ArchCategoryId, EraId, WorkItem } from '@/types/harq';
+import { ERAS, WORKS } from '@/data/catalog';
+import { CODEX_DIRECTORY } from '@/data/codex';
+import { GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
+import { t } from '@/data/translations';
+import { ambientAudio } from '@/utils/ambientAudio';
+
+interface GlobeScreenProps {
+  settings: AppSettings;
+  onOpenWork3D: (workId: string) => void;
+  onOpenCodex: (architectId?: string) => void;
+}
+
+const CATEGORY_LABELS: Record<'ALL' | ArchCategoryId, { es: string; en: string }> = {
+  ALL: { es: 'Todas las tipologías', en: 'All typologies' },
+  sacred: { es: 'Sacro y Templos', en: 'Sacred & Temples' },
+  civic: { es: 'Cívico y Pabellones', en: 'Civic & Pavilions' },
+  residential: { es: 'Vivienda y Villas', en: 'Domestic & Villas' },
+  spectacle: { es: 'Espectáculo y Termas', en: 'Spectacle & Baths' },
+  palace: { es: 'Palacios y Museos', en: 'Palaces & Museums' },
+};
+
+const TIER_LABELS: Record<GlobeZoomTier, { es: string; en: string; hintEs: string; hintEn: string }> = {
+  global: {
+    es: 'Escala Global · Países',
+    en: 'Global Scale · Countries',
+    hintEs: 'Haz zoom o clic sobre un país para desplegar sus ciudades',
+    hintEn: 'Zoom in or click any country to expand its cities',
+  },
+  country: {
+    es: 'Escala Regional · Ciudades',
+    en: 'Regional Scale · Cities',
+    hintEs: 'Haz clic en una ciudad para ver la posición exacta de cada obra',
+    hintEn: 'Click any city cluster to inspect exact monument locations',
+  },
+  city: {
+    es: 'Escala Urbana · Posición Exacta',
+    en: 'City Scale · Exact Locations',
+    hintEs: 'Haz clic sobre cualquier círculo verde o rojo para abrir su ficha',
+    hintEn: 'Click any green or red node to open its monograph',
+  },
+};
+
+export const GlobeScreen: React.FC<GlobeScreenProps> = ({
+  settings,
+  onOpenWork3D,
+  onOpenCodex,
+}) => {
+  const { lang, theme } = settings;
+  const dark = theme === 'dark';
+
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const sceneRef = useRef<GlobeScene | null>(null);
+
+  const [query, setQuery] = useState('');
+  const [eraFilter, setEraFilter] = useState<'ALL' | EraId>('ALL');
+  const [categoryFilter, setCategoryFilter] = useState<'ALL' | ArchCategoryId>('ALL');
+  const [architectFilter, setArchitectFilter] = useState<string>('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'READY' | 'PENDING'>('ALL');
+  const [searchFocused, setSearchFocused] = useState(false);
+
+  const [zoomTier, setZoomTier] = useState<GlobeZoomTier>('global');
+  const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
+
+  const architectOptions = useMemo(() => {
+    const uniq = new Map<string, string>();
+    for (const w of WORKS) {
+      const label = t(w.architect, lang);
+      uniq.set(label, label);
+    }
+    return Array.from(uniq.values()).sort((a, b) => a.localeCompare(b));
+  }, [lang]);
+
+  const filteredWorks = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return WORKS.filter((w) => {
+      if (eraFilter !== 'ALL' && w.eraId !== eraFilter) return false;
+      if (categoryFilter !== 'ALL' && w.category !== categoryFilter) return false;
+      if (architectFilter !== 'ALL' && t(w.architect, lang) !== architectFilter) return false;
+      if (statusFilter === 'READY' && !w.hasFull3DStudio) return false;
+      if (statusFilter === 'PENDING' && w.hasFull3DStudio) return false;
+      if (!q) return true;
+      const hay = [
+        t(w.title, lang),
+        t(w.architect, lang),
+        t(w.city, lang),
+        t(w.country, lang),
+        t(w.typology, lang),
+        t(w.materials, lang),
+        t(w.dateLabel, lang),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [query, eraFilter, categoryFilter, architectFilter, statusFilter, lang]);
+
+  const readyTotal = useMemo(() => filteredWorks.filter((w) => w.hasFull3DStudio).length, [filteredWorks]);
+  const pendingTotal = filteredWorks.length - readyTotal;
+  const hasActiveFilters =
+    query.trim() !== '' ||
+    eraFilter !== 'ALL' ||
+    categoryFilter !== 'ALL' ||
+    architectFilter !== 'ALL' ||
+    statusFilter !== 'ALL';
+
+  useEffect(() => {
+    if (!mountRef.current) return;
+    const instance = new GlobeScene(mountRef.current, {
+      theme: settings.theme,
+      lang: settings.lang,
+      works: filteredWorks,
+      onSelectWork: (work) => {
+        setSelectedWork(work);
+        ambientAudio.playSubtleClick();
+      },
+      onTierChange: (tier) => setZoomTier(tier),
+    });
+    sceneRef.current = instance;
+    return () => {
+      instance.dispose();
+      sceneRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    sceneRef.current?.setWorks(filteredWorks);
+  }, [filteredWorks]);
+
+  useEffect(() => {
+    sceneRef.current?.setTheme(settings.theme);
+  }, [settings.theme]);
+
+  useEffect(() => {
+    sceneRef.current?.setLang(settings.lang);
+  }, [settings.lang]);
+
+  useEffect(() => {
+    sceneRef.current?.setSelectedWorkId(selectedWork?.id ?? null);
+  }, [selectedWork]);
+
+  const clearFilters = () => {
+    setQuery('');
+    setEraFilter('ALL');
+    setCategoryFilter('ALL');
+    setArchitectFilter('ALL');
+    setStatusFilter('ALL');
+  };
+
+  const focusWork = (w: WorkItem) => {
+    setSelectedWork(w);
+    setSearchFocused(false);
+    sceneRef.current?.flyTo(w.lat, w.lng, 1.48);
+    ambientAudio.playSubtleClick();
+  };
+
+  const matchingCodexAuthor = useMemo(() => {
+    if (!selectedWork) return null;
+    if (selectedWork.architectId) {
+      return CODEX_DIRECTORY.find((a) => a.id === selectedWork.architectId) ?? null;
+    }
+    const archLower = selectedWork.architect.es.toLowerCase();
+    return (
+      CODEX_DIRECTORY.find((a) => archLower.includes(a.name.toLowerCase().split(' ').slice(-1)[0])) ?? null
+    );
+  }, [selectedWork]);
+
+  const selectClass = `px-3 py-1.5 rounded-full text-[11px] font-medium border outline-none transition cursor-pointer ${
+    dark
+      ? 'bg-black/80 border-white/15 text-zinc-100 hover:border-white/30'
+      : 'bg-white/95 border-black/15 text-zinc-900 hover:border-black/30 shadow-sm'
+  }`;
+
+  return (
+    <div className="relative flex-1 flex overflow-hidden select-none">
+      {/* ─────────────── LEFT PANE: 360° GLOBE CANVAS + FLOATING HUDs (NEVER OVERLAPS RIGHT DRAWER!) ─────────────── */}
+      <div className="relative flex-1 min-w-0 h-full overflow-hidden">
+        <div ref={mountRef} className="relative w-full h-full overflow-hidden" />
+
+        {/* TOP FLOATING SEARCH & FILTER COMMAND BAR */}
+        <div className="absolute top-3.5 left-4 right-4 z-30 pointer-events-none flex flex-col gap-2">
+        <div
+          className={`pointer-events-auto mx-auto w-full max-w-6xl rounded-2xl border backdrop-blur-xl px-3.5 py-2.5 flex flex-wrap items-center gap-2 ${
+            dark
+              ? 'bg-black/80 border-white/15 text-zinc-100 shadow-[0_12px_40px_rgba(0,0,0,0.45)]'
+              : 'bg-white/95 border-black/12 text-zinc-900 shadow-lg'
+          }`}
+        >
+          {/* Search Input with Instant Fly-To Suggestions */}
+          <div className="relative flex-1 min-w-[210px]">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-50" />
+            <input
+              type="text"
+              value={query}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={
+                lang === 'es'
+                  ? 'Buscar obra, ciudad, país, arquitecto...'
+                  : 'Search work, city, country, architect...'
+              }
+              className={`w-full pl-9 pr-8 py-1.5 rounded-full text-xs border outline-none transition ${
+                dark
+                  ? 'bg-white/[0.06] border-white/12 focus:border-white/40 placeholder:text-zinc-500 text-white'
+                  : 'bg-black/[0.04] border-black/12 focus:border-black/40 placeholder:text-zinc-500 text-black'
+              }`}
+            />
+            {query && (
+              <button
+                onClick={() => setQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-55 hover:opacity-100"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            {/* Instant Search Results Dropdown */}
+            {searchFocused && query.trim().length > 0 && (
+              <div
+                className={`absolute left-0 right-0 top-full mt-2 rounded-2xl border backdrop-blur-xl max-h-64 overflow-y-auto shadow-2xl z-30 p-1.5 space-y-0.5 ${
+                  dark ? 'bg-[#0b0c10]/95 border-white/15' : 'bg-white/98 border-black/15'
+                }`}
+              >
+                {filteredWorks.length === 0 ? (
+                  <div className="px-3 py-4 text-center text-xs opacity-60">
+                    {lang === 'es' ? 'Sin resultados con los filtros actuales.' : 'No matches for active filters.'}
+                  </div>
+                ) : (
+                  filteredWorks.slice(0, 8).map((w) => (
+                    <button
+                      key={w.id}
+                      onMouseDown={() => focusWork(w)}
+                      className={`w-full px-3 py-2 rounded-xl flex items-center justify-between text-left transition ${
+                        dark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ background: w.hasFull3DStudio ? '#22c55e' : '#ef4444' }}
+                        />
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold truncate">{t(w.title, lang)}</div>
+                          <div className="text-[10.5px] opacity-60 truncate">
+                            {t(w.city, lang)}, {t(w.country, lang)} · {t(w.architect, lang)}
+                          </div>
+                        </div>
+                      </div>
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-55 shrink-0" />
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="hidden md:flex items-center gap-1 opacity-45 pl-1">
+            <Filter className="w-3.5 h-3.5" />
+          </div>
+
+          {/* Filter: Era */}
+          <select
+            value={eraFilter}
+            onChange={(e) => setEraFilter(e.target.value as 'ALL' | EraId)}
+            className={selectClass}
+            aria-label={lang === 'es' ? 'Filtrar por época' : 'Filter by era'}
+          >
+            <option value="ALL" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+              {lang === 'es' ? 'Todas las épocas' : 'All eras'}
+            </option>
+            {ERAS.map((era) => (
+              <option key={era.id} value={era.id} className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+                {era.code} · {t(era.name, lang)}
+              </option>
+            ))}
+          </select>
+
+          {/* Filter: Typology / Architecture Type */}
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value as 'ALL' | ArchCategoryId)}
+            className={selectClass}
+            aria-label={lang === 'es' ? 'Filtrar por tipología' : 'Filter by typology'}
+          >
+            {(Object.keys(CATEGORY_LABELS) as ('ALL' | ArchCategoryId)[]).map((cat) => (
+              <option key={cat} value={cat} className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+                {CATEGORY_LABELS[cat][lang]}
+              </option>
+            ))}
+          </select>
+
+          {/* Filter: Architect */}
+          <select
+            value={architectFilter}
+            onChange={(e) => setArchitectFilter(e.target.value)}
+            className={`${selectClass} max-w-[170px]`}
+            aria-label={lang === 'es' ? 'Filtrar por arquitecto' : 'Filter by architect'}
+          >
+            <option value="ALL" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+              {lang === 'es' ? 'Todos los arquitectos' : 'All architects'}
+            </option>
+            {architectOptions.map((a) => (
+              <option key={a} value={a} className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+                {a}
+              </option>
+            ))}
+          </select>
+
+          {/* Filter: 3D Status Pill (All / Green / Red) */}
+          <div
+            className={`inline-flex p-0.5 rounded-full border text-[10.5px] ${
+              dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
+            }`}
+          >
+            {(
+              [
+                { id: 'ALL', es: `Todas (${filteredWorks.length})`, en: `All (${filteredWorks.length})`, dot: null },
+                { id: 'READY', es: '3D 360°', en: '3D 360°', dot: '#22c55e' },
+                { id: 'PENDING', es: 'Pendiente', en: 'Pending', dot: '#ef4444' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                onClick={() => setStatusFilter(opt.id)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium transition ${
+                  statusFilter === opt.id
+                    ? dark
+                      ? 'bg-white text-black font-semibold'
+                      : 'bg-black text-white font-semibold'
+                    : 'opacity-70 hover:opacity-100'
+                }`}
+              >
+                {opt.dot && <span className="w-2 h-2 rounded-full" style={{ background: opt.dot }} />}
+                <span>{opt[lang]}</span>
+              </button>
+            ))}
+          </div>
+
+          {hasActiveFilters && (
+            <button
+              onClick={clearFilters}
+              className={`px-2.5 py-1 rounded-full text-[10.5px] font-medium border transition ${
+                dark
+                  ? 'border-white/15 text-zinc-300 hover:bg-white/10'
+                  : 'border-black/15 text-zinc-700 hover:bg-black/5'
+              }`}
+            >
+              {lang === 'es' ? 'Limpiar' : 'Clear'}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ─────────────── BOTTOM-LEFT: ZOOM TIER + GREEN/RED LEGEND HUD ─────────────── */}
+      <div
+        className={`absolute left-4 bottom-4 z-20 max-w-sm rounded-2xl border backdrop-blur-xl px-4 py-3 space-y-2 pointer-events-none ${
+          dark ? 'bg-black/85 border-white/15 text-zinc-100 shadow-xl' : 'bg-white/95 border-black/12 text-zinc-900 shadow-lg'
+        }`}
+      >
+        <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] opacity-65">
+          <Globe2 className="w-3.5 h-3.5" />
+          <span>{TIER_LABELS[zoomTier][lang]}</span>
+        </div>
+        <p className="text-[11px] opacity-80 leading-snug">
+          {lang === 'es' ? TIER_LABELS[zoomTier].hintEs : TIER_LABELS[zoomTier].hintEn}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1.5 border-t border-current/10 text-[10.5px]">
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.65)]" />
+            <span>
+              {lang === 'es' ? `Estudio 3D 360° (${readyTotal})` : `Full 3D 360° (${readyTotal})`}
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ef4444] shadow-[0_0_8px_rgba(239,68,68,0.55)]" />
+            <span>
+              {lang === 'es' ? `3D Realista Pendiente (${pendingTotal})` : `Photoreal 3D Planned (${pendingTotal})`}
+            </span>
+          </span>
+        </div>
+      </div>
+
+      {/* BOTTOM-RIGHT: QUICK REGION + ZOOM CONTROLS */}
+      <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end gap-2">
+        {/* Quick Region Jump Chips */}
+        <div
+          className={`hidden sm:inline-flex items-center p-1 rounded-full border backdrop-blur-xl text-[10.5px] ${
+            dark ? 'bg-black/80 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
+          }`}
+        >
+          {[
+            { label: lang === 'es' ? 'Europa' : 'Europe', lat: 43.0, lng: 11.0, dist: 2.95 },
+            { label: lang === 'es' ? 'Italia' : 'Italy', lat: 42.2, lng: 12.6, dist: 2.15 },
+            { label: lang === 'es' ? 'Roma' : 'Rome', lat: 41.893, lng: 12.485, dist: 1.32 },
+            { label: lang === 'es' ? 'Atenas' : 'Athens', lat: 37.9718, lng: 23.7266, dist: 1.34 },
+            { label: lang === 'es' ? 'España' : 'Spain', lat: 40.1, lng: -3.2, dist: 2.15 },
+            { label: lang === 'es' ? 'América' : 'Americas', lat: 39.9, lng: -79.4, dist: 2.55 },
+          ].map((r) => (
+            <button
+              key={r.label}
+              onClick={() => sceneRef.current?.flyTo(r.lat, r.lng, r.dist)}
+              className={`px-2.5 py-1 rounded-full font-medium transition ${
+                dark ? 'hover:bg-white/12 text-zinc-300 hover:text-white' : 'hover:bg-black/8 text-zinc-700 hover:text-black'
+              }`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Zoom + / - / Reset */}
+        <div
+          className={`inline-flex items-center gap-1 p-1 rounded-full border backdrop-blur-xl ${
+            dark ? 'bg-black/80 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
+          }`}
+        >
+          <button
+            onClick={() => sceneRef.current?.zoomBy(0.76)}
+            className="p-2 rounded-full hover:bg-current/10 transition"
+            title={lang === 'es' ? 'Acercar' : 'Zoom in'}
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => sceneRef.current?.zoomBy(1.32)}
+            className="p-2 rounded-full hover:bg-current/10 transition"
+            title={lang === 'es' ? 'Alejar' : 'Zoom out'}
+          >
+            <Minus className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => {
+              setSelectedWork(null);
+              sceneRef.current?.resetGlobalView();
+            }}
+            className="p-2 rounded-full hover:bg-current/10 transition"
+            title={lang === 'es' ? 'Vista global' : 'Global view'}
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+      </div>
+
+      {/* ─────────────── RIGHT SLIDE-OVER ARCHITECTURAL MONOGRAPH DRAWER ─────────────── */}
+      {selectedWork && (
+        <aside
+          className={`relative z-40 w-full sm:w-[420px] xl:w-[456px] shrink-0 border-l overflow-y-auto p-6 space-y-5 shadow-2xl ${
+            dark ? 'bg-[#0A0A0E]/96 border-white/12 text-[#F5F5F7]' : 'bg-white border-black/12 text-[#09090B]'
+          }`}
+        >
+          {/* Drawer Header */}
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <span
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide"
+                  style={{
+                    background: selectedWork.hasFull3DStudio ? 'rgba(34,197,94,0.16)' : 'rgba(239,68,68,0.16)',
+                    color: selectedWork.hasFull3DStudio ? '#22c55e' : '#ef4444',
+                    border: `1px solid ${selectedWork.hasFull3DStudio ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.35)'}`,
+                  }}
+                >
+                  <span
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ background: selectedWork.hasFull3DStudio ? '#22c55e' : '#ef4444' }}
+                  />
+                  {selectedWork.hasFull3DStudio
+                    ? lang === 'es'
+                      ? 'Estudio 3D 360° Activo'
+                      : 'Full 3D 360° Studio Active'
+                    : lang === 'es'
+                      ? '3D Realista Pendiente'
+                      : 'Photorealistic 3D Planned'}
+                </span>
+                <span className="text-[10px] font-mono uppercase opacity-55">
+                  #{selectedWork.numberCode}
+                </span>
+              </div>
+              <h2 className="text-xl font-semibold tracking-tight leading-snug">
+                {t(selectedWork.title, lang)}
+              </h2>
+              <p className="text-xs opacity-70">{t(selectedWork.architect, lang)}</p>
+            </div>
+            <button
+              onClick={() => setSelectedWork(null)}
+              className="p-1.5 rounded-full hover:bg-current/10 transition shrink-0"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Monument Hero Photograph */}
+          <div className="relative rounded-2xl overflow-hidden aspect-[16/10] bg-zinc-900 border border-current/10">
+            <img
+              src={selectedWork.image}
+              alt={t(selectedWork.title, lang)}
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          {/* Primary 3D Action + Codex Link */}
+          <div className="space-y-2">
+            <button
+              onClick={() => onOpenWork3D(selectedWork.id)}
+              className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-semibold transition ${
+                dark ? 'bg-white text-black hover:bg-zinc-200' : 'bg-black text-white hover:bg-zinc-800'
+              }`}
+            >
+              <Box className="w-4 h-4" />
+              <span>
+                {selectedWork.hasFull3DStudio
+                  ? lang === 'es'
+                    ? 'Abrir Estudio 3D 360° Completo'
+                    : 'Open Full 3D 360° Studio'
+                  : lang === 'es'
+                    ? 'Explorar Maqueta 3D Preliminar'
+                    : 'Explore Preliminary 3D Model'}
+              </span>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+
+            {matchingCodexAuthor && (
+              <button
+                onClick={() => onOpenCodex(matchingCodexAuthor.id)}
+                className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-medium border transition ${
+                  dark
+                    ? 'bg-white/[0.04] hover:bg-white/[0.1] border-white/15 text-zinc-200'
+                    : 'bg-black/[0.04] hover:bg-black/[0.08] border-black/15 text-zinc-800'
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>
+                  {lang === 'es'
+                    ? `Ver a ${matchingCodexAuthor.name} en el Códex`
+                    : `View ${matchingCodexAuthor.name} in Codex`}
+                </span>
+              </button>
+            )}
+          </div>
+
+          {/* Architectural Specs Grid */}
+          <div
+            className={`rounded-2xl border p-4 space-y-2.5 text-xs ${
+              dark ? 'bg-white/[0.03] border-white/10' : 'bg-black/[0.025] border-black/10'
+            }`}
+          >
+            <div className="flex items-start gap-2.5">
+              <Calendar className="w-3.5 h-3.5 mt-0.5 opacity-60 shrink-0" />
+              <div>
+                <span className="opacity-50 block text-[10px] font-mono uppercase">
+                  {lang === 'es' ? 'Cronología' : 'Chronology'}
+                </span>
+                <span className="font-medium">{t(selectedWork.dateLabel, lang)}</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <MapPin className="w-3.5 h-3.5 mt-0.5 opacity-60 shrink-0" />
+              <div>
+                <span className="opacity-50 block text-[10px] font-mono uppercase">
+                  {lang === 'es' ? 'Ubicación exacta' : 'Exact location'}
+                </span>
+                <span className="font-medium">
+                  {t(selectedWork.city, lang)}, {t(selectedWork.country, lang)}
+                </span>
+                <span className="block font-mono text-[10px] opacity-55">{selectedWork.coordinates}</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Ruler className="w-3.5 h-3.5 mt-0.5 opacity-60 shrink-0" />
+              <div>
+                <span className="opacity-50 block text-[10px] font-mono uppercase">
+                  {lang === 'es' ? 'Tipología y Dimensiones' : 'Typology & Dimensions'}
+                </span>
+                <span className="font-medium block">{t(selectedWork.typology, lang)}</span>
+                <span className="opacity-80">{t(selectedWork.dimensions, lang)}</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Layers className="w-3.5 h-3.5 mt-0.5 opacity-60 shrink-0" />
+              <div>
+                <span className="opacity-50 block text-[10px] font-mono uppercase">
+                  {lang === 'es' ? 'Materialidad' : 'Materials'}
+                </span>
+                <span className="font-medium">{t(selectedWork.materials, lang)}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* History & Structural Highlights */}
+          <div className="space-y-2">
+            <h3 className="text-[10.5px] font-mono uppercase tracking-[0.18em] opacity-55">
+              {lang === 'es' ? 'Historia y Claves Arquitectónicas' : 'History & Architectural Keys'}
+            </h3>
+            <p className={`text-xs leading-relaxed ${dark ? 'text-zinc-300' : 'text-zinc-700'}`}>
+              {t(selectedWork.summary, lang)}
+            </p>
+            <ul className="space-y-1.5 pt-1">
+              {selectedWork.highlights.map((h, i) => (
+                <li key={i} className="text-xs flex items-start gap-2 opacity-85">
+                  <span className="mt-1.5 w-1 h-1 rounded-full bg-current shrink-0" />
+                  <span>{t(h, lang)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Reserved Media Module: Future Voice Narration & Architectural Video Clip */}
+          <div
+            className={`rounded-2xl border border-dashed p-4 space-y-2.5 ${
+              dark ? 'bg-white/[0.02] border-white/15' : 'bg-black/[0.02] border-black/15'
+            }`}
+          >
+            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] opacity-60">
+              <span>{lang === 'es' ? 'Cápsula Audiovisual' : 'Audiovisual Capsule'}</span>
+              <span>{lang === 'es' ? 'Próximamente' : 'Coming Soon'}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div
+                className={`rounded-xl px-3 py-2.5 border flex items-center gap-2 text-[11px] opacity-65 ${
+                  dark ? 'bg-black/40 border-white/10' : 'bg-white border-black/10'
+                }`}
+              >
+                <Mic className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{lang === 'es' ? 'Narración de voz' : 'Voice narration'}</span>
+              </div>
+              <div
+                className={`rounded-xl px-3 py-2.5 border flex items-center gap-2 text-[11px] opacity-65 ${
+                  dark ? 'bg-black/40 border-white/10' : 'bg-white border-black/10'
+                }`}
+              >
+                <Film className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{lang === 'es' ? 'Clip documental' : 'Documentary clip'}</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      )}
+    </div>
+  );
+};

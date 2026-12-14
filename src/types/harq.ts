@@ -1,7 +1,7 @@
 export type Language = 'es' | 'en';
 export type ThemeMode = 'dark' | 'light';
 export type GraphicsQuality = 'ultra' | 'balanced';
-export type AppScreen = 'start' | 'catalog' | 'work3d' | 'codex';
+export type AppScreen = 'start' | 'globe' | 'catalog' | 'work3d' | 'codex';
 export type Work3DId =
   | 'partenon'
   | 'panteon'
@@ -55,6 +55,13 @@ export interface AppSettings {
   showDimensions: boolean;
 }
 
+export type ArchCategoryId =
+  | 'sacred'
+  | 'civic'
+  | 'residential'
+  | 'spectacle'
+  | 'palace';
+
 export interface EraDefinition {
   id: EraId;
   volume: ArchiveVolume;
@@ -64,6 +71,7 @@ export interface EraDefinition {
   syllabusRef: BilingualText;
   tagline: BilingualText;
   structuralKey: BilingualText;
+  bannerImage: string;
 }
 
 export interface WorkItem {
@@ -74,10 +82,16 @@ export interface WorkItem {
   architectId?: string;
   volume: ArchiveVolume;
   eraId: EraId;
+  category: ArchCategoryId;
   syllabusTopic: BilingualText;
   dateLabel: BilingualText;
   yearSort: number;
   location: BilingualText;
+  country: BilingualText;
+  countryCode: string;
+  city: BilingualText;
+  lat: number;
+  lng: number;
   coordinates: string;
   typology: BilingualText;
   dimensions: BilingualText;
@@ -85,6 +99,8 @@ export interface WorkItem {
   image: string;
   secondaryImages?: string[];
   hasInteractive3D: boolean;
+  /** True for full multi-layer 360° flagship studios (green pin on globe); false = pending full photorealistic 3D (red pin on globe, volumetric preview available). */
+  hasFull3DStudio?: boolean;
   isMandatoryRecognition?: boolean;
   summary: BilingualText;
   highlights: BilingualText[];
