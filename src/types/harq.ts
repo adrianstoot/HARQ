@@ -31,6 +31,7 @@ export type Work3DId =
 export type ArchiveVolume = 'VOL1' | 'VOL2';
 
 export type EraId =
+  | 'maravillas'
   | 'grecia'
   | 'roma'
   | 'edad-media'
@@ -39,6 +40,17 @@ export type EraId =
   | 'industrial-vanguardias'
   | 'movimiento-moderno'
   | 'contemporanea';
+
+export type WonderKind = 'modern' | 'ancient' | 'both';
+export type ConservationState = 'standing' | 'ruin' | 'lost' | 'reconstructed';
+export type DistinctionFilter =
+  | 'ALL'
+  | 'WONDERS'
+  | 'WONDERS_MODERN'
+  | 'WONDERS_ANCIENT'
+  | 'UNESCO'
+  | 'PRITZKER'
+  | 'DOCOMOMO';
 
 export interface BilingualText {
   es: string;
@@ -102,6 +114,18 @@ export interface WorkItem {
   /** True for full multi-layer 360° flagship studios (green pin on globe); false = pending full photorealistic 3D (red pin on globe, volumetric preview available). */
   hasFull3DStudio?: boolean;
   isMandatoryRecognition?: boolean;
+  /** World Wonder classification: modern (New7Wonders), ancient (7 Ancient Wonders), or both (Great Pyramid of Giza). */
+  wonderKind?: WonderKind;
+  /** Exact UNESCO World Heritage inscription year, if listed. */
+  unescoYear?: number;
+  /** Pritzker Architecture Prize year of the work's architect, if laureate. */
+  pritzkerYear?: number;
+  /** Listed in the DOCOMOMO International Register of the Modern Movement. */
+  docomomo?: boolean;
+  /** Prestigious built-work international award (RIBA Stirling, AIA 25-Year, etc.). */
+  majorAward?: BilingualText;
+  /** Physical conservation status when not fully standing as originally built. */
+  conservationState?: ConservationState;
   summary: BilingualText;
   highlights: BilingualText[];
   sources: string[];

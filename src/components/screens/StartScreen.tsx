@@ -157,8 +157,9 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         <div className="text-right font-mono text-[10.5px] text-zinc-400 tracking-wider">
           <span className="text-zinc-200">ATLAS 360°</span> · {WORKS.length}{' '}
           {lang === 'es' ? 'OBRAS' : 'WORKS'} · {CODEX_DIRECTORY.length}{' '}
-          {lang === 'es' ? 'ARQUITECTOS' : 'ARCHITECTS'} · {ERAS.length}{' '}
-          {lang === 'es' ? 'ÉPOCAS' : 'ERAS'}
+          {lang === 'es' ? 'ARQUITECTOS' : 'ARCHITECTS'} · {ERAS.filter((e) => e.id !== 'maravillas').length}{' '}
+          {lang === 'es' ? 'ÉPOCAS' : 'ERAS'} · {WORKS.filter((w) => Boolean(w.wonderKind)).length}{' '}
+          {lang === 'es' ? 'MARAVILLAS' : 'WONDERS'}
         </div>
       </div>
     </div>

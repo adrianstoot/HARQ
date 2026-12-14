@@ -19,10 +19,15 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { AppSettings, ArchCategoryId, EraId, WorkItem } from '@/types/harq';
+import { AppSettings, ArchCategoryId, DistinctionFilter, EraId, WorkItem } from '@/types/harq';
 import { ERAS, WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY } from '@/data/codex';
 import { GlobeBasemapStyle, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
+import {
+  AncientWonderIcon,
+  DistinctionPanel,
+  ModernWonderIcon,
+} from '@/components/ui/DistinctionBadges';
 import { t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
 
@@ -57,8 +62,8 @@ const TIER_LABELS: Record<GlobeZoomTier, { es: string; en: string; hintEs: strin
   city: {
     es: 'Escala Urbana · Posición Exacta',
     en: 'City Scale · Exact Locations',
-    hintEs: 'Haz clic sobre cualquier círculo verde o rojo para abrir su ficha',
-    hintEn: 'Click any green or red node to open its monograph',
+    hintEs: 'Haz clic sobre cualquier marcador para abrir su ficha arquitectónica',
+    hintEn: 'Click any marker to open its architectural monograph',
   },
 };
 
@@ -77,6 +82,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [eraFilter, setEraFilter] = useState<'ALL' | EraId>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | ArchCategoryId>('ALL');
   const [architectFilter, setArchitectFilter] = useState<string>('ALL');
+  const [distinctionFilter, setDistinctionFilter] = useState<DistinctionFilter>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'READY' | 'PENDING'>('ALL');
   const [searchFocused, setSearchFocused] = useState(false);
 
@@ -96,9 +102,21 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const filteredWorks = useMemo(() => {
     const q = query.trim().toLowerCase();
     return WORKS.filter((w) => {
-      if (eraFilter !== 'ALL' && w.eraId !== eraFilter) return false;
+      if (eraFilter !== 'ALL') {
+        if (eraFilter === 'maravillas') {
+          if (!w.wonderKind) return false;
+        } else if (w.eraId !== eraFilter) {
+          return false;
+        }
+      }
       if (categoryFilter !== 'ALL' && w.category !== categoryFilter) return false;
       if (architectFilter !== 'ALL' && t(w.architect, lang) !== architectFilter) return false;
+      if (distinctionFilter === 'WONDERS' && !w.wonderKind) return false;
+      if (distinctionFilter === 'WONDERS_MODERN' && w.wonderKind !== 'modern' && w.wonderKind !== 'both') return false;
+      if (distinctionFilter === 'WONDERS_ANCIENT' && w.wonderKind !== 'ancient' && w.wonderKind !== 'both') return false;
+      if (distinctionFilter === 'UNESCO' && !w.unescoYear) return false;
+      if (distinctionFilter === 'PRITZKER' && !w.pritzkerYear) return false;
+      if (distinctionFilter === 'DOCOMOMO' && !w.docomomo) return false;
       if (statusFilter === 'READY' && !w.hasFull3DStudio) return false;
       if (statusFilter === 'PENDING' && w.hasFull3DStudio) return false;
       if (!q) return true;
@@ -110,20 +128,32 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         t(w.typology, lang),
         t(w.materials, lang),
         t(w.dateLabel, lang),
+        w.unescoYear ? 'unesco' : '',
+        w.wonderKind ? 'maravilla wonder' : '',
+        w.pritzkerYear ? 'pritzker' : '',
       ]
         .join(' ')
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [query, eraFilter, categoryFilter, architectFilter, statusFilter, lang]);
+  }, [query, eraFilter, categoryFilter, architectFilter, distinctionFilter, statusFilter, lang]);
 
   const readyTotal = useMemo(() => filteredWorks.filter((w) => w.hasFull3DStudio).length, [filteredWorks]);
   const pendingTotal = filteredWorks.length - readyTotal;
+  const modernWondersCount = useMemo(
+    () => filteredWorks.filter((w) => w.wonderKind === 'modern' || w.wonderKind === 'both').length,
+    [filteredWorks],
+  );
+  const ancientWondersCount = useMemo(
+    () => filteredWorks.filter((w) => w.wonderKind === 'ancient' || w.wonderKind === 'both').length,
+    [filteredWorks],
+  );
   const hasActiveFilters =
     query.trim() !== '' ||
     eraFilter !== 'ALL' ||
     categoryFilter !== 'ALL' ||
     architectFilter !== 'ALL' ||
+    distinctionFilter !== 'ALL' ||
     statusFilter !== 'ALL';
 
   useEffect(() => {
@@ -174,6 +204,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     setEraFilter('ALL');
     setCategoryFilter('ALL');
     setArchitectFilter('ALL');
+    setDistinctionFilter('ALL');
     setStatusFilter('ALL');
   };
 
@@ -337,6 +368,42 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             ))}
           </select>
 
+          {/* Filter: Global Distinctions (Wonders, UNESCO, Pritzker, DOCOMOMO) */}
+          <select
+            value={distinctionFilter}
+            onChange={(e) => {
+              const next = e.target.value as DistinctionFilter;
+              setDistinctionFilter(next);
+              if (next === 'WONDERS' || next === 'WONDERS_MODERN' || next === 'WONDERS_ANCIENT') {
+                sceneRef.current?.flyTo(26.0, 22.0, 2.05, 0, 0);
+              }
+            }}
+            className={selectClass}
+            aria-label={lang === 'es' ? 'Filtrar por distinción mundial' : 'Filter by world distinction'}
+          >
+            <option value="ALL" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+              {lang === 'es' ? 'Todas las distinciones' : 'All distinctions'}
+            </option>
+            <option value="WONDERS" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+              ★ {lang === 'es' ? 'Todas las Maravillas (14)' : 'All World Wonders (14)'}
+            </option>
+            <option value="WONDERS_MODERN" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+              ★ {lang === 'es' ? 'Maravillas Modernas (7+1)' : 'Modern Wonders (7+1)'}
+            </option>
+            <option value="WONDERS_ANCIENT" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+              ◇ {lang === 'es' ? 'Maravillas Antiguas (7)' : 'Ancient Wonders (7)'}
+            </option>
+            <option value="UNESCO" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+              {lang === 'es' ? 'Patrimonio UNESCO' : 'UNESCO World Heritage'}
+            </option>
+            <option value="PRITZKER" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+              {lang === 'es' ? 'Premio Pritzker' : 'Pritzker Prize'}
+            </option>
+            <option value="DOCOMOMO" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
+              DOCOMOMO International
+            </option>
+          </select>
+
           {/* Filter: 3D Status Pill (All / Green / Red) */}
           <div
             className={`inline-flex p-0.5 rounded-full border text-[10.5px] ${
@@ -395,19 +462,31 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         <p className="text-[11px] opacity-80 leading-snug">
           {lang === 'es' ? TIER_LABELS[zoomTier].hintEs : TIER_LABELS[zoomTier].hintEn}
         </p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1.5 border-t border-current/10 text-[10.5px]">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-1.5 border-t border-current/10 text-[10.5px]">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="w-2.5 h-2.5 rounded-full bg-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.65)]" />
             <span>
-              {lang === 'es' ? `Estudio 3D 360° (${readyTotal})` : `Full 3D 360° (${readyTotal})`}
+              {lang === 'es' ? `3D 360° (${readyTotal})` : `3D 360° (${readyTotal})`}
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="w-2.5 h-2.5 rounded-full bg-[#ef4444] shadow-[0_0_8px_rgba(239,68,68,0.55)]" />
             <span>
-              {lang === 'es' ? `3D Realista Pendiente (${pendingTotal})` : `Photoreal 3D Planned (${pendingTotal})`}
+              {lang === 'es' ? `Pendiente (${pendingTotal})` : `Planned (${pendingTotal})`}
             </span>
           </span>
+          {modernWondersCount > 0 && (
+            <span className="inline-flex items-center gap-1.5 font-medium" style={{ color: dark ? '#E8CC6E' : '#85600B' }}>
+              <ModernWonderIcon className="w-3 h-3" />
+              <span>{lang === 'es' ? `Maravillas Modernas (${modernWondersCount})` : `Modern Wonders (${modernWondersCount})`}</span>
+            </span>
+          )}
+          {ancientWondersCount > 0 && (
+            <span className="inline-flex items-center gap-1.5 font-medium" style={{ color: dark ? '#DDD6FE' : '#5B21B6' }}>
+              <AncientWonderIcon className="w-3 h-3" />
+              <span>{lang === 'es' ? `Maravillas Antiguas (${ancientWondersCount})` : `Ancient Wonders (${ancientWondersCount})`}</span>
+            </span>
+          )}
         </div>
       </div>
 
@@ -623,6 +702,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               </button>
             )}
           </div>
+
+          {/* Global Distinctions & World Heritage Panel */}
+          <DistinctionPanel work={selectedWork} lang={lang} dark={dark} />
 
           {/* Architectural Specs Grid */}
           <div

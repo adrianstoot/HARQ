@@ -54,6 +54,8 @@
 .cdx-directory small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: normal; }
 .cdx-summary { font-size: 13.5px; line-height: 1.65; color: var(--ink); opacity: 0.88; margin: 0 0 18px; }
 .cdx-pending { display: inline-flex; align-items: center; gap: 9px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--muted); background: var(--wash); }
+.cdx-pritzker-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--wash); color: var(--ink); font: 600 10.5px/1.2 Arial,sans-serif; letter-spacing: .04em; text-transform: none; }
+.cdx-micro-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); font: 600 9.5px/1.2 Arial,sans-serif; letter-spacing: .04em; }
 .cdx-read { flex: 1; min-width: 0; overflow-y: auto; padding: clamp(24px,3.8vw,64px); user-select: text; }
 .cdx-read > * { max-width: 1250px; margin-inline: auto; }
 .cdx-sheet h1,.cdx-sheet h2 { margin: 10px 0 16px; }

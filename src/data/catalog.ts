@@ -1,6 +1,8 @@
 import { EraDefinition, WorkItem } from '@/types/harq';
 import { EXTRA_WORKS_VOL1 } from './catalogExtraVol1';
 import { EXTRA_WORKS_VOL2 } from './catalogExtraVol2';
+import { WONDERS_WORKS } from './wonders';
+import { enrichWorkWithDistinctions } from './distinctions';
 
 /**
  * Eras ordered chronologically across Archive Volumes I (Antiquity -> Baroque) and II (Industrial -> Contemporary).
@@ -93,6 +95,17 @@ export const ERAS: EraDefinition[] = [
     tagline: { es: 'Del posmodernismo a la forma digital.', en: 'From postmodernism to digital form.' },
     structuralKey: { es: 'Diseño paramétrico y fabricación digital', en: 'Parametric design and digital fabrication' },
     bannerImage: 'assets/eras/era-contemporanea.jpg',
+  },
+  {
+    id: 'maravillas',
+    volume: 'VOL1',
+    code: '★',
+    name: { es: 'Maravillas del Mundo (Modernas y Antiguas)', en: 'Wonders of the World (Modern & Ancient)' },
+    period: { es: '2580 a.C. – 1931', en: '2580 BC – 1931' },
+    syllabusRef: { es: 'Colección Especial · 7+1 Maravillas Modernas · 7 Maravillas de la Antigüedad', en: 'Special Collection · 7+1 Modern Wonders · 7 Ancient Wonders' },
+    tagline: { es: 'Los catorce hitos universales de la arquitectura, vivos y desaparecidos.', en: 'The fourteen universal architectural landmarks, standing and lost.' },
+    structuralKey: { es: 'Sillería monumental, arquitectura rupestre, ingeniería hidráulica y hormigón Art Déco', en: 'Monumental ashlar, rock-cut masonry, ancient hydraulics and Art Deco concrete' },
+    bannerImage: 'assets/eras/era-maravillas.jpg',
   },
 ];
 
@@ -1030,9 +1043,11 @@ const BASE_WORKS: WorkItem[] = [
 
 const ERA_ORDER: Record<string, number> = Object.fromEntries(ERAS.map((e, idx) => [e.id, idx]));
 
-export const WORKS: WorkItem[] = [...BASE_WORKS, ...EXTRA_WORKS_VOL1, ...EXTRA_WORKS_VOL2].sort((a, b) => {
-  const ea = ERA_ORDER[a.eraId] ?? 99;
-  const eb = ERA_ORDER[b.eraId] ?? 99;
-  if (ea !== eb) return ea - eb;
-  return a.yearSort - b.yearSort;
-});
+export const WORKS: WorkItem[] = [...BASE_WORKS, ...EXTRA_WORKS_VOL1, ...EXTRA_WORKS_VOL2, ...WONDERS_WORKS]
+  .map(enrichWorkWithDistinctions)
+  .sort((a, b) => {
+    const ea = ERA_ORDER[a.eraId] ?? 99;
+    const eb = ERA_ORDER[b.eraId] ?? 99;
+    if (ea !== eb) return ea - eb;
+    return a.yearSort - b.yearSort;
+  });

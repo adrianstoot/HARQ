@@ -15,10 +15,16 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { AppScreen, AppSettings, ArchiveVolume, EraId, WorkItem } from '@/types/harq';
+import { AppScreen, AppSettings, ArchiveVolume, DistinctionFilter, EraId, WorkItem } from '@/types/harq';
 import { ERAS, WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY } from '@/data/codex';
 import { t } from '@/data/translations';
+import {
+  AncientWonderIcon,
+  CardDistinctionBadges,
+  DistinctionPanel,
+  ModernWonderIcon,
+} from '@/components/ui/DistinctionBadges';
 
 interface CatalogScreenProps {
   settings: AppSettings;
@@ -40,8 +46,12 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
   const [selectedEraId, setSelectedEraId] = useState<EraId | null>(null);
   const [volumeFilter, setVolumeFilter] = useState<'ALL' | ArchiveVolume>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'READY' | 'PENDING'>('ALL');
+  const [distinctionFilter, setDistinctionFilter] = useState<DistinctionFilter>('ALL');
   const [query, setQuery] = useState('');
   const [inspectedWork, setInspectedWork] = useState<WorkItem | null>(null);
+
+  const historicalEraCount = useMemo(() => ERAS.filter((e) => e.id !== 'maravillas').length, []);
+  const totalWondersCount = useMemo(() => WORKS.filter((w) => Boolean(w.wonderKind)).length, []);
 
   const activeEra = useMemo(
     () => (selectedEraId ? ERAS.find((e) => e.id === selectedEraId) ?? null : null),
@@ -49,16 +59,34 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
   );
 
   const visibleEras = useMemo(() => {
-    return ERAS.filter((e) => volumeFilter === 'ALL' || e.volume === volumeFilter);
+    const filtered = ERAS.filter((e) => volumeFilter === 'ALL' || e.volume === volumeFilter);
+    // Surface Wonders Special Collection first as a full-width centerpiece above the 2x4 historical eras
+    return [...filtered].sort((a, b) => {
+      if (a.id === 'maravillas') return -1;
+      if (b.id === 'maravillas') return 1;
+      return 0;
+    });
   }, [volumeFilter]);
 
   const filteredWorks = useMemo(() => {
     const q = query.trim().toLowerCase();
     return WORKS.filter((w) => {
       if (volumeFilter !== 'ALL' && w.volume !== volumeFilter) return false;
-      if (activeEra && viewMode === 'portfolio' && !q && w.eraId !== activeEra.id) return false;
+      if (activeEra && viewMode === 'portfolio' && !q) {
+        if (activeEra.id === 'maravillas') {
+          if (!w.wonderKind) return false;
+        } else if (w.eraId !== activeEra.id) {
+          return false;
+        }
+      }
       if (statusFilter === 'READY' && !w.hasFull3DStudio) return false;
       if (statusFilter === 'PENDING' && w.hasFull3DStudio) return false;
+      if (distinctionFilter === 'WONDERS' && !w.wonderKind) return false;
+      if (distinctionFilter === 'WONDERS_MODERN' && w.wonderKind !== 'modern' && w.wonderKind !== 'both') return false;
+      if (distinctionFilter === 'WONDERS_ANCIENT' && w.wonderKind !== 'ancient' && w.wonderKind !== 'both') return false;
+      if (distinctionFilter === 'UNESCO' && !w.unescoYear) return false;
+      if (distinctionFilter === 'PRITZKER' && !w.pritzkerYear) return false;
+      if (distinctionFilter === 'DOCOMOMO' && !w.docomomo) return false;
       if (!q) return true;
       const hay = [
         t(w.title, lang),
@@ -68,14 +96,23 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
         t(w.typology, lang),
         t(w.materials, lang),
         t(w.dateLabel, lang),
+        w.unescoYear ? `unesco ${w.unescoYear}` : '',
+        w.pritzkerYear ? `pritzker ${w.pritzkerYear}` : '',
+        w.wonderKind ? 'maravilla wonder' : '',
+        w.docomomo ? 'docomomo' : '',
       ]
         .join(' ')
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [volumeFilter, activeEra, viewMode, statusFilter, query, lang]);
+  }, [volumeFilter, activeEra, viewMode, statusFilter, distinctionFilter, query, lang]);
 
-  const showEraGrid = viewMode === 'portfolio' && !activeEra && query.trim() === '' && statusFilter === 'ALL';
+  const showEraGrid =
+    viewMode === 'portfolio' &&
+    !activeEra &&
+    query.trim() === '' &&
+    statusFilter === 'ALL' &&
+    distinctionFilter === 'ALL';
 
   const matchingCodexAuthor = useMemo(() => {
     if (!inspectedWork) return null;
@@ -102,7 +139,8 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                 <span>{lang === 'es' ? 'PORTFOLIO DE ARQUITECTURA' : 'ARCHITECTURE PORTFOLIO'}</span>
                 <span>/</span>
                 <span>
-                  {ERAS.length} {lang === 'es' ? 'ÉPOCAS' : 'ERAS'} · {WORKS.length}{' '}
+                  {historicalEraCount} {lang === 'es' ? 'ÉPOCAS' : 'ERAS'} · {totalWondersCount}{' '}
+                  {lang === 'es' ? 'MARAVILLAS' : 'WONDERS'} · {WORKS.length}{' '}
                   {lang === 'es' ? 'OBRAS' : 'WORKS'}
                 </span>
               </div>
@@ -171,6 +209,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                     setSelectedEraId(null);
                     setQuery('');
                     setStatusFilter('ALL');
+                    setDistinctionFilter('ALL');
                   }}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium transition ${
                     viewMode === 'portfolio'
@@ -262,6 +301,42 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                   </button>
                 ))}
               </div>
+
+              {/* Global Distinctions & Wonders Filter */}
+              <select
+                value={distinctionFilter}
+                onChange={(e) => setDistinctionFilter(e.target.value as DistinctionFilter)}
+                aria-label={lang === 'es' ? 'Filtrar por distinción mundial' : 'Filter by global distinction'}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium border outline-none transition cursor-pointer ${
+                  distinctionFilter !== 'ALL'
+                    ? 'bg-[#171309] border-[#D4AF37]/60 text-[#E8CC6E]'
+                    : dark
+                      ? 'bg-[#0E0E13] border-white/12 text-zinc-200 hover:border-white/30'
+                      : 'bg-white border-black/15 text-zinc-800 hover:border-black/35'
+                }`}
+              >
+                <option value="ALL" className="bg-zinc-950 text-zinc-100">
+                  {lang === 'es' ? 'Distinciones: Todas' : 'Distinctions: All'}
+                </option>
+                <option value="WONDERS" className="bg-zinc-950 text-zinc-100">
+                  {lang === 'es' ? `★ Todas las Maravillas (${totalWondersCount})` : `★ All World Wonders (${totalWondersCount})`}
+                </option>
+                <option value="WONDERS_MODERN" className="bg-zinc-950 text-zinc-100">
+                  {lang === 'es' ? '★ Maravillas Modernas (7+1)' : '★ Modern Wonders (7+1)'}
+                </option>
+                <option value="WONDERS_ANCIENT" className="bg-zinc-950 text-zinc-100">
+                  {lang === 'es' ? '◇ Maravillas Antiguas (7)' : '◇ Ancient Wonders (7)'}
+                </option>
+                <option value="UNESCO" className="bg-zinc-950 text-zinc-100">
+                  {lang === 'es' ? 'Patrimonio Mundial UNESCO' : 'UNESCO World Heritage'}
+                </option>
+                <option value="PRITZKER" className="bg-zinc-950 text-zinc-100">
+                  {lang === 'es' ? 'Premio Pritzker' : 'Pritzker Prize Laureate'}
+                </option>
+                <option value="DOCOMOMO" className="bg-zinc-950 text-zinc-100">
+                  {lang === 'es' ? 'Registro DOCOMOMO' : 'DOCOMOMO Register'}
+                </option>
+              </select>
             </div>
 
             {/* Search Input */}
@@ -294,7 +369,10 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
         {showEraGrid ? (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 pb-12">
             {visibleEras.map((era) => {
-              const eraWorks = WORKS.filter((w) => w.eraId === era.id);
+              const isWonders = era.id === 'maravillas';
+              const eraWorks = isWonders
+                ? WORKS.filter((w) => Boolean(w.wonderKind))
+                : WORKS.filter((w) => w.eraId === era.id);
               const readyCount = eraWorks.filter((w) => w.hasFull3DStudio).length;
               const pendingCount = eraWorks.length - readyCount;
 
@@ -302,10 +380,12 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                 <button
                   key={era.id}
                   onClick={() => setSelectedEraId(era.id)}
-                  className={`group relative w-full text-left rounded-2xl overflow-hidden border transition-all duration-500 aspect-[21/9] min-h-[225px] flex flex-col justify-between p-6 lg:p-7 ${
-                    dark
-                      ? 'bg-[#0E0E12] border-white/15 hover:border-white/55 shadow-[0_14px_45px_rgba(0,0,0,0.45)]'
-                      : 'bg-zinc-900 border-black/15 hover:border-black/60 shadow-lg'
+                  className={`group relative w-full text-left rounded-2xl overflow-hidden border transition-all duration-500 flex flex-col justify-between p-6 lg:p-7 ${
+                    isWonders
+                      ? 'xl:col-span-2 aspect-[21/9] xl:aspect-[30/8] min-h-[235px] bg-[#0E0D0A] border-[#D4AF37]/45 hover:border-[#E8CC6E]/85 shadow-[0_18px_55px_rgba(0,0,0,0.55)]'
+                      : dark
+                        ? 'aspect-[21/9] min-h-[225px] bg-[#0E0E12] border-white/15 hover:border-white/55 shadow-[0_14px_45px_rgba(0,0,0,0.45)]'
+                        : 'aspect-[21/9] min-h-[225px] bg-zinc-900 border-black/15 hover:border-black/60 shadow-lg'
                   }`}
                 >
                   {/* Full-Bleed Architectural Era Banner Image */}
@@ -316,38 +396,69 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                   />
                   {/* Editorial Obsidian Scrim for Guaranteed Contrast */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/42 to-black/35 transition-opacity duration-500 group-hover:via-black/30" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/72 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-transparent to-transparent" />
 
-                  {/* Top Row: Era Code + Period Pill + Work / 3D Status Counters */}
-                  <div className="relative z-10 flex items-center justify-between gap-3 w-full">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[10.5px] font-mono tracking-wider text-zinc-100 uppercase">
-                      <span className="font-semibold text-white">{era.code}</span>
+                  {/* Top Row: Era Code + Period Pill + Work / Status Counters */}
+                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 w-full">
+                    <div
+                      className={`inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border text-[10.5px] font-mono tracking-wider uppercase ${
+                        isWonders ? 'border-[#D4AF37]/50 text-[#E8CC6E]' : 'border-white/15 text-zinc-100'
+                      }`}
+                    >
+                      {isWonders ? (
+                        <ModernWonderIcon className="w-3 h-3 text-[#D4AF37]" />
+                      ) : (
+                        <span className="font-semibold text-white">{era.code}</span>
+                      )}
                       <span className="opacity-45">·</span>
-                      <span>{t(era.period, lang)}</span>
+                      <span className={isWonders ? 'text-zinc-100' : ''}>{t(era.period, lang)}</span>
+                      {isWonders && (
+                        <>
+                          <span className="opacity-45">·</span>
+                          <span className="text-[#E8CC6E]">
+                            {lang === 'es' ? 'Colección Universal' : 'Universal Collection'}
+                          </span>
+                        </>
+                      )}
                     </div>
 
-                    <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[10.5px] font-mono text-zinc-100">
+                    <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[10.5px] font-mono text-zinc-100">
                       <span>
                         {eraWorks.length} {eraWorks.length === 1 ? (lang === 'es' ? 'obra' : 'work') : lang === 'es' ? 'obras' : 'works'}
                       </span>
-                      {readyCount > 0 && (
-                        <span className="inline-flex items-center gap-1 text-[#22c55e] font-semibold">
-                          <span className="w-2 h-2 rounded-full bg-[#22c55e]" />
-                          {readyCount}
-                        </span>
-                      )}
-                      {pendingCount > 0 && (
-                        <span className="inline-flex items-center gap-1 text-[#f87171] font-semibold">
-                          <span className="w-2 h-2 rounded-full bg-[#ef4444]" />
-                          {pendingCount}
-                        </span>
+                      {isWonders ? (
+                        <>
+                          <span className="inline-flex items-center gap-1 text-[#E8CC6E] font-semibold">
+                            <ModernWonderIcon className="w-2.5 h-2.5" />
+                            <span>7+1 {lang === 'es' ? 'Modernas' : 'Modern'}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[#DDD6FE] font-semibold">
+                            <AncientWonderIcon className="w-2.5 h-2.5" />
+                            <span>7 {lang === 'es' ? 'Antiguas' : 'Ancient'}</span>
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          {readyCount > 0 && (
+                            <span className="inline-flex items-center gap-1 text-[#22c55e] font-semibold">
+                              <span className="w-2 h-2 rounded-full bg-[#22c55e]" />
+                              {readyCount}
+                            </span>
+                          )}
+                          {pendingCount > 0 && (
+                            <span className="inline-flex items-center gap-1 text-[#f87171] font-semibold">
+                              <span className="w-2 h-2 rounded-full bg-[#ef4444]" />
+                              {pendingCount}
+                            </span>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>
 
                   {/* Bottom Row: Era Title, Tagline, Structural Key & Enter Arrow */}
                   <div className="relative z-10 flex items-end justify-between gap-4 w-full text-white">
-                    <div className="space-y-1.5 max-w-xl">
+                    <div className={`space-y-1.5 ${isWonders ? 'max-w-2xl' : 'max-w-xl'}`}>
                       <h2 className="text-2xl lg:text-[28px] font-semibold tracking-[-0.025em] leading-tight">
                         {t(era.name, lang)}
                       </h2>
@@ -360,7 +471,13 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
                       </div>
                     </div>
 
-                    <span className="shrink-0 w-10 h-10 rounded-full bg-white/10 group-hover:bg-white text-white group-hover:text-black border border-white/25 backdrop-blur-md flex items-center justify-center transition-all duration-300">
+                    <span
+                      className={`shrink-0 w-10 h-10 rounded-full border backdrop-blur-md flex items-center justify-center transition-all duration-300 ${
+                        isWonders
+                          ? 'bg-[#D4AF37]/20 group-hover:bg-[#E8CC6E] text-[#E8CC6E] group-hover:text-black border-[#D4AF37]/50'
+                          : 'bg-white/10 group-hover:bg-white text-white group-hover:text-black border-white/25'
+                      }`}
+                    >
                       <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
                   </div>
@@ -375,31 +492,42 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
             {activeEra && viewMode === 'portfolio' && (
               <>
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                  {ERAS.map((era) => {
-                    const active = era.id === activeEra.id;
-                    return (
-                      <button
-                        key={era.id}
-                        onClick={() => setSelectedEraId(era.id)}
-                        className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium border transition ${
-                          active
-                            ? dark
-                              ? 'bg-white text-black border-white font-semibold'
-                              : 'bg-black text-white border-black font-semibold'
-                            : dark
-                              ? 'bg-white/[0.03] border-white/10 text-zinc-300 hover:border-white/30'
-                              : 'bg-black/[0.03] border-black/10 text-zinc-700 hover:border-black/30'
-                        }`}
-                      >
-                        <span className="font-mono opacity-60 mr-1.5">{era.code}</span>
-                        <span>{t(era.name, lang)}</span>
-                      </button>
-                    );
-                  })}
+                  {[...ERAS]
+                    .sort((a, b) => (a.id === 'maravillas' ? -1 : b.id === 'maravillas' ? 1 : 0))
+                    .map((era) => {
+                      const active = era.id === activeEra.id;
+                      const isWondersChip = era.id === 'maravillas';
+                      return (
+                        <button
+                          key={era.id}
+                          onClick={() => setSelectedEraId(era.id)}
+                          className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium border transition ${
+                            active
+                              ? isWondersChip
+                                ? 'bg-[#E8CC6E] text-black border-[#E8CC6E] font-semibold'
+                                : dark
+                                  ? 'bg-white text-black border-white font-semibold'
+                                  : 'bg-black text-white border-black font-semibold'
+                              : isWondersChip
+                                ? 'bg-[#D4AF37]/10 border-[#D4AF37]/45 text-[#E8CC6E] hover:border-[#E8CC6E]'
+                                : dark
+                                  ? 'bg-white/[0.03] border-white/10 text-zinc-300 hover:border-white/30'
+                                  : 'bg-black/[0.03] border-black/10 text-zinc-700 hover:border-black/30'
+                          }`}
+                        >
+                          <span className="font-mono opacity-75 mr-1.5">{era.code}</span>
+                          <span>{t(era.name, lang)}</span>
+                        </button>
+                      );
+                    })}
                 </div>
 
                 {/* Full-Width Panoramic Era Header Banner */}
-                <div className="relative w-full rounded-2xl overflow-hidden border border-white/15 h-48 lg:h-56 flex items-end p-7">
+                <div
+                  className={`relative w-full rounded-2xl overflow-hidden border h-48 lg:h-56 flex items-end p-7 ${
+                    activeEra.id === 'maravillas' ? 'border-[#D4AF37]/45' : 'border-white/15'
+                  }`}
+                >
                   <img
                     src={activeEra.bannerImage}
                     alt={t(activeEra.name, lang)}
@@ -423,113 +551,207 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
               </>
             )}
 
-            {/* Works Grid */}
+            {/* Works Grid (Split cleanly into Modern & Ancient Wonders when viewing Wonders Collection) */}
             {filteredWorks.length === 0 ? (
               <div className="py-16 text-center text-sm opacity-60">
                 {lang === 'es' ? 'No hay obras que coincidan con tu búsqueda.' : 'No works match your search.'}
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                {filteredWorks.map((work) => {
-                  const isReady = Boolean(work.hasFull3DStudio);
-                  const selected = inspectedWork?.id === work.id;
-                  return (
-                    <article
-                      key={work.id}
-                      onClick={() => setInspectedWork(work)}
-                      className={`group cursor-pointer rounded-2xl overflow-hidden border transition-all duration-300 flex flex-col ${
-                        selected
-                          ? dark
-                            ? 'bg-[#15151C] border-white/50 shadow-xl'
-                            : 'bg-white border-black/50 shadow-xl'
-                          : dark
-                            ? 'bg-[#0E0E13] border-white/12 hover:border-white/35'
-                            : 'bg-white border-black/12 hover:border-black/35 shadow-sm hover:shadow-md'
-                      }`}
-                    >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
-                        <img
-                          src={work.image}
-                          alt={t(work.title, lang)}
-                          className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                          loading="lazy"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+            ) : (() => {
+              const renderWorkCard = (work: WorkItem) => {
+                const isReady = Boolean(work.hasFull3DStudio);
+                const selected = inspectedWork?.id === work.id;
+                const isModernWonder = work.wonderKind === 'modern' || work.wonderKind === 'both';
+                const isAncientWonder = work.wonderKind === 'ancient';
+                const cardBorderStyle = selected
+                  ? dark
+                    ? 'bg-[#15151C] border-white/55 shadow-xl'
+                    : 'bg-white border-black/55 shadow-xl'
+                  : isModernWonder
+                    ? dark
+                      ? 'bg-[#100F0C] border-[#D4AF37]/35 hover:border-[#E8CC6E]/75'
+                      : 'bg-white border-[#B89222]/45 hover:border-[#8F6D0F] shadow-sm hover:shadow-md'
+                    : isAncientWonder
+                      ? dark
+                        ? 'bg-[#0F0E15] border-dashed border-[#C4B5FD]/35 hover:border-[#DDD6FE]/75'
+                        : 'bg-white border-dashed border-[#7C3AED]/40 hover:border-[#6D28D9] shadow-sm hover:shadow-md'
+                      : dark
+                        ? 'bg-[#0E0E13] border-white/12 hover:border-white/35'
+                        : 'bg-white border-black/12 hover:border-black/35 shadow-sm hover:shadow-md';
 
-                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                          <span className="px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-md text-white font-mono text-[10px] tracking-wider border border-white/15">
-                            #{work.numberCode} · {t(work.country, lang)}
-                          </span>
+                return (
+                  <article
+                    key={work.id}
+                    onClick={() => setInspectedWork(work)}
+                    className={`group cursor-pointer rounded-2xl overflow-hidden border transition-all duration-300 flex flex-col ${cardBorderStyle}`}
+                  >
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
+                      <img
+                        src={work.image}
+                        alt={t(work.title, lang)}
+                        className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/18 to-transparent" />
 
+                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                        <span className="px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-md text-white font-mono text-[10px] tracking-wider border border-white/15">
+                          #{work.numberCode} · {t(work.country, lang)}
+                        </span>
+
+                        <span
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-[10px] font-semibold border"
+                          style={{
+                            color: isReady ? '#4ade80' : '#f87171',
+                            borderColor: isReady ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)',
+                          }}
+                        >
                           <span
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-[10px] font-semibold border"
-                            style={{
-                              color: isReady ? '#4ade80' : '#f87171',
-                              borderColor: isReady ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)',
+                            className="w-2 h-2 rounded-full"
+                            style={{ background: isReady ? '#22c55e' : '#ef4444' }}
+                          />
+                          <span>{isReady ? '3D 360°' : lang === 'es' ? '3D Pendiente' : '3D Planned'}</span>
+                        </span>
+                      </div>
+
+                      <div className="absolute bottom-3 left-3 right-3 space-y-1.5">
+                        <CardDistinctionBadges work={work} lang={lang} />
+                        <div className="flex items-center justify-between gap-3 text-[11px] text-zinc-200">
+                          <span className="font-mono truncate">{t(work.dateLabel, lang)}</span>
+                          <span className="shrink-0 max-w-[44%] truncate opacity-90">{t(work.city, lang)}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                      <div className="space-y-1.5">
+                        <h3 className="text-base font-semibold tracking-tight leading-snug">
+                          {t(work.title, lang)}
+                        </h3>
+                        <p className="text-xs opacity-65">{t(work.architect, lang)}</p>
+                        <p className={`text-xs leading-relaxed line-clamp-2 pt-1 ${dark ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                          {t(work.summary, lang)}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-3 border-t border-current/10">
+                        <span className="text-[11px] opacity-60 truncate">{t(work.typology, lang)}</span>
+                        {work.hasInteractive3D ? (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenWork3D(work.id);
                             }}
+                            className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition ${
+                              isReady
+                                ? dark
+                                  ? 'bg-white text-black hover:bg-zinc-200'
+                                  : 'bg-black text-white hover:bg-zinc-800'
+                                : dark
+                                  ? 'bg-white/10 text-white hover:bg-white/20'
+                                  : 'bg-black/10 text-black hover:bg-black/20'
+                            }`}
                           >
-                            <span
-                              className="w-2 h-2 rounded-full"
-                              style={{ background: isReady ? '#22c55e' : '#ef4444' }}
-                            />
-                            <span>{isReady ? '3D 360°' : lang === 'es' ? '3D Pendiente' : '3D Planned'}</span>
+                            <Box className="w-3 h-3" />
+                            <span>{isReady ? '3D 360°' : lang === 'es' ? 'Maqueta 3D' : '3D Model'}</span>
+                          </button>
+                        ) : (
+                          <span
+                            className={`shrink-0 px-2.5 py-1 rounded-full text-[10.5px] font-medium border opacity-70 ${
+                              dark ? 'border-white/15 text-zinc-300' : 'border-black/15 text-zinc-700'
+                            }`}
+                          >
+                            {lang === 'es' ? 'Ficha' : 'Sheet'}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              };
+
+              const isWondersGrouped =
+                activeEra?.id === 'maravillas' &&
+                viewMode === 'portfolio' &&
+                query.trim() === '' &&
+                distinctionFilter === 'ALL';
+
+              if (isWondersGrouped) {
+                const modernWonders = filteredWorks.filter(
+                  (w) => w.wonderKind === 'modern' || w.wonderKind === 'both',
+                );
+                const ancientOnlyWonders = filteredWorks.filter((w) => w.wonderKind === 'ancient');
+
+                return (
+                  <div className="space-y-9">
+                    {modernWonders.length > 0 && (
+                      <section className="space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#D4AF37]/30">
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-7 h-7 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/50 text-[#E8CC6E] flex items-center justify-center">
+                              <ModernWonderIcon className="w-3.5 h-3.5" />
+                            </span>
+                            <div>
+                              <h3 className="text-base font-semibold tracking-tight">
+                                {lang === 'es'
+                                  ? 'Maravillas del Mundo Moderno (7 + Gran Pirámide Honoraria)'
+                                  : 'New Seven Wonders of the World (+ Great Pyramid Honorary)'}
+                              </h3>
+                              <p className="text-[11px] opacity-60">
+                                {lang === 'es'
+                                  ? 'Marcadas en oro champán sobre el globo 3D ESRI · Incluye el Coliseo de Roma (Estudio 3D activo)'
+                                  : 'Marked in champagne gold on the 3D ESRI globe · Includes the Colosseum of Rome (Active 3D Studio)'}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="font-mono text-[11px] text-[#E8CC6E] px-2.5 py-1 rounded-full bg-[#D4AF37]/12 border border-[#D4AF37]/35">
+                            {modernWonders.length} {lang === 'es' ? 'monumentos' : 'monuments'}
                           </span>
                         </div>
-
-                        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] text-zinc-200">
-                          <span className="font-mono">{t(work.dateLabel, lang)}</span>
-                          <span className="truncate max-w-[55%] opacity-90">{t(work.city, lang)}</span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                          {modernWonders.map(renderWorkCard)}
                         </div>
-                      </div>
+                      </section>
+                    )}
 
-                      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                        <div className="space-y-1.5">
-                          <h3 className="text-base font-semibold tracking-tight leading-snug">
-                            {t(work.title, lang)}
-                          </h3>
-                          <p className="text-xs opacity-65">{t(work.architect, lang)}</p>
-                          <p className={`text-xs leading-relaxed line-clamp-2 pt-1 ${dark ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                            {t(work.summary, lang)}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-2 pt-3 border-t border-current/10">
-                          <span className="text-[11px] opacity-60 truncate">{t(work.typology, lang)}</span>
-                          {work.hasInteractive3D ? (
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onOpenWork3D(work.id);
-                              }}
-                              className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition ${
-                                isReady
-                                  ? dark
-                                    ? 'bg-white text-black hover:bg-zinc-200'
-                                    : 'bg-black text-white hover:bg-zinc-800'
-                                  : dark
-                                    ? 'bg-white/10 text-white hover:bg-white/20'
-                                    : 'bg-black/10 text-black hover:bg-black/20'
-                              }`}
-                            >
-                              <Box className="w-3 h-3" />
-                              <span>{isReady ? '3D 360°' : lang === 'es' ? 'Maqueta 3D' : '3D Model'}</span>
-                            </button>
-                          ) : (
-                            <span
-                              className={`shrink-0 px-2.5 py-1 rounded-full text-[10.5px] font-medium border opacity-70 ${
-                                dark ? 'border-white/15 text-zinc-300' : 'border-black/15 text-zinc-700'
-                              }`}
-                            >
-                              {lang === 'es' ? 'Ficha' : 'Sheet'}
+                    {ancientOnlyWonders.length > 0 && (
+                      <section className="space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-dashed border-[#C4B5FD]/35">
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-7 h-7 rounded-full bg-[#C4B5FD]/12 border border-dashed border-[#C4B5FD]/55 text-[#DDD6FE] flex items-center justify-center">
+                              <AncientWonderIcon className="w-3.5 h-3.5" />
                             </span>
-                          )}
+                            <div>
+                              <h3 className="text-base font-semibold tracking-tight">
+                                {lang === 'es'
+                                  ? 'Maravillas del Mundo Antiguo — Obras Desaparecidas y Vestigios'
+                                  : 'Seven Wonders of the Ancient World — Lost & Archaeological Sites'}
+                              </h3>
+                              <p className="text-[11px] opacity-60">
+                                {lang === 'es'
+                                  ? 'Marcadas con órbita discontinua platino-amatista · La Gran Pirámide de Guiza (arriba) es la única conservada en pie'
+                                  : 'Marked with a dashed platinum-amethyst ring · The Great Pyramid of Giza (above) is the sole surviving Ancient Wonder'}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="font-mono text-[11px] text-[#DDD6FE] px-2.5 py-1 rounded-full bg-[#C4B5FD]/12 border border-dashed border-[#C4B5FD]/40">
+                            {ancientOnlyWonders.length} + 1 {lang === 'es' ? 'antiguas' : 'ancient'}
+                          </span>
                         </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                          {ancientOnlyWonders.map(renderWorkCard)}
+                        </div>
+                      </section>
+                    )}
+                  </div>
+                );
+              }
+
+              return (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                  {filteredWorks.map(renderWorkCard)}
+                </div>
+              );
+            })()}
           </div>
         )}
       </div>
@@ -630,6 +852,8 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
               </button>
             )}
           </div>
+
+          <DistinctionPanel work={inspectedWork} lang={lang} dark={dark} />
 
           <div
             className={`rounded-2xl border p-4 space-y-2.5 text-xs ${

@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Box, Compass, Layers, MapPin, Maximize2, Ruler, Search, X } from 'lucide-react';
 import type { AppSettings, ArchiveVolume, Language } from '@/types/harq';
 import { CODEX_DIRECTORY, LE_CORBUSIER_PROFILE, type CodexDirectoryItem } from '@/data/codex';
+import { ARCHITECT_PRITZKER } from '@/data/distinctions';
 import { WORKS } from '@/data/catalog';
+import { DocomomoIcon, PritzkerIcon, UnescoIcon } from '@/components/ui/DistinctionBadges';
 import { t } from '@/data/translations';
 import './codex.css';
 
@@ -52,6 +54,7 @@ function AuthorSheet({ author, lang, zoom, open }: {
     [author.id],
   );
   const related = Boolean(author.unconfirmedAttribution);
+  const pritzker = ARCHITECT_PRITZKER[author.id];
   const allSources = useMemo(() => {
     const uniq = new Set<string>();
     for (const w of authorWorks) {
@@ -63,8 +66,20 @@ function AuthorSheet({ author, lang, zoom, open }: {
   return (
     <article className="cdx-sheet">
       <header>
-        <div className="cdx-label">
-          {author.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · {t(author.eraLabel, lang)} · {years(author, lang)}
+        <div className="cdx-label" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+          <span>{author.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · {t(author.eraLabel, lang)} · {years(author, lang)}</span>
+          {pritzker && (
+            <span className="cdx-pritzker-pill">
+              <PritzkerIcon className="w-3 h-3" />
+              <span>
+                {pritzker.note
+                  ? t(pritzker.note, lang)
+                  : es
+                    ? `Premio Pritzker ${pritzker.year}`
+                    : `Pritzker Prize ${pritzker.year}`}
+              </span>
+            </span>
+          )}
         </div>
         <h1>{authorName(author, lang)}</h1>
         <p>{t(author.bio, lang)}</p>
@@ -99,7 +114,7 @@ function AuthorSheet({ author, lang, zoom, open }: {
               ))}
             </figure>
             <div>
-              <div className="cdx-label" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div className="cdx-label" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
                 <span
                   style={{
                     width: 8,
@@ -110,6 +125,18 @@ function AuthorSheet({ author, lang, zoom, open }: {
                   }}
                 />
                 <span>{work.numberCode} · {t(work.dateLabel, lang)}</span>
+                {work.unescoYear && (
+                  <span className="cdx-micro-badge">
+                    <UnescoIcon className="w-3 h-3" />
+                    <span>UNESCO {work.unescoYear}</span>
+                  </span>
+                )}
+                {work.docomomo && (
+                  <span className="cdx-micro-badge">
+                    <DocomomoIcon className="w-3 h-3" />
+                    <span>DOCOMOMO</span>
+                  </span>
+                )}
               </div>
               <h2>{title}</h2>
               <div className="cdx-author">
@@ -254,13 +281,17 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork3D
         <nav aria-label={directory}>
           {filteredDirectory.map((item, i) => {
             const count = WORKS.filter((w) => w.architectId === item.id).length;
+            const pzk = ARCHITECT_PRITZKER[item.id];
             return (
               <button key={item.id} type="button" aria-current={item.id === author.id ? 'true' : undefined}
                 onClick={() => setAuthor(item)}>
                 <span>{String(i + 1).padStart(2, '0')}</span>
                 <span>
                   {authorName(item,lang)}
-                  <small>{t(item.eraLabel,lang)} · {count} {count === 1 ? (es ? 'obra' : 'work') : (es ? 'obras' : 'works')}</small>
+                  <small>
+                    {t(item.eraLabel,lang)} · {count} {count === 1 ? (es ? 'obra' : 'work') : (es ? 'obras' : 'works')}
+                    {pzk ? ` · Pritzker ${pzk.year}` : ''}
+                  </small>
                 </span>
               </button>
             );

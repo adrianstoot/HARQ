@@ -210,8 +210,11 @@ export class GlobeScene {
    */
   private computeClusters(tier: GlobeZoomTier): GlobeClusterNode[] {
     const nodes: GlobeClusterNode[] = [];
+    // When viewing a focused Wonders filter (<= 16 works, all Wonders), unpack every Wonder individually across Earth!
+    const unpackWondersDirectly =
+      this.works.length > 0 && this.works.length <= 16 && this.works.every((w) => Boolean(w.wonderKind));
 
-    if (tier === 'global') {
+    if (tier === 'global' && !unpackWondersDirectly) {
       const byCountry = new Map<string, WorkItem[]>();
       for (const w of this.works) {
         // Group Vatican City into Italy at global scale so Rome has one clean country counter; separates automatically on zoom
@@ -272,7 +275,7 @@ export class GlobeScene {
           }
         });
       });
-    } else if (tier === 'country') {
+    } else if (tier === 'country' && !unpackWondersDirectly) {
       const byCountry = new Map<string, WorkItem[]>();
       for (const w of this.works) {
         const list = byCountry.get(w.countryCode) ?? [];
@@ -378,25 +381,89 @@ export class GlobeScene {
       btn.className = 'group flex items-center gap-1.5 focus:outline-none select-none';
 
       if (node.kind === 'work' && node.work) {
-        const isReady = Boolean(node.work.hasFull3DStudio);
-        const isSel = this.selectedWorkId === node.work.id;
-        const dotColor = isReady ? '#22c55e' : '#ef4444';
-        const ringGlow = isReady
-          ? '0 0 0 3px rgba(34,197,94,0.34), 0 2px 12px rgba(0,0,0,0.65)'
-          : '0 0 0 3px rgba(239,68,68,0.32), 0 2px 12px rgba(0,0,0,0.65)';
+        const w = node.work;
+        const isReady = Boolean(w.hasFull3DStudio);
+        const isSel = this.selectedWorkId === w.id;
+        const wk = w.wonderKind;
+        const isModernWonder = wk === 'modern' || wk === 'both';
+        const isAncientOnly = wk === 'ancient';
+        const showWonderDirect =
+          this.works.length > 0 && this.works.length <= 16 && this.works.every((x) => Boolean(x.wonderKind));
+
+        const dotColor = isModernWonder
+          ? '#D4AF37'
+          : isAncientOnly
+            ? '#C4B5FD'
+            : isReady
+              ? '#22c55e'
+              : '#ef4444';
+
         const baseTitle = node.label.split('(')[0].trim();
         const shortLabel =
-          nextTier === 'city' && baseTitle.length > 28
-            ? `${baseTitle.slice(0, 27).replace(/\s+\S*$/, '')}…`
+          (nextTier === 'city' || showWonderDirect) && baseTitle.length > 26
+            ? `${baseTitle.slice(0, 25).replace(/\s+\S*$/, '')}…`
             : baseTitle;
 
-        const isGlobalPin = nextTier === 'global';
-        btn.title = node.sublabel ? `${node.label} — ${node.sublabel}` : node.label;
-        btn.innerHTML = `
-          <span style="position:relative;display:inline-flex;align-items:center;gap:6px;">
+        const isGlobalPin = nextTier === 'global' && !isSel;
+        const size = isSel ? 22 : (wk ? 21 : (isGlobalPin ? 14 : 13));
+
+        let markerSymbolHtml = '';
+        if (isModernWonder) {
+          // Champagne Gold metallic star emblem; if also 3D 360° Studio (Colosseum), emerald green core inside golden halo!
+          const bg = isReady
+            ? 'radial-gradient(circle at 35% 30%, #4ade80, #16a34a)'
+            : 'linear-gradient(135deg, #F5E096 0%, #D4AF37 55%, #9E7B1B 100%)';
+          const starFill = isReady ? '#F5E096' : '#141108';
+          const borderStyle = wk === 'both' ? '2px solid #DDD6FE' : '2px solid #FFF7D6';
+          const glow = isReady
+            ? '0 0 0 3px rgba(212,175,55,0.75), 0 0 18px rgba(212,175,55,0.55), 0 3px 12px rgba(0,0,0,0.7)'
+            : '0 0 0 3px rgba(212,175,55,0.38), 0 0 18px rgba(212,175,55,0.48), 0 3px 12px rgba(0,0,0,0.7)';
+          markerSymbolHtml = `
             <span style="
-              width:${isSel ? 16 : (isGlobalPin ? 14 : 13)}px;
-              height:${isSel ? 16 : (isGlobalPin ? 14 : 13)}px;
+              width:${size}px;
+              height:${size}px;
+              border-radius:9999px;
+              background:${bg};
+              border:${borderStyle};
+              box-shadow:${glow};
+              display:inline-flex;
+              align-items:center;
+              justify-content:center;
+              flex-shrink:0;
+              transition:transform 160ms ease;
+            " class="group-hover:scale-125">
+              <svg viewBox="0 0 24 24" width="${Math.round(size * 0.58)}" height="${Math.round(size * 0.58)}" fill="${starFill}">
+                <path d="M12 2.2l2.6 6.8 7.2 3-7.2 3-2.6 6.8-2.6-6.8-7.2-3 7.2-3L12 2.2z"/>
+              </svg>
+            </span>`;
+        } else if (isAncientOnly) {
+          // Platinum-Amethyst dashed orbital halo + hollow diamond -> vanished/archaeological ancient wonder
+          markerSymbolHtml = `
+            <span style="
+              width:${size}px;
+              height:${size}px;
+              border-radius:9999px;
+              background:rgba(18,15,28,0.86);
+              border:2px dashed #C4B5FD;
+              box-shadow:0 0 0 3px rgba(196,181,253,0.22), 0 0 16px rgba(167,139,250,0.38), 0 3px 12px rgba(0,0,0,0.7);
+              display:inline-flex;
+              align-items:center;
+              justify-content:center;
+              flex-shrink:0;
+              transition:transform 160ms ease;
+            " class="group-hover:scale-125">
+              <svg viewBox="0 0 24 24" width="${Math.round(size * 0.54)}" height="${Math.round(size * 0.54)}" fill="none" stroke="#E9D5FF" stroke-width="2.2">
+                <path d="M12 4.5L19.5 12 12 19.5 4.5 12 12 4.5z"/>
+              </svg>
+            </span>`;
+        } else {
+          const ringGlow = isReady
+            ? '0 0 0 3px rgba(34,197,94,0.34), 0 2px 12px rgba(0,0,0,0.65)'
+            : '0 0 0 3px rgba(239,68,68,0.32), 0 2px 12px rgba(0,0,0,0.65)';
+          markerSymbolHtml = `
+            <span style="
+              width:${size}px;
+              height:${size}px;
               border-radius:9999px;
               background:${dotColor};
               border:2.5px solid #ffffff;
@@ -404,7 +471,23 @@ export class GlobeScene {
               display:inline-block;
               flex-shrink:0;
               transition:transform 160ms ease;
-            " class="group-hover:scale-125"></span>
+            " class="group-hover:scale-125"></span>`;
+        }
+
+        const pillBorder = isSel
+          ? dotColor
+          : isModernWonder
+            ? 'rgba(212,175,55,0.55)'
+            : isAncientOnly
+              ? 'rgba(196,181,253,0.52)'
+              : dark
+                ? 'rgba(255,255,255,0.22)'
+                : 'rgba(0,0,0,0.16)';
+
+        btn.title = node.sublabel ? `${node.label} — ${node.sublabel}` : node.label;
+        btn.innerHTML = `
+          <span style="position:relative;display:inline-flex;align-items:center;gap:6px;">
+            ${markerSymbolHtml}
             <span style="
               padding:3px 9px;
               border-radius:9999px;
@@ -414,10 +497,10 @@ export class GlobeScene {
               white-space:nowrap;
               backdrop-filter:blur(10px);
               background:${isSel ? '#ffffff' : (dark ? 'rgba(8,9,13,0.9)' : 'rgba(255,255,255,0.95)')};
-              color:${isSel ? '#09090b' : (dark ? '#f4f4f5' : '#09090b')};
-              border:1px solid ${isSel ? dotColor : (dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)')};
+              color:${isSel ? '#09090b' : (isModernWonder && dark ? '#F3DC8B' : (isAncientOnly && dark ? '#E9D5FF' : (dark ? '#f4f4f5' : '#09090b')))};
+              border:1px ${isAncientOnly && !isSel ? 'dashed' : 'solid'} ${pillBorder};
               box-shadow:0 4px 16px rgba(0,0,0,0.45);
-              ${isGlobalPin ? 'position:absolute;left:20px;top:50%;transform:translateY(-50%);pointer-events:none;transition:opacity 150ms ease;' : ''}
+              ${isGlobalPin ? `position:absolute;left:${size + 7}px;top:50%;transform:translateY(-50%);pointer-events:none;transition:opacity 150ms ease;z-index:30;` : ''}
             " class="${isGlobalPin ? 'opacity-0 group-hover:opacity-100' : ''}">${shortLabel}</span>
           </span>
         `;
@@ -431,6 +514,8 @@ export class GlobeScene {
         };
       } else {
         const count = node.works.length;
+        const hasModernW = node.works.some((x) => x.wonderKind === 'modern' || x.wonderKind === 'both');
+        const hasAncientW = node.works.some((x) => x.wonderKind === 'ancient' || x.wonderKind === 'both');
         const greenPct = Math.round((node.readyCount / Math.max(1, count)) * 100);
         const ringBg =
           node.readyCount > 0 && node.pendingCount > 0
@@ -439,11 +524,18 @@ export class GlobeScene {
               ? '#22c55e'
               : '#ef4444';
 
+        const wonderPip = hasModernW
+          ? `<span style="position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:9999px;background:linear-gradient(135deg,#F5E096,#C89B2B);border:1.5px solid #090a0e;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 8px rgba(212,175,55,0.7);"><svg viewBox="0 0 24 24" width="7" height="7" fill="#141108"><path d="M12 2l2.6 6.8 7.2 3-7.2 3-2.6 6.8-2.6-6.8-7.2-3 7.2-3z"/></svg></span>`
+          : hasAncientW
+            ? `<span style="position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:9999px;background:#1a1529;border:1.5px dashed #C4B5FD;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 8px rgba(196,181,253,0.6);"><svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="#E9D5FF" stroke-width="2.6"><path d="M12 4L20 12 12 20 4 12z"/></svg></span>`
+            : '';
+
         const isGlobalCluster = node.kind === 'country';
         btn.title = `${node.label} · ${count} ${this.lang === 'es' ? 'obras' : 'works'}`;
         btn.innerHTML = `
           <span style="position:relative;display:inline-flex;align-items:center;gap:6px;">
             <span style="
+              position:relative;
               padding:2.5px;
               border-radius:9999px;
               background:${ringBg};
@@ -453,6 +545,7 @@ export class GlobeScene {
               justify-content:center;
               transition:transform 180ms ease;
             " class="group-hover:scale-110">
+              ${wonderPip}
               <span style="
                 min-width:${isGlobalCluster ? 26 : 24}px;
                 height:${isGlobalCluster ? 26 : 24}px;
@@ -494,11 +587,13 @@ export class GlobeScene {
         };
       }
 
-      const isCompactCenter = nextTier === 'global';
+      const isSelectedWorkNode = node.kind === 'work' && Boolean(node.work) && this.selectedWorkId === node.work!.id;
+      const isCompactCenter = nextTier === 'global' && !isSelectedWorkNode;
+      const pinOffset = node.kind === 'work' ? (node.work?.wonderKind ? -11 : -7) : -15;
       const marker = new maplibregl.Marker({
         element: btn,
         anchor: isCompactCenter ? 'center' : 'left',
-        offset: isCompactCenter ? [0, 0] : (node.kind === 'work' ? [-7, 0] : [-15, 0]),
+        offset: isCompactCenter ? [0, 0] : [pinOffset, 0],
       })
         .setLngLat([node.lng, node.lat])
         .addTo(this.map);
