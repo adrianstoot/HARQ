@@ -5,6 +5,7 @@ import {
   Box,
   Calendar,
   Compass,
+  Crosshair,
   Film,
   Filter,
   Globe2,
@@ -46,6 +47,8 @@ import {
 } from '@/components/ui/TimeTravelOverlay';
 import { isRtlLanguage, L, t, UI_TEXT } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
+import { GeoPanel } from '@/components/ui/GeoPanel';
+import { geographicLabel, type Location } from '@/geo/coordinates';
 
 export interface GlobeLaunchIntent {
   mode: 'atlas' | 'historical-explore' | 'historical-documentary';
@@ -134,6 +137,19 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [markerMode, setMarkerMode] = useState<GlobeMarkerMode>('cutouts');
   const [ghostMode, setGhostMode] = useState<GhostOverlayMode>('3d');
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
+  const [reference, setReference] = useState<Location>();
+  const [spacing, setSpacing] = useState(0);
+  const inspecting = !!reference;
+  const referenceLabel = L(lang, { es: 'Coordenadas', en: 'Coordinates', fr: 'Coordonnées', pt: 'Coordenadas', de: 'Koordinaten', ar: 'الإحداثيات', zh: '坐标' });
+
+  function openReference() {
+    const point = sceneRef.current?.centrePoint();
+    if (!point) return;
+    setReference(selectedWork
+      ? { point: { lat: selectedWork.lat, lng: selectedWork.lng }, work: selectedWork, source: 'catalog' }
+      : { point, source: 'centre' });
+    setSpacing(0);
+  }
 
   // Time-Travel & 3D Documentary Expansion Simulation State
   const [historicalMode, setHistoricalMode] = useState(false);
@@ -242,6 +258,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       works: filteredWorks,
       basemap,
       markerMode,
+      onCoordinate: (point, work) => setReference({ point, work, source: work ? 'catalog' : 'map' }),
       onSelectWork: (work) => {
         setSelectedWork(work);
         ambientAudio.playSubtleClick();
@@ -306,8 +323,13 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
   // Sync works, theme, lang, basemap, ghost mode
   useEffect(() => {
-    sceneRef.current?.setWorks(filteredWorks);
-  }, [filteredWorks]);
+    sceneRef.current?.setWorks(inspecting ? WORKS : filteredWorks);
+    sceneRef.current?.resize();
+  }, [filteredWorks, inspecting]);
+
+  useEffect(() => {
+    sceneRef.current?.setReference(reference?.point, spacing);
+  }, [reference, spacing]);
 
   useEffect(() => {
     sceneRef.current?.setTheme(settings.theme);
@@ -629,6 +651,13 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               onToggleGuidedCamera={() => setGuidedCamera((g) => !g)}
             />
           </>
+        ) : reference ? (
+          <div className="geo-map-tools">
+            <button type="button" onClick={() => sceneRef.current?.zoomBy(1)} aria-label="Zoom +"><Plus size={16}/></button>
+            <button type="button" onClick={() => sceneRef.current?.zoomBy(-1)} aria-label="Zoom −"><Minus size={16}/></button>
+            <button type="button" onClick={() => sceneRef.current?.togglePitch()}>2D / 3D</button>
+            <button type="button" onClick={() => sceneRef.current?.resetGlobalView()} title={t(UI_TEXT.resetView, lang)}><Globe2 size={16}/></button>
+          </div>
         ) : (
           /* ═══════════════ NORMAL 360° ATLAS ACTUAL HUD + TIME-TRAVEL PET PALETTE ═══════════════ */
           <>
@@ -1062,6 +1091,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   dark ? 'bg-black/85 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
                 }`}
               >
+                <button className="inline-flex items-center gap-1.5 rounded-full py-1.5 px-3 text-[11px] font-medium hover:bg-current/10"
+                  onClick={openReference}><Crosshair size={14} />{referenceLabel}</button>
                 <button
                   onClick={() => sceneRef.current?.zoomBy(1.35)}
                   className="p-2 rounded-full hover:bg-current/10 transition"
@@ -1126,7 +1157,29 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       )}
 
       {/* ─────────────── RIGHT DRAWER: MODERN ATLAS ARCHITECTURAL MONOGRAPH ─────────────── */}
-      {!historicalMode && selectedWork && (
+      {!historicalMode && reference && (
+        <GeoPanel lang={lang} value={reference} spacing={spacing} label={referenceLabel}
+          onClose={() => {
+            setReference(undefined);
+            if (selectedWork && selectedWork.id !== reference.work?.id) setSelectedWork(null);
+          }}
+          onGrid={step => {
+            setSpacing(step);
+            if (step) sceneRef.current?.flyTo(reference.point.lat, reference.point.lng, step === 10 ? 18 : step === 100 ? 15.5 : 12);
+          }}
+          onLocate={next => {
+            setReference(next);
+            const { lat, lng } = next.point;
+            sceneRef.current?.flyTo(lat, lng, Math.abs(lat) > 85 ? 2 : spacing === 1000 ? 12 : spacing === 10 ? 18 : 16);
+          }}
+          onCentre={() => {
+            const point = sceneRef.current?.centrePoint();
+            if (point) setReference({ point, source: 'centre' });
+          }}
+          onWork={work => { setReference(undefined); focusWork(work); }}
+        />
+      )}
+      {!historicalMode && !reference && selectedWork && (
         <aside
           dir={rtl ? 'rtl' : 'ltr'}
           className={`relative z-40 w-full sm:w-[420px] xl:w-[456px] shrink-0 border-l overflow-y-auto p-6 space-y-5 shadow-2xl ${
@@ -1289,12 +1342,14 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               <MapPin className="w-3.5 h-3.5 mt-0.5 opacity-60 shrink-0" />
               <div>
                 <span className="opacity-50 block text-[10px] font-mono uppercase">
-                  {L(lang, { es: 'Ubicación exacta', en: 'Exact location', fr: 'Localisation exacte', pt: 'Localização exata', de: 'Standort', ar: 'الموقع الجغرافي', zh: '精确位置' })}
+                  {L(lang, { es: 'Ubicación', en: 'Location', fr: 'Localisation', pt: 'Localização', de: 'Standort', ar: 'الموقع الجغرافي', zh: '坐标' })}
                 </span>
                 <span className="font-medium">
                   {t(selectedWork.city, lang)}, {t(selectedWork.country, lang)}
                 </span>
-                <span className="block font-mono text-[10px] opacity-55">{selectedWork.coordinates}</span>
+                <button className="flex items-center gap-1 mt-1 text-[11px] font-mono opacity-75 hover:opacity-100" onClick={openReference} title={referenceLabel}>
+                  <Crosshair size={12}/>{geographicLabel(selectedWork)}<ArrowUpRight size={12}/>
+                </button>
               </div>
             </div>
             <div className="flex items-start gap-2.5">

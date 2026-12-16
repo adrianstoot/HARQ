@@ -2,6 +2,7 @@
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Language, ThemeMode, WorkItem } from '@/types/harq';
+import { gridAround, toUTM, validPoint, type Point } from '@/geo/coordinates';
 import {
   buildAncientWondersGhostGeoJSON,
   GhostOverlayMode,
@@ -164,6 +165,7 @@ export interface GlobeSceneOptions {
   basemap?: GlobeBasemapStyle;
   markerMode?: GlobeMarkerMode;
   onSelectWork: (work: WorkItem) => void;
+  onCoordinate?: (point: Point, work?: WorkItem) => void;
   onTierChange?: (tier: GlobeZoomTier, zoom: number) => void;
   onSelectHistoricalPower?: (power: ContemporaryPower) => void;
   onSelectHistoricalCity?: (city: HistoricalCityMarker) => void;
@@ -422,6 +424,7 @@ export class GlobeScene {
 
   private currentTier: GlobeZoomTier = 'global';
   private disposed = false;
+  private reference?: { point: Point; spacing: number; pin: maplibregl.Marker };
 
   constructor(container: HTMLElement, opts: GlobeSceneOptions) {
     this.opts = opts;
@@ -461,6 +464,7 @@ export class GlobeScene {
         this.installAncientGhostLayers();
         this.rebuildEditorialMarkers(true);
         this.rebuildMarkers(true);
+        this.drawReference();
       }
     });
 
@@ -494,6 +498,16 @@ export class GlobeScene {
 
     // Click handler for Contemporary Powers polygons in Historical Mode
     this.map.on('click', (e) => {
+      if (this.reference && !this.historicalMode && !this.disposed) {
+        // A click in space can be projected to the horizon by globe unprojection.
+        if (this.map.project(e.lngLat).dist(e.point) > 2) return;
+        const hit = this.map.getLayer('harq-sites')
+          ? this.map.queryRenderedFeatures(e.point, { layers: ['harq-sites'] })[0] : null;
+        const work = hit && this.works.find(w => w.id === hit.properties.id);
+        const { lat, lng } = work ?? e.lngLat.wrap();
+        if (validPoint({ lat, lng })) this.opts.onCoordinate?.({ lat, lng }, work ?? undefined);
+        return;
+      }
       if (this.disposed || !this.historicalMode || !this.historicalLayers.contemporaries) return;
       if (!this.map.getLayer('hist-contemp-fill')) return;
       const feats = this.map.queryRenderedFeatures(e.point, { layers: ['hist-contemp-fill'] });
@@ -1290,6 +1304,7 @@ export class GlobeScene {
     this.opts.onTierChange?.(nextTier, zoom);
 
     this.clearMarkers();
+    if (this.reference) return;
     const nodes = this.computeClusters(nextTier);
     const dark = this.theme === 'dark';
     const useCutouts = this.markerMode === 'cutouts';
@@ -1954,6 +1969,65 @@ export class GlobeScene {
     }
   }
 
+  public centrePoint(): Point {
+    const { lat, lng } = this.map.getCenter().wrap();
+    return { lat, lng };
+  }
+
+  public setReference(point?: Point, spacing = 0) {
+    if (this.disposed) return;
+    this.map.getContainer().classList.toggle('harq-inspecting', !!point);
+    if (!point) {
+      if (!this.reference) return;
+      this.reference.pin.remove();
+      this.reference = undefined;
+      for (const id of ['harq-grid', 'harq-sites']) {
+        if (this.map.getLayer(id)) this.map.removeLayer(id);
+        if (this.map.getSource(id)) this.map.removeSource(id);
+      }
+      this.rebuildMarkers(true);
+      return;
+    }
+    let pin = this.reference?.pin;
+    if (!pin) {
+      this.clearMarkers();
+      const el = document.createElement('div');
+      el.className = 'harq-reference-pin';
+      pin = new maplibregl.Marker({ element: el }).setLngLat([point.lng, point.lat]).addTo(this.map);
+    }
+    pin.setLngLat([point.lng, point.lat]);
+    this.reference = { point, spacing, pin };
+    if (this.map.getLayer('bg-space')) this.drawReference();
+  }
+
+  private drawReference() {
+    if (!this.reference || this.historicalMode) return;
+    const { point, spacing } = this.reference;
+    const utm = toUTM(point);
+    const grid: GeoJSON.MultiLineString = utm && spacing
+      ? gridAround(utm, spacing) : { type: 'MultiLineString', coordinates: [] };
+    const existing = this.map.getSource<maplibregl.GeoJSONSource>('harq-grid');
+    if (existing) existing.setData(grid);
+    else this.map.addSource('harq-grid', { type: 'geojson', data: grid });
+    if (!this.map.getLayer('harq-grid')) this.map.addLayer({
+      id: 'harq-grid', source: 'harq-grid', type: 'line', minzoom: 10,
+      paint: { 'line-width': 1, 'line-opacity': 0.74, 'line-color': '#61efdd' },
+    });
+    if (!this.map.getSource('harq-sites')) this.map.addSource('harq-sites', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: this.works.filter(validPoint).map(w => ({
+        type: 'Feature', properties: { id: w.id }, geometry: { type: 'Point', coordinates: [w.lng, w.lat] },
+      })) },
+    });
+    if (!this.map.getLayer('harq-sites')) this.map.addLayer({
+      id: 'harq-sites', type: 'circle', source: 'harq-sites',
+      paint: {
+        'circle-color': '#ffdf91', 'circle-stroke-color': '#291f0c', 'circle-stroke-width': 1,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.5, 12, 5],
+      },
+    });
+  }
+
   public setSelectedWorkId(id: string | null) {
     this.selectedWorkId = id;
     if (!this.historicalMode) {
@@ -1998,6 +2072,7 @@ export class GlobeScene {
   }
 
   public dispose() {
+    this.reference?.pin.remove();
     this.disposed = true;
     this.clearMarkers();
     this.clearEditorialMarkers();

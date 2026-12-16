@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowUpRight, BookOpen, Box, Calendar, Film, Globe2, Layers, MapPin, Mic, X } from 'lucide-react';
 import type { AppSettings, WorkItem } from '@/types/harq';
 import { getWorkAuthor } from '@/data/codexAuthors';
+import { geographicLabel } from '@/geo/coordinates';
 import { VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
 import { t } from '@/data/translations';
 import { AncientWonderIcon, DistinctionPanel } from './DistinctionBadges';
@@ -161,7 +162,7 @@ export function WorkDrawer({
             <span className="font-medium">
               {t(inspectedWork.city, lang)}, {t(inspectedWork.country, lang)}
             </span>
-            <span className="block font-mono text-[10px] opacity-55">{inspectedWork.coordinates}</span>
+            <span className="block font-mono text-[10px] opacity-55">{geographicLabel(inspectedWork)}</span>
           </div>
         </div>
         <div className="flex items-start gap-2.5">

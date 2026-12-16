@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { geographicLabel } from '@/geo/coordinates';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -528,7 +529,7 @@ export const Atelier3DScreen: React.FC<Atelier3DScreenProps> = ({
                   <MapPin className="w-3.5 h-3.5 mt-0.5 opacity-60 shrink-0" />
                   <div>
                     <div className="font-medium">{t(work.location, lang)}</div>
-                    <div className="font-mono text-[10px] opacity-55">{work.coordinates}</div>
+                    <div className="font-mono text-[10px] opacity-55">{geographicLabel(work)}</div>
                   </div>
                 </div>
                 <div className="pt-2 border-t border-current/10 space-y-1.5">
