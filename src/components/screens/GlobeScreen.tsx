@@ -20,7 +20,8 @@ import {
 } from 'lucide-react';
 import { AppSettings, ArchCategoryId, DistinctionFilter, EraId, WorkItem } from '@/types/harq';
 import { ERAS, WORKS } from '@/data/catalog';
-import { CODEX_DIRECTORY } from '@/data/codex';
+import { getWorkAuthor } from '@/data/codexAuthors';
+import { CityLink, WorkPhotos, WorkSources } from '@/components/ui/WorkMedia';
 import { GlobeBasemapStyle, GlobeMarkerMode, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
 import { GhostOverlayMode, VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
 import {
@@ -49,11 +50,13 @@ import { ambientAudio } from '@/utils/ambientAudio';
 export interface GlobeLaunchIntent {
   mode: 'atlas' | 'historical-explore' | 'historical-documentary';
   epochId?: string;
+  work?: WorkItem;
   nonce: number;
 }
 
 interface GlobeScreenProps {
   settings: AppSettings;
+  onCity: (work: WorkItem) => void;
   launchIntent?: GlobeLaunchIntent | null;
   onOpenWork3D: (workId: string) => void;
   onOpenCodex: (architectId?: string) => void;
@@ -107,6 +110,7 @@ const TIER_LABELS: Record<GlobeZoomTier, { es: string; en: string; fr: string; p
 export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   settings,
   launchIntent,
+  onCity,
   onOpenWork3D,
   onOpenCodex,
 }) => {
@@ -265,7 +269,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   // Apply external launch intent (from Obras -> I.2 Roma Documentary / Time Travel launcher!)
   useEffect(() => {
     if (!launchIntent) return;
-    if (launchIntent.mode === 'historical-documentary') {
+    if (launchIntent.mode === 'atlas' && launchIntent.work) {
+      focusWork(launchIntent.work);
+    } else if (launchIntent.mode === 'historical-documentary') {
       const targetIdx = launchIntent.epochId
         ? Math.max(0, ROMAN_HISTORICAL_EPOCHS.findIndex((e) => e.id === launchIntent.epochId))
         : 0;
@@ -513,16 +519,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       distinctionFilter === 'WONDERS' ||
       distinctionFilter === 'WONDERS_ANCIENT');
 
-  const matchingCodexAuthor = useMemo(() => {
-    if (!selectedWork) return null;
-    if (selectedWork.architectId) {
-      return CODEX_DIRECTORY.find((a) => a.id === selectedWork.architectId) ?? null;
-    }
-    const archLower = selectedWork.architect.es.toLowerCase();
-    return (
-      CODEX_DIRECTORY.find((a) => archLower.includes(a.name.toLowerCase().split(' ').slice(-1)[0])) ?? null
-    );
-  }, [selectedWork]);
+  const matchingCodexAuthor = selectedWork && getWorkAuthor(selectedWork);
 
   const linkedCityHarqWork = useMemo(() => {
     if (!selectedCity?.harqWorkId) return null;
@@ -1176,11 +1173,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
           {/* Monument Hero Photograph */}
           <div className="relative rounded-2xl overflow-hidden aspect-[16/10] bg-zinc-900 border border-current/10">
-            <img
-              src={selectedWork.image}
-              alt={t(selectedWork.title, lang)}
-              className="w-full h-full object-cover"
-            />
+            <WorkPhotos key={selectedWork.id} work={selectedWork} lang={lang} />
             {selectedIsVanishedWonder && (
               <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-md border border-dashed border-[#C4B5FD]/55 text-[10px] font-mono text-[#E9D5FF]">
                 <AncientWonderIcon className="w-3 h-3" />
@@ -1233,6 +1226,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
           {/* Primary 3D Action + Codex Link */}
           <div className="space-y-2">
+            <CityLink work={selectedWork} lang={lang} onCity={onCity} />
             {selectedWork.hasInteractive3D ? (
               <button
                 onClick={() => onOpenWork3D(selectedWork.id)}
@@ -1343,6 +1337,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
           </div>
 
           <ArchitecturalPlanCard work={selectedWork} lang={lang} dark={dark} />
+
+          <WorkSources work={selectedWork} lang={lang} />
 
           {/* Audiovisual Capsule */}
           <div

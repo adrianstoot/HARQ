@@ -1,7 +1,7 @@
 export type Language = 'es' | 'en' | 'fr' | 'pt' | 'de' | 'ar' | 'zh';
 export type ThemeMode = 'dark' | 'light';
 export type GraphicsQuality = 'ultra' | 'balanced';
-export type AppScreen = 'start' | 'globe' | 'catalog' | 'work3d' | 'codex';
+export type AppScreen = 'start' | 'globe' | 'catalog' | 'cities' | 'work3d' | 'codex';
 export type Work3DId =
   | 'partenon'
   | 'panteon'

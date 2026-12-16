@@ -34,6 +34,7 @@ export const ARCHITECT_PRITZKER: Record<string, { year: number; note?: Bilingual
   'toyo-ito': { year: 2013 },
   'i-m-pei': { year: 1983 },
   'jean-nouvel': { year: 2008 },
+  barragan: { year: 1980 },
 };
 
 /**
@@ -295,6 +296,37 @@ export const WORK_DISTINCTIONS: Record<string, WorkDistinctionMeta> = {
   'heydar-aliyev': {
     majorAward: { es: 'Design Museum · Design of the Year 2014', en: 'Design Museum · Design of the Year 2014' },
   },
+  // 50 Additional Global Landmarks (EM51-EM100)
+  'torre-latinoamericana': { docomomo: true },
+  'biblioteca-unam': { unescoYear: 2007, docomomo: true },
+  'museo-antropologia': { docomomo: true },
+  'aula-magna-caracas': { unescoYear: 2000, docomomo: true },
+  'congreso-brasil': { unescoYear: 1987, docomomo: true },
+  masp: { docomomo: true },
+  tikal: { unescoYear: 1979 },
+  sacsayhuaman: { unescoYear: 1983 },
+  palenque: { unescoYear: 1987 },
+  'casa-barragan': { unescoYear: 2004, docomomo: true },
+  'habitat-67': { docomomo: true },
+  'chateau-frontenac': { unescoYear: 1985 },
+  'iglesia-urnes': { unescoYear: 1979 },
+  'castillo-kronborg': { unescoYear: 2000 },
+  'iglesia-bagsvaerd': { docomomo: true },
+  temppeliaukio: { docomomo: true },
+  'opera-oslo': {
+    majorAward: { es: 'Premio Mies van der Rohe 2009', en: 'EU Mies van der Rohe Award 2009' },
+  },
+  harpa: {
+    majorAward: { es: 'Premio Mies van der Rohe 2013', en: 'EU Mies van der Rohe Award 2013' },
+  },
+  'santo-sepulcro': { unescoYear: 1981 },
+  'krak-caballeros': { unescoYear: 2006 },
+  'templo-bel': { unescoYear: 1980, conservationState: 'ruin' },
+  baalbek: { unescoYear: 1984, conservationState: 'ruin' },
+  'ciudadela-alepo': { unescoYear: 1986 },
+  'jantar-mantar': { unescoYear: 2010 },
+  konark: { unescoYear: 1984 },
+  'palau-musica': { unescoYear: 1997 },
 };
 
 /**

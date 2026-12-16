@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { AppScreen, AppSettings, Work3DId } from '@/types/harq';
+import { AppScreen, AppSettings, Work3DId, WorkItem } from '@/types/harq';
+import { WORKS } from '@/data/catalog';
 import { ambientAudio } from '@/utils/ambientAudio';
 import { TitleBar } from '@/components/layout/TitleBar';
 import { SettingsModal } from '@/components/layout/SettingsModal';
 import { StartScreen } from '@/components/screens/StartScreen';
 import { GlobeLaunchIntent, GlobeScreen } from '@/components/screens/GlobeScreen';
 import { CatalogScreen } from '@/components/screens/CatalogScreen';
+import { CitiesScreen } from '@/components/screens/CitiesScreen';
 import { Work3DScreen } from '@/components/screens/Work3DScreen';
 import { Colosseum3DScreen } from '@/components/screens/Colosseum3DScreen';
 import { Domus3DScreen } from '@/components/screens/Domus3DScreen';
@@ -32,6 +34,8 @@ export const App: React.FC = () => {
   const [activeWork3D, setActiveWork3D] = useState<Work3DId>('santa-sofia');
   const [activeCodexAuthorId, setActiveCodexAuthorId] = useState<string | null>(null);
   const [globeLaunchIntent, setGlobeLaunchIntent] = useState<GlobeLaunchIntent | null>(null);
+  const [catalogWork, setCatalogWork] = useState<WorkItem>();
+  const [cityWork, setCityWork] = useState<WorkItem>();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => {
     try {
@@ -81,6 +85,19 @@ export const App: React.FC = () => {
     setScreen('codex');
   };
 
+  const navigate = (next: AppScreen) => {
+    if (screen === next) return;
+    setGlobeLaunchIntent(null);
+    setCatalogWork(undefined);
+    setCityWork(undefined);
+    setScreen(next);
+  };
+
+  const openCity = (work: WorkItem) => {
+    setCityWork(work);
+    setScreen('cities');
+  };
+
   const openWork3D = (workId: string) => {
     if (
       workId === 'partenon' ||
@@ -114,7 +131,7 @@ export const App: React.FC = () => {
     >
       <TitleBar
         screen={screen}
-        onNavigate={(next) => setScreen(next)}
+        onNavigate={navigate}
         settings={settings}
         onSetLang={(lang) => updateSettings({ lang })}
         onToggleTheme={() => updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
@@ -125,7 +142,7 @@ export const App: React.FC = () => {
       {screen === 'start' && (
         <StartScreen
           settings={settings}
-          onStart={() => setScreen('globe')}
+          onStart={() => navigate('globe')}
           onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
           onSetLang={(lang) => updateSettings({ lang })}
           onOpenSettings={() => setSettingsOpen(true)}
@@ -136,6 +153,7 @@ export const App: React.FC = () => {
         <GlobeScreen
           settings={settings}
           launchIntent={globeLaunchIntent}
+          onCity={openCity}
           onOpenWork3D={openWork3D}
           onOpenCodex={openCodex}
         />
@@ -144,10 +162,25 @@ export const App: React.FC = () => {
       {screen === 'catalog' && (
         <CatalogScreen
           settings={settings}
+          initialWork={catalogWork}
+          onCity={openCity}
           onOpenWork3D={openWork3D}
           onOpenCodex={openCodex}
-          onNavigate={(s) => setScreen(s)}
+          onNavigate={navigate}
           onLaunchRomanTimeTravel={launchRomanTimeTravel}
+        />
+      )}
+
+      {screen === 'cities' && (
+        <CitiesScreen
+          settings={settings}
+          initialWork={cityWork}
+          onOpenCodex={openCodex}
+          onOpenWork3D={openWork3D}
+          onGlobe={work => {
+            setGlobeLaunchIntent({ mode: 'atlas', work, nonce: Date.now() });
+            setScreen('globe');
+          }}
         />
       )}
 
@@ -219,6 +252,10 @@ export const App: React.FC = () => {
       {screen === 'codex' && (
         <CodexScreen
           settings={settings}
+          onOpenWork={id => {
+            setCatalogWork(WORKS.find(w => w.id === id));
+            setScreen('catalog');
+          }}
           onOpenWork3D={openWork3D}
           initialAuthorId={activeCodexAuthorId}
         />

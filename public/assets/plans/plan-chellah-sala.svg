@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+<title>Sala Colonia   /   Chellah · Rabat</title><desc>CENTRO CÍVICO    /    VESTIGIOS ROMANOS. Redibujo a partir de R Prazeres · N. Mugnai, 2016, fig. 6.1 · CC BY-SA 4.0 · creativecommons.org/licenses/by-sa/4.0/. https://commons.wikimedia.org/wiki/File:Chellah_Roman_ruins_plan_edit4.png · Redibujo analítico HARQ bajo CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/</desc>
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#1B222B" stroke-width="1"/></pattern>
+<pattern id="cut" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#D9DAD7"/><path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="#76818D" stroke-width=".85"/></pattern>
+<pattern id="shadow" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#22282F"/><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#596677" stroke-width="1"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="16" height="8" fill="#203B46"/><path d="M0 2H10M8 6H14" stroke="#66939C" stroke-width="1"/></pattern>
+</defs>
+<rect x="0" y="0" width="1200" height="750" fill="#0A0B0F" stroke="#0A0B0F" stroke-width="1"/>
+<rect x="22" y="22" width="1156" height="706" fill="none" stroke="#303640" stroke-width="1"/>
+<rect x="32" y="32" width="1136" height="686" fill="none" stroke="#45505B" stroke-width="1"/>
+<rect x="32" y="98" width="1136" height="485" fill="url(#grid)" stroke="#45505B" stroke-width="1"/>
+<text x="56" y="58" fill="#EDBE62" text-anchor="start" font-size="14" font-family="Consolas,monospace" font-weight="500">HARQ   /   RABAT    +    PLANIMETRÍA</text>
+<text x="55" y="85" fill="#EFEFEA" text-anchor="start" font-size="25" font-family="Arial,sans-serif" font-weight="600">Sala Colonia   /   Chellah</text>
+<text x="1142" y="80" fill="#A0ABB5" text-anchor="end" font-size="15" font-family="Consolas,monospace" font-weight="500">CENTRO CÍVICO    /    VESTIGIOS ROMANOS</text>
+<text x="53" y="696" fill="#A0ABB5" text-anchor="start" font-size="14" font-family="Arial,sans-serif" font-weight="500">Redibujo a partir de R Prazeres · N. Mugnai, 2016, fig. 6.1 · CC BY-SA 4.0 · creativecommons.org/licenses/by-sa/4.0/</text>
+<text x="1144" y="696" fill="#EDBE62" text-anchor="end" font-size="14" font-family="Consolas,monospace" font-weight="500">ESQUEMA  /  S.E.</text>
+<path d="M32 669H1168" fill="none" stroke="#45505B" stroke-width="1"/>
+<g transform="translate(235 107) rotate(0) scale(0.422)">
+<path d="M25 210L62 111L282 169M52 167L178 203L151 265M84 160L56 225L174 272L159 309L218 325M76 232L110 129M157 129L120 219M116 215L284 241M180 268L283 300V109M202 305L223 231M215 149L222 114L285 130M240 238L238 323M288 237H325M296 262H372M319 307H380M325 116V294M325 168H453M325 209H451M388 199V308H352M350 224H390M387 257H457M455 120V311H417M425 123H586V308H573M486 304V227H582M455 193H584M490 193V152M517 189V156H542V191M539 309V255M517 309V228M500 122V65H607L601 306M528 123V70M547 45H626L622 309M629 82H697M662 84V115M624 173H737M660 148H770M696 135V173M621 212H803V305" fill="none" stroke="#EFEFEA" stroke-width="10"/>
+<path d="M622 210V307h-10m10 0h8" fill="none" stroke="#EFEFEA" stroke-width="10"/>
+<path d="M656 210V307h-10m10 0h8" fill="none" stroke="#EFEFEA" stroke-width="10"/>
+<path d="M694 210V307h-10m10 0h8" fill="none" stroke="#EFEFEA" stroke-width="10"/>
+<path d="M731 210V307h-10m10 0h8" fill="none" stroke="#EFEFEA" stroke-width="10"/>
+<path d="M766 210V307h-10m10 0h8" fill="none" stroke="#EFEFEA" stroke-width="10"/>
+<path d="M802 210V307h-10m10 0h8" fill="none" stroke="#EFEFEA" stroke-width="10"/>
+<path d="M859 234V312M857 201V179H981V376H877L876 158M878 239H1020M875 276H983M875 337H983M956 160H1052L1047 212M1007 306L1193 299L1181 165M1043 292L1043 273H1184M1080 191L1095 351M1083 202H1180M1040 237H1180M1124 233V347M1057 327L1186 318L1240 326L1241 340L1336 318M1232 264H1298M1238 296H1328M1378 240L1388 293L1435 280M1419 226L1424 278" fill="none" stroke="#EFEFEA" stroke-width="10"/>
+<path d="M372 356H455M463 356L823 360L818 589M358 392H470M483 392H572M592 392H785V505M418 416H594M421 420V391Q425 363 451 356M416 390L413 514Q411 575 470 582M415 505H820M450 493V422M515 421V492M578 421V505" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M462 505l-2 77h-11m11 0h12" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M505 505l-2 77h-11m11 0h12" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M550 505l-2 77h-11m11 0h12" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M596 505l-2 77h-11m11 0h12" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M641 505l-2 77h-11m11 0h12" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M684 505l-2 77h-11m11 0h12" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M729 505l-2 77h-11m11 0h12" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M773 505l-2 77h-11m11 0h12" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M818 505l-2 77h-11m11 0h12" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M868 429V469M893 435H987V537H893ZM952 436V458" fill="none" stroke="#EFEFEA" stroke-width="10"/>
+<rect x="630" y="629" width="30" height="17" fill="#EDBE62" stroke="#EDBE62" stroke-width="5"/>
+<rect x="628" y="675" width="30" height="17" fill="#EDBE62" stroke="#EDBE62" stroke-width="5"/>
+<rect x="626" y="721" width="30" height="17" fill="#EDBE62" stroke="#EDBE62" stroke-width="5"/>
+<rect x="624" y="767" width="30" height="17" fill="#EDBE62" stroke="#EDBE62" stroke-width="5"/>
+<path d="M577 690L577 678L472 657L443 807L548 823L549 810M496 703L578 718M465 740L566 758M482 778L552 789M477 810L493 722M513 779L520 708M500 658V690M526 663V692M491 1028L604 997L594 956" fill="none" stroke="#EFEFEA" stroke-width="10"/>
+<path d="M613 996L898 918M660 979L616 823L887 750L925 882M638 924L744 895M625 861L790 821L833 775M692 803L724 927M818 807L893 789L911 852L839 873Z" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<g transform="translate(782 856) rotate(-14) scale(1)">
+<rect x="-37" y="-34" width="74" height="68" fill="#EDBE62" stroke="#EDBE62" stroke-width="1"/>
+<circle cx="0" cy="0" r="20" fill="#0A0B0F" stroke="#0A0B0F" stroke-width="1"/>
+</g>
+<path d="M953 742L1149 721M953 741L964 844L1161 823L1166 869L1217 840L1224 891L1070 922M959 781L1159 759M961 811L1176 789M1002 736L1014 840M1056 732L1074 909M1091 726L1099 838M1125 726L1133 830M1169 897L1180 1023M1136 943L1129 1017L1088 1013L1083 963L1220 954L1224 1055M1217 901L1218 1037L1291 1044L1270 872L1244 873M1142 1074L1208 1059M1128 986V1024L1185 1023M1109 968V1014M1202 906V963M1141 983H1181V1006" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<g transform="translate(1248 384) rotate(-20) scale(1)">
+<path d="M0 128V0H205V85M0 21H25M44 0V86H60M92 0V83H76M128 0V102H195M166 0V139M200 135H139V128H0M55 0V21H71M101 0V21H116M142 0V21H159M222 0V93H279V0H222M254 0V94" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M5 129L-19 127L-35 190M-41 220L-52 275H-122V347H-102M-55 275H-10V325H-72V382M-10 325H248V382H222M224 320V288H191V325M134 144H144V161H134ZM168 136V183M234 130V225M259 135H338M270 374V259H315V376H274M269 344H313" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M-50 325V379h10" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M-16 325V379h10" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M18 325V379h10" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M52 325V379h10" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M86 325V379h10" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M120 325V379h10" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M154 325V379h10" fill="none" stroke="#EDBE62" stroke-width="10"/>
+<path d="M188 325V379h10" fill="none" stroke="#EDBE62" stroke-width="10"/>
+</g>
+<circle cx="1397" cy="578" r="32" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="1397" y="588.88" fill="#EDBE62" text-anchor="middle" font-size="32" font-family="Consolas,monospace" font-weight="700">01</text>
+<circle cx="660" cy="451" r="32" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="660" y="461.88" fill="#EDBE62" text-anchor="middle" font-size="32" font-family="Consolas,monospace" font-weight="700">02</text>
+<circle cx="698" cy="712" r="32" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="698" y="722.88" fill="#EDBE62" text-anchor="middle" font-size="32" font-family="Consolas,monospace" font-weight="700">03</text>
+<circle cx="841" cy="916" r="32" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="841" y="926.88" fill="#EDBE62" text-anchor="middle" font-size="32" font-family="Consolas,monospace" font-weight="700">04</text>
+<circle cx="1324" cy="430" r="32" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="1324" y="440.88" fill="#EDBE62" text-anchor="middle" font-size="32" font-family="Consolas,monospace" font-weight="700">05</text>
+<circle cx="1113" cy="1057" r="32" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="1113" y="1067.88" fill="#EDBE62" text-anchor="middle" font-size="32" font-family="Consolas,monospace" font-weight="700">06</text>
+</g>
+<g transform="translate(101 176) rotate(32) scale(1)">
+<circle cx="0" cy="0" r="21" fill="none" stroke="#45505B" stroke-width="1"/>
+<path d="M0 -21L-7 11 0 6 7 11Z" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<path d="M0 -21V6L7 11Z" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<text x="0" y="-29" fill="#EFEFEA" text-anchor="middle" font-size="15" font-family="Consolas,monospace" font-weight="500">N</text>
+</g>
+<text x="1047" y="534" fill="#A0ABB5" text-anchor="middle" font-size="18" font-family="Consolas,monospace" font-weight="500">CHELLAH</text>
+<circle cx="65.0" cy="605" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="65.0" y="609.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">01</text>
+<text x="86.0" y="611" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Foro</text>
+<circle cx="440.0" cy="605" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="440.0" y="609.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">02</text>
+<text x="461.0" y="611" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Capitolio</text>
+<circle cx="815.0" cy="605" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="815.0" y="609.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">03</text>
+<text x="836.0" y="611" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Arco triunfal</text>
+<circle cx="65.0" cy="645" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="65.0" y="649.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">04</text>
+<text x="86.0" y="651" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Curia y ninfeo</text>
+<circle cx="440.0" cy="645" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="440.0" y="649.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">05</text>
+<text x="461.0" y="651" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Templo de cinco cellas</text>
+<circle cx="815.0" cy="645" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="815.0" y="649.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">06</text>
+<text x="836.0" y="651" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Termas</text>
+</svg>

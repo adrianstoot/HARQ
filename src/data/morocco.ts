@@ -1,4 +1,5 @@
 import { WorkItem } from '@/types/harq';
+import { MOROCCO_HERITAGE } from './moroccoHeritage';
 
 const A = 'assets/works/';
 const P = 'assets/plans/';
@@ -11,6 +12,7 @@ const P = 'assets/plans/';
  * Each monograph carries verified real photography as cover + a uniform HARQ CAD orthographic plan.
  */
 export const MOROCCO_WORKS: WorkItem[] = [
+  ...MOROCCO_HERITAGE,
   // ═══════════════════ I.3 · EDAD MEDIA (HISPANO-MAGREBÍ · s. IX – XIV) ═══════════════════
   {
     id: 'qarawiyyin',
@@ -304,73 +306,73 @@ export const MOROCCO_WORKS: WorkItem[] = [
   {
     id: 'torre-hassan',
     numberCode: 'MA05',
-    title: {
-      es: 'Torre Hassan y Mezquita Inacabada',
-      en: 'Hassan Tower & Unfinished Mosque',
-    },
+    title: { es: 'Torre Hassan y mezquita inacabada', en: 'Hassan Tower and Unfinished Mosque' },
     architect: {
-      es: 'Arquitectura Imperial Almohade · Califa Abu Yúsuf Yaqub al-Mansur',
-      en: 'Almohad Imperial Architecture · Caliph Abu Yusuf Yaqub al-Mansur',
+      es: 'Patrocinio de Yaqub al-Mansur · Talleres almohades',
+      en: 'Patronage of Yaqub al-Mansur · Almohad workshops',
     },
     volume: 'VOL1',
     eraId: 'edad-media',
     category: 'sacred',
     syllabusTopic: {
-      es: 'Arquitectura Almohade · Escala megalómana imperial en Rabat',
-      en: 'Almohad Architecture · Imperial monumental scale in Rabat',
+      es: 'Arquitectura almohade · La gran mezquita de Ribat al-Fath',
+      en: 'Almohad architecture · The great mosque of Ribat al-Fath',
     },
-    dateLabel: { es: '1195 – 1199 d.C. (inacabada)', en: '1195 – 1199 AD (unfinished)' },
+    dateLabel: { es: 'Década de 1190 · Inacabada en 1199', en: '1190s · Unfinished in 1199' },
     yearSort: 1195,
-    location: { es: 'Promontorio sobre el río Bu Regreg, Rabat (Marruecos)', en: 'Bou Regreg promontory, Rabat (Morocco)' },
+    location: { es: 'Promontorio sobre el Bouregreg, Rabat (Marruecos)', en: 'Bouregreg promontory, Rabat (Morocco)' },
     country: { es: 'Marruecos', en: 'Morocco' },
     countryCode: 'MA',
     city: { es: 'Rabat', en: 'Rabat' },
-    lat: 34.0242,
-    lng: -6.8228,
-    coordinates: '34.0242° N, 6.8228° W',
+    lat: 34.024132,
+    lng: -6.822852,
+    coordinates: '34.024132° N, 6.822852° W',
     typology: {
-      es: 'Gran mezquita hipóstila imperial inacabada (19 naves, 3 patios) y alminar monumental truncado',
-      en: 'Unfinished colossal imperial hypostyle mosque (19 naves, 3 courts) and truncated minaret',
+      es: 'Mezquita hipóstila de tres patios y alminar cuadrado inacabado',
+      en: 'Hypostyle mosque with three courtyards and an unfinished square minaret',
     },
     dimensions: {
-      es: 'Recinto 183 × 139 m (25.437 m² · proyectada como la mayor de Occidente) · Torre base 16,2 × 16,2 m × H actual 44 m (proyectada > 80 m) · ≈ 348 columnas',
-      en: 'Precinct 183 × 139 m (25,437 m²) · Tower base 16.2 × 16.2 m × standing H 44 m (planned > 80 m) · ≈ 348 column stumps',
+      es: 'Recinto exterior de 190 × 147 m · Interior de 183 × 139,5 m · Alminar de 16,12 m de lado y unos 44 m de altura',
+      en: 'Outer enclosure of 190 × 147 m · Interior of 183 × 139.5 m · Minaret measuring 16.12 m per side and about 44 m high',
     },
     materials: {
-      es: 'Sillería tallada de arenisca ocre-rojiza de Salé (con relieves profundos de sebka) y columnas cilíndricas en tambores de piedra y mármol',
-      en: 'Carved reddish-ochre Salé sandstone ashlar with deep sebka relief panels and cylindrical stone/marble column drums',
+      es: 'Sillería de calcarenita en la torre, tambores de caliza en las columnas y tapial sobre zócalo de mampostería en el recinto',
+      en: 'Calcarenite ashlar in the tower, limestone column drums and rammed-earth walls on a rubble base',
     },
-    image: A + 'torre-hassan.jpg',
+    image: A + 'torre-hassan-columnas.jpg',
     planImage: P + 'plan-torre-hassan.svg',
     planCaption: {
-      es: 'Planta colosal de 183 × 139 m con 19 naves, tres patios (principal al norte y dos laterales de luz) y Torre Hassan centrada en el eje norte.',
-      en: 'Colossal 183 × 139 m plan with 19 naves, three courtyards (main northern sahn plus two lateral light courts) and axial Hassan Tower.',
+      es: 'Restitución interpretativa de la sala hipóstila. Las 21 naves principales llegan a tres naves transversales junto al muro de la alquibla.',
+      en: 'Interpretive reconstruction of the hypostyle hall. The 21 main aisles meet three transverse aisles along the qibla wall.',
     },
     hasInteractive3D: false,
     hasFull3DStudio: false,
     unescoYear: 2012,
     conservationState: 'ruin',
     summary: {
-      es: 'Concebida en 1195 por el califa almohade Yaqub al-Mansur para dotar a su nueva capital imperial de Ribat al-Fath de la mayor mezquita del mundo islámico occidental, las obras se detuvieron bruscamente a su muerte en 1199. La Torre Hassan (detenida a 44 m, la mitad de su altura proyectada) y el bosque rítmico de cientos de columnas truncadas ofrecen hoy una lectura a cielo abierto de una planta hipóstila monumental a escala 1:1.',
-      en: 'Commissioned in 1195 by Almohad Caliph Yaqub al-Mansur to give his new imperial capital of Rabat the largest mosque in the Western Islamic world, construction halted abruptly upon his death in 1199. The truncated 44-meter sandstone minaret and rhythmic forest of stone column drums survive as an unforgettable open-air architectural diagram at 1:1 scale.',
+      es: 'El califa Yaqub al-Mansur encargó una gran mezquita para su capital atlántica. Al morir en 1199, las obras quedaron interrumpidas. Los tambores de las columnas permiten leer el ritmo de la sala de oración. Dos patios laterales llevaban luz al interior y un tercero, mayor, se abría junto al alminar.',
+      en: 'Caliph Yaqub al-Mansur commissioned a great mosque for his Atlantic capital. Work stopped at his death in 1199. Surviving column drums reveal the rhythm of the prayer hall. Two side courts brought light into its interior and a larger courtyard opened beside the minaret.',
     },
     highlights: [
       {
-        es: 'Planta de 2,5 hectáreas con tres patios (uno principal al norte y dos patios laterales internos para iluminar y ventilar las 19 naves).',
-        en: '2.5-hectare plan featuring three courtyards—a vast northern sahn plus two recessed lateral courts lighting the deep 19-nave hall.',
+        es: 'En el interior de la torre, una rampa de casi 2 m de ancho gira alrededor de seis cámaras superpuestas con bóvedas de distintas formas.',
+        en: 'Inside the tower, a ramp almost 2 m wide winds around six stacked rooms with different forms of vaulting.',
       },
       {
-        es: 'Alminar de 16,2 m de lado en sillería de arenisca con muros de 2,5 m de espesor, rampa interior apta para caballería y cuatro fachadas de sebka diferenciadas.',
-        en: '16.2 m-wide sandstone tower with 2.5 m-thick walls, wide interior helical ramp and four distinct carved sebka façades.',
+        es: 'El alminar comparte su organización con la Kutubiyya de Marrakech y la Giralda de Sevilla. Cada fachada combina de manera distinta los arcos ciegos y la red de rombos tallados o sebka.',
+        en: 'The minaret shares its layout with the Kutubiyya in Marrakesh and the Giralda in Seville. Each elevation combines blind arches and carved diamond latticework, or sebka, in a different way.',
       },
       {
-        es: 'Diálogo contemporáneo directo en la misma explanada con el Mausoleo de Mohammed V (1961–1971, arquitecto Eric Vo Toan).',
-        en: 'Direct modern architectural dialogue across the esplanade with the Mausoleum of Mohammed V (1961–1971, architect Eric Vo Toan).',
+        es: 'La restauración concluida en 2016 estabilizó fisuras y renovó juntas. Las reintegraciones se diferencian de la piedra original. La altura final prevista para el alminar sigue siendo incierta.',
+        en: 'The restoration completed in 2016 stabilised cracks and repointed the masonry. Repairs remain distinguishable from the original stone. The intended final height of the minaret is uncertain.',
       },
     ],
     sources: [
-      'UNESCO World Heritage List (2012) · Rabat, Modern Capital and Historic City',
-      'Caillé, J. — La Mosquée de Hassan à Rabat (Institut des Hautes Études Marocaines)',
+      'UNESCO · Rabat · https://whc.unesco.org/fr/list/1401/',
+      'ATARAL · Mezquita almohade de Rabat · https://www.ataral.es/inventario.php?id=mezquita-almohade-de-rabat',
+      'Archnet · Restoration of Hassan Minaret · https://www.archnet.org/sites/21530',
+      'Tratado técnico-histórico de Rabat · cap. IV, pp. 13–15',
+      'Timothy A. Gonsalves · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:Hassan_Tower_Columns_Rabat_Nov25_A7CR_08839.jpg',
     ],
   },
   {
@@ -1025,72 +1027,75 @@ export const MOROCCO_WORKS: WorkItem[] = [
   {
     id: 'gran-teatro-rabat',
     numberCode: 'MA15',
-    title: {
-      es: 'Gran Teatro de Rabat',
-      en: 'Grand Theatre of Rabat',
-    },
+    title: { es: 'Gran Teatro de Rabat · Teatro Real', en: 'Grand Theatre of Rabat · Royal Theatre' },
     architect: {
-      es: 'Zaha Hadid Architects (Zaha Hadid & Patrik Schumacher)',
-      en: 'Zaha Hadid Architects (Zaha Hadid & Patrik Schumacher)',
+      es: 'Zaha Hadid Architects (Zaha Hadid y Patrik Schumacher)',
+      en: 'Zaha Hadid Architects (Zaha Hadid and Patrik Schumacher)',
     },
     architectId: 'hadid',
     volume: 'VOL2',
     eraId: 'contemporanea',
     category: 'spectacle',
     syllabusTopic: {
-      es: 'Arquitectura Contemporánea y Paramétrica · Envolvente fluida y acústica inspirada en muqarnas',
-      en: 'Contemporary & Parametric Architecture · Fluid concrete shell and muqarnas-inspired acoustics',
+      es: 'Arquitectura contemporánea · Paisaje fluvial y acústica teatral',
+      en: 'Contemporary architecture · River landscape and theatre acoustics',
     },
-    dateLabel: { es: '2014 – 2024', en: '2014 – 2024' },
+    dateLabel: {
+      es: 'Inauguración en octubre de 2024 · Espectáculo de apertura en abril de 2026',
+      en: 'Inaugurated in October 2024 · Opening performance in April 2026',
+    },
     yearSort: 2024,
-    location: { es: 'Valle del río Bu Regreg, Rabat (Marruecos)', en: 'Bou Regreg River Valley, Rabat (Morocco)' },
+    location: { es: 'Valle del Bouregreg, Rabat (Marruecos)', en: 'Bouregreg Valley, Rabat (Morocco)' },
     country: { es: 'Marruecos', en: 'Morocco' },
     countryCode: 'MA',
     city: { es: 'Rabat', en: 'Rabat' },
-    lat: 34.0253,
-    lng: -6.8148,
-    coordinates: '34.0253° N, 6.8148° W',
+    lat: 34.02533,
+    lng: -6.81495,
+    coordinates: '34.02533° N, 6.81495° W',
     typology: {
-      es: 'Centro escénico contemporáneo paramétrico: gran auditorio, sala experimental y anfiteatro abierto',
-      en: 'Parametric contemporary performing-arts center: main auditorium, black-box studio and open-air amphitheatre',
+      es: 'Centro de artes escénicas con tres espacios de representación',
+      en: 'Performing arts centre with three performance spaces',
     },
     dimensions: {
-      es: 'Superficie construida 25.400 m² · Auditorio principal 1.800 plazas · Sala experimental 120 plazas · Anfiteatro exterior 7.000 plazas',
-      en: 'Built area 25,400 m² · Main auditorium 1,800 seats · Experimental studio 120 seats · Open-air amphitheatre 7,000 seats',
+      es: 'Auditorio de 1.821 plazas · Sala experimental para 250 personas · Anfiteatro al aire libre para 7.000',
+      en: '1,821-seat auditorium · Studio for 250 people · Open-air amphitheatre for 7,000',
     },
     materials: {
-      es: 'Estructura de hormigón armado de doble curvatura y acero, piel exterior en paneles prefabricados de hormigón reforzado con fibra de vidrio (GRC) y revestimiento acústico interior facetado',
-      en: 'Double-curved reinforced concrete and steel shell clad in prefabricated glass-fiber reinforced concrete (GRC) panels with faceted interior acoustic paneling',
+      es: 'Hormigón armado y acero, paneles de hormigón reforzado con fibra de vidrio (GRC) y revestimientos acústicos facetados',
+      en: 'Reinforced concrete and steel, glass-fibre reinforced concrete (GRC) panels and faceted acoustic linings',
     },
-    image: A + 'gran-teatro-rabat.jpg',
+    image: A + 'gran-teatro-rabat-rio.jpg',
     planImage: P + 'plan-gran-teatro-rabat.svg',
     planCaption: {
-      es: 'Planta escultórica paramétrica a orillas del Bu Regreg: auditorio principal de 1.800 plazas, sala experimental y anfiteatro exterior de 7.000 plazas.',
-      en: 'Parametric riverfront plan along the Bou Regreg: 1,800-seat main hall, black-box studio and 7,000-seat open-air amphitheatre.',
+      es: 'Esquema de distribución del auditorio, la sala experimental y el anfiteatro exterior junto al Bouregreg.',
+      en: 'Diagram showing the auditorium, studio theatre and open-air amphitheatre by the Bouregreg.',
     },
     hasInteractive3D: false,
     hasFull3DStudio: false,
     summary: {
-      es: 'Uno de los últimos grandes proyectos culturales diseñados por Zaha Hadid (Premio Pritzker 2004), erigido a orillas del río Bu Regreg frente a la Torre Hassan y la Kasbah de los Udayas. Su envolvente escultural continua traduce la fluidez hidráulica del estuario y el trazo de la caligrafía árabe, mientras el gran auditorio de 1.800 plazas reinterpreta la geometría cristalina de los mocárabes (muqarnas) marroquíes como sistema contemporáneo de difusión acústica.',
-      en: 'One of the final landmark cultural commissions conceived by Zaha Hadid (2004 Pritzker Laureate), poised along the Bou Regreg estuary in direct dialogue with the 12th-century Hassan Tower. Its fluid double-curved shell echoes the river’s movement and Arabic calligraphic sweep, while the 1,800-seat main auditorium reinterprets traditional Moroccan muqarnas geometry as a parametric acoustic ceiling system.',
+      es: 'El primer edificio de Zaha Hadid Architects terminado en África ocupa un meandro del Bouregreg frente a Salé. Los pliegues de la envolvente se elevan sobre el auditorio y descienden hacia el río. Dentro, dos escaleras entrelazadas recorren un vestíbulo de triple altura abierto al paisaje.',
+      en: 'The first project Zaha Hadid Architects completed in Africa occupies a bend of the Bouregreg facing Salé. The envelope rises over the auditorium and curves down towards the river. Inside, two interwoven stairs cross a triple-height foyer overlooking the landscape.',
     },
     highlights: [
       {
-        es: 'Diálogo urbano milenario: situado a menos de 800 metros de la Torre Hassan (1195), conectando el patrimonio almohade con la arquitectura paramétrica del siglo XXI.',
-        en: 'Millennial urban dialogue positioned 800 meters from the 1195 Hassan Tower, linking Almohad stone geometry with 21st-century parametric form.',
+        es: 'Los mocárabes de la arquitectura marroquí inspiraron las superficies facetadas del auditorio. Arup desarrolló el diseño acústico.',
+        en: 'Moroccan muqarnas inspired the faceted surfaces of the auditorium. Arup developed the acoustic design.',
       },
       {
-        es: 'Interior del gran auditorio modelado mediante planos cristalinos facetados inspirados en las bóvedas de mocárabes tradicionales para optimizar la reverberación sinfónica y operística.',
-        en: 'Main auditorium sculpted with faceted crystalline surfaces inspired by historic Moroccan muqarnas vaults to tune acoustic diffusion.',
+        es: 'Las gradas retráctiles de la sala experimental permiten pasar de un espacio diáfano a una sala con escenario frontal.',
+        en: 'Retractable seating allows the studio to change from an open floor to a theatre with a proscenium stage.',
       },
       {
-        es: 'Gran anfiteatro al aire libre de 7.000 plazas integrado orgánicamente en la cola descendente del edificio hacia el parque fluvial.',
-        en: '7,000-seat open-air amphitheatre carved organically into the building’s tapering eastern tail overlooking the riverfront park.',
+        es: 'Un laberinto térmico preenfría el aire exterior. Las losas incorporan tuberías para calefacción y refrigeración radiantes.',
+        en: 'A thermal labyrinth pre-cools incoming air. Pipes within the floor slabs provide radiant heating and cooling.',
       },
     ],
     sources: [
-      'Zaha Hadid Architects · Grand Theatre of Rabat Technical Monograph',
-      'Pritzker Architecture Prize Archive · Zaha Hadid (2004)',
+      'Zaha Hadid Architects · Théâtre Royal de Rabat · https://www.zha.com/projects/architecture/theatre-royal-de-rabat?disclaimer=true',
+      'Agence pour l’aménagement de la vallée du Bouregreg · https://www.bouregreg.com/equipement-culturel/',
+      'Médias24 · 29.10.2024 · https://medias24.com/2024/10/29/la-princesse-lalla-hasnaa-en-compagnie-de-brigitte-macron-inaugure-le-theatre-royal-de-rabat/',
+      'Maroc.ma · 22.04.2026 · https://maroc.ma/fr/actualites/llaarr-les-princesses-lalla-khadija-lalla-meryem-et-lalla-hasnaa-accompagnees-de-mme-brigitte-macron',
+      'عبد الكريم للوشت · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File:TheatreBouRegrag.jpg',
     ],
   },
 ];

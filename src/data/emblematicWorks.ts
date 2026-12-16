@@ -2885,6 +2885,7 @@ export const EMBLEMATIC_WORKS: WorkItem[] = [
   },
   {
     id: 'marina-bay-sands',
+    architectId: 'safdie',
     numberCode: 'EM47',
     title: { es: 'Marina Bay Sands (Sands SkyPark)', en: 'Marina Bay Sands & Sands SkyPark' },
     architect: { es: 'Moshe Safdie (Safdie Architects) y Arup (ingeniería)', en: 'Moshe Safdie (Safdie Architects) y Arup (ingeniería)' },

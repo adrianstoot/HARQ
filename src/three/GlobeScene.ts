@@ -33,12 +33,12 @@ export type GlobeBasemapStyle = 'hybrid' | 'satellite' | 'canvas';
 export type GlobeMarkerMode = 'cutouts' | 'pins';
 
 /**
- * Complete registry of 251 true 3/4 isometric 3D architectural miniatures (pure building volume,
- * zero background, zero ground/surroundings) in `public/assets/miniatures3d/<id>.webp`.
+ * Preferred representatives for grouped markers. Individual works resolve by ID.
  */
 const MINIATURE_CLUSTER_ORDER = [
   'coliseo',
   'hassan-ii',
+  'torre-hassan',
   'partenon',
   'santa-sofia',
   'notre-dame',
@@ -104,6 +104,32 @@ const MINIATURE_CLUSTER_ORDER = [
   'cupula-roca',
   'mezquita-damasco',
   'palacio-schonbrunn',
+  'congreso-brasil',
+  'masp',
+  'torre-latinoamericana',
+  'biblioteca-unam',
+  'tikal',
+  'sacsayhuaman',
+  'cn-tower',
+  'habitat-67',
+  'chateau-frontenac',
+  'opera-oslo',
+  'hallgrimskirkja',
+  'iglesia-bagsvaerd',
+  'temppeliaukio',
+  'mezquita-sheikh-zayed',
+  'burj-al-arab',
+  'museo-arte-islamico-doha',
+  'mezquita-qaboos',
+  'baalbek',
+  'lotus-temple',
+  'shwedagon',
+  'yamoussoukro',
+  'atomium',
+  'casa-danzante',
+  'teatro-colon',
+  'catedral-sal',
+  'aula-magna-caracas',
 ];
 
 function getPure3DMiniatureUrl(workId: string): string {

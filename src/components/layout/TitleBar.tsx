@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
+  Building2,
   Box,
   Check,
   ChevronDown,
@@ -62,6 +63,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
     { id: 'start', label: t(UI_TEXT.navStart, lang), icon: <Home className="w-3.5 h-3.5" /> },
     { id: 'globe', label: t(UI_TEXT.navGlobe, lang), icon: <Globe2 className="w-3.5 h-3.5" /> },
     { id: 'catalog', label: t(UI_TEXT.navWorks, lang), icon: <LayoutGrid className="w-3.5 h-3.5" /> },
+    { id: 'cities', label: t(UI_TEXT.navCities, lang), icon: <Building2 className="w-3.5 h-3.5" /> },
     { id: 'codex', label: t(UI_TEXT.navCodex, lang), icon: <BookOpen className="w-3.5 h-3.5" /> },
     ...(screen === 'work3d'
       ? [{ id: 'work3d' as AppScreen, label: t(UI_TEXT.navStudio3D, lang), icon: <Box className="w-3.5 h-3.5" /> }]
@@ -97,7 +99,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           <span className="text-sm font-semibold tracking-[0.22em]">HARQ</span>
         </button>
         <span
-          className={`hidden md:inline-block text-[11px] tracking-wide pl-2.5 border-l ${
+            className={`hidden xl:inline-block text-[11px] tracking-wide pl-2.5 border-l ${
             isStart || theme === 'dark' ? 'text-zinc-400 border-white/15' : 'text-zinc-500 border-black/15'
           }`}
         >

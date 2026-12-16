@@ -14,13 +14,15 @@ export type ArchitecturalGlyphId =
   | 'mosque'
   | 'cathedral'
   | 'fortress'
+  | 'horseshoe-gate'
+  | 'mausoleum'
   | 'lighthouse'
   | 'modern-frame'
   | 'parametric'
   | 'rock-terrace';
 
 /**
- * Classifies EVERY work in HARQ (all 172 works) into its true architectural archetype glyph
+ * Classifies works in HARQ into architectural archetype glyphs
  * based on exact work ID, typology text and era — zero generic fallback boxes.
  */
 export function resolveArchitecturalGlyph(work: WorkItem): ArchitecturalGlyphId {
@@ -28,6 +30,11 @@ export function resolveArchitecturalGlyph(work: WorkItem): ArchitecturalGlyphId 
   const text = `${work.title.es} ${work.typology.es} ${work.typology.en}`.toLowerCase();
 
   // Exact landmark overrides for surgical accuracy
+  if (['bab-oudaia', 'bab-el-had', 'bab-er-rouah'].includes(id)) return 'horseshoe-gate';
+  if (['kasbah-udayas', 'muralla-andalusi'].includes(id)) return 'fortress';
+  if (id === 'medina-rabat') return 'grid-city';
+  if (id === 'mausoleo-mohammed-v') return 'mausoleum';
+  if (id === 'chellah-merini') return 'mosque';
   if (['faro-alejandria', 'coloso-rodas', 'cristo-redentor', 'torre-einstein', 'torre-eiffel'].includes(id)) return 'lighthouse';
   if (['piramide-guiza', 'chichen-itza', 'mausoleo-halicarnaso', 'taj-mahal', 'tumbas-saadies'].includes(id)) return 'pyramid';
   if (['petra', 'machu-picchu', 'jardines-babilonia'].includes(id)) return 'rock-terrace';
@@ -74,6 +81,19 @@ export const WorkTypologyIcon: React.FC<{
   const glyph = resolveArchitecturalGlyph(work);
 
   switch (glyph) {
+    case 'horseshoe-gate':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" className={className} aria-hidden>
+          <path d="M2 21V6h4v15zm16 0V6h4v15zM6 8V4h12v4M2 21h20" />
+          <path d="M9 21v-4c-3-4 0-7 3-9 3 2 6 5 3 9v4M7 17h3m4 0h3" />
+        </svg>
+      );
+    case 'mausoleum':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" className={className} aria-hidden>
+          <path d="M12 1v3L3 10h18l-9-6M5 10v10m14 0V10M2 21h20M8 20v-4q4-7 8 0v4" />
+        </svg>
+      );
     case 'temple':
       return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" className={className} aria-hidden>
