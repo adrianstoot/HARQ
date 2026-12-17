@@ -1,7 +1,7 @@
 // Run with Node 22.6+ via node --experimental-strip-types --test tests/coordinates.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toUTM, fromUTM, epsg, validPoint, gridAround, readNumber, readPoint, asGeoJSON, formatDMS, labelStatus } from '../src/geo/coordinates.ts';
+import { toUTM, fromUTM, epsg, validPoint, gridAround, readNumber, readPoint, asGeoJSON, formatDMS, labelStatus, projectPoint, unprojectPoint, availableProjectionsFor } from '../src/geo/coordinates.ts';
 
 test('Independent PROJ examples and Rabat, using explicit longitude and latitude', () => {
   // https://proj.org/en/stable/operations/projections/utm.html
@@ -54,4 +54,27 @@ test('GeoJSON order, invalid inputs, labels and grid spacing', () => {
   assert.equal(grid.coordinates.length,42);
   const x = ([lng,lat]) => toUTM({lng,lat}).east;
   assert.ok(Math.abs(x(grid.coordinates[2][0]) - x(grid.coordinates[0][0]) - 100) < 1e-5);
+});
+
+test('Extended EPSG catalog: Web Mercator, Merchich Morocco, ETRS89 Europe, LAEA', () => {
+  const rabat = { lat: 34.024132, lng: -6.822852 };
+  assert.ok(availableProjectionsFor(rabat).includes('merchich'));
+  const merch = projectPoint(rabat, 'merchich');
+  assert.equal(merch.epsgCode, 'EPSG:26191');
+  const backMerch = unprojectPoint(merch.epsgCode, merch.x, merch.y);
+  assert.ok(Math.abs(backMerch.lat - rabat.lat) < 1e-5 && Math.abs(backMerch.lng - rabat.lng) < 1e-5);
+
+  const webm = projectPoint(rabat, 'mercator');
+  assert.equal(webm.epsgCode, 'EPSG:3857');
+  const backWebm = unprojectPoint('EPSG:3857', webm.x, webm.y);
+  assert.ok(Math.abs(backWebm.lat - rabat.lat) < 1e-7 && Math.abs(backWebm.lng - rabat.lng) < 1e-7);
+
+  const rome = { lat: 41.8986, lng: 12.4769 };
+  assert.ok(availableProjectionsFor(rome).includes('etrs89'));
+  const etrs = projectPoint(rome, 'etrs89');
+  assert.equal(etrs.epsgCode, 'EPSG:25833');
+  const laea = projectPoint(rome, 'laea');
+  assert.equal(laea.epsgCode, 'EPSG:3035');
+  const backLaea = unprojectPoint('EPSG:3035', laea.x, laea.y);
+  assert.ok(Math.abs(backLaea.lat - rome.lat) < 1e-6 && Math.abs(backLaea.lng - rome.lng) < 1e-6);
 });

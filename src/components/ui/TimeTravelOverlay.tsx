@@ -27,8 +27,12 @@ import {
   HistoricalCityMarker,
   HistoricalEpoch,
   HistoricalLayerVisibility,
-  ROMAN_HISTORICAL_EPOCHS,
 } from '@/data/historicalWorld';
+import {
+  HISTORICAL_WORLDS,
+  type HistoricalWorldId,
+  type HistoricalWorldMeta,
+} from '@/data/moroccoWorld';
 import { isRtlLanguage, L, t, UI_TEXT } from '@/data/translations';
 
 /** Minimalist 1px geometric Roman laurel wreath SVG (Apple-minimalist epigraphic style) */
@@ -47,18 +51,23 @@ export const RomanLaurelIcon: React.FC<{ className?: string }> = ({ className = 
 interface TimeTravelPetPaletteProps {
   lang: Language;
   dark: boolean;
-  onEnterExplore: () => void;
-  onEnterDocumentary: () => void;
+  worldId: HistoricalWorldId;
+  onSelectWorld: (id: HistoricalWorldId) => void;
+  onEnterExplore: (worldId: HistoricalWorldId) => void;
+  onEnterDocumentary: (worldId: HistoricalWorldId) => void;
 }
 
 export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
   lang,
   dark,
+  worldId,
+  onSelectWorld,
   onEnterExplore,
   onEnterDocumentary,
 }) => {
   const [minimized, setMinimized] = useState(false);
   const rtl = isRtlLanguage(lang);
+  const world = HISTORICAL_WORLDS[worldId];
 
   if (minimized) {
     return (
@@ -67,11 +76,12 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
           onClick={() => setMinimized(false)}
           className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full border backdrop-blur-xl text-xs font-semibold transition shadow-xl ${
             dark
-              ? 'bg-[#120B0E]/95 border-[#A62B3E]/55 text-[#F8E7EA] hover:border-[#E88D9A]'
-              : 'bg-white/95 border-[#A62B3E]/45 text-[#4A1019] hover:border-[#A62B3E]'
+              ? 'bg-[#120B0E]/95 text-[#F8E7EA]'
+              : 'bg-white/95 text-[#221618]'
           }`}
+          style={{ borderColor: `${world.accent}88` }}
         >
-          <RomanLaurelIcon className="w-3.5 h-3.5 text-[#E56B7C]" />
+          <RomanLaurelIcon className="w-3.5 h-3.5" />
           <span>{t(UI_TEXT.timeTravelTitle, lang)}</span>
           <ChevronDown className="w-3.5 h-3.5 opacity-65" />
         </button>
@@ -82,30 +92,38 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
   return (
     <div
       dir={rtl ? 'rtl' : 'ltr'}
-      className={`pointer-events-auto self-start w-[264px] rounded-2xl border backdrop-blur-2xl overflow-hidden transition-all shadow-[0_14px_42px_rgba(0,0,0,0.52)] ${
+      data-harq-timetravel-palette
+      className={`pointer-events-auto self-start w-[274px] rounded-2xl border backdrop-blur-2xl overflow-hidden transition-all shadow-[0_14px_42px_rgba(0,0,0,0.52)] ${
         dark
-          ? 'bg-[#0F0B0D]/95 border-[#A62B3E]/45 text-[#F6F2F3]'
-          : 'bg-[#FCFBF8]/95 border-[#A62B3E]/35 text-[#181214]'
+          ? 'bg-[#0F0B0D]/95 text-[#F6F2F3]'
+          : 'bg-[#FCFBF8]/95 text-[#181214]'
       }`}
+      style={{ borderColor: `${world.accent}66` }}
     >
       {/* Subtle Double-Hairline Epigraphic Top Rule */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-[#A62B3E] via-[#D4AF37] to-[#A62B3E]/40" />
+      <div
+        className="h-[2px] w-full"
+        style={{ background: `linear-gradient(90deg, ${world.accent}, #D4AF37, ${world.accent}66)` }}
+      />
 
-      <div className="p-3.5 space-y-3">
+      <div className="p-3.5 space-y-2.5">
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-0.5 min-w-0">
-            <div className="flex items-center gap-1.5 text-[9.5px] font-mono uppercase tracking-[0.18em] text-[#E57D8C]">
+            <div
+              className="flex items-center gap-1.5 text-[9.5px] font-mono uppercase tracking-[0.18em]"
+              style={{ color: world.accentText }}
+            >
               <History className="w-3 h-3 shrink-0" />
               <span className="truncate">{t(UI_TEXT.timeTravelTitle, lang)}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <RomanLaurelIcon className="w-4 h-4 text-[#E8CC6E] shrink-0" />
               <span className="text-xs font-semibold tracking-tight truncate">
-                IMPERIVM ROMANVM
+                {world.epigraphTitle}
               </span>
             </div>
             <p className="text-[10.5px] opacity-70 leading-snug">
-              {t(UI_TEXT.timeTravelRomanSubtitle, lang)}
+              {t(world.subtitle, lang)}
             </p>
           </div>
           <button
@@ -117,18 +135,50 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
           </button>
         </div>
 
+        {/* Multi-Civilization World Selector (Roma | Marruecos) */}
+        <div
+          className={`grid grid-cols-2 gap-1 p-0.5 rounded-xl border text-[10.5px] ${
+            dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
+          }`}
+          role="tablist"
+        >
+          {(['roma', 'marruecos'] as HistoricalWorldId[]).map((id) => {
+            const w = HISTORICAL_WORLDS[id];
+            const active = id === worldId;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-world-tab={id}
+                onClick={() => onSelectWorld(id)}
+                className={`py-1 px-2 rounded-lg font-semibold transition truncate ${
+                  active ? 'text-white shadow-sm' : 'opacity-70 hover:opacity-100'
+                }`}
+                style={active ? { background: w.accent } : undefined}
+              >
+                {id === 'roma'
+                  ? L(lang, { es: 'Roma', en: 'Rome', fr: 'Rome', pt: 'Roma', de: 'Rom', ar: 'روما', zh: '罗马' })
+                  : L(lang, { es: 'Marruecos', en: 'Morocco', fr: 'Maroc', pt: 'Marrocos', de: 'Marokko', ar: 'المغرب', zh: '摩洛哥' })}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Two Direct 1-Click Actions */}
         <div className="space-y-1.5">
           <button
-            onClick={onEnterDocumentary}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-[11.5px] font-semibold transition bg-[#A62B3E] hover:bg-[#BE3348] text-white shadow-[0_6px_20px_rgba(166,43,62,0.42)]"
+            onClick={() => onEnterDocumentary(worldId)}
+            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-[11.5px] font-semibold transition text-white"
+            style={{ background: world.accent, boxShadow: `0 6px 20px ${world.accent}66` }}
           >
             <Play className="w-3.5 h-3.5 fill-current shrink-0" />
             <span className="truncate">{t(UI_TEXT.docSimBtn, lang)}</span>
           </button>
 
           <button
-            onClick={onEnterExplore}
+            onClick={() => onEnterExplore(worldId)}
             className={`w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-xl text-[11px] font-medium border transition ${
               dark
                 ? 'bg-white/[0.05] hover:bg-white/[0.11] border-white/15 text-zinc-100'
@@ -140,10 +190,10 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
           </button>
         </div>
 
-        {/* Modular Historical Worlds Hint */}
+        {/* Modular Historical Worlds Status */}
         <div className="pt-2 border-t border-current/10 flex items-center justify-between text-[9.5px] font-mono opacity-60">
-          <span>MVNDVS I · ROMA</span>
-          <span>509 a.C.–476 d.C.</span>
+          <span>{world.code} · {world.epochs.length} {L(lang, { es: 'etapas', en: 'stages', fr: 'étapes', pt: 'etapas', de: 'Phasen', ar: 'مراحل', zh: '阶段' })}</span>
+          <span>{world.spanLabel}</span>
         </div>
       </div>
     </div>
@@ -155,8 +205,10 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
 interface TimeTravelHeaderBarProps {
   lang: Language;
   dark: boolean;
+  world: HistoricalWorldMeta;
   docMode: boolean;
   layers: HistoricalLayerVisibility;
+  onSelectWorld: (id: HistoricalWorldId) => void;
   onExitTimeTravel: () => void;
   onSetDocMode: (doc: boolean) => void;
   onToggleLayer: (key: keyof HistoricalLayerVisibility) => void;
@@ -165,8 +217,10 @@ interface TimeTravelHeaderBarProps {
 export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
   lang,
   dark,
+  world,
   docMode,
   layers,
+  onSelectWorld,
   onExitTimeTravel,
   onSetDocMode,
   onToggleLayer,
@@ -182,11 +236,12 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
     <div
       className={`pointer-events-auto mx-auto w-full max-w-6xl rounded-2xl border backdrop-blur-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.52)] ${
         dark
-          ? 'bg-[#0E0A0C]/95 border-[#A62B3E]/45 text-[#F6F2F3]'
-          : 'bg-[#FCFBF8]/95 border-[#A62B3E]/35 text-[#181214]'
+          ? 'bg-[#0E0A0C]/95 text-[#F6F2F3]'
+          : 'bg-[#FCFBF8]/95 text-[#181214]'
       }`}
+      style={{ borderColor: `${world.accent}66` }}
     >
-        {/* Left: Back to Modern Atlas + Roman Title + Explore/Documentary Switch */}
+        {/* Left: Back to Modern Atlas + World Switcher + Explore/Documentary Switch */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={onExitTimeTravel}
@@ -200,16 +255,30 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
             <span>{t(UI_TEXT.backToAtlasBtn, lang)}</span>
           </button>
 
-          <div className="hidden sm:flex items-center gap-2 px-2 border-l border-current/15">
-            <RomanLaurelIcon className="w-4 h-4 text-[#E8CC6E]" />
-            <div className="leading-none">
-              <div className="text-[9px] font-mono uppercase tracking-[0.2em] text-[#E57D8C]">
-                MVNDVS I · {t(UI_TEXT.timeTravelTitle, lang)}
-              </div>
-              <div className="text-xs font-serif font-semibold tracking-[0.12em]">
-                IMPERIVM ROMANVM
-              </div>
-            </div>
+          {/* World Switcher Pill (Roma ↔ Marruecos) */}
+          <div
+            className={`inline-flex p-0.5 rounded-full border text-[11px] ${
+              dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
+            }`}
+          >
+            {(['roma', 'marruecos'] as HistoricalWorldId[]).map((id) => {
+              const meta = HISTORICAL_WORLDS[id];
+              const active = world.id === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  data-tt-world={id}
+                  onClick={() => onSelectWorld(id)}
+                  className={`px-2.5 py-1 rounded-full font-semibold transition ${
+                    active ? 'text-white shadow-sm' : 'opacity-70 hover:opacity-100'
+                  }`}
+                  style={active ? { background: meta.accent } : undefined}
+                >
+                  {meta.code} · {id === 'roma' ? 'Roma' : t(meta.title, lang).split('·')[0].trim()}
+                </button>
+              );
+            })}
           </div>
 
           {/* Mode Toggle: Free Explore vs Documentary Expansion Simulation */}
@@ -235,9 +304,10 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
               onClick={() => onSetDocMode(true)}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-medium transition ${
                 docMode
-                  ? 'bg-[#A62B3E] text-white font-semibold shadow-[0_0_16px_rgba(166,43,62,0.55)]'
+                  ? 'text-white font-semibold'
                   : 'opacity-75 hover:opacity-100'
               }`}
+              style={docMode ? { background: world.accent, boxShadow: `0 0 16px ${world.accent}88` } : undefined}
             >
               <Film className="w-3 h-3" />
               <span>{t(UI_TEXT.docSimBtn, lang)}</span>
@@ -257,12 +327,13 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
                 className={`px-2.5 py-1 rounded-full text-[10.5px] font-medium border transition ${
                   on
                     ? dark
-                      ? 'bg-[#A62B3E]/28 border-[#E57D8C]/55 text-[#FFE8EC]'
-                      : 'bg-[#A62B3E]/15 border-[#A62B3E]/55 text-[#5D131F]'
+                      ? 'text-white'
+                      : 'text-zinc-900'
                     : dark
                       ? 'bg-white/[0.03] border-white/12 text-zinc-400 hover:text-zinc-200'
                       : 'bg-black/[0.03] border-black/12 text-zinc-500 hover:text-zinc-900'
                 }`}
+                style={on ? { background: world.accentSoft, borderColor: world.accentBorder } : undefined}
               >
                 {chip.label}
               </button>
@@ -278,6 +349,7 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
 interface DocumentaryTelemetryHUDProps {
   lang: Language;
   dark: boolean;
+  world: HistoricalWorldMeta;
   epoch: HistoricalEpoch;
   displayYear: number;
   interpolatedAreaSqKm: number;
@@ -288,6 +360,7 @@ interface DocumentaryTelemetryHUDProps {
 export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = ({
   lang,
   dark,
+  world,
   epoch,
   displayYear,
   interpolatedAreaSqKm,
@@ -295,7 +368,7 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
   isPlaying,
 }) => {
   const rtl = isRtlLanguage(lang);
-  const peakPct = Math.max(2, Math.min(100, Math.round((interpolatedAreaSqKm / 5.0) * 100)));
+  const peakPct = Math.max(4, Math.min(100, Math.round((interpolatedAreaSqKm / world.peakAreaScale) * 100)));
   const hasEastSplit = Boolean(epoch.easternRomanPolygons && epoch.easternRomanPolygons.length > 0);
   const formattedArea = `${interpolatedAreaSqKm.toFixed(2).replace('.', ',')} M km²`;
 
@@ -304,21 +377,26 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
       dir={rtl ? 'rtl' : 'ltr'}
       className={`w-[286px] sm:w-[310px] rounded-2xl border backdrop-blur-2xl overflow-hidden pointer-events-none shadow-[0_14px_42px_rgba(0,0,0,0.52)] ${
         dark
-          ? 'bg-[#0D0A0C]/90 border-[#A62B3E]/40 text-[#F6F2F3]'
-          : 'bg-[#FCFBF8]/95 border-[#A62B3E]/30 text-[#181214]'
+          ? 'bg-[#0D0A0C]/90 text-[#F6F2F3]'
+          : 'bg-[#FCFBF8]/95 text-[#181214]'
       }`}
+      style={{ borderColor: `${world.accent}66` }}
     >
-      <div className="h-[2px] w-full bg-gradient-to-r from-[#A62B3E] via-[#E8CC6E] to-transparent" />
+      <div
+        className="h-[2px] w-full"
+        style={{ background: `linear-gradient(90deg, ${world.accent}, #E8CC6E, transparent)` }}
+      />
 
       <div className="p-4 space-y-3">
         {/* Live Documentary Running Indicator */}
         {docMode && (
           <div className="flex items-center justify-between text-[9.5px] font-mono uppercase tracking-[0.16em]">
-            <span className="inline-flex items-center gap-1.5 text-[#F48A97]">
+            <span className="inline-flex items-center gap-1.5" style={{ color: world.accentText }}>
               <span
-                className={`w-2 h-2 rounded-full bg-[#E11D48] ${
-                  isPlaying ? 'animate-pulse shadow-[0_0_10px_#E11D48]' : 'opacity-50'
+                className={`w-2 h-2 rounded-full ${
+                  isPlaying ? 'animate-pulse' : 'opacity-50'
                 }`}
+                style={{ background: world.accent }}
               />
               <span>
                 {isPlaying
@@ -326,7 +404,7 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
                   : L(lang, { es: 'SIMULACIÓN EN PAUSA', en: 'SIMULATION PAUSED', fr: 'SIMULATION EN PAUSE', pt: 'SIMULAÇÃO EM PAUSA', de: 'SIMULATION PAUSIERT', ar: 'المحاكاة متوقفة مؤقتًا', zh: '模拟已暂停' })}
               </span>
             </span>
-            <span className="opacity-55">509 a.C.–476 d.C.</span>
+            <span className="opacity-55">{world.spanLabel}</span>
           </div>
         )}
 
@@ -336,7 +414,7 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
             {formatHistoricalYear(displayYear, lang)}
           </div>
           <div className="text-xs font-serif tracking-[0.16em] text-[#E8CC6E] opacity-90">
-            {formatRomanNumeralYear(displayYear, lang)}
+            {world.id === 'roma' ? formatRomanNumeralYear(displayYear, lang) : epoch.romanNumeral}
           </div>
         </div>
 
@@ -346,13 +424,13 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
           <div className="text-[11px] opacity-70">{t(epoch.rulersLabel, lang)}</div>
         </div>
 
-        {/* Animated Imperial Territory Progress Bar (0 -> 5.00 M km²) */}
+        {/* Animated Imperial Territory Progress Bar */}
         <div className="space-y-1">
           <div className="flex items-center justify-between text-[10px] font-mono">
             <span className="opacity-65 uppercase tracking-wider">
-              {L(lang, { es: 'Dominio Territorial', en: 'Territorial Extent', fr: 'Étendue Territoriale', pt: 'Domínio Territorial', de: 'Reichsfläche', ar: 'الامتداد الجغرافي', zh: '帝国疆域面积' })}
+              {L(lang, { es: 'Dominio Territorial', en: 'Territorial Extent', fr: 'Étendue Territoriale', pt: 'Domínio Territorial', de: 'Reichsfläche', ar: 'الامتداد الجغرافي', zh: '疆域面积' })}
             </span>
-            <span className="font-semibold text-[#F48A97]">{formattedArea}</span>
+            <span className="font-semibold" style={{ color: world.accentText }}>{formattedArea}</span>
           </div>
           <div className="h-1.5 w-full rounded-full bg-current/12 overflow-hidden">
             <div
@@ -360,8 +438,8 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
               style={{
                 width: `${peakPct}%`,
                 background: hasEastSplit
-                  ? 'linear-gradient(90deg, #A62B3E 0%, #B88A32 100%)'
-                  : 'linear-gradient(90deg, #A62B3E 0%, #E56B7C 100%)',
+                  ? `linear-gradient(90deg, ${world.accent} 0%, #B88A32 100%)`
+                  : `linear-gradient(90deg, ${world.accent} 0%, ${world.accentText} 100%)`,
               }}
             />
           </div>
@@ -371,9 +449,9 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
         {docMode && epoch.campaigns.length > 0 && (
           <div className="pt-2 border-t border-current/10 space-y-1.5">
             <div className="flex items-center gap-1.5 text-[9.5px] font-mono uppercase tracking-[0.14em] opacity-65">
-              <Swords className="w-3 h-3 text-[#F48A97]" />
+              <Swords className="w-3 h-3" style={{ color: world.accentText }} />
               <span>
-                {L(lang, { es: 'Frentes y Campañas Activas', en: 'Active Campaigns & Fronts', fr: 'Campagnes et Fronts Actifs', pt: 'Frentes e Campanhas Ativas', de: 'Aktive Feldzüge & Fronten', ar: 'الجبهات والحملات النشطة', zh: '当前军事战役与进军路线' })}
+                {L(lang, { es: 'Frentes y Campañas Activas', en: 'Active Campaigns & Fronts', fr: 'Campagnes et Fronts Actifs', pt: 'Frentes e Campanhas Ativas', de: 'Aktive Feldzüge & Fronten', ar: 'الجبهات والحملات النشطة', zh: '当前战役与路线' })}
               </span>
             </div>
             <div className="space-y-1">
@@ -382,7 +460,7 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
                   <span className="inline-flex items-center gap-1.5 truncate">
                     <span
                       className="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{ background: cmp.kind === 'roman' ? '#FF6B7E' : '#93C5FD' }}
+                      style={{ background: cmp.kind === 'roman' ? world.accentText : '#93C5FD' }}
                     />
                     <span className="truncate opacity-90">{t(cmp.name, lang)}</span>
                   </span>
@@ -396,13 +474,13 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
         {/* Color Legend + Clickable Powers Hint */}
         <div className="pt-2 border-t border-current/10 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] opacity-75">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#A62B3E] border border-[#F29DA8]" />
-            <span>{hasEastSplit ? 'Occidente' : 'IMPERIVM'}</span>
+            <span className="w-2.5 h-2.5 rounded-sm" style={{ background: world.accent, border: `1px solid ${world.accentBorder}` }} />
+            <span>{t(world.primaryLegend, lang)}</span>
           </span>
           {hasEastSplit && (
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-[#B88A32] border border-[#F5DA9A]" />
-              <span>Oriente (Bizancio)</span>
+              <span>{t(world.secondaryLegend, lang)}</span>
             </span>
           )}
           <span className="inline-flex items-center gap-1.5">
@@ -422,6 +500,7 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
 interface DocumentaryChronologyDockProps {
   lang: Language;
   dark: boolean;
+  world: HistoricalWorldMeta;
   epochIndex: number;
   segmentProgress: number;
   docMode: boolean;
@@ -438,6 +517,7 @@ interface DocumentaryChronologyDockProps {
 export const DocumentaryChronologyDock: React.FC<DocumentaryChronologyDockProps> = ({
   lang,
   dark,
+  world,
   epochIndex,
   segmentProgress,
   docMode,
@@ -450,8 +530,9 @@ export const DocumentaryChronologyDock: React.FC<DocumentaryChronologyDockProps>
   onCycleSpeed,
   onToggleGuidedCamera,
 }) => {
-  const epoch = ROMAN_HISTORICAL_EPOCHS[epochIndex];
-  const totalSteps = ROMAN_HISTORICAL_EPOCHS.length - 1;
+  const epochs = world.epochs;
+  const epoch = epochs[epochIndex] ?? epochs[0];
+  const totalSteps = Math.max(1, epochs.length - 1);
   const overallPct = Math.min(100, ((epochIndex + (docMode ? segmentProgress : 0)) / totalSteps) * 100);
   const rtl = isRtlLanguage(lang);
 
@@ -475,16 +556,18 @@ export const DocumentaryChronologyDock: React.FC<DocumentaryChronologyDockProps>
       <div
         className={`pointer-events-auto w-full max-w-5xl rounded-2xl border backdrop-blur-2xl px-4 py-3 space-y-2.5 shadow-[0_14px_44px_rgba(0,0,0,0.55)] ${
           dark
-            ? 'bg-[#0E0A0C]/95 border-[#A62B3E]/40 text-[#F6F2F3]'
-            : 'bg-[#FCFBF8]/95 border-[#A62B3E]/30 text-[#181214]'
+            ? 'bg-[#0E0A0C]/95 text-[#F6F2F3]'
+            : 'bg-[#FCFBF8]/95 text-[#181214]'
         }`}
+        style={{ borderColor: `${world.accent}66` }}
       >
         {/* Top Row: Playback Controls */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <button
               onClick={onTogglePlay}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#A62B3E] hover:bg-[#BE3348] text-white transition shadow-[0_4px_16px_rgba(166,43,62,0.45)]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-white transition"
+              style={{ background: world.accent, boxShadow: `0 4px 16px ${world.accent}66` }}
             >
               {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
               <span>{isPlaying ? t(UI_TEXT.pauseDoc, lang) : t(UI_TEXT.playDoc, lang)}</span>
@@ -498,7 +581,9 @@ export const DocumentaryChronologyDock: React.FC<DocumentaryChronologyDockProps>
               title={t(UI_TEXT.restartDoc, lang)}
             >
               <RotateCcw className="w-3 h-3" />
-              <span className="hidden sm:inline">{t(UI_TEXT.restartDoc, lang)}</span>
+              <span className="hidden sm:inline">
+                {L(lang, { es: 'Reiniciar', en: 'Restart', fr: 'Relancer', pt: 'Reiniciar', de: 'Neustart', ar: 'إعادة', zh: '重播' })} ({formatHistoricalYear(epochs[0].year, lang)})
+              </span>
             </button>
 
             <button
@@ -527,24 +612,27 @@ export const DocumentaryChronologyDock: React.FC<DocumentaryChronologyDockProps>
           </div>
 
           <div className="text-[10px] font-mono opacity-65">
-            {epochIndex + 1} / {ROMAN_HISTORICAL_EPOCHS.length} · {epoch.romanNumeral}
+            {epochIndex + 1} / {epochs.length} · {epoch.romanNumeral}
           </div>
         </div>
 
-        {/* Bottom Row: 10-Epoch Interactive Timeline Rail */}
+        {/* Bottom Row: Dynamic Interactive Timeline Rail */}
         <div className="relative pt-1">
           <div className="h-1 w-full rounded-full bg-current/12 overflow-hidden mb-2">
             <div
               className="h-full rounded-full transition-all duration-150"
               style={{
                 width: `${overallPct}%`,
-                background: 'linear-gradient(90deg, #A62B3E 0%, #E56B7C 65%, #E8CC6E 100%)',
+                background: `linear-gradient(90deg, ${world.accent} 0%, ${world.accentText} 65%, #E8CC6E 100%)`,
               }}
             />
           </div>
 
-          <div className="grid grid-cols-5 sm:grid-cols-10 gap-1">
-            {ROMAN_HISTORICAL_EPOCHS.map((ep, idx) => {
+          <div
+            className="grid gap-1"
+            style={{ gridTemplateColumns: `repeat(${epochs.length}, minmax(0, 1fr))` }}
+          >
+            {epochs.map((ep, idx) => {
               const active = idx === epochIndex;
               const passed = idx < epochIndex;
               return (
@@ -553,15 +641,22 @@ export const DocumentaryChronologyDock: React.FC<DocumentaryChronologyDockProps>
                   onClick={() => onSelectEpoch(idx)}
                   className={`px-1.5 py-1 rounded-lg text-center transition border ${
                     active
-                      ? 'bg-[#A62B3E] text-white border-[#F29DA8] font-semibold shadow-sm'
+                      ? 'text-white font-semibold shadow-sm'
                       : passed
                         ? dark
-                          ? 'bg-[#A62B3E]/18 border-[#A62B3E]/35 text-zinc-100 hover:bg-[#A62B3E]/30'
-                          : 'bg-[#A62B3E]/12 border-[#A62B3E]/30 text-zinc-900 hover:bg-[#A62B3E]/20'
+                          ? 'text-zinc-100'
+                          : 'text-zinc-900'
                         : dark
                           ? 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/25'
                           : 'bg-black/[0.03] border-black/10 text-zinc-600 hover:text-black hover:border-black/25'
                   }`}
+                  style={
+                    active
+                      ? { background: world.accent, borderColor: world.accentBorder }
+                      : passed
+                        ? { background: world.accentSoft, borderColor: `${world.accent}55` }
+                        : undefined
+                  }
                 >
                   <span className="block font-mono text-[9.5px] leading-tight truncate">
                     {formatHistoricalYear(ep.year, lang)}

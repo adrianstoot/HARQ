@@ -21,8 +21,10 @@ import {
   ContemporaryPower,
   HistoricalCityMarker,
   HistoricalLayerVisibility,
-  ROMAN_HISTORICAL_EPOCHS,
 } from '@/data/historicalWorld';
+import { HISTORICAL_WORLDS, type HistoricalWorldId } from '@/data/moroccoWorld';
+import { GlobeComparatorPalette } from '@/components/ui/GlobeComparatorPalette';
+import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
 import {
   AncientWonderIcon,
   ModernWonderIcon,
@@ -144,8 +146,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     setSpacing(0);
   }
 
-  // Time-Travel & 3D Documentary Expansion Simulation State
+  // Time-Travel & 3D Documentary Expansion Simulation State (Multi-Civilization: Rome + Morocco)
   const [historicalMode, setHistoricalMode] = useState(false);
+  const [worldId, setWorldId] = useState<HistoricalWorldId>('roma');
   const [docMode, setDocMode] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [epochIndex, setEpochIndex] = useState(5); // Default 117 AD Trajan peak when exploring
@@ -161,20 +164,30 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [selectedPower, setSelectedPower] = useState<ContemporaryPower | null>(null);
   const [selectedCity, setSelectedCity] = useState<HistoricalCityMarker | null>(null);
 
-  const currentEpoch = ROMAN_HISTORICAL_EPOCHS[epochIndex] ?? ROMAN_HISTORICAL_EPOCHS[5];
-  const nextEpoch = ROMAN_HISTORICAL_EPOCHS[Math.min(ROMAN_HISTORICAL_EPOCHS.length - 1, epochIndex + 1)];
+  // Floating 2-Slot Globe Comparator Pet Palette state
+  const [compareSlotA, setCompareSlotA] = useState<string>('panteon');
+  const [compareSlotB, setCompareSlotB] = useState<string>('partenon');
+  const [pickingCompareSlot, setPickingCompareSlot] = useState<0 | 1 | null>(null);
+  const pickingSlotRef = useRef<0 | 1 | null>(null);
+  React.useLayoutEffect(() => { pickingSlotRef.current = pickingCompareSlot; }, [pickingCompareSlot]);
+  const [compareOpen, setCompareOpen] = useState(false);
+
+  const activeWorld = HISTORICAL_WORLDS[worldId];
+  const worldEpochs = activeWorld.epochs;
+  const currentEpoch = worldEpochs[epochIndex] ?? worldEpochs[0];
+  const nextEpoch = worldEpochs[Math.min(worldEpochs.length - 1, epochIndex + 1)];
 
   // Smooth ticking historical year & area during Documentary playback
   const displayYear = useMemo(() => {
-    if (!docMode || epochIndex >= ROMAN_HISTORICAL_EPOCHS.length - 1) return currentEpoch.year;
+    if (!docMode || epochIndex >= worldEpochs.length - 1) return currentEpoch.year;
     return Math.round(currentEpoch.year + (nextEpoch.year - currentEpoch.year) * segmentProgress);
-  }, [docMode, epochIndex, currentEpoch.year, nextEpoch.year, segmentProgress]);
+  }, [docMode, epochIndex, worldEpochs.length, currentEpoch.year, nextEpoch.year, segmentProgress]);
 
   const interpolatedAreaSqKm = useMemo(() => {
-    if (!docMode || epochIndex >= ROMAN_HISTORICAL_EPOCHS.length - 1) return currentEpoch.areaSqKmNumeric;
+    if (!docMode || epochIndex >= worldEpochs.length - 1) return currentEpoch.areaSqKmNumeric;
     const blend = Math.max(0, (segmentProgress - 0.55) / 0.45);
     return currentEpoch.areaSqKmNumeric + (nextEpoch.areaSqKmNumeric - currentEpoch.areaSqKmNumeric) * blend;
-  }, [docMode, epochIndex, currentEpoch.areaSqKmNumeric, nextEpoch.areaSqKmNumeric, segmentProgress]);
+  }, [docMode, epochIndex, worldEpochs.length, currentEpoch.areaSqKmNumeric, nextEpoch.areaSqKmNumeric, segmentProgress]);
 
   const architectOptions = useMemo(() => {
     const uniq = new Map<string, string>();
@@ -253,6 +266,13 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       markerMode,
       onCoordinate: (point, work) => setReference({ point, work, source: work ? 'catalog' : 'map' }),
       onSelectWork: (work) => {
+        if (pickingSlotRef.current !== null) {
+          if (pickingSlotRef.current === 0) setCompareSlotA(work.id);
+          else setCompareSlotB(work.id);
+          setPickingCompareSlot(null);
+          ambientAudio.playSubtleClick();
+          return;
+        }
         setSelectedWork(work);
         ambientAudio.playSubtleClick();
         recordRef.current(work);
@@ -296,9 +316,11 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         focusWork(work);
       }
     } else if (launchIntent.mode === 'historical-documentary') {
+      const romanEpochs = HISTORICAL_WORLDS.roma.epochs;
       const targetIdx = launchIntent.epochId
-        ? Math.max(0, ROMAN_HISTORICAL_EPOCHS.findIndex((e) => e.id === launchIntent.epochId))
+        ? Math.max(0, romanEpochs.findIndex((e) => e.id === launchIntent.epochId))
         : 0;
+      setWorldId('roma');
       setSelectedWork(null);
       setSelectedPower(null);
       setSelectedCity(null);
@@ -308,12 +330,14 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       setSegmentProgress(0);
       setIsPlaying(true);
       setGuidedCamera(true);
-      const ep = ROMAN_HISTORICAL_EPOCHS[targetIdx];
-      sceneRef.current?.setHistoricalMode(true, ep, histLayers, ep.year, true, 0.05);
+      const ep = romanEpochs[targetIdx];
+      sceneRef.current?.setHistoricalMode(true, ep, histLayers, ep.year, true, 0.05, 'roma');
     } else if (launchIntent.mode === 'historical-explore') {
+      const romanEpochs = HISTORICAL_WORLDS.roma.epochs;
       const targetIdx = launchIntent.epochId
-        ? Math.max(0, ROMAN_HISTORICAL_EPOCHS.findIndex((e) => e.id === launchIntent.epochId))
+        ? Math.max(0, romanEpochs.findIndex((e) => e.id === launchIntent.epochId))
         : 5;
+      setWorldId('roma');
       setSelectedWork(null);
       setSelectedPower(null);
       setSelectedCity(null);
@@ -322,8 +346,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       setIsPlaying(false);
       setEpochIndex(targetIdx);
       setSegmentProgress(0);
-      const ep = ROMAN_HISTORICAL_EPOCHS[targetIdx];
-      sceneRef.current?.setHistoricalMode(true, ep, histLayers, ep.year, false, 1);
+      const ep = romanEpochs[targetIdx];
+      sceneRef.current?.setHistoricalMode(true, ep, histLayers, ep.year, false, 1, 'roma');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [launchIntent?.nonce]);
@@ -372,8 +396,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   // Sync Historical Epoch changes to GlobeScene
   useEffect(() => {
     if (!historicalMode) return;
-    const ep = ROMAN_HISTORICAL_EPOCHS[epochIndex];
-    // Refresh selectedPower if it still exists in the new epoch
+    const ep = worldEpochs[epochIndex] ?? worldEpochs[0];
     setSelectedPower((prev) => (prev ? ep.contemporaries.find((p) => p.id === prev.id) ?? null : null));
     sceneRef.current?.updateHistoricalEpoch(
       ep,
@@ -383,16 +406,17 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       docMode ? Math.max(0.06, Math.min(1, segmentProgress / 0.78)) : 1,
       true,
       docMode && guidedCamera,
+      worldId,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [historicalMode, epochIndex, docMode]);
+  }, [historicalMode, worldId, epochIndex, docMode]);
 
   useEffect(() => {
     if (!historicalMode) return;
     sceneRef.current?.setHistoricalLayers(histLayers);
   }, [historicalMode, histLayers]);
 
-  // 60 FPS Documentary Expansion Simulation Loop (509 BC -> 476 AD)
+  // 60 FPS Documentary Expansion Simulation Loop
   useEffect(() => {
     if (!historicalMode || !docMode || !isPlaying || suspended) return;
 
@@ -407,8 +431,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       setSegmentProgress((prev) => {
         const next = prev + dt / chapterDurationMs;
         if (next >= 1) {
-          if (epochIndex < ROMAN_HISTORICAL_EPOCHS.length - 1) {
-            setEpochIndex((idx) => Math.min(ROMAN_HISTORICAL_EPOCHS.length - 1, idx + 1));
+          if (epochIndex < worldEpochs.length - 1) {
+            setEpochIndex((idx) => Math.min(worldEpochs.length - 1, idx + 1));
             return 0;
           } else {
             setIsPlaying(false);
@@ -423,7 +447,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [historicalMode, docMode, isPlaying, playbackSpeed, epochIndex, suspended]);
+  }, [historicalMode, docMode, isPlaying, playbackSpeed, epochIndex, worldEpochs.length, suspended]);
 
   // Push smooth 60fps campaign vector progress & spearhead pulse into WebGL MapLibre source
   useEffect(() => {
@@ -432,9 +456,28 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     sceneRef.current?.updateHistoricalCampaignFrame(currentEpoch, campaignP, displayYear, docMode);
   }, [historicalMode, docMode, currentEpoch, segmentProgress, displayYear]);
 
-  // Time-Travel Actions
-  const enterHistoricalExplore = (idx = 5) => {
-    const ep = ROMAN_HISTORICAL_EPOCHS[idx];
+  // Time-Travel Actions (Multi-Civilization: Roma | Marruecos)
+  const switchHistoricalWorld = (nextId: HistoricalWorldId) => {
+    const meta = HISTORICAL_WORLDS[nextId];
+    const nextIdx = docMode ? 0 : meta.defaultExploreIndex;
+    const ep = meta.epochs[nextIdx];
+    setWorldId(nextId);
+    setSelectedPower(null);
+    setSelectedCity(null);
+    setEpochIndex(nextIdx);
+    setSegmentProgress(0);
+    if (historicalMode) {
+      sceneRef.current?.updateHistoricalEpoch(ep, histLayers, ep.year, docMode, docMode ? 0.05 : 1, true, docMode && guidedCamera, nextId);
+    }
+    ambientAudio.playSubtleClick();
+  };
+
+  const enterHistoricalExplore = (targetWorld: HistoricalWorldId = worldId) => {
+    const meta = HISTORICAL_WORLDS[targetWorld];
+    const idx = meta.defaultExploreIndex;
+    const ep = meta.epochs[idx];
+    setWorldId(targetWorld);
+    setPickingCompareSlot(null);
     setSelectedWork(null);
     setSelectedPower(null);
     setSelectedCity(null);
@@ -443,22 +486,25 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     setIsPlaying(false);
     setEpochIndex(idx);
     setSegmentProgress(0);
-    sceneRef.current?.setHistoricalMode(true, ep, histLayers, ep.year, false, 1);
+    sceneRef.current?.setHistoricalMode(true, ep, histLayers, ep.year, false, 1, targetWorld);
     ambientAudio.playSubtleClick();
   };
 
-  const enterHistoricalDocumentary = (startIdx = 0) => {
-    const ep = ROMAN_HISTORICAL_EPOCHS[startIdx];
+  const enterHistoricalDocumentary = (targetWorld: HistoricalWorldId = worldId) => {
+    const meta = HISTORICAL_WORLDS[targetWorld];
+    const ep = meta.epochs[0];
+    setWorldId(targetWorld);
+    setPickingCompareSlot(null);
     setSelectedWork(null);
     setSelectedPower(null);
     setSelectedCity(null);
     setHistoricalMode(true);
     setDocMode(true);
-    setEpochIndex(startIdx);
+    setEpochIndex(0);
     setSegmentProgress(0);
     setIsPlaying(true);
     setGuidedCamera(true);
-    sceneRef.current?.setHistoricalMode(true, ep, histLayers, ep.year, true, 0.05);
+    sceneRef.current?.setHistoricalMode(true, ep, histLayers, ep.year, true, 0.05, targetWorld);
     ambientAudio.playSubtleClick();
   };
 
@@ -475,14 +521,14 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const handleTogglePlay = () => {
     if (!docMode) {
       setDocMode(true);
-      if (epochIndex === ROMAN_HISTORICAL_EPOCHS.length - 1 && segmentProgress >= 0.99) {
+      if (epochIndex === worldEpochs.length - 1 && segmentProgress >= 0.99) {
         setEpochIndex(0);
         setSegmentProgress(0);
       }
       setIsPlaying(true);
       return;
     }
-    if (!isPlaying && epochIndex === ROMAN_HISTORICAL_EPOCHS.length - 1 && segmentProgress >= 0.99) {
+    if (!isPlaying && epochIndex === worldEpochs.length - 1 && segmentProgress >= 0.99) {
       setEpochIndex(0);
       setSegmentProgress(0);
       setIsPlaying(true);
@@ -496,8 +542,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     setEpochIndex(0);
     setSegmentProgress(0);
     setIsPlaying(true);
-    const ep = ROMAN_HISTORICAL_EPOCHS[0];
-    sceneRef.current?.updateHistoricalEpoch(ep, histLayers, ep.year, true, 0.05, true, guidedCamera);
+    const ep = worldEpochs[0];
+    sceneRef.current?.updateHistoricalEpoch(ep, histLayers, ep.year, true, 0.05, true, guidedCamera, worldId);
   };
 
   const handleSelectEpoch = (idx: number) => {
@@ -572,11 +618,14 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               <TimeTravelHeaderBar
                 lang={lang}
                 dark={dark}
+                world={activeWorld}
                 docMode={docMode}
                 layers={histLayers}
+                onSelectWorld={switchHistoricalWorld}
                 onExitTimeTravel={exitHistoricalMode}
                 onSetDocMode={(nextDoc) => {
                   setDocMode(nextDoc);
+                  setSegmentProgress(0);
                   if (nextDoc) {
                     setIsPlaying(true);
                   } else {
@@ -590,6 +639,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                 <DocumentaryTelemetryHUD
                   lang={lang}
                   dark={dark}
+                  world={activeWorld}
                   epoch={currentEpoch}
                   displayYear={displayYear}
                   interpolatedAreaSqKm={interpolatedAreaSqKm}
@@ -642,6 +692,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             <DocumentaryChronologyDock
               lang={lang}
               dark={dark}
+              world={activeWorld}
               epochIndex={epochIndex}
               segmentProgress={segmentProgress}
               docMode={docMode}
@@ -878,13 +929,38 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                 )}
               </div>
 
-              {/* FLOATING PET PALETTE: VIAJE EN EL TIEMPO (STACKS AUTOMATICALLY BELOW COMMAND BAR — ZERO OVERLAP!) */}
-              <TimeTravelPetPalette
-                lang={lang}
-                dark={dark}
-                onEnterExplore={() => enterHistoricalExplore(5)}
-                onEnterDocumentary={() => enterHistoricalDocumentary(0)}
-              />
+              {/* FLOATING PET PALETTES: LEFT (VIAJE EN EL TIEMPO: ROMA + MARRUECOS) & RIGHT (COMPARADOR 2 CASILLAS) */}
+              <div className="flex items-start justify-between gap-3 pointer-events-none">
+                <TimeTravelPetPalette
+                  lang={lang}
+                  dark={dark}
+                  worldId={worldId}
+                  onSelectWorld={(id) => setWorldId(id)}
+                  onEnterExplore={(id) => enterHistoricalExplore(id)}
+                  onEnterDocumentary={(id) => enterHistoricalDocumentary(id)}
+                />
+
+                <GlobeComparatorPalette
+                  works={WORKS}
+                  slotAId={compareSlotA}
+                  slotBId={compareSlotB}
+                  pickingSlot={pickingCompareSlot}
+                  lang={lang}
+                  dark={dark}
+                  onChangeSlotA={(id) => setCompareSlotA(id)}
+                  onChangeSlotB={(id) => setCompareSlotB(id)}
+                  onArmPickSlot={(slot) => setPickingCompareSlot(slot)}
+                  onSwap={() => {
+                    setCompareSlotA(compareSlotB);
+                    setCompareSlotB(compareSlotA);
+                  }}
+                  onFocusWork={(w) => focusWork(w)}
+                  onOpenComparator={() => {
+                    setPickingCompareSlot(null);
+                    setCompareOpen(true);
+                  }}
+                />
+              </div>
             </div>
 
             {/* BOTTOM-LEFT: ZOOM TIER + LEGEND HUD */}
@@ -1194,6 +1270,13 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
           onWork={onOpenRecord}
         />
       )}
+      <ComparatorOverlay
+        open={compareOpen}
+        initialIds={[compareSlotA, compareSlotB]}
+        lang={lang}
+        onClose={() => setCompareOpen(false)}
+        onOpenWork3D={onOpenWork3D}
+      />
     </div>
   );
 };

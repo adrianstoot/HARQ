@@ -44,7 +44,11 @@
 .geo-values { display:grid; grid-template-columns:1fr 1fr; margin-top:5px; font:600 15px Consolas,monospace; }
 .geo-values small { display:block; font:11px 'Segoe UI', sans-serif; margin-bottom:2px; }
 .geo-card,.geo-alert { user-select:text; }
-.geo-dms { font:12px Consolas, monospace; color:var(--text-secondary); border-bottom:1px solid var(--border-subtle); padding:8px 0 13px; margin-bottom:8px; }
+.geo-dms { font:12px Consolas, monospace; color:var(--text-secondary); border-bottom:1px solid var(--border-subtle); padding:8px 0 11px; margin-bottom:9px; }
+.geo-crs-tabs { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:10px; }
+.geo-crs-tabs button { flex:1 1 auto; padding:4px 8px; font-size:10.5px; font-weight:600; border-radius:7px; border:1px solid var(--border-subtle); background:transparent; color:var(--text-secondary); }
+.geo-crs-tabs button[aria-selected=true] { background:var(--geo); border-color:var(--geo); color:var(--bg-secondary); }
+.geo-datum { margin-top:6px; font:10.5px Consolas, monospace; color:var(--text-secondary); opacity:.82; }
 .geo-row > * { flex:1; min-width:0; }
 .geo-row button { border:1px solid var(--border-strong); font-weight:500; font-size:11.5px; }
 .geo-row button[aria-pressed=true],.geo-fields button.geo-submit { background:var(--geo); border-color:var(--geo); color:var(--bg-secondary); }

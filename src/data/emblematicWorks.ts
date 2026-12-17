@@ -780,7 +780,7 @@ export const EMBLEMATIC_WORKS: WorkItem[] = [
     city: { es: 'Magelang (Java Central)', en: 'Magelang (Java Central)' },
     lat: -7.6079,
     lng: 110.2038,
-    coordinates: '7°36′28″S 110°12′13″E',
+    coordinates: '7.6079° S, 110.2038° E',
     typology: { es: 'Estupa-mandala escalonada sin espacio interior habitable', en: 'Stepped outdoor stupa-mandala temple-mountain' },
     dimensions: {
       es: 'Base 123 × 123 m · H 35 m · 9 terrazas (6 cuadradas + 3 circulares) · 72 estupas caladas + estupa mayor',
@@ -2408,7 +2408,7 @@ export const EMBLEMATIC_WORKS: WorkItem[] = [
     city: { es: 'Nueva York', en: 'New York' },
     lat: 40.7484,
     lng: -73.9857,
-    coordinates: '40°44′54″N 73°59′08″O',
+    coordinates: '40.7484° N, 73.9857° W',
     typology: { es: 'Rascacielos racionalista en retícula de acero modular', en: 'Modular steel-frame setback office skyscraper' },
     dimensions: {
       es: 'H azotea 381 m (con antena 443,2 m) · 102 plantas · Basamento 129 × 60 m · Construido en 410 días',
@@ -2842,7 +2842,7 @@ export const EMBLEMATIC_WORKS: WorkItem[] = [
     city: { es: 'Dubái', en: 'Dubai' },
     lat: 25.1972,
     lng: 55.2744,
-    coordinates: '25°11′50″N 55°16′27″E',
+    coordinates: '25.1972° N, 55.2744° E',
     typology: { es: 'Torre megatall de uso mixto de récord mundial absoluto', en: 'Record-setting megatall mixed-use skyscraper' },
     dimensions: {
       es: 'H 828 m (829,8 m antena) · 163 plantas habitables · 27 retranqueos helicoidales · Losa en Y sobre 192 pilotes de 50 m',

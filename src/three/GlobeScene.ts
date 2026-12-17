@@ -12,15 +12,19 @@ import {
   buildCampaignHeadsGeoJSON,
   buildCampaignVectorsGeoJSON,
   buildContemporaryPowersGeoJSON,
-  buildHistoricalRoutesGeoJSON,
-  buildRomanTerritoriesGeoJSON,
   ContemporaryPower,
-  getActiveCitiesForYear,
   HistoricalCityMarker,
   HistoricalEpoch,
   HistoricalLayerVisibility,
   ROMAN_HISTORICAL_EPOCHS,
 } from '@/data/historicalWorld';
+import {
+  buildWorldRoutesGeoJSON,
+  buildWorldTerritoriesGeoJSON,
+  getWorldCitiesForYear,
+  HISTORICAL_WORLDS,
+  type HistoricalWorldId,
+} from '@/data/moroccoWorld';
 import {
   buildEditorialGraticuleGeoJSON,
   EDITORIAL_GEO_LABELS,
@@ -408,6 +412,7 @@ export class GlobeScene {
 
   // Historical Time-Travel & Documentary Simulation state
   private historicalMode = false;
+  private historicalWorldId: HistoricalWorldId = 'roma';
   private historicalEpoch: HistoricalEpoch = ROMAN_HISTORICAL_EPOCHS[5]; // 117 AD default
   private historicalLayers: HistoricalLayerVisibility = {
     provinces: true,
@@ -548,8 +553,8 @@ export class GlobeScene {
     };
 
     ensureGeoJSONSource('hist-contemp', buildContemporaryPowersGeoJSON(epoch));
-    ensureGeoJSONSource('hist-roman', buildRomanTerritoriesGeoJSON(epoch));
-    ensureGeoJSONSource('hist-routes', buildHistoricalRoutesGeoJSON(this.historicalDisplayYear));
+    ensureGeoJSONSource('hist-roman', buildWorldTerritoriesGeoJSON(this.historicalWorldId, epoch));
+    ensureGeoJSONSource('hist-routes', buildWorldRoutesGeoJSON(this.historicalWorldId, this.historicalDisplayYear));
     ensureGeoJSONSource(
       'hist-campaigns',
       this.showHistoricalCampaigns
@@ -615,6 +620,22 @@ export class GlobeScene {
           'fill-opacity': dark ? 0.48 : 0.38,
         },
       });
+    }
+    if (!this.map.getLayer('hist-roman-3d-relief')) {
+      this.map.addLayer({
+        id: 'hist-roman-3d-relief',
+        type: 'fill-extrusion',
+        source: 'hist-roman',
+        paint: {
+          'fill-extrusion-color': ['get', 'fill'],
+          'fill-extrusion-height': this.showHistoricalCampaigns ? 26000 : 0,
+          'fill-extrusion-base': 0,
+          'fill-extrusion-opacity': this.showHistoricalCampaigns ? (dark ? 0.32 : 0.24) : 0,
+        },
+      });
+    } else {
+      this.map.setPaintProperty('hist-roman-3d-relief', 'fill-extrusion-height', this.showHistoricalCampaigns ? 26000 : 0);
+      this.map.setPaintProperty('hist-roman-3d-relief', 'fill-extrusion-opacity', this.showHistoricalCampaigns ? (dark ? 0.32 : 0.24) : 0);
     }
     if (!this.map.getLayer('hist-roman-line')) {
       this.map.addLayer({
@@ -839,9 +860,10 @@ export class GlobeScene {
       }
     }
 
-    // 3. Founded / Active Roman Cities (Chronological appearance!)
+    // 3. Founded / Active Historical Cities (Chronological appearance!)
     if (this.historicalLayers.cities) {
-      const cities = getActiveCitiesForYear(this.historicalDisplayYear);
+      const worldMeta = HISTORICAL_WORLDS[this.historicalWorldId];
+      const cities = getWorldCitiesForYear(this.historicalWorldId, this.historicalDisplayYear);
       this.lastCityCountForYear = cities.length;
       for (const city of cities) {
         const isRomanNow = city.romanSince <= this.historicalDisplayYear;
@@ -858,15 +880,15 @@ export class GlobeScene {
         const dotBg = isSel
           ? '#FFFFFF'
           : isRomanNow
-            ? (isHarq ? '#E8CC6E' : '#F48A97')
+            ? (isHarq ? '#E8CC6E' : worldMeta.accentText)
             : '#A1A1AA';
-        const dotBorder = isRomanNow ? '#6E1423' : '#27272A';
+        const dotBorder = isRomanNow ? worldMeta.accent : '#27272A';
         const halo = isFresh && isRomanNow
           ? '0 0 0 4px rgba(232,204,110,0.34), 0 0 14px rgba(232,204,110,0.65)'
           : '0 2px 8px rgba(0,0,0,0.65)';
 
         // Always show label for major capitals/selected cities; hover reveals smaller ones cleanly
-        const majorCity = ['c-roma', 'c-carthago', 'c-volubilis', 'c-timgad', 'c-leptis', 'c-emerita', 'c-londinium', 'c-lutetia', 'c-constantinopolis', 'c-alexandria', 'c-antiochia', 'c-athenae'].includes(city.id);
+        const majorCity = worldMeta.majorCityIds.includes(city.id);
 
         btn.innerHTML = `
           <span style="position:relative;display:inline-flex;align-items:center;gap:4px;">
@@ -1750,9 +1772,11 @@ export class GlobeScene {
     displayYear?: number,
     showCampaigns = false,
     campaignProgress = 1,
+    worldId?: HistoricalWorldId,
   ) {
     const modeChanged = this.historicalMode !== enabled;
     this.historicalMode = enabled;
+    if (worldId) this.historicalWorldId = worldId;
     if (epoch) this.historicalEpoch = epoch;
     if (layers) this.historicalLayers = { ...layers };
     if (typeof displayYear === 'number') this.historicalDisplayYear = displayYear;
@@ -1800,8 +1824,10 @@ export class GlobeScene {
     campaignProgress: number,
     animateCamera = false,
     guidedCamera = false,
+    worldId?: HistoricalWorldId,
   ) {
     if (this.disposed) return;
+    if (worldId) this.historicalWorldId = worldId;
     this.historicalEpoch = epoch;
     this.historicalLayers = { ...layers };
     this.historicalDisplayYear = displayYear;
@@ -1870,7 +1896,7 @@ export class GlobeScene {
 
     // Light up newly founded cities on the fly as the historical clock crosses their founding year!
     if (this.historicalLayers.cities) {
-      const nextCount = getActiveCitiesForYear(displayYear).length;
+      const nextCount = getWorldCitiesForYear(this.historicalWorldId, displayYear).length;
       if (nextCount !== this.lastCityCountForYear) {
         this.rebuildHistoricalMarkers();
       }
