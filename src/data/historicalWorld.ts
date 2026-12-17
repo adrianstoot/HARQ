@@ -34,8 +34,10 @@ export interface HistoricalCityMarker {
   lng: number;
   /** Year city was founded or monumentalized (negative = BC) */
   foundedYear: number;
-  /** Year integrated into the Roman sphere (negative = BC) */
+  /** Year integrated into the empire/state sphere (negative = BC) */
   romanSince: number;
+  /** Optional final year under this empire's sovereignty (e.g. colonial independence) */
+  untilYear?: number;
   rank: BilingualText;
   summary: BilingualText;
   /** Links directly to a HARQ WorkItem monograph / 3D Studio when available */

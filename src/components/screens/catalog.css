@@ -17,6 +17,9 @@
   mask-image:linear-gradient(to bottom,transparent,#000 38%,#000 60%,transparent);
 }
 @keyframes hq-haze { from { opacity:0; } }
+.hq-catalog-bar, .hq-context, .hq-era-ribbon, .hq-browse > .orbit-stage, .hq-browse > .orbit-footer, .hq-none {
+  position:relative; z-index:2;
+}
 .hq-catalog-bar {
   display:flex; justify-content:space-between; align-items:center; gap:20px;
   padding:clamp(16px,3vh,44px) var(--gutter) 0;

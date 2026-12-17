@@ -10,6 +10,7 @@ import { RomanTimeline } from '@/components/ui/RomanTimeline';
 import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { archiveUI, useAdvance } from '@/components/ui/archiveUI';
 import { EraMotif } from '@/components/ui/EraMotif';
+import { EraStageBackdrop } from '@/components/ui/EraStageBackdrop';
 import '@/styles/eraThemes.css';
 import './catalog.css';
 
@@ -173,6 +174,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
     <div className="hq-browse">
       {selected && <div className="hq-ambient" key={selected.id} aria-hidden="true"
         style={{backgroundImage:'url("' + selected.image + '")'}}/>}
+      <EraStageBackdrop eraId={activeEraTheme} immersive={!eraMode} />
       <div className="hq-catalog-bar">
         <div className="hq-collections">
           <button onClick={() => switchTo('eras')} aria-pressed={eraMode}>

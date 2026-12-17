@@ -6,7 +6,7 @@ import type { Language, WorkItem } from '@/types/harq';
 import { L, t } from '@/data/translations';
 import type { CityDistrict, CityStudy } from '@/data/cities';
 
-export type CityBasemapId = 'modern' | 'satellite' | 'minimal';
+export type CityBasemapId = 'editorial' | 'modern' | 'satellite';
 
 interface MapProps {
   study: CityStudy;
@@ -26,8 +26,14 @@ interface MapProps {
 
 const ESRI_GLYPHS = 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf';
 
-function buildBasemapStyle(mode: CityBasemapId, dark: boolean): maplibregl.StyleSpecification {
+function buildBasemapStyle(mode: CityBasemapId, dark: boolean, showModernRef: boolean): maplibregl.StyleSpecification {
   if (mode === 'satellite') {
+    const layers: maplibregl.LayerSpecification[] = [
+      { id: 'sat-base', type: 'raster', source: 'esriSat', paint: { 'raster-brightness-max': 0.9, 'raster-contrast': 0.08 } },
+    ];
+    if (showModernRef) {
+      layers.push({ id: 'sat-ref', type: 'raster', source: 'esriRef', paint: { 'raster-opacity': 0.85 } });
+    }
     return {
       version: 8,
       glyphs: ESRI_GLYPHS,
@@ -46,74 +52,71 @@ function buildBasemapStyle(mode: CityBasemapId, dark: boolean): maplibregl.Style
           maxzoom: 19,
           attribution: 'Esri',
         },
-        esriRoads: {
-          type: 'raster',
-          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'],
-          tileSize: 256,
-          maxzoom: 19,
-          attribution: 'Esri',
-        },
       },
-      layers: [
-        { id: 'sat-base', type: 'raster', source: 'esriSat', paint: { 'raster-brightness-max': 0.94, 'raster-contrast': 0.06 } },
-        { id: 'sat-roads', type: 'raster', source: 'esriRoads', paint: { 'raster-opacity': 0.55 } },
-        { id: 'sat-ref', type: 'raster', source: 'esriRef', paint: { 'raster-opacity': 0.92 } },
-      ],
+      layers,
     };
   }
 
-  if (mode === 'minimal') {
-    const base = dark ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base';
-    const ref = dark ? 'World_Dark_Gray_Reference' : 'World_Light_Gray_Reference';
+  if (mode === 'modern') {
     return {
       version: 8,
       glyphs: ESRI_GLYPHS,
       sources: {
-        esriGray: {
+        esriStreet: {
           type: 'raster',
-          tiles: [`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${base}/MapServer/tile/{z}/{y}/{x}`],
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
           tileSize: 256,
-          maxzoom: 16,
-          attribution: 'Esri Canvas',
-        },
-        esriGrayRef: {
-          type: 'raster',
-          tiles: [`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${ref}/MapServer/tile/{z}/{y}/{x}`],
-          tileSize: 256,
-          maxzoom: 16,
-          attribution: 'Esri',
+          maxzoom: 19,
+          attribution: 'Esri World Street Map',
         },
       },
       layers: [
-        { id: 'min-base', type: 'raster', source: 'esriGray' },
-        { id: 'min-ref', type: 'raster', source: 'esriGrayRef', paint: { 'raster-opacity': 0.85 } },
+        {
+          id: 'modern-base',
+          type: 'raster',
+          source: 'esriStreet',
+          paint: dark
+            ? { 'raster-brightness-max': 0.72, 'raster-saturation': -0.45, 'raster-contrast': 0.14 }
+            : { 'raster-brightness-max': 0.98, 'raster-saturation': -0.18 },
+        },
       ],
     };
   }
 
-  // 'modern': Up-to-date ESRI World Street Map (zero API key, complete 2025/2026 Rabat streets, avenues, tram & neighborhoods)
+  // 'editorial' (default): Refined HARQ obsidian/ivory canvas — zero anachronistic modern labels in ancient eras!
+  const base = dark ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base';
+  const ref = dark ? 'World_Dark_Gray_Reference' : 'World_Light_Gray_Reference';
+  const layers: maplibregl.LayerSpecification[] = [
+    {
+      id: 'ed-base',
+      type: 'raster',
+      source: 'esriGray',
+      paint: dark ? { 'raster-brightness-max': 0.96, 'raster-contrast': 0.1 } : { 'raster-brightness-max': 1.0 },
+    },
+  ];
+  if (showModernRef) {
+    layers.push({ id: 'ed-ref', type: 'raster', source: 'esriGrayRef', paint: { 'raster-opacity': 0.72 } });
+  }
   return {
     version: 8,
     glyphs: ESRI_GLYPHS,
     sources: {
-      esriStreet: {
+      esriGray: {
         type: 'raster',
-        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
+        tiles: [`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${base}/MapServer/tile/{z}/{y}/{x}`],
         tileSize: 256,
-        maxzoom: 19,
-        attribution: 'Esri World Street Map · OpenStreetMap',
+        maxzoom: 16,
+        attribution: 'Esri Editorial Canvas',
+      },
+      esriGrayRef: {
+        type: 'raster',
+        tiles: [`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${ref}/MapServer/tile/{z}/{y}/{x}`],
+        tileSize: 256,
+        maxzoom: 16,
+        attribution: 'Esri',
       },
     },
-    layers: [
-      {
-        id: 'modern-base',
-        type: 'raster',
-        source: 'esriStreet',
-        paint: dark
-          ? { 'raster-brightness-max': 0.86, 'raster-saturation': -0.18, 'raster-contrast': 0.08 }
-          : { 'raster-brightness-max': 1.0 },
-      },
-    ],
+    layers,
   };
 }
 
@@ -155,11 +158,14 @@ export function CityMap({
   const workMarkersRef = useRef<maplibregl.Marker[]>([]);
   const selectedMarkerRef = useRef<maplibregl.Marker | null>(null);
 
-  const [basemap, setBasemap] = useState<CityBasemapId>('modern');
+  const [basemap, setBasemap] = useState<CityBasemapId>('editorial');
   const [previous, setPrevious] = useState(Math.max(0, index - 3));
   const [layers, setLayers] = useState({ districts: true, lines: true, labels: true, pins: true });
   const [showLayers, setShowLayers] = useState(false);
   const layerButtonRef = useRef<HTMLDivElement | null>(null);
+  const showModernRef = index >= (study.modernFromIndex ?? 4);
+  const styleKey = `${study.id}|${basemap}|${dark}|${showModernRef}`;
+  const appliedStyleKeyRef = useRef<string>(styleKey);
 
   const before = previous === index ? (index === 0 ? 1 : Math.max(0, index - 1)) : previous;
 
@@ -208,7 +214,7 @@ export function CityMap({
         type: 'Feature',
         properties: {
           id: d.id,
-          label: `${shortName.toUpperCase()}\n${d.arabicName}`,
+          label: d.arabicName ? `${shortName.toUpperCase()}\n${d.arabicName}` : shortName.toUpperCase(),
           color: comparing ? (isNew ? '#34d399' : '#cbd5e1') : d.color,
           priority: isSelected ? 0 : isNew ? 1 : 2,
         },
@@ -233,9 +239,32 @@ export function CityMap({
     return { type: 'FeatureCollection', features };
   }, [study.traces, index]);
 
+  // Keep fresh refs so style.load callbacks never read stale closures
+  const latestRef = useRef({
+    districtsGeoJSON,
+    districtLabelsGeoJSON,
+    linesGeoJSON,
+    layers,
+    basemap,
+    dark,
+    study,
+    onSelectDistrict,
+  });
+  latestRef.current = {
+    districtsGeoJSON,
+    districtLabelsGeoJSON,
+    linesGeoJSON,
+    layers,
+    basemap,
+    dark,
+    study,
+    onSelectDistrict,
+  };
+
   const ensureVectorLayers = (map: maplibregl.Map) => {
+    const cur = latestRef.current;
     if (!map.getSource('city-districts')) {
-      map.addSource('city-districts', { type: 'geojson', data: districtsGeoJSON });
+      map.addSource('city-districts', { type: 'geojson', data: cur.districtsGeoJSON });
       map.addLayer({
         id: 'city-districts-fill',
         type: 'fill',
@@ -258,8 +287,8 @@ export function CityMap({
       map.on('click', 'city-districts-fill', (ev: maplibregl.MapLayerMouseEvent) => {
         const id = ev.features?.[0]?.properties?.id;
         if (!id) return;
-        const found = study.districts.find((d) => d.id === id) ?? null;
-        if (found) onSelectDistrict(found);
+        const found = latestRef.current.study.districts.find((d) => d.id === id) ?? null;
+        if (found) latestRef.current.onSelectDistrict(found);
       });
       map.on('mouseenter', 'city-districts-fill', () => {
         map.getCanvas().style.cursor = 'pointer';
@@ -270,7 +299,7 @@ export function CityMap({
     }
 
     if (!map.getSource('city-lines')) {
-      map.addSource('city-lines', { type: 'geojson', data: linesGeoJSON });
+      map.addSource('city-lines', { type: 'geojson', data: cur.linesGeoJSON });
       map.addLayer({
         id: 'city-walls',
         type: 'line',
@@ -297,7 +326,7 @@ export function CityMap({
     }
 
     if (!map.getSource('city-district-labels')) {
-      map.addSource('city-district-labels', { type: 'geojson', data: districtLabelsGeoJSON });
+      map.addSource('city-district-labels', { type: 'geojson', data: cur.districtLabelsGeoJSON });
       map.addLayer({
         id: 'city-district-symbols',
         type: 'symbol',
@@ -314,8 +343,8 @@ export function CityMap({
           'symbol-sort-key': ['get', 'priority'],
         },
         paint: {
-          'text-color': basemap === 'satellite' || (basemap === 'minimal' && dark) ? '#f8fafc' : '#0f172a',
-          'text-halo-color': basemap === 'satellite' || (basemap === 'minimal' && dark) ? 'rgba(9,13,20,0.92)' : 'rgba(255,255,255,0.94)',
+          'text-color': cur.basemap === 'satellite' || (cur.basemap === 'editorial' && cur.dark) ? '#f8fafc' : '#0f172a',
+          'text-halo-color': cur.basemap === 'satellite' || (cur.basemap === 'editorial' && cur.dark) ? 'rgba(9,13,20,0.92)' : 'rgba(255,255,255,0.94)',
           'text-halo-width': 2.2,
           'text-halo-blur': 0.4,
         },
@@ -323,8 +352,8 @@ export function CityMap({
       map.on('click', 'city-district-symbols', (ev: maplibregl.MapLayerMouseEvent) => {
         const id = ev.features?.[0]?.properties?.id;
         if (!id) return;
-        const found = study.districts.find((d) => d.id === id) ?? null;
-        if (found) onSelectDistrict(found);
+        const found = latestRef.current.study.districts.find((d) => d.id === id) ?? null;
+        if (found) latestRef.current.onSelectDistrict(found);
       });
       map.on('mouseenter', 'city-district-symbols', () => {
         map.getCanvas().style.cursor = 'pointer';
@@ -341,9 +370,10 @@ export function CityMap({
     const initCenter: [number, number] = initialWork ? [initialWork.lng, initialWork.lat] : study.centre;
     const initZoom = initialWork ? 14.5 : study.defaultZoom;
 
+    appliedStyleKeyRef.current = styleKey;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: buildBasemapStyle(basemap, dark),
+      style: buildBasemapStyle(basemap, dark, showModernRef),
       center: initCenter,
       zoom: initZoom,
       minZoom: 10.6,
@@ -352,17 +382,23 @@ export function CityMap({
     });
     mapRef.current = map;
 
-    map.on('style.load', () => {
+    const syncLayersOnStyle = () => {
       styleReadyRef.current = true;
+      const cur = latestRef.current;
       ensureVectorLayers(map);
-      (map.getSource('city-districts') as maplibregl.GeoJSONSource | undefined)?.setData(districtsGeoJSON);
-      (map.getSource('city-district-labels') as maplibregl.GeoJSONSource | undefined)?.setData(districtLabelsGeoJSON);
-      (map.getSource('city-lines') as maplibregl.GeoJSONSource | undefined)?.setData(linesGeoJSON);
-      map.setLayoutProperty('city-districts-fill', 'visibility', layers.districts ? 'visible' : 'none');
-      map.setLayoutProperty('city-districts-line', 'visibility', layers.districts ? 'visible' : 'none');
-      map.setLayoutProperty('city-district-symbols', 'visibility', layers.labels ? 'visible' : 'none');
-      map.setLayoutProperty('city-walls', 'visibility', layers.lines ? 'visible' : 'none');
-      map.setLayoutProperty('city-axes', 'visibility', layers.lines ? 'visible' : 'none');
+      (map.getSource('city-districts') as maplibregl.GeoJSONSource | undefined)?.setData(cur.districtsGeoJSON);
+      (map.getSource('city-district-labels') as maplibregl.GeoJSONSource | undefined)?.setData(cur.districtLabelsGeoJSON);
+      (map.getSource('city-lines') as maplibregl.GeoJSONSource | undefined)?.setData(cur.linesGeoJSON);
+      map.setLayoutProperty('city-districts-fill', 'visibility', cur.layers.districts ? 'visible' : 'none');
+      map.setLayoutProperty('city-districts-line', 'visibility', cur.layers.districts ? 'visible' : 'none');
+      map.setLayoutProperty('city-district-symbols', 'visibility', cur.layers.labels ? 'visible' : 'none');
+      map.setLayoutProperty('city-walls', 'visibility', cur.layers.lines ? 'visible' : 'none');
+      map.setLayoutProperty('city-axes', 'visibility', cur.layers.lines ? 'visible' : 'none');
+    };
+
+    map.on('style.load', syncLayersOnStyle);
+    map.on('load', () => {
+      if (!styleReadyRef.current) syncLayersOnStyle();
     });
 
     return () => {
@@ -377,13 +413,15 @@ export function CityMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [study.id]);
 
-  // Swap basemap / theme cleanly
+  // Swap basemap / theme / historical vs modern reference layer cleanly ONLY when changed after mount
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    if (appliedStyleKeyRef.current === styleKey) return;
+    appliedStyleKeyRef.current = styleKey;
     styleReadyRef.current = false;
-    map.setStyle(buildBasemapStyle(basemap, dark));
-  }, [basemap, dark]);
+    map.setStyle(buildBasemapStyle(basemap, dark, showModernRef));
+  }, [styleKey, basemap, dark, showModernRef]);
 
   // Sync GeoJSON data & layer visibility
   useEffect(() => {
@@ -419,7 +457,7 @@ export function CityMap({
     const el = document.createElement('div');
     el.className = 'city-district-pill is-selected';
     el.style.setProperty('--dist-color', selectedDistrict.color);
-    el.innerHTML = `<span class="cd-dot"></span><span class="cd-name">${selectedDistrict.name.split('·')[0].trim()}</span><span class="cd-ar" lang="ar">${selectedDistrict.arabicName}</span>`;
+    el.innerHTML = `<span class="cd-dot"></span><span class="cd-name">${selectedDistrict.name.split('·')[0].trim()}</span>${selectedDistrict.arabicName ? `<span class="cd-ar">${selectedDistrict.arabicName}</span>` : ''}`;
     selectedMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
       .setLngLat(selectedDistrict.center)
       .addTo(map);
@@ -440,9 +478,11 @@ export function CityMap({
       wrap.className = `city-ml-pin${focused ? ' is-active' : ''}`;
       wrap.title = title;
       wrap.innerHTML = `
-        <img alt="" draggable="false" src="assets/miniatures3d/${work.id}.webp" onerror="this.style.display='none'" />
-        <b>${String(n + 1).padStart(2, '0')}</b>
-        <span>${title.split('(')[0].trim()}</span>
+        <span class="city-ml-pin-inner">
+          <img alt="" draggable="false" src="assets/miniatures3d/${work.id}.webp" onerror="this.style.display='none'" />
+          <b>${String(n + 1).padStart(2, '0')}</b>
+          <span class="city-ml-pin-tip">${title.split('(')[0].trim()}</span>
+        </span>
       `;
       wrap.onclick = (e) => {
         e.stopPropagation();
@@ -478,9 +518,9 @@ export function CityMap({
         <div className="city-basemap-switch" role="group" aria-label={es ? 'Mapa base' : 'Basemap'}>
           {(
             [
+              { id: 'editorial', label: L(lang, { es: 'Editorial HARQ', en: 'Editorial', fr: 'Éditorial', pt: 'Editorial', de: 'Editorial', ar: 'خريطة HARQ', zh: '简约底图' }), icon: Compass },
               { id: 'modern', label: L(lang, { es: 'Mapa actual', en: 'Modern map', fr: 'Carte actuelle', pt: 'Mapa atual', de: 'Aktuelle Karte', ar: 'الخريطة الحالية', zh: '现代地图' }), icon: MapIcon },
               { id: 'satellite', label: L(lang, { es: 'Satélite', en: 'Satellite', fr: 'Satellite', pt: 'Satélite', de: 'Satellit', ar: 'قمر صناعي', zh: '卫星影像' }), icon: Satellite },
-              { id: 'minimal', label: L(lang, { es: 'Plano', en: 'Plan', fr: 'Plan', pt: 'Planta', de: 'Plan', ar: 'مخطط', zh: '底图' }), icon: Compass },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
             <button
@@ -555,7 +595,7 @@ export function CityMap({
               </span>
               <h3>
                 {selectedDistrict.name}{' '}
-                <span className="cdc-ar" lang="ar">{selectedDistrict.arabicName}</span>
+                {selectedDistrict.arabicName && <span className="cdc-ar">{selectedDistrict.arabicName}</span>}
               </h3>
             </div>
             <button type="button" onClick={() => onSelectDistrict(null)} aria-label="Close">
@@ -587,7 +627,7 @@ export function CityMap({
       {/* Bottom-Left Compact Legend */}
       {!comparing && (
         <div className="city-legend">
-          <h3>{es ? `Rabat · ${activeDistricts.length} barrios activos` : `Rabat · ${activeDistricts.length} active neighborhoods`}</h3>
+          <h3>{es ? `${study.name} · ${activeDistricts.length} barrios en esta etapa` : `${study.name} · ${activeDistricts.length} active neighborhoods`}</h3>
           {layers.districts && <span><i />{es ? 'Barrios (clicables)' : 'Neighborhoods (clickable)'}</span>}
           {layers.lines && (
             <>

@@ -655,8 +655,9 @@ function AuthorGallery({settings:{lang, theme},reduced,suspended,onAuthor,onOpen
       <ConstructionCodexPanel
         lang={lang}
         dark={theme === 'dark'}
+        reduced={reduced}
+        suspended={suspended}
         onOpenWork={onOpenWork}
-        onOpenWork3D={onOpenWork3D}
         onBackToAuthors={() => setCodexMode('authors')}
       />
     );

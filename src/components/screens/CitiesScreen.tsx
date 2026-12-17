@@ -43,13 +43,27 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
     name: { es: 'Rabat', en: 'Rabat', fr: 'Rabat', pt: 'Rabat', de: 'Rabat', ar: 'الرباط', zh: '拉巴特' },
     localName: 'الرباط',
     country: { es: 'Marruecos', en: 'Morocco' },
-    span: { es: 'Siglo I a.C. – XXI', en: '1st c. BC – 21st c.' },
+    span: { es: 'S. VII a.C. – 2026', en: '7th c. BCE – 2026' },
     tagline: {
-      es: 'De Sala Colonia y Ribat al-Fath a la capital contemporánea · Atlas urbano interactivo',
-      en: 'From Sala Colonia and Ribat al-Fath to the contemporary capital · Interactive urban atlas',
+      es: 'De Sala Colonia y Ribat al-Fath a sus 23 barrios y el Gran Teatro del Bouregreg · Atlas urbano activo',
+      en: 'From Sala Colonia and Ribat al-Fath to its 23 neighborhoods & Bouregreg valley · Active urban atlas',
     },
     coverWorkId: 'torre-hassan',
     matchCities: ['rabat'],
+  },
+  {
+    id: 'valencia',
+    studyId: 'valencia',
+    name: { es: 'Valencia', en: 'Valencia', fr: 'Valence', pt: 'Valência', de: 'Valencia', ar: 'بلنسية', zh: '瓦伦西亚' },
+    localName: 'VALENTIA · 138 a.C.',
+    country: { es: 'España', en: 'Spain' },
+    span: { es: '138 a.C. – 2026', en: '138 BC – 2026' },
+    tagline: {
+      es: 'De Valentia romana y la Huerta histórica a la Lonja, el Ensanche, el Jardín del Turia y la Ciudad de las Artes · Atlas urbano activo',
+      en: 'From Roman Valentia and the historic Huerta to the Silk Exchange, Eixample, Turia Garden & City of Arts · Active urban atlas',
+    },
+    coverWorkId: 'lonja-seda-valencia',
+    matchCities: ['valencia'],
   },
   {
     id: 'roma',
@@ -148,18 +162,6 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
     },
     coverWorkId: 'sagrada-familia',
     matchCities: ['barcelona', 'santa coloma de cervello'],
-  },
-  {
-    id: 'valencia',
-    name: { es: 'Valencia', en: 'Valencia', fr: 'Valence', pt: 'Valência', de: 'Valencia', ar: 'بلنسية', zh: '瓦伦西亚' },
-    country: { es: 'España', en: 'Spain' },
-    span: { es: '138 a.C. – XXI', en: '138 BC – 21st c.' },
-    tagline: {
-      es: 'De la Lonja de la Seda y el gótico valenciano al Modernismo y la Ciudad de las Artes',
-      en: 'From the Gothic Silk Exchange to Valencian Modernisme and the City of Arts and Sciences',
-    },
-    coverWorkId: 'ciudad-artes-ciencias',
-    matchCities: ['valencia'],
   },
 ];
 
@@ -297,13 +299,13 @@ export function CitiesScreen(props: CitiesProps) {
           <span className="hq-co-dot" />
           <span>
             {L(lang, {
-              es: '1 atlas activo (Rabat · 23 barrios) · 9 ciudades preparadas',
-              en: '1 active atlas (Rabat · 23 neighborhoods) · 9 cities prepared',
-              fr: '1 atlas actif (Rabat · 23 quartiers) · 9 villes préparées',
-              pt: '1 atlas ativo (Rabat · 23 bairros) · 9 cidades preparadas',
-              de: '1 aktiver Atlas (Rabat · 23 Viertel) · 9 Städte vorbereitet',
-              ar: 'أطلس نشط (الرباط · 23 حيًا) · 9 مدن قيد الإعداد',
-              zh: '1 座已上线（拉巴特 · 23 个街区）· 9 座名城',
+              es: '2 atlas activos (Rabat · Valencia) · 8 ciudades preparadas',
+              en: '2 active atlases (Rabat · Valencia) · 8 cities prepared',
+              fr: '2 atlas actifs (Rabat · Valence) · 8 villes préparées',
+              pt: '2 atlas ativos (Rabat · Valência) · 8 cidades preparadas',
+              de: '2 aktive Atlanten (Rabat · Valencia) · 8 Städte vorbereitet',
+              ar: 'أطلسان نشطان (الرباط · بلنسية) · 8 مدن قيد الإعداد',
+              zh: '2 座已上线（拉巴特 · 瓦伦西亚）· 8 座名城',
             })}
           </span>
         </div>

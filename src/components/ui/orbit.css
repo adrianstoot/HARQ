@@ -1,9 +1,9 @@
 .orbit-stage {
   container-type:size; flex:1; position:relative; isolation:isolate; min-height:340px;
-  overflow:hidden; animation:hq-deploy .55s var(--ease);
+  overflow:hidden;
 }
 .orbit-ring { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; color:var(--metal); opacity:.77; }
-.orbit-track { position:absolute; inset:0; touch-action:pan-y pinch-zoom; cursor:grab; animation:hq-orbit-in .72s var(--ease); }
+.orbit-track { position:absolute; inset:0; touch-action:pan-y pinch-zoom; cursor:grab; animation:hq-orbit-in .38s var(--ease) both; }
 @keyframes hq-orbit-in {
   from { opacity:0; transform:translateY(12px) scale(.93); }
   to { opacity:1; transform:none; }

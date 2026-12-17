@@ -183,3 +183,76 @@
   background: linear-gradient(90deg, currentColor, transparent 92%);
   opacity: 0.35;
 }
+
+/* ==========================================================================
+ * ERA-SPECIFIC IMMERSIVE BACKDROPS & CLASSICAL TYPOGRAPHY
+ * ========================================================================== */
+.hq-era-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+  color: var(--era-accent, #d4b887);
+  opacity: 0.48;
+  transition: opacity 320ms ease;
+}
+.hq-era-backdrop.is-immersive {
+  opacity: 0.92;
+}
+.hq-era-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 72% 62% at 50% 48%, var(--era-glow, rgba(212, 184, 135, 0.14)) 0%, transparent 72%);
+}
+.hq-eb-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hq-eb-epigraph {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: clamp(28px, 5.2vw, 76px);
+  letter-spacing: 0.28em;
+  opacity: 0.065;
+  user-select: none;
+}
+.hq-era-backdrop.is-immersive .hq-eb-epigraph {
+  opacity: 0.095;
+}
+.hq-eb-greek {
+  font-family: 'GFS Didot', 'Cormorant Garamond', Georgia, serif;
+}
+.hq-eb-roman {
+  font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+}
+
+/* Classical Greek typography accent inside Greece era */
+.hq-catalog[data-era='grecia'] .hq-display,
+.hq-catalog[data-era='grecia'] .hq-kicker,
+.hq-record[data-era='grecia'] .hq-display {
+  font-family: 'GFS Didot', 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0.04em;
+}
+.hq-catalog[data-era='grecia'] .hq-kicker {
+  letter-spacing: 0.24em;
+  color: var(--era-accent);
+}
+
+/* Classical Roman lapidary typography accent inside Rome era */
+.hq-catalog[data-era='roma'] .hq-display,
+.hq-catalog[data-era='roma'] .hq-kicker,
+.hq-record[data-era='roma'] .hq-display {
+  font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0.05em;
+}
+.hq-catalog[data-era='roma'] .hq-kicker {
+  letter-spacing: 0.26em;
+  color: var(--era-accent);
+}

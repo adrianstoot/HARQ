@@ -1123,9 +1123,10 @@ export function getWorldCitiesForYear(
   worldId: HistoricalWorldId,
   year: number,
 ): HistoricalCityMarker[] {
+  const active = (c: HistoricalCityMarker) => c.foundedYear <= year && (c.untilYear == null || year <= c.untilYear);
   if (worldId === 'roma') return getActiveCitiesForYear(year);
-  if (worldId === 'marruecos') return MOROCCO_HISTORICAL_CITIES.filter((c) => c.foundedYear <= year);
-  if (worldId === 'espana') return SPAIN_HISTORICAL_CITIES.filter((c) => c.foundedYear <= year);
+  if (worldId === 'marruecos') return MOROCCO_HISTORICAL_CITIES.filter(active);
+  if (worldId === 'espana') return SPAIN_HISTORICAL_CITIES.filter(active);
   const extra = EXTRA_WORLD_CITIES[worldId as ExtraWorldId] ?? [];
-  return extra.filter((c) => c.foundedYear <= year);
+  return extra.filter(active);
 }

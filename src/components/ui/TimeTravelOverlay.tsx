@@ -423,7 +423,7 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
       data-harq-telemetry-hud
       className={`${
         expanded ? 'w-[420px] sm:w-[500px]' : 'w-[345px] sm:w-[405px]'
-      } max-h-[calc(100vh-305px)] flex flex-col rounded-2xl border backdrop-blur-2xl overflow-hidden pointer-events-auto transition-all duration-200 shadow-[0_18px_52px_rgba(0,0,0,0.58)] ${
+      } max-h-[calc(100vh-360px)] flex flex-col rounded-2xl border backdrop-blur-2xl overflow-hidden pointer-events-auto transition-all duration-200 shadow-[0_18px_52px_rgba(0,0,0,0.58)] ${
         dark
           ? 'bg-[#0D0A0C]/92 text-[#F6F2F3]'
           : 'bg-[#FCFBF8]/96 text-[#181214]'
