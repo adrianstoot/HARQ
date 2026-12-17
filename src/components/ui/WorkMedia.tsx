@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ArrowUpRight, Building2, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
-import type { Language, WorkItem } from '@/types/harq';
+import type { Language, WorkItem, ArchiveWork } from '@/types/harq';
 import { t, UI_TEXT } from '@/data/translations';
 import { getCityStudy } from '@/data/cities';
 
@@ -54,7 +54,7 @@ export function WorkPhotos({ work, lang }: WorkProps) {
   );
 }
 
-export function WorkSources({ work, lang }: WorkProps) {
+export function WorkSources({ work, lang }: { work: ArchiveWork; lang: Language }) {
   if (!work.sources.length) return null;
   return (
     <details className="text-xs border-y border-current/10 py-3">
@@ -65,13 +65,14 @@ export function WorkSources({ work, lang }: WorkProps) {
         {work.sources.map((source, i) => {
           const match = source.match(/https?:\/\/\S+/);
           if (!match) return <li key={i}>{source}</li>;
+          const url = match[0].includes('(') ? match[0] : match[0].replace(/\)$/, '');
           const label = source.slice(0, match.index).replace(/[ ·–-]+$/, '');
           return (
             <li key={i}>
-              <a className="hover:underline" target="_blank" rel="noopener noreferrer" href={match[0]}>
-                {label || match[0]} <ArrowUpRight className="inline" size={12} />
+              <a className="hover:underline" target="_blank" rel="noopener noreferrer" href={url}>
+                {label || url} <ArrowUpRight className="inline" size={12} />
               </a>
-              {source.slice((match.index ?? 0) + match[0].length)}
+              {source.slice((match.index ?? 0) + url.length)}
             </li>
           );
         })}

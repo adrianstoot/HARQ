@@ -1,5 +1,5 @@
 import React from 'react';
-import { ConservationState, Language, WorkItem } from '@/types/harq';
+import { ConservationState, Language, ArchiveWork } from '@/types/harq';
 import { L, t } from '@/data/translations';
 
 /** Minimalist geometric UNESCO temple emblem SVG */
@@ -55,7 +55,7 @@ export function conservationLabel(state: ConservationState, lang: Language): str
 /**
  * Compact overlay badges for portfolio cards (at most 2 refined badges to keep photography clean).
  */
-export const CardDistinctionBadges: React.FC<{ work: WorkItem; lang: Language }> = ({ work, lang }) => {
+export const CardDistinctionBadges: React.FC<{ work: ArchiveWork; lang: Language }> = ({ work, lang }) => {
   const pills: React.ReactNode[] = [];
 
   if (work.wonderKind === 'modern' || work.wonderKind === 'both') {
@@ -123,7 +123,7 @@ export const CardDistinctionBadges: React.FC<{ work: WorkItem; lang: Language }>
 /**
  * Full "Global Distinctions & Recognition" editorial block for Monograph Drawers.
  */
-export const DistinctionPanel: React.FC<{ work: WorkItem; lang: Language; dark: boolean }> = ({
+export const DistinctionPanel: React.FC<{ work: ArchiveWork; lang: Language; dark: boolean }> = ({
   work,
   lang,
   dark,

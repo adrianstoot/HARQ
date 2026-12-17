@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { AppSettings, Work3DId, WorkItem } from '@/types/harq';
-import { WORKS } from '@/data/catalog';
+import { AppSettings, Work3DId, ArchiveWork } from '@/types/harq';
+import { WORKS, MAPPED_WORKS } from '@/data/catalog';
 import { ambientAudio } from '@/utils/ambientAudio';
 import { TitleBar } from '@/components/layout/TitleBar';
 import { SettingsModal } from '@/components/layout/SettingsModal';
@@ -33,6 +33,7 @@ const DEFAULT_SETTINGS: AppSettings = {
 };
 
 const works = new Map(WORKS.map(work => [work.id, work]));
+const sites = new Map(MAPPED_WORKS.map(work => [work.id, work]));
 const studioScreens = {
   'santa-sofia': Hagia3DScreen, termas: Thermae3DScreen, partenon: Parthenon3DScreen,
   panteon: Work3DScreen, coliseo: Colosseum3DScreen, domus: Domus3DScreen, teatro: Theatre3DScreen,
@@ -111,7 +112,7 @@ export const App: React.FC = () => {
     setSettings((prev) => ({ ...prev, ...patch }));
   };
 
-  const openRecord = React.useCallback((work: WorkItem) => push({page:'record',workId:work.id}), [push]);
+  const openRecord = React.useCallback((work: ArchiveWork) => push({page:'record',workId:work.id}), [push]);
   const openAuthor = (authorId: string) => push({page:'codex',authorId});
   const openWork3D = (id: string) => {
     if (Object.hasOwnProperty.call(studioScreens,id) || Object.hasOwnProperty.call(atelierModels,id)) {
@@ -141,13 +142,13 @@ export const App: React.FC = () => {
           })} />;
       case 'globe': {
         const intent: GlobeLaunchIntent | null = frame.mode ? {
-          mode:frame.mode, epochId:frame.epochId, work:works.get(frame.workId ?? ''), nonce:frame.key
+          mode:frame.mode, epochId:frame.epochId, work:sites.get(frame.workId ?? ''), nonce:frame.key
         } : null;
         return <GlobeScreen settings={settings} launchIntent={intent} suspended={suspended}
           onOpenRecord={openRecord} onOpenWork3D={openWork3D} />;
       }
       case 'cities':
-        return <CitiesScreen settings={settings} initialWork={works.get(frame.workId ?? '')}
+        return <CitiesScreen settings={settings} initialWork={sites.get(frame.workId ?? '')}
           onOpenRecord={openRecord} suspended={suspended}/>;
       case 'record':
         return <WorkRecord settings={settings} work={works.get(frame.workId)!} reduced={reduced}

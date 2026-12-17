@@ -93,7 +93,30 @@ export interface EraDefinition {
   bannerImage: string;
 }
 
+export type StudyKind = 'built' | 'lost' | 'unbuilt';
+export interface ArchivePlate {
+  src: string;
+  plan: boolean;
+  label: string;
+  credit: string;
+}
+
+export interface WorkStudy {
+  kind: StudyKind;
+  plates: ArchivePlate[];
+  diagram: boolean;
+  reading?: BilingualText;
+  alternateDate?: BilingualText;
+  credits?: string;
+}
+
+// Archive-only records have no artificial map point. Spatial tools accept WorkItem only.
+export type ArchiveWork = WorkItem | (Omit<WorkItem, 'lat' | 'lng' | 'coordinates'> & {
+  lat: null; lng: null; coordinates: null;
+});
+
 export interface WorkItem {
+  study?: WorkStudy;
   id: string;
   numberCode: string;
   title: BilingualText;

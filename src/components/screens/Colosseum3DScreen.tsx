@@ -982,16 +982,6 @@ export const Colosseum3DScreen: React.FC<Colosseum3DScreenProps> = ({
                   <div className="px-3.5 py-2.5 text-xs font-medium">{item.title}</div>
                 </div>
               ))}
-
-              <div className="pt-2 border-t border-current/10 space-y-1.5 text-[11px] opacity-75">
-                <div className="font-mono text-[10px] uppercase tracking-wider opacity-70">
-                  {lang === 'es' ? 'Fuentes Primarias y Levantamientos Verificados' : 'Primary Surveys & Academic References'}
-                </div>
-                <p>· Wilson Jones, Mark — Designing Amphitheatres (RM, 1993) &amp; Principles of Roman Architecture (Yale UP, 2000).</p>
-                <p>· Lancaster, Lynne C. — The Process of Building the Colosseum (JRA, 2005) &amp; Concrete Vaulted Construction in Imperial Rome (CUP, 2005).</p>
-                <p>· Beste, Heinz-Jürgen — Neue Forschungsergebnisse zu einem Aufzugssystem im Untergeschoß des Kolosseums (DAI Roma).</p>
-                <p>· Rea, Rossella (ed.) — Rota Colisei &amp; Parco Archeologico del Colosseo · Archivo Planimétrico HARQ.</p>
-              </div>
             </div>
           )}
         </div>

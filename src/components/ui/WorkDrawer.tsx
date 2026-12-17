@@ -8,7 +8,7 @@ import { t } from '@/data/translations';
 import { AncientWonderIcon, DistinctionPanel } from './DistinctionBadges';
 import { ArchitecturalPlanCard } from './ArchitecturalPlanCard';
 import { WorkTypologyIcon } from './WorkIcons';
-import { CityLink, WorkPhotos, WorkSources } from './WorkMedia';
+import { CityLink, WorkPhotos } from './WorkMedia';
 
 interface WorkDrawerProps {
   work: WorkItem;
@@ -205,8 +205,6 @@ export function WorkDrawer({
 
       {/* Unified HARQ CAD Architectural Floor Plan */}
       <ArchitecturalPlanCard work={inspectedWork} lang={lang} dark={dark} />
-
-      <WorkSources work={inspectedWork} lang={lang} />
 
       {/* Reserved Audiovisual Slot (Future Voice & Video Clip) */}
       <div

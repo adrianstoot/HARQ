@@ -755,16 +755,6 @@ export const Theatre3DScreen: React.FC<Theatre3DScreenProps> = ({
                   <div className="px-3.5 py-2.5 text-xs font-medium">{item.title}</div>
                 </div>
               ))}
-
-              <div className="pt-2 border-t border-current/10 space-y-1.5 text-[11px] opacity-75">
-                <div className="font-mono text-[10px] uppercase tracking-wider opacity-70">
-                  {lang === 'es' ? 'Fuentes Primarias y Bibliografía de Archivo' : 'Primary Sources & Archival Bibliography'}
-                </div>
-                <p>· Vitruvio, M. — De Architectura, Libro V, caps. 6 (Teatro Romano), 7 (Teatro Griego) y 9 (Porticus Post Scaenam).</p>
-                <p>· Sear, Frank — Roman Theatres: An Architectural Study (Oxford University Press, 2006).</p>
-                <p>· Norberg-Schulz, Ch. — Arquitectura Occidental.</p>
-                <p>· Consorcio de la Ciudad Monumental de Mérida · Archivo Planimétrico HARQ.</p>
-              </div>
             </div>
           )}
         </div>

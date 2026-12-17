@@ -1,4 +1,4 @@
-import { BilingualText, ConservationState, WonderKind, WorkItem } from '@/types/harq';
+import { BilingualText, ConservationState, WonderKind, ArchiveWork } from '@/types/harq';
 
 export interface WorkDistinctionMeta {
   wonderKind?: WonderKind;
@@ -332,7 +332,7 @@ export const WORK_DISTINCTIONS: Record<string, WorkDistinctionMeta> = {
 /**
  * Enrich a WorkItem with verified UNESCO, Wonder, Pritzker, DOCOMOMO, Award, and Conservation fields.
  */
-export function enrichWorkWithDistinctions(work: WorkItem): WorkItem {
+export function enrichWorkWithDistinctions(work: ArchiveWork): ArchiveWork {
   const meta = WORK_DISTINCTIONS[work.id];
   const pritzker = work.architectId ? ARCHITECT_PRITZKER[work.architectId] : undefined;
   return {

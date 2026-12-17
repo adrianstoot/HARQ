@@ -18,7 +18,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { AppSettings, Work3DId } from '@/types/harq';
-import { WORKS } from '@/data/catalog';
+import { MAPPED_WORKS as WORKS } from '@/data/catalog';
 import { AtelierScene, models, type View } from '@/three/atelier/AtelierScene';
 import { layerKeys } from '@/three/atelier/fabric';
 import type { Layer } from '@/three/atelier/builder';
@@ -558,30 +558,6 @@ export const Atelier3DScreen: React.FC<Atelier3DScreenProps> = ({
                   ))}
                 </ul>
               </div>
-
-              {refs.length > 0 && (
-                <div className="space-y-1.5 pt-2 border-t border-current/10">
-                  <div className="text-[10px] font-mono uppercase tracking-[0.16em] opacity-55">
-                    {lang === 'es' ? 'Documentación de Referencia' : 'Reference Documentation'}
-                  </div>
-                  {refs.map(([label, url]) => (
-                    <a
-                      key={url}
-                      href={url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`flex items-center justify-between px-3 py-2 rounded-xl border text-[11px] transition ${
-                        dark
-                          ? 'bg-white/[0.02] border-white/10 hover:bg-white/[0.08]'
-                          : 'bg-zinc-50 border-black/10 hover:bg-zinc-100'
-                      }`}
-                    >
-                      <span className="truncate pr-2">{label}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-65" />
-                    </a>
-                  ))}
-                </div>
-              )}
             </div>
           )}
 

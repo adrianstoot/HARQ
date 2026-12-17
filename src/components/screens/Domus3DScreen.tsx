@@ -963,17 +963,6 @@ export const Domus3DScreen: React.FC<Domus3DScreenProps> = ({
                   <div className="px-3.5 py-2.5 text-xs font-medium">{item.title}</div>
                 </div>
               ))}
-
-              <div className="pt-2 border-t border-current/10 space-y-1.5 text-[11px] opacity-75">
-                <div className="font-mono text-[10px] uppercase tracking-wider opacity-70">
-                  {lang === 'es' ? 'Fuentes Primarias y Bibliografía de Archivo' : 'Primary Sources & Archival Bibliography'}
-                </div>
-                <p>· Vitruvio, M. — De Architectura, Libro VI, caps. 3–5 (Alianza Editorial, Madrid, 1995).</p>
-                <p>· Roth, Leland M. — Entender la arquitectura. Sus elementos, historia y significado (GG, Barcelona, 1999, p. 242).</p>
-                <p>· Adam, Jean-Pierre — La construcción romana: materiales y técnicas (Editorial de los Oficios / Routledge).</p>
-                <p>· Wallace-Hadrill, Andrew — Houses and Society in Pompeii and Herculaneum (Princeton UP, 1994).</p>
-                <p>· Clarke, John R. — The Houses of Roman Italy, 100 B.C.–A.D. 250 (UC Press, 1991) · Archivo Planimétrico HARQ.</p>
-              </div>
             </div>
           )}
         </div>

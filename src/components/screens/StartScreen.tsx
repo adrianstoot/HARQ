@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Info, MapPin, Pause, Play, X } from 'lucide-react';
 import type { AppSettings } from '@/types/harq';
 import { t, UI_TEXT } from '@/data/translations';
-import { ERAS, WORKS } from '@/data/catalog';
+import { ERAS, WORKS, MAPPED_WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY } from '@/data/codex';
 import { archiveUI, folio, useAdvance } from '@/components/ui/archiveUI';
 import './start.css';
@@ -20,7 +20,7 @@ const plates = [
   ['panteon', 'hero-harq'], ['partenon', 'eras/era-grecia'],
   ['santa-maria-fiore', 'eras/era-renacimiento'], ['villa-savoye', 'eras/era-moderno'],
   ['guggenheim-bilbao', 'eras/era-contemporanea'],
-].map(([id, url]) => ({ work: WORKS.find(w => w.id === id)!, url: 'assets/' + url + '.jpg' }));
+].map(([id, url]) => ({ work: MAPPED_WORKS.find(w => w.id === id)!, url: 'assets/' + url + '.jpg' }));
 const eras = ERAS.filter(e => e.id !== 'maravillas').length;
 const wonders = WORKS.filter(w => w.wonderKind).length;
 const duration = 20000;

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, ChevronRight, CircleHelp, MapPinned, Pause, Play, X } from 'lucide-react';
 import type { AppSettings, WorkItem } from '@/types/harq';
-import { WORKS } from '@/data/catalog';
+import { MAPPED_WORKS as WORKS } from '@/data/catalog';
 import { CITY_STUDIES, getCityStudy, type CityStudy } from '@/data/cities';
 import { t } from '@/data/translations';
 import { MapCredit } from '@/components/ui/MapCredit';
@@ -147,7 +147,7 @@ function CityChapter({ settings, initialWork, onOpenRecord, suspended, study, wo
           ))}
         </div>
         <button className="city-refs" onClick={() => {setPlaying(false); dialog.current?.showModal();}}>
-          <CircleHelp size={17} />{es ? 'Fuentes' : 'Sources'}
+          <CircleHelp size={17} />{es ? 'Guía' : 'Guide'}
         </button>
       </section>
 
@@ -162,14 +162,6 @@ function CityChapter({ settings, initialWork, onOpenRecord, suspended, study, wo
           <p>{es
             ? 'Los números identifican obras acumuladas hasta el final de cada etapa, aunque solo se conserven restos. El extremo de cada línea señala la posición. Arrastra para recorrer el mapa y usa la rueda o los botones para acercarte.'
             : 'Numbers identify works built by the end of each period, including ruins. The end of each leader marks the location. Drag to pan and use the wheel or buttons to zoom.'}</p>
-          <h3>{es ? 'Estudios de partida' : 'Research supplied'}</h3>
-          <p>Arquitectura y Restauración en Rabat · cap. II, pp. 5–10. Monografía Técnico-Histórica y de Conservación Arquitectónica de los Monumentos de Rabat · caps. I–VI.</p>
-          <h3>{es ? 'Documentación y cartografía' : 'Documents and maps'}</h3>
-          {study.sources.map(([label, url], i) => (
-            <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-current={i === period.source}>
-              {label}<ArrowUpRight size={14} />
-            </a>
-          ))}
           <MapCredit />
         </div>
       </dialog>

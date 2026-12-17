@@ -1,5 +1,14 @@
 import type { Language } from '@/types/harq';
 const labels = {
+  built: ['Construida','Built','Réalisée','Construída','Realisiert','مبني','已建成'],
+  unbuilt: ['Proyecto no construido','Unbuilt project','Projet non réalisé','Projeto não construído','Ungebautes Projekt','مشروع غير منفذ','未建项目'],
+  lost: ['Obra desaparecida','Lost work','Œuvre disparue','Obra desaparecida','Nicht erhalten','مبنى زائل','已消失建筑'],
+  diagram: ['Esquema interpretativo · sin escala','Interpretive diagram · not to scale','Schéma interprétatif · sans échelle','Esquema interpretativo · sem escala','Interpretationsskizze · ohne Maßstab','رسم توضيحي بدون مقياس','示意图 · 非按比例'],
+  sitePending: ['Emplazamiento por verificar','Site awaiting verification','Site à vérifier','Localização a verificar','Standort ungeprüft','الموقع قيد التحقق','位置待核实'],
+  status: ['Estado de la obra','Project status','État du projet','Estado da obra','Projektstatus','حالة المشروع','项目状态'],
+  study: ['Lectura complementaria','Further reading','Lecture complémentaire','Leitura complementar','Weiterführende Lektüre','قراءة إضافية','补充阅读'],
+  alternateDate: ['Datación alternativa','Alternative dates','Autre datation','Datação alternativa','Alternative Datierung','تأريخ بديل','其他纪年'],
+  technique: ['Sistema Hennebique','Hennebique system','Système Hennebique','Sistema Hennebique','Hennebique-System','نظام هينيبيك','亨内比克体系'],
   back: ['Volver','Back','Retour','Voltar','Zurück','رجوع','返回'],
   record: ['Ficha de obra','Work record','Fiche de l’œuvre','Ficha da obra','Werkansicht','بطاقة العمل','作品档案'],
   reconstruction: ['Reconstrucción histórica','Historical reconstruction','Reconstitution historique','Reconstrução histórica','Historische Rekonstruktion','إعادة بناء تاريخية','历史复原'],

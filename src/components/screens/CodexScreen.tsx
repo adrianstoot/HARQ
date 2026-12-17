@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Box, ChevronRight, List, Maximize2, Search, X } from 'lucide-react';
-import type { AppSettings, ArchiveVolume, CodexWorkEntry, Language, WorkItem } from '@/types/harq';
+import type { AppSettings, ArchiveVolume, CodexWorkEntry, Language, ArchiveWork } from '@/types/harq';
 import { CODEX_DIRECTORY, LE_CORBUSIER_PROFILE, type CodexDirectoryItem } from '@/data/codex';
 import { ARCHITECT_PRITZKER } from '@/data/distinctions';
 import { WORKS } from '@/data/catalog';
@@ -55,7 +55,7 @@ function PhotoDialog({ image, close, lang }: { image: Zoom; close: () => void; l
   );
 }
 
-const worksByAuthor = new Map<string, WorkItem[]>();
+const worksByAuthor = new Map<string, ArchiveWork[]>();
 for (const work of WORKS) {
   if (!work.architectId) continue;
   const group = worksByAuthor.get(work.architectId) ?? [];
@@ -73,7 +73,7 @@ function ExternalLink({ url, children }: { url: string; children: React.ReactNod
 }
 
 function PortraitPanel({ author, lang, work, zoom }: {
-  author: CodexDirectoryItem; lang: Language; work?: WorkItem; zoom: (image: Zoom) => void;
+  author: CodexDirectoryItem; lang: Language; work?: ArchiveWork; zoom: (image: Zoom) => void;
 }) {
   const [index, setIndex] = useState(0);
   const pictures = PORTRAITS[author.id] ?? [];
@@ -142,21 +142,22 @@ function Prizes({ author, lang }: { author: CodexDirectoryItem; lang: Language }
 }
 
 function WorkCard({ work, original, lang, zoom, open, open3D }: {
-  work?: WorkItem; original?: CodexWorkEntry; lang: Language; zoom: (image: Zoom) => void;
+  work?: ArchiveWork; original?: CodexWorkEntry; lang: Language; zoom: (image: Zoom) => void;
   open?: (id: string) => void; open3D?: (id: string) => void;
 }) {
   const entry = original ?? work;
   if (!entry) return null;
   const es = lang === 'es';
   const title = t(entry.title, lang);
-  const images = Array.from(new Set([entry.image, original?.secondaryImage, work?.planImage, ...(work?.secondaryImages ?? [])]))
+  const images = Array.from(new Set([entry.image, original?.secondaryImage, work?.planImage, ...(work?.secondaryImages ?? []), ...(work?.study?.plates.map(p=>p.src) ?? [])]))
     .filter((src): src is string => Boolean(src));
   const disputed = work && ['panteon', 'erecteion', 'sainte-chapelle', 'teatro-epidauro'].includes(work.id);
   return (
     <article id={'codex-work-' + (work?.id ?? entry.id)} className="cdx-project rounded-2xl border overflow-hidden">
       <div className="cdx-gallery" data-count={images.length}>
         {images.map((src, index) => {
-          const caption = src === work?.planImage && work.planCaption ? title + ' · ' + t(work.planCaption, lang) : title;
+          const label = work?.study?.plates.find(p=>p.src===src)?.label;
+          const caption = label ?? (src === work?.planImage && work.planCaption ? title + ' · ' + t(work.planCaption, lang) : title);
           return (
             <button type="button" key={src} className="cdx-photo" onClick={() => zoom({src, title:caption})}
               aria-label={(es ? 'Ampliar · ' : 'Enlarge · ') + caption + ' · ' + (index + 1)}>
@@ -181,7 +182,7 @@ function WorkCard({ work, original, lang, zoom, open, open3D }: {
         <p className="text-[13px] leading-relaxed">{t(entry.summary, lang)}</p>
         <dl>
           {work && <div><dt>{es ? 'Tipología' : 'Type'}</dt><dd>{t(work.typology, lang)}</dd></div>}
-          <div><dt>{es ? 'Dimensiones' : 'Dimensions'}</dt><dd>{work ? t(work.dimensions, lang) : original?.dimensions}</dd></div>
+          {(!work || work.dimensions.es) && <div><dt>{es ? 'Dimensiones' : 'Dimensions'}</dt><dd>{work ? t(work.dimensions, lang) : original?.dimensions}</dd></div>}
           {work && <div><dt>{es ? 'Materiales' : 'Materials'}</dt><dd>{t(work.materials, lang)}</dd></div>}
           {original && <div><dt>{es ? 'Concepto' : 'Concept'}</dt><dd>{t(original.tectonicKey, lang)}</dd></div>}
         </dl>
@@ -697,7 +698,7 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor}:CodexScreenP
   </main>;
 }
 
-type Chapter = 'reading'|'works'|'diagrams'|'archive'|'sources';
+type Chapter = 'reading'|'works'|'diagrams'|'archive';
 
 function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,reduced,suspended}:CodexScreenProps & {author:CodexDirectoryItem}) {
   const ui = recordText(lang);
@@ -706,7 +707,6 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
   const es = lang === 'es';
   const dark = theme === 'dark';
   const works = worksByAuthor.get(author.id)!;
-  const sources = [...new Set([...(lc ? profile.bibliography : []), ...works.flatMap(w => w.sources)])];
   const reading = READINGS[author.id];
   const quote = QUOTATIONS[author.id];
   const [chapter,setChapter] = useState<Chapter>('reading');
@@ -725,7 +725,7 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
   useAdvance(chapter==='works' && !reduced && !suspended && !hover && !paused && works.length>1, selected.id,9000,next);
   const showWork = (i:number) => {setIndex(i);setDomino(false);pause(true);};
   const go = (tab:Chapter) => {setChapter(tab);setHover(false);setDomino(false);};
-  const tabs:Chapter[] = ['reading','works',...(lc ? ['diagrams' as const] : []),'archive','sources'];
+  const tabs:Chapter[] = ['reading','works',...(lc ? ['diagrams' as const] : []),'archive'];
   const name = authorName(author,lang);
   const worksLabel=t(UI_TEXT.navWorks,lang);
   return <main className="cdx cdx-profile" data-harq-profile={author.id} dir={lang==='ar'?'rtl':'ltr'}>
@@ -836,30 +836,6 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
         </div>
         <WorkCard key={domino ? 'dom-ino' : selected.id} work={domino ? undefined : selected} original={lc ? studies.get(domino ? 'dom-ino' : selected.id) : undefined}
           lang={lang} zoom={setZoomImg} open={onOpenWork} open3D={onOpenWork3D}/>
-      </section>}
-      {chapter==='sources' && <section className="cdx-bibliography">
-        <h2 className="hq-display">{ui('sources')}</h2>
-          {author.id === 'apolodoro-damasco' && <>
-            <p><ExternalLink url="https://www.mercatiditraiano.it/en/sede/area_archeologica/foro_di_traiano">
-              Mercati di Traiano · {es ? 'Foro de Trajano' : 'Forum of Trajan'}
-            </ExternalLink></p>
-            <p><ExternalLink url="https://smarthistory.org/the-pantheon/">
-              Smarthistory · {es ? 'Autoría del Panteón' : 'Attribution of the Pantheon'}
-            </ExternalLink></p>
-          </>}
-          {author.id === 'vo-toan' && <>
-            <p><ExternalLink url="https://lecourrier.vn/une-fierte-vietnamienne-au-maroc/118371.html">Le Courrier du Vietnam · Une fierté vietnamienne au Maroc</ExternalLink></p>
-            <p><ExternalLink url="https://www.getty.edu/cona/CONAFullSubject.aspx?subid=700045781">Getty · CONA 700045781</ExternalLink></p>
-          </>}
-          {BIOGRAPHIES[author.id]?.map(page => <p key={page}>
-            <ExternalLink url={'https://en.wikipedia.org/wiki/' + encodeURIComponent(page)}>
-              Wikipedia · {page.replace(/_/g, ' ')}
-            </ExternalLink>
-          </p>)}
-          {sources.map(source => <p key={source}>
-            {source.startsWith('https://') ? <ExternalLink url={source}>{source}</ExternalLink> : source}
-          </p>)}
-
       </section>}
     </div>}
     {zoomImg && <PhotoDialog image={zoomImg} close={()=>setZoomImg(null)} lang={lang}/>}

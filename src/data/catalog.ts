@@ -1,4 +1,5 @@
-import { EraDefinition, WorkItem } from '@/types/harq';
+import { ArchiveWork, EraDefinition, WorkItem } from '@/types/harq';
+import { integrateStudies } from './harq2';
 import { EXTRA_WORKS_VOL1 } from './catalogExtraVol1';
 import { EXTRA_WORKS_VOL2 } from './catalogExtraVol2';
 import { WONDERS_WORKS } from './wonders';
@@ -1059,7 +1060,7 @@ const BASE_WORKS: WorkItem[] = [
 
 const ERA_ORDER: Record<string, number> = Object.fromEntries(ERAS.map((e, idx) => [e.id, idx]));
 
-export const WORKS: WorkItem[] = [
+const original: WorkItem[] = [
   ...BASE_WORKS,
   ...EXTRA_WORKS_VOL1,
   ...EXTRA_WORKS_VOL2,
@@ -1069,11 +1070,15 @@ export const WORKS: WorkItem[] = [
   ...ASIA_WORKS,
   ...EMBLEMATIC_WORKS,
   ...EMBLEMATIC_WORKS_2,
-]
-  .map(enrichWorkWithDistinctions)
+];
+
+export const WORKS: ArchiveWork[] = integrateStudies(original).map(enrichWorkWithDistinctions)
   .sort((a, b) => {
     const ea = ERA_ORDER[a.eraId] ?? 99;
     const eb = ERA_ORDER[b.eraId] ?? 99;
     if (ea !== eb) return ea - eb;
     return a.yearSort - b.yearSort;
   });
+
+export const MAPPED_WORKS = WORKS.filter((work): work is WorkItem =>
+  work.lat !== null && Number.isFinite(work.lat) && Number.isFinite(work.lng));

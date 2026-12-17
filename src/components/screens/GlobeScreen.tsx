@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { AppSettings, ArchCategoryId, DistinctionFilter, EraId, WorkItem } from '@/types/harq';
-import { ERAS, WORKS } from '@/data/catalog';
+import { ERAS, MAPPED_WORKS as WORKS } from '@/data/catalog';
 import { GlobeBasemapStyle, GlobeMarkerMode, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
 import { GhostOverlayMode, VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
 import {

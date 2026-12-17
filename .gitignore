@@ -10,3 +10,4 @@ Thumbs.db
 
 # Private local reports generated from source packages
 /auditoria-harq/
+/tmp/

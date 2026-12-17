@@ -13,6 +13,7 @@
     "start": "electron ."
   },
   "dependencies": {
+    "geographiclib-geodesic": "^2.2.0",
     "lucide-react": "^0.475.0",
     "maplibre-gl": "^6.22.0",
     "proj4": "^2.23.0",

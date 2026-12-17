@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, DraftingCompass, Images, Maximize2, Minus, Plus, Scan, X } from 'lucide-react';
-import type { AppSettings, Language, WorkItem } from '@/types/harq';
+import type { AppSettings, Language, ArchiveWork } from '@/types/harq';
 import { t, UI_TEXT } from '@/data/translations';
 import { archiveUI, folio } from './archiveUI';
 import { cycle } from './orbit';
+import { recordText } from './recordText';
 import './workStage.css';
 
 interface WorkStageProps {
-  work: WorkItem;
+  work: ArchiveWork;
   settings: AppSettings;
   reduced: boolean;
 }
@@ -28,7 +29,7 @@ interface Slide {
   caption?: string;
 }
 
-function slidesOf(work: WorkItem, lang: Language): Slide[] {
+function slidesOf(work: ArchiveWork, lang: Language): Slide[] {
   // Early studies store scanned plans in the numbered gallery. Keep its original order.
   const plates: Slide[] = [work.image, ...(work.secondaryImages ?? [])].map(src => ({
     src, plan: src.includes('-plan-'),
@@ -38,7 +39,17 @@ function slidesOf(work: WorkItem, lang: Language): Slide[] {
     plan: true,
     caption: work.planCaption ? t(work.planCaption, lang) : labels[lang][6],
   });
-  return plates;
+  const study = work.study;
+  if (!study) return plates;
+  if (study.diagram) plates[0].caption = recordText(lang)('diagram');
+  for (const {src, plan, label} of study.plates) {
+    const sheet = {src, plan, caption: label};
+    const existing = plates.findIndex(p => p.src === src);
+    if (existing < 0) plates.push(sheet);
+    else plates[existing] = sheet;
+  }
+  // Keep the gallery and the drawings contiguous, including earlier CAD plates.
+  return plates.sort((a,b) => Number(a.plan) - Number(b.plan));
 }
 
 type Point = { x: number; y: number };
@@ -121,7 +132,7 @@ function Magnifier({ slide, lang, title, step, count }: {
 
 function Frame({ slide, title }: { slide:Slide; title:string }) {
   const [portrait, setPortrait] = useState(false);
-  const plate = slide.plan || slide.src.includes('-plate.');
+  const plate = slide.plan || slide.src.includes('-plate.') || slide.src.startsWith('assets/studies/');
   return <span className="ws-frame" data-sheet={plate} data-upright={portrait}>
     {portrait && !plate && <img className="ws-matte" src={slide.src} draggable={false} alt=""/>}
     <img className="ws-art" src={slide.src} alt={title} draggable={false}
@@ -212,8 +223,8 @@ function Stage({ work, settings: { lang }, reduced }: WorkStageProps) {
         <button title={t(UI_TEXT.closeLabel,lang)} onClick={() => dialog.current?.close()}><X /></button>
       </div>
       <Magnifier key={slide.src} slide={slide} lang={lang} title={alt} step={step} count={count}/>
-      {count>1 && <div className="ws-bottom">
-        {counter}
+      {(count>1 || slide.caption) && <div className="ws-bottom">
+        {count>1 && counter}
         {slide.caption && <p className="ws-caption">{slide.caption}</p>}
       </div>}
     </dialog>}

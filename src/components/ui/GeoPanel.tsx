@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Crosshair, Download, Grid3X3, LocateFixed, Search, Upload, X } from 'lucide-react';
 import type { Language, WorkItem } from '@/types/harq';
-import { WORKS } from '@/data/catalog';
+import { MAPPED_WORKS as WORKS } from '@/data/catalog';
 import { t } from '@/data/translations';
 import { asGeoJSON, epsg, formatDMS, fromUTM, labelStatus, pointSource, readNumber, readPoint, toUTM, validPoint, type Location } from '@/geo/coordinates';
 import './geoPanel.css';

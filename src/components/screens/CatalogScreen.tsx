@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, History, Info, List, Search, SlidersHorizontal, X } from 'lucide-react';
-import type { AppScreen, AppSettings, ArchiveVolume, DistinctionFilter, EraId, Language, WorkItem } from '@/types/harq';
-import { ERAS, WORKS } from '@/data/catalog';
+import type { AppScreen, AppSettings, ArchiveVolume, DistinctionFilter, EraId, Language, ArchiveWork } from '@/types/harq';
+import { ERAS, WORKS, MAPPED_WORKS } from '@/data/catalog';
+import { recordText } from '@/components/ui/recordText';
 import { ROMAN_DYNASTIES } from '@/data/romanTimeline';
 import { isRtlLanguage, t, UI_TEXT } from '@/data/translations';
 import { CardDistinctionBadges, ModernWonderIcon } from '@/components/ui/DistinctionBadges';
@@ -14,7 +15,7 @@ interface CatalogScreenProps {
   settings: AppSettings;
   reduced: boolean;
   suspended: boolean;
-  onOpenRecord: (work: WorkItem) => void;
+  onOpenRecord: (work: ArchiveWork) => void;
   onOpenWork3D: (workId: string) => void;
   onNavigate: (s: AppScreen) => void;
   onLaunchRomanTimeTravel: (opts: { documentary: boolean; epochId?: string }) => void;
@@ -30,10 +31,10 @@ type Filter = {
 const clear: Filter = {volume:'ALL', status:'ALL', distinction:'ALL'};
 const periods = ERAS.filter(e => e.id !== 'maravillas');
 const wonders = WORKS.filter(w => w.wonderKind);
-const romanWorks = WORKS.filter(w => w.eraId === 'roma');
+const romanWorks = MAPPED_WORKS.filter(w => w.eraId === 'roma');
 const normalize = (s: string) => s.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
-function workMatches(work: WorkItem, filter: Filter, query: string, lang: Language) {
+function workMatches(work: ArchiveWork, filter: Filter, query: string, lang: Language) {
   const {volume, status, distinction} = filter;
   if (volume !== 'ALL' && volume !== work.volume) return false;
   if (status !== 'ALL' && Boolean(work.hasFull3DStudio) !== (status === 'READY')) return false;
@@ -46,6 +47,7 @@ function workMatches(work: WorkItem, filter: Filter, query: string, lang: Langua
   if (!query) return true;
   const hay = [work.title, work.architect, work.city, work.country, work.typology, work.materials, work.dateLabel]
     .flatMap(field => [t(field,lang), field.es, field.en]);
+  if (work.study) hay.push(recordText(lang)(work.study.kind));
   if (work.unescoYear) hay.push('UNESCO ' + work.unescoYear);
   if (work.pritzkerYear) hay.push('Pritzker ' + work.pritzkerYear);
   if (work.wonderKind) hay.push('maravilla wonder');
@@ -79,6 +81,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
 }) => {
   const {lang, theme} = settings;
   const ui = archiveUI(lang);
+  const label = recordText(lang);
   const [collection, setCollection] = useState<Collection>('eras');
   const [eraFocus, setEraFocus] = useState<EraId>(periods[0].id);
   const [workFocus, setWorkFocus] = useState('');
@@ -114,7 +117,8 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
         badge:entries.length + ' ' + t(UI_TEXT.navWorks,lang) + (models ? '   ·   ' + models + ' 3D' : ''),
       };
     }) : filtered.map(w => ({
-      id:w.id, image:w.image, number:'#' + w.numberCode, period:t(w.dateLabel,lang),
+      id:w.id, image:w.image, number:'#' + w.numberCode,
+      period:[t(w.dateLabel,lang), w.study && label(w.study.kind)].filter(Boolean).join(' · '),
       title:t(w.title,lang), caption:[t(w.city,lang),t(w.country,lang),t(w.architect,lang)].join(' · '),
       badge:<CardDistinctionBadges work={w} lang={lang}/>,
       studio:w.hasInteractive3D ? (w.hasFull3DStudio ? '3D 360°' : '3D') : undefined,

@@ -981,17 +981,6 @@ export const Work3DScreen: React.FC<Work3DScreenProps> = ({ settings, onBackToCa
                   <div className="px-3.5 py-2.5 text-xs font-medium">{item.title}</div>
                 </div>
               ))}
-
-              <div className="pt-2 border-t border-current/10 space-y-1.5 text-[11px] opacity-75">
-                <div className="font-mono text-[10px] uppercase tracking-wider opacity-70">
-                  {lang === 'es' ? 'Fuentes Primarias y Levantamientos Verificados' : 'Primary Surveys & Academic References'}
-                </div>
-                <p>· De Fine Licht, Kjeld — The Rotunda in Rome: A Study of Hadrian’s Pantheon (1968).</p>
-                <p>· Graßhoff, G. et al. — The Bern Digital Pantheon Project (Univ. Bern / ETH Zürich, 2009).</p>
-                <p>· Wilson Jones, Mark — Principles of Roman Architecture (Yale UP, 2000) &amp; The Pantheon (CUP, 2015).</p>
-                <p>· Lancaster, Lynne C. — Concrete Vaulted Construction in Imperial Rome (Cambridge UP, 2005).</p>
-                <p>· Desgodetz, A. (1682) · Palladio, A. (I Quattro Libri, Lib. IV) · Archivo Planimétrico HARQ.</p>
-              </div>
             </div>
           )}
         </div>
