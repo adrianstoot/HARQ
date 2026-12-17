@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Box, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { Language } from '@/types/harq';
 import { archiveUI, folio, useMedia } from './archiveUI';
-import { cycle, orbitPose, orbitWindow } from './orbit';
+import { recordText } from './recordText';
+import { cycle, orbitPose, orbitWindow, portraitPose } from './orbit';
 import './orbit.css';
 
 export interface Exhibit {
@@ -18,7 +19,8 @@ export interface Exhibit {
 
 interface Props {
   lang: Language;
-  mode: 'eras' | 'works';
+  mode: 'eras' | 'works' | 'authors';
+  actionLabel?: string;
   items: Exhibit[];
   current: number;
   stopped: boolean;
@@ -45,16 +47,16 @@ const SurveyRing = React.memo(() => <svg className="orbit-ring" viewBox="0 0 100
   })}
 </svg>);
 
-function Plate({ item }: { item: Exhibit }) {
+function Plate({ item, portrait }: { item: Exhibit; portrait: boolean }) {
   const [upright, setUpright] = useState(false);
   return <>
     {upright && <img className="orbit-underlay" src={item.image} alt="" draggable={false} />}
     <img className="orbit-photo" data-vertical={upright} src={item.image} alt="" draggable={false}
-      decoding="async" onLoad={e => setUpright(e.currentTarget.naturalWidth < e.currentTarget.naturalHeight * .95)} />
+      decoding="async" onLoad={e => setUpright(!portrait && e.currentTarget.naturalWidth < e.currentTarget.naturalHeight * .95)} />
   </>;
 }
 
-export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onStudio, stopped,
+export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onStudio, stopped, actionLabel,
   paused, onPause, onHover, reduced, onInteract }: Props) {
   const ui = archiveUI(lang);
   const compact = useMedia('(max-width: 720px) and (orientation:portrait)');
@@ -66,7 +68,8 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
   const count = items.length;
   const eras = mode === 'eras';
   const step = (direction: number) => onSelect(cycle(current + direction, count));
-  const openLabel = ui(eras ? 'explore' : 'view');
+  const authors = mode === 'authors';
+  const openLabel = actionLabel ?? (authors ? recordText(lang)('author') : ui(eras ? 'explore' : 'view'));
 
   useEffect(() => {
     if (stopped) return;
@@ -136,7 +139,8 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
         }}>
         {orbitWindow(current, count).map(({index, offset}) => {
           const item = items[index];
-          const pos = orbitPose(offset + (reduced ? 0 : slide), count, compact);
+          const pos = authors ? portraitPose(offset + (reduced ? 0 : slide), compact) :
+            orbitPose(offset + (reduced ? 0 : slide), count, compact);
           const active = !offset;
           return <button type="button" className="orbit-plate" key={item.id} tabIndex={active ? 0 : -1}
             aria-label={active ? openLabel + ' · ' + item.title : item.title}
@@ -148,7 +152,7 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
               pointerEvents:pos.opacity ? 'auto' : 'none',
               transform:'translate(-50%, -50%) translate3d('+pos.x+'cqw,'+pos.y+'cqh,0) perspective(calc(var(--frame)*2.1)) rotateY('+pos.yaw+'deg) scale('+pos.scale+')',
             }}>
-            <Plate item={item}/>
+            <Plate item={item} portrait={authors}/>
             <span className="orbit-id">{item.number}</span>
             <span className="orbit-badge">{item.badge}</span>
             <span className="orbit-legend">
@@ -163,6 +167,7 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
         <button data-harq-prev title={ui('previous')} className="hq-round orbit-prev" onClick={() => step(-1)}><ChevronLeft /></button>
         <button data-harq-next title={ui('next')} className="hq-round orbit-next" onClick={() => step(1)}><ChevronRight /></button>
       </>}
+      {authors && <p className="orbit-author-caption" key={selected.id} dir="auto">{selected.caption}</p>}
       <div className="orbit-actions" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
         <button className="hq-primary" data-harq-open onClick={onOpen}>{openLabel} <ArrowRight /></button>
         {selected.studio && <button className="orbit-studio" onClick={onStudio}><Box size={17} />{selected.studio}</button>}

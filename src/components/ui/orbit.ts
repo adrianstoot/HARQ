@@ -1,5 +1,19 @@
 export const cycle = (index: number, count: number) => ((index % count) + count) % count;
 
+// A shallower arc keeps faces visible. The outer portraits fade into the backdrop.
+export function portraitPose(offset: number, compact: boolean) {
+  const d = Math.min(5,Math.abs(offset));
+  const positions = compact ? [0,45,65,84,95,108] : [0,21,35.6,45,53,60];
+  const index = Math.min(4,Math.floor(d));
+  return {
+    x: Math.sign(offset)*(positions[index] + (positions[index+1]-positions[index])*(d-index)),
+    y: -8 - Math.min(3,d)*2.1,
+    yaw: -Math.sign(offset)*Math.min(d*19,48),
+    scale: Math.pow(.79,d),
+    opacity: Math.max(0,1 - d*.24),
+  };
+}
+
 // The angle between exhibits closes up at the back. Reserve a legible front arc,
 // even for a filtered collection with just two or three items.
 export function orbitWindow(index: number, count: number) {

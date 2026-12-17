@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Box, Maximize2, Search, X } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, Box, ChevronRight, List, Maximize2, Search, X } from 'lucide-react';
 import type { AppSettings, ArchiveVolume, CodexWorkEntry, Language, WorkItem } from '@/types/harq';
 import { CODEX_DIRECTORY, LE_CORBUSIER_PROFILE, type CodexDirectoryItem } from '@/data/codex';
 import { ARCHITECT_PRITZKER } from '@/data/distinctions';
@@ -8,12 +8,19 @@ import { DocomomoIcon, PritzkerIcon, UnescoIcon } from '@/components/ui/Distinct
 import { t } from '@/data/translations';
 import { BIOGRAPHIES, PORTRAITS } from '@/data/architectMedia';
 import { AIA_GOLD_MEDALS, QUOTATIONS, READINGS, STIRLING_SHORTLIST_2014 } from '@/data/architectProfiles';
+import { archiveUI, folio, useAdvance } from '@/components/ui/archiveUI';
+import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
+import { recordText } from '@/components/ui/recordText';
+import { UI_TEXT } from '@/data/translations';
 import './codex.css';
 
 interface CodexScreenProps {
   settings: AppSettings;
-  onOpenWork?: (id: string) => void;
-  onOpenWork3D?: (id: string) => void;
+  reduced: boolean;
+  suspended: boolean;
+  onAuthor: (id:string) => void;
+  onOpenWork: (id: string) => void;
+  onOpenWork3D: (id: string) => void;
   initialAuthorId?: string | null;
 }
 
@@ -587,117 +594,157 @@ function LeCorbusierDiagrams({ dark, lang }: { dark: boolean; lang: Language }) 
   );
 }
 
-export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork, onOpenWork3D, initialAuthorId }) => {
-  const { lang, theme } = settings;
-  const dark = theme === 'dark';
-  const es = lang === 'es';
-  const [author, setAuthor] = useState<CodexDirectoryItem>(() => {
-    if (initialAuthorId) {
-      const found = CODEX_DIRECTORY.find((a) => a.id === initialAuthorId);
-      if (found) return found;
-    }
-    return CODEX_DIRECTORY[0];
-  });
-  const [dirQuery, setDirQuery] = useState('');
-  const [volFilter, setVolFilter] = useState<'ALL' | ArchiveVolume>('ALL');
-  const [zoomImg, setZoomImg] = useState<Zoom | null>(null);
-
-  useEffect(() => {
-    if (!initialAuthorId) return;
-    const found = CODEX_DIRECTORY.find((a) => a.id === initialAuthorId);
-    if (found) setAuthor(found);
-  }, [initialAuthorId]);
-
+function AuthorGallery({settings:{lang},reduced,suspended,onAuthor}:CodexScreenProps) {
+  const ui = archiveUI(lang);
+  const text = recordText(lang);
+  const [dirQuery, search] = useState('');
+  const [volFilter, changeVolume] = useState<'ALL'|ArchiveVolume>('ALL');
+  const [authorId, setAuthor] = useState(CODEX_DIRECTORY[0].id);
+  const [directory, showDirectory] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [paused, pause] = useState(false);
+  const [hover, setHover] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
   const filteredDirectory = useMemo(() => {
     const q = searchKey(dirQuery.trim());
     return CODEX_DIRECTORY.filter((item) => {
       if (volFilter !== 'ALL' && item.volume !== volFilter) return false;
       if (!q) return true;
       const hay = [
-        item.name,
+        item.name, t(item.eraLabel,lang), READINGS[item.id]?.place,
         item.nameEn ?? '',
         item.eraLabel.es,
         item.eraLabel.en,
         item.keyWork.es,
         item.keyWork.en,
-        ...(worksByAuthor.get(item.id) ?? []).flatMap(w => [w.title.es, w.title.en]),
+        ...(worksByAuthor.get(item.id) ?? []).flatMap(w => [w.title.es, w.title.en,t(w.city,lang),t(w.title,lang)]),
       ]
         .join(' ');
       return searchKey(hay).includes(q);
     });
-  }, [dirQuery, volFilter]);
+  }, [dirQuery, volFilter,lang]);
 
+
+  const items = useMemo<Exhibit[]>(() => filteredDirectory.map((a,i) => {
+    const ref = worksByAuthor.get(a.id)!;
+    const pic = PORTRAITS[a.id]?.[0];
+    const lc = a.id===LE_CORBUSIER_PROFILE.id;
+    const quote = QUOTATIONS[a.id];
+    const caption = lc ? t(LE_CORBUSIER_PROFILE.quote, lang)
+      : quote ? '«' + t(quote.text,lang) + '»' : t(READINGS[a.id].concept,lang);
+    return {
+      id:a.id, title:authorName(a,lang), number:folio(i+1),
+      image:pic ? 'assets/codex/portraits/'+pic.file : lc ? LE_CORBUSIER_PROFILE.portrait : ref[0].image,
+      caption, period:years(a,lang), badge:pic||lc ? undefined : text('example'),
+    };
+  }),[filteredDirectory,lang]);
+  const index = Math.max(0,filteredDirectory.findIndex(a => a.id===authorId));
+  const active = filteredDirectory[index];
+  const next = useCallback(() => setAuthor(filteredDirectory[(index+1)%items.length].id),[index,filteredDirectory,items.length]);
+  const stopped = suspended || directory;
+  useAdvance(!stopped && !reduced && !paused && !hover && !typing && items.length>1, active?.id, 11000, next);
+  function select(i:number) {setAuthor(filteredDirectory[i].id); pause(true); dialog.current?.close();}
+  function open() { if (active) {pause(true);onAuthor(active.id);} }
+  const projects = active ? worksByAuthor.get(active.id)! : [];
+  const background = projects.find(w=>w.hasInteractive3D) ?? projects[0];
+  return <main className="cdx cdx-hall" data-harq-authors dir={lang==='ar'?'rtl':'ltr'}>
+    {background && <div className="cdx-wall" key={active.id} style={{backgroundImage:'url("'+background.image+'")'}}/>}
+    <div className="hq-catalog-bar">
+      <div className="hq-collections">
+        {(['ALL','VOL1','VOL2'] as const).map((v,i) =>
+          <button key={v} aria-pressed={volFilter===v} onClick={() => {changeVolume(v);setAuthor('');pause(true);}}>
+            {i===0?ui('any'):i===1?'Vol. I':'Vol. II'}
+            <small>{i===0?CODEX_DIRECTORY.length:CODEX_DIRECTORY.filter(a=>a.volume===v).length}</small>
+          </button>)}
+      </div>
+      <div className="hq-find">
+        <label><Search size={16}/><input type="search" data-author-search placeholder={text('names')} aria-label={text('names')}
+          value={dirQuery} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
+          onKeyDown={e => {if(e.key==='Enter') open();}}
+          onChange={e => {search(e.target.value); setAuthor(''); pause(true);}}/></label>
+        <button title={ui('index')} disabled={!active} onClick={() => {
+          showDirectory(true); dialog.current?.showModal();
+          dialog.current?.querySelector('[aria-current=true]')?.scrollIntoView({block:'center'});
+        }}><List size={17}/><span>{ui('index')}</span></button>
+      </div>
+    </div>
+    {active ? <>
+      <div className="cdx-sigil" key={active.id}>
+        <h1 className="hq-kicker">{ui('authors')} · {t(active.eraLabel,lang)}</h1>
+        <p>{t(UI_TEXT.navWorks,lang)} · {folio(projects.length)}
+          {ARCHITECT_PRITZKER[active.id] && '　 /　 Pritzker ' + ARCHITECT_PRITZKER[active.id].year}</p>
+      </div>
+      <ArchiveOrbit items={items} lang={lang} current={index} mode="authors" onSelect={select} onOpen={open}
+        onStudio={() => {}} stopped={stopped} paused={paused} onPause={() => pause(p=>!p)}
+        onHover={setHover} reduced={reduced} onInteract={() => pause(true)}/>
+    </> : <div className="hq-none"><p className="hq-display">{text('noAuthors')}</p>
+      <button className="hq-primary" onClick={()=>{search('');changeVolume('ALL');}}>{ui('reset')}</button>
+    </div>}
+    <dialog ref={dialog} className="hq-dialog hq-popover" data-panel="index" aria-label={ui('authors')}
+      onClose={()=>showDirectory(false)} onClick={e => { if(e.target === dialog.current) dialog.current.close(); }}>
+      <div><header><h2 className="hq-display">{ui('authors')}</h2>
+        <button onClick={()=>dialog.current?.close()} title={t(UI_TEXT.closeLabel,lang)}><X size={20}/></button>
+      </header>
+      <div className="hq-contents">
+        {filteredDirectory.map((a,i) => <button key={a.id} aria-current={i===index} onClick={() => select(i)}>
+          <small>{folio(i+1)}</small><div><strong>{authorName(a,lang)}</strong>
+            <p>{t(a.eraLabel,lang)} · {years(a,lang)} · {worksByAuthor.get(a.id)?.length} {t(UI_TEXT.navWorks,lang)}
+            {ARCHITECT_PRITZKER[a.id] && ' · Pritzker ' + ARCHITECT_PRITZKER[a.id].year}</p>
+          </div><ChevronRight size={16}/>
+        </button>)}
+      </div></div>
+    </dialog>
+  </main>;
+}
+
+type Chapter = 'reading'|'works'|'diagrams'|'archive'|'sources';
+
+function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,reduced,suspended}:CodexScreenProps & {author:CodexDirectoryItem}) {
+  const ui = recordText(lang);
   const profile = LE_CORBUSIER_PROFILE;
   const lc = author.id === profile.id;
-  const works = worksByAuthor.get(author.id) ?? [];
+  const es = lang === 'es';
+  const dark = theme === 'dark';
+  const works = worksByAuthor.get(author.id)!;
   const sources = [...new Set([...(lc ? profile.bibliography : []), ...works.flatMap(w => w.sources)])];
   const reading = READINGS[author.id];
   const quote = QUOTATIONS[author.id];
-  const directory = es ? 'Arquitectos' : 'Architects';
-  return (
-    <div className="cdx" data-theme={theme}>
-      <aside className="cdx-directory">
-        <header>
-          <span className="cdx-label">{es ? 'Códex' : 'Codex'} / {CODEX_DIRECTORY.length}</span>
-          <h2>{directory}</h2>
-          <div className="cdx-dir-controls">
-            <div className="cdx-dir-search">
-              <Search size={13} aria-hidden />
-              <input
-                type="text"
-                value={dirQuery}
-                onChange={(e) => setDirQuery(e.target.value)}
-                placeholder={es ? 'Filtrar arquitecto u obra...' : 'Filter architect or work...'}
-                aria-label={es ? 'Filtrar arquitectos' : 'Filter architects'}
-              />
-              {dirQuery && (
-                <button type="button" className="cdx-dir-clear" onClick={() => setDirQuery('')} aria-label={es ? 'Borrar filtro' : 'Clear'}>
-                  <X size={12} />
-                </button>
-              )}
-            </div>
-            <div className="cdx-vol-tabs">
-              {(['ALL', 'VOL1', 'VOL2'] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  data-active={volFilter === v ? 'true' : undefined}
-                  onClick={() => setVolFilter(v)}
-                >
-                  {v === 'ALL' ? (es ? 'Todos' : 'All') : v === 'VOL1' ? 'Vol. I' : 'Vol. II'}
-                </button>
-              ))}
-            </div>
-          </div>
-        </header>
-        <select aria-label={directory} value={author.id}
-          onChange={e => setAuthor(CODEX_DIRECTORY.find(a => a.id === e.target.value)!)}>
-          {CODEX_DIRECTORY.map(item => <option key={item.id} value={item.id}>{authorName(item,lang)}</option>)}
-        </select>
-        <nav aria-label={directory}>
-          {filteredDirectory.map((item, i) => {
-            const count = worksByAuthor.get(item.id)?.length ?? 0;
-            const pzk = ARCHITECT_PRITZKER[item.id];
-            return (
-              <button key={item.id} type="button" aria-current={item.id === author.id ? 'true' : undefined}
-                onClick={() => setAuthor(item)}>
-                <span>{String(i + 1).padStart(2, '0')}</span>
-                <span>
-                  {authorName(item,lang)}
-                  <small>
-                    {t(item.eraLabel,lang)} · {count} {count === 1 ? (es ? 'obra' : 'work') : (es ? 'obras' : 'works')}
-                    {pzk ? ` · Pritzker ${pzk.year}` : ''}
-                  </small>
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
-
-      <main key={author.id} className="cdx-read cdx-le space-y-12">
-        <section className="flex flex-col lg:flex-row gap-8 items-start pb-8 border-b border-current/10">
-          <div className="w-full sm:w-64 lg:w-72 shrink-0 space-y-4">
+  const [chapter,setChapter] = useState<Chapter>('reading');
+  const [zoomImg,setZoomImg] = useState<Zoom|null>(null);
+  const [index,setIndex] = useState(0);
+  const [domino,setDomino] = useState(false);
+  const [paused,pause] = useState(false);
+  const [hover,setHover] = useState(false);
+  const primary = works.find(w => w.hasInteractive3D);
+  const selected = works[index];
+  const entries = useMemo<Exhibit[]>(()=>works.map(w=>({
+    id:w.id, title:t(w.title,lang), period:t(w.dateLabel,lang), number:'#'+w.numberCode, image:w.image,
+    caption:t(w.location,lang), studio:w.hasInteractive3D ? ui(w.hasFull3DStudio?'studio':'model') : undefined,
+  })),[works,lang]);
+  const next = useCallback(()=>setIndex(i => (i+1)%works.length),[works]);
+  useAdvance(chapter==='works' && !reduced && !suspended && !hover && !paused && works.length>1, selected.id,9000,next);
+  const showWork = (i:number) => {setIndex(i);setDomino(false);pause(true);};
+  const go = (tab:Chapter) => {setChapter(tab);setHover(false);setDomino(false);};
+  const tabs:Chapter[] = ['reading','works',...(lc ? ['diagrams' as const] : []),'archive','sources'];
+  const name = authorName(author,lang);
+  const worksLabel=t(UI_TEXT.navWorks,lang);
+  return <main className="cdx cdx-profile" data-harq-profile={author.id} dir={lang==='ar'?'rtl':'ltr'}>
+    <nav className="cdx-tabs">
+      <span className="cdx-signature">{chapter==='reading'? t(UI_TEXT.navCodex,lang) : name}</span>
+      {tabs.map(tab => <button key={tab} data-chapter={tab} aria-pressed={chapter===tab} onClick={()=>go(tab)}>
+        {tab==='works'? worksLabel+' · '+works.length:ui(tab)}
+      </button>)}
+    </nav>
+    {chapter==='works' ? <>
+      <div className="cdx-wall" style={{backgroundImage:'url("'+selected.image+'")'}}/>
+      <ArchiveOrbit items={entries} lang={lang} current={index} mode="works" onSelect={showWork}
+        onOpen={()=>{pause(true);onOpenWork(selected.id);}} onStudio={()=>{pause(true);onOpenWork3D(selected.id);}}
+        stopped={suspended} reduced={reduced} paused={paused} onPause={()=>pause(p=>!p)}
+        onHover={setHover} onInteract={()=>pause(true)}/>
+    </> : <div className="cdx-scroll" key={chapter}>
+      {chapter==='reading' && (
+        <section className="cdx-cover">
+          <div className="cdx-sidebar space-y-4">
             <PortraitPanel author={author} lang={lang} work={works[0]} zoom={setZoomImg} />
             <dl className="cdx-facts space-y-2.5">
               <div>
@@ -705,24 +752,24 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork, 
                 <dd>{lc ? profile.legalName : authorName(author, lang)}</dd>
               </div>
               <div>
-                <dt>{es ? 'Cronología' : 'Dates'}</dt>
+                <dt>{ui('life')}</dt>
                 <dd>{lc && es ? profile.lifespan : years(author, lang)}</dd>
               </div>
               {reading && <div>
-                <dt>{es ? 'Origen o lugar de actividad' : 'Origin or place of practice'}</dt>
+                <dt>{ui('origin')}</dt>
                 <dd>{lc ? t(profile.birthPlace, lang) : reading.place}</dd>
               </div>}
               <div>
-                <dt>{es ? 'Obras de referencia' : 'Reference works'}</dt>
+                <dt>{ui('reference')}</dt>
                 <dd>{t(author.keyWork, lang)}</dd>
               </div>
             </dl>
             <Prizes author={author} lang={lang} />
           </div>
-          <div className="flex-1 min-w-0 space-y-5">
+          <div className="cdx-biography space-y-5">
             <div className="space-y-2">
               <span className="cdx-label">{author.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · {t(author.eraLabel,lang)} · {years(author, lang)}</span>
-              <h1>{authorName(author, lang)}</h1>
+              <h1 className="hq-display">{authorName(author, lang)}</h1>
             </div>
             {lc || quote ? (
               <blockquote className="cdx-quote">
@@ -737,17 +784,18 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork, 
             <p className="text-sm leading-relaxed">{t(lc ? profile.overview : author.bio, lang)}</p>
             {reading && (
               <section className="cdx-quote">
-                <span className="cdx-label">{es ? 'Conceptos e impacto' : 'Concepts and impact'}</span>
+                <span className="cdx-label">{ui('theory')}</span>
                 <h3 className="mt-1 mb-2 text-lg font-semibold">{t(reading.concept, lang)}</h3>
                 <p className="text-sm leading-relaxed">{t(reading.impact, lang)}</p>
               </section>
             )}
-            {lc && onOpenWork3D && (
-              <button className="cdx-action" onClick={() => onOpenWork3D('villa-savoye')}>
-                <Box size={16} />{es ? 'Ver Villa Savoye en 3D' : 'View Villa Savoye in 3D'}<ArrowUpRight size={16} />
-              </button>
-            )}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="cdx-links">
+              <button className="hq-primary" data-profile-works onClick={()=>go('works')}>{worksLabel} · {folio(works.length)} <ArrowUpRight/></button>
+              {primary && <button className="cdx-action" onClick={()=>onOpenWork3D(primary.id)}><Box size={16}/>{t(primary.title,lang)} · 3D</button>}
+              {lc && <button className="cdx-action" onClick={()=>go('diagrams')}>{ui('diagrams')}<ArrowUpRight size={15}/></button>}
+            </div>
+            <h3 className="cdx-label">{ui('about')}</h3>
+            <div className="cdx-timeline">
               {lc ? profile.chronology.map((c) => (
                 <div key={c.years} className="cdx-facts">
                   <span className="text-[11px] opacity-70">{c.years}</span>
@@ -756,7 +804,7 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork, 
                 </div>
               )) : works.map(work => (
                 <button key={work.id} type="button" className="cdx-facts cdx-jump text-left"
-                  onClick={() => document.getElementById('codex-work-' + work.id)?.scrollIntoView({block: 'start'})}>
+                  onClick={() => {showWork(works.indexOf(work));go('works');}}>
                   <span className="flex justify-between opacity-70">{t(work.dateLabel, lang)}<ArrowUpRight size={14}/></span>
                   <strong className="block my-1">{t(work.title, lang)}</strong>
                   {t(work.location, lang)}
@@ -765,7 +813,7 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork, 
             </div>
             {!!reading?.writings.length && (
               <section>
-                <h3 className="cdx-label mb-2">{es ? 'Libros y escritos' : 'Books and writings'}</h3>
+                <h3 className="cdx-label mb-2">{ui('books')}</h3>
                 <ul className="space-y-1.5 text-[13px]">
                   {reading.writings.map(book => <li key={book}>
                     <ExternalLink url={'https://search.worldcat.org/search?q=' + encodeURIComponent(book.replace(/ \(\d{4}.*\)$/, ''))}>
@@ -778,24 +826,19 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork, 
           </div>
         </section>
 
-        {lc && <LeCorbusierDiagrams dark={dark} lang={lang} />}
-
-        <section className="space-y-5">
-          <div className="space-y-1">
-            <div className="cdx-label">{es ? 'Obras catalogadas' : 'Catalogued works'} · {works.length}</div>
-            <h2>{es ? 'Obras y documentación gráfica' : 'Works and visual archive'}</h2>
-          </div>
-          <div className="cdx-projects">
-            {lc && <WorkCard original={studies.get('dom-ino')} lang={lang} zoom={setZoomImg} />}
-            {works.map(work => (
-              <WorkCard key={work.id} work={work} original={lc ? studies.get(work.id) : undefined}
-                lang={lang} zoom={setZoomImg} open={onOpenWork} open3D={onOpenWork3D} />
-            ))}
-          </div>
-        </section>
-
-        <section className="cdx-facts space-y-2">
-          <h3 className="cdx-label">{es ? 'Fuentes y bibliografía' : 'Sources and bibliography'}</h3>
+      )}
+      {chapter==='diagrams' && lc && <div className="cdx-le"><LeCorbusierDiagrams dark={dark} lang={lang}/></div>}
+      {chapter==='archive' && <section>
+        <div className="cdx-label">{ui('archive')} / {name}</div>
+        <div className="cdx-docs">
+          {works.map((work,i) => <button key={work.id} aria-pressed={!domino && i===index} onClick={()=>showWork(i)}>{t(work.title,lang)}</button>)}
+          {lc && <button aria-pressed={domino} onClick={()=>setDomino(true)}>Dom-Ino</button>}
+        </div>
+        <WorkCard key={domino ? 'dom-ino' : selected.id} work={domino ? undefined : selected} original={lc ? studies.get(domino ? 'dom-ino' : selected.id) : undefined}
+          lang={lang} zoom={setZoomImg} open={onOpenWork} open3D={onOpenWork3D}/>
+      </section>}
+      {chapter==='sources' && <section className="cdx-bibliography">
+        <h2 className="hq-display">{ui('sources')}</h2>
           {author.id === 'apolodoro-damasco' && <>
             <p><ExternalLink url="https://www.mercatiditraiano.it/en/sede/area_archeologica/foro_di_traiano">
               Mercati di Traiano · {es ? 'Foro de Trajano' : 'Forum of Trajan'}
@@ -816,10 +859,15 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ settings, onOpenWork, 
           {sources.map(source => <p key={source}>
             {source.startsWith('https://') ? <ExternalLink url={source}>{source}</ExternalLink> : source}
           </p>)}
-        </section>
-      </main>
-      {zoomImg && <PhotoDialog image={zoomImg} close={() => setZoomImg(null)} lang={lang} />}
-    </div>
-  );
-};
+
+      </section>}
+    </div>}
+    {zoomImg && <PhotoDialog image={zoomImg} close={()=>setZoomImg(null)} lang={lang}/>}
+  </main>;
+}
+
+export function CodexScreen(props:CodexScreenProps) {
+  const author = CODEX_DIRECTORY.find(a=>a.id===props.initialAuthorId);
+  return author ? <AuthorProfile {...props} author={author}/> : <AuthorGallery {...props}/>;
+}
 

@@ -4,7 +4,6 @@ import type { AppSettings, WorkItem } from '@/types/harq';
 import { WORKS } from '@/data/catalog';
 import { CITY_STUDIES, getCityStudy, type CityStudy } from '@/data/cities';
 import { t } from '@/data/translations';
-import { WorkDrawer } from '@/components/ui/WorkDrawer';
 import { MapCredit } from '@/components/ui/MapCredit';
 import { CityMap } from './CityMap';
 import './cities.css';
@@ -12,9 +11,8 @@ import './cities.css';
 interface CitiesProps {
   settings: AppSettings;
   initialWork?: WorkItem;
-  onGlobe: (work: WorkItem) => void;
-  onOpenCodex: (id: string) => void;
-  onOpenWork3D: (id: string) => void;
+  suspended: boolean;
+  onOpenRecord: (work: WorkItem) => void;
 }
 
 const chapters = CITY_STUDIES.map(study => ({
@@ -23,16 +21,20 @@ const chapters = CITY_STUDIES.map(study => ({
 }));
 
 export function CitiesScreen(props: CitiesProps) {
-  const [chapter, setChapter] = useState(() => chapters.find(c => props.initialWork && c.works.includes(props.initialWork)) ?? chapters[0]);
+  const requested = chapters.find(c => c.works.some(w => w.id === props.initialWork?.id));
+  const [chapter, setChapter] = useState(requested ?? chapters[0]);
+  useEffect(() => {
+    if (requested) setChapter(requested);
+  }, [requested, props.initialWork?.id]);
   return (
-    <CityChapter key={chapter.study.id} {...props} {...chapter} changeCity={id => {
+    <CityChapter key={chapter.study.id + (props.initialWork?.id ?? '')} {...props} {...chapter} changeCity={id => {
       const match = chapters.find(c => c.study.id === id);
       if (match) setChapter(match);
     }} />
   );
 }
 
-function CityChapter({ settings, initialWork, onGlobe, onOpenCodex, onOpenWork3D, study, works, changeCity }:
+function CityChapter({ settings, initialWork, onOpenRecord, suspended, study, works, changeCity }:
   CitiesProps & { study: CityStudy; works: WorkItem[]; changeCity: (id: string) => void }) {
   const { lang } = settings;
   const es = lang === 'es';
@@ -40,13 +42,20 @@ function CityChapter({ settings, initialWork, onGlobe, onOpenCodex, onOpenWork3D
   const last = periods.length - 1;
   const [index, setIndex] = useState(last);
   const [playing, setPlaying] = useState(false);
-  const [selected, setSelected] = useState(initialWork && works.includes(initialWork) ? initialWork : undefined);
+  const initial = works.find(work => work.id === initialWork?.id);
+  const initialRow = useRef<HTMLButtonElement>(null);
+  const [selected, setSelected] = useState(initial);
   const [hovered, setHovered] = useState<string>();
   const [comparing, setComparing] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const period = periods[index];
   const visible = works.filter(w => w.yearSort <= period.until);
   const cover = works.find(w => w.id === period.cover) ?? visible[0];
+  const active = hovered ?? selected?.id;
+
+  React.useLayoutEffect(() => {
+    initialRow.current?.scrollIntoView({ block: 'nearest' });
+  }, [initial]);
 
   function choose(i: number) {
     setIndex(i);
@@ -57,27 +66,22 @@ function CityChapter({ settings, initialWork, onGlobe, onOpenCodex, onOpenWork3D
   function inspect(work: WorkItem) {
     setSelected(work);
     setPlaying(false);
-    setComparing(false);
     setHovered(undefined);
+    onOpenRecord(work);
   }
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || suspended) return;
     const id = window.setTimeout(() => {
       if (index >= last) setPlaying(false);
       else setIndex(index + 1);
     }, 8500);
     return () => window.clearTimeout(id);
-  }, [index, last, playing]);
+  }, [index, last, playing, suspended]);
 
   return (
     <main className="cities">
       <section className="city-aside">
-        {selected ? (
-          <WorkDrawer inCity key={selected.id} settings={settings} work={selected}
-            onOpenCodex={onOpenCodex} onOpenWork3D={onOpenWork3D} onGlobe={onGlobe}
-            onClose={() => setSelected(undefined)} />
-        ) : (
           <div className="city-story" key={index}>
             <div className="city-cover">
               {cover && <img src={cover.image} alt={t(cover.title, lang)} />}
@@ -104,7 +108,8 @@ function CityChapter({ settings, initialWork, onGlobe, onOpenCodex, onOpenWork3D
             <div className="city-register">
               <header className="city-caption">{es ? 'Obras hasta esta etapa' : 'Works by this period'}<b>{visible.length}</b></header>
               {visible.map((work, i) => (
-                <button key={work.id} onClick={() => inspect(work)} className={hovered === work.id ? 'is-over' : ''}
+                <button key={work.id} ref={initial === work ? initialRow : undefined}
+                  onClick={() => inspect(work)} className={active === work.id ? 'is-over' : ''}
                   onMouseEnter={() => setHovered(work.id)} onMouseLeave={() => setHovered(undefined)}
                   onFocus={() => setHovered(work.id)} onBlur={() => setHovered(undefined)}>
                   <span className="city-index">{String(i + 1).padStart(2, '0')}</span>
@@ -115,11 +120,10 @@ function CityChapter({ settings, initialWork, onGlobe, onOpenCodex, onOpenWork3D
               ))}
             </div>
           </div>
-        )}
       </section>
 
-      <CityMap study={study} index={index} visible={visible} lang={lang}
-        active={selected?.id ?? hovered} inspect={inspect} onHover={setHovered}
+      <CityMap study={study} index={index} visible={visible} lang={lang} initialWork={initial}
+        active={active} inspect={inspect} onHover={setHovered}
         comparing={comparing} onCompare={() => {
           setPlaying(false); setSelected(undefined); setComparing(val => !val);
         }} />
@@ -138,7 +142,7 @@ function CityChapter({ settings, initialWork, onGlobe, onOpenCodex, onOpenWork3D
             <button key={p.cover} onClick={() => choose(i)} aria-pressed={i === index}
               className={i < index ? 'passed' : ''}>
               <span>{t(p.date, lang)}</span><i /><strong>{t(p.short, lang)}</strong>
-              {playing && i === index && <div className="city-elapsed" />}
+              {playing && !suspended && i === index && <div className="city-elapsed" />}
             </button>
           ))}
         </div>

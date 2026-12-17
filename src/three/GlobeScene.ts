@@ -1422,16 +1422,7 @@ export class GlobeScene {
 
           btn.onclick = (ev) => {
             ev.stopPropagation();
-            this.selectedWorkId = node.work!.id;
-            const isVanished = VANISHED_WONDER_IDS.has(node.work!.id);
-            this.flyTo(
-              node.work!.lat,
-              node.work!.lng,
-              Math.max(this.map.getZoom(), isVanished ? 16.6 : 16.4),
-              isVanished ? (this.ghostMode === '2d' ? 0 : 56) : 48,
-              isVanished ? -22 : -14,
-            );
-            this.rebuildMarkers(true);
+            // Opening a record leaves the camera at the point of departure.
             this.opts.onSelectWork(node.work!);
           };
         } else if (clusterMiniUrl) {
@@ -1659,16 +1650,6 @@ export class GlobeScene {
         `;
         btn.onclick = (ev) => {
           ev.stopPropagation();
-          this.selectedWorkId = node.work!.id;
-          const isVanished = VANISHED_WONDER_IDS.has(node.work!.id);
-          this.flyTo(
-            node.work!.lat,
-            node.work!.lng,
-            Math.max(this.map.getZoom(), isVanished ? 16.6 : 16.4),
-            isVanished ? (this.ghostMode === '2d' ? 0 : 56) : 48,
-            isVanished ? -22 : -14,
-          );
-          this.rebuildMarkers(true);
           this.opts.onSelectWork(node.work!);
         };
       } else {

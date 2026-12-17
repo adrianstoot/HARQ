@@ -5,7 +5,6 @@ import { ERAS, WORKS } from '@/data/catalog';
 import { ROMAN_DYNASTIES } from '@/data/romanTimeline';
 import { isRtlLanguage, t, UI_TEXT } from '@/data/translations';
 import { CardDistinctionBadges, ModernWonderIcon } from '@/components/ui/DistinctionBadges';
-import { WorkDrawer } from '@/components/ui/WorkDrawer';
 import { RomanTimeline } from '@/components/ui/RomanTimeline';
 import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { archiveUI, useAdvance } from '@/components/ui/archiveUI';
@@ -13,12 +12,10 @@ import './catalog.css';
 
 interface CatalogScreenProps {
   settings: AppSettings;
-  initialWork?: WorkItem;
   reduced: boolean;
   suspended: boolean;
-  onCity: (work: WorkItem) => void;
+  onOpenRecord: (work: WorkItem) => void;
   onOpenWork3D: (workId: string) => void;
-  onOpenCodex: (architectId?: string) => void;
   onNavigate: (s: AppScreen) => void;
   onLaunchRomanTimeTravel: (opts: { documentary: boolean; epochId?: string }) => void;
 }
@@ -78,19 +75,18 @@ function CatalogDialog({ title, close, children, panel, lang }: {
 }
 
 export const CatalogScreen: React.FC<CatalogScreenProps> = ({
-  settings, initialWork, reduced, suspended, onCity, onOpenWork3D, onOpenCodex, onNavigate, onLaunchRomanTimeTravel,
+  settings, reduced, suspended, onOpenRecord, onOpenWork3D, onNavigate, onLaunchRomanTimeTravel,
 }) => {
   const {lang, theme} = settings;
   const ui = archiveUI(lang);
-  const [collection, setCollection] = useState<Collection>(initialWork ? 'all' : 'eras');
+  const [collection, setCollection] = useState<Collection>('eras');
   const [eraFocus, setEraFocus] = useState<EraId>(periods[0].id);
-  const [workFocus, setWorkFocus] = useState(initialWork?.id ?? '');
+  const [workFocus, setWorkFocus] = useState('');
   const [filters, setFilters] = useState<Filter>(clear);
   const [query, setQuery] = useState('');
   const [dynasty, setDynasty] = useState<string | null>(null);
-  const [inspected, inspect] = useState(initialWork);
   const [panel, setPanel] = useState<Panel>();
-  const [paused, pause] = useState(!!initialWork);
+  const [paused, pause] = useState(false);
   const [hover, setHover] = useState(false);
   const [typing, setTyping] = useState(false);
   const q = normalize(query);
@@ -127,21 +123,13 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
   const current = Math.max(0, items.findIndex(item => item.id === (eraMode ? eraFocus : workFocus)));
   const selected = items[current];
   const relevantEra = ERAS.find(e => e.id === (eraMode ? selected?.id : collection));
-  const stop = suspended || !!inspected || !!panel;
+  const stop = suspended || !!panel;
   const focusItem = useCallback((index: number) => {
     if (eraMode) setEraFocus(visibleEras[index].id);
     else setWorkFocus(filtered[index].id);
   }, [eraMode,visibleEras,filtered]);
   const next = useCallback(() => focusItem((current+1)%items.length), [focusItem,current,items.length]);
   useAdvance(!stop && !hover && !typing && !paused && !reduced && items.length>1, selected?.id, 9000, next);
-  useEffect(() => {
-    if (suspended || panel || !inspected) return;
-    const dismiss = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) inspect(undefined);
-    };
-    window.addEventListener('keydown', dismiss);
-    return () => window.removeEventListener('keydown', dismiss);
-  }, [inspected, panel, suspended]);
 
   function switchTo(value: Collection) {
     setFilters(value === 'eras' ? {...clear, volume:filters.volume} : clear);
@@ -157,7 +145,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
       setEraFocus(visibleEras[current].id);
       setCollection(visibleEras[current].id); setWorkFocus(''); pause(false);
     } else {
-      pause(true); inspect(filtered[current]);
+      pause(true); onOpenRecord(filtered[current]);
     }
   }
   function reset() {
@@ -264,11 +252,10 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
         </div>}
         {panel==='chronology' && <RomanTimeline lang={lang} dark={theme==='dark'} romanWorks={romanWorks}
           activeDynastyId={dynasty} onSelectDynasty={id => {setDynasty(id); setWorkFocus(''); pause(true);}}
-          onOpenGlobe={() => onNavigate('globe')} onLaunchRomanTimeTravel={onLaunchRomanTimeTravel}
-          onInspectWork={w => {setPanel(undefined); inspect(w); pause(true);}}/>}
+          onOpenGlobe={() => onNavigate('globe')} onLaunchRomanTimeTravel={opts => { setPanel(undefined); onLaunchRomanTimeTravel(opts); }}
+          onInspectWork={w => {setPanel(undefined); onOpenRecord(w); pause(true);}}/>}
       </CatalogDialog>}
     </div>
-    {inspected && <WorkDrawer key={inspected.id} work={inspected} settings={settings}
-      onClose={() => inspect(undefined)} onOpenCodex={onOpenCodex} onCity={onCity} onOpenWork3D={onOpenWork3D}/>}
+
   </main>;
 };

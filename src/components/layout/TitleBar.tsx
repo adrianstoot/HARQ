@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, Building2, Box, Check, ChevronDown, Globe2, Home, LayoutGrid,
+import { ArrowLeft, BookOpen, Building2, Box, Check, ChevronDown, Globe2, Home, LayoutGrid,
   Maximize2, Minus, Moon, Settings, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import type { AppScreen, AppSettings, Language } from '@/types/harq';
 import { t, UI_TEXT } from '@/data/translations';
 import { LANGUAGE_OPTIONS, LanguageFlag } from '@/components/ui/Flags';
+import { recordText } from '@/components/ui/recordText';
 
 interface TitleBarProps {
   screen: AppScreen;
   onNavigate: (s: AppScreen) => void;
+  onBack?: () => void;
   settings: AppSettings;
   onSetLang: (lang: Language) => void;
   onToggleTheme: () => void;
@@ -22,7 +24,7 @@ const destinations = [
 ] as const;
 
 export const TitleBar: React.FC<TitleBarProps> = ({
-  screen, onNavigate, settings: { lang, theme, soundEnabled },
+  screen, onNavigate, onBack, settings: { lang, theme, soundEnabled },
   onSetLang, onToggleTheme, onToggleSound, onOpenSettings,
 }) => {
   const desktop = window.harqDesktop?.isDesktop;
@@ -47,12 +49,14 @@ export const TitleBar: React.FC<TitleBarProps> = ({
     };
   }, [open]);
   return <header className="app-drag hq-header" data-home={screen === 'start'} data-native={!!desktop}>
-    <button className="hq-brand app-no-drag" onClick={() => onNavigate('start')} title={t(UI_TEXT.subtitleApp, lang)}>
+    {onBack ? <button className="hq-pop app-no-drag" data-harq-return onClick={onBack} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+      <ArrowLeft size={18}/>{recordText(lang)('back')}
+    </button> : <button className="hq-brand app-no-drag" onClick={() => onNavigate('start')} title={t(UI_TEXT.subtitleApp, lang)}>
       <svg viewBox="0 0 36 42" stroke="currentColor" fill="none" strokeWidth="1.45" strokeLinejoin="round" aria-hidden="true">
         <path d="M2 36V12L18 3l16 9v24l-6-3.5V16L18 10 8 16v16.5z"/>
         <path d="M14 39V19l4-2.5 4 2.5v20M2 25l16-9 16 9M8 32l10-6 10 6"/>
       </svg><span>HARQ</span>
-    </button>
+    </button>}
     <nav className="app-no-drag" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       {destinations.map(([id, label, Icon]) => (id !== 'work3d' || screen === 'work3d') &&
         <button data-harq-nav={id} key={id} aria-current={screen === id ? 'page' : undefined}

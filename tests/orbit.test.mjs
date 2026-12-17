@@ -1,6 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cycle, orbitPose, orbitWindow } from '../src/components/ui/orbit.ts';
+import { cycle, orbitPose, orbitWindow, portraitPose } from '../src/components/ui/orbit.ts';
+
+test('architect portraits recede symmetrically and fade out before recycling', () => {
+  for (const compact of [false, true]) {
+    let previous = portraitPose(0, compact);
+    assert.equal(previous.x, 0);
+    assert.equal(previous.scale, 1);
+    assert.equal(previous.opacity, 1);
+    for (let d = .125; d <= 5; d += .125) {
+      const left = portraitPose(-d, compact);
+      const right = portraitPose(d, compact);
+      assert.deepEqual(left, {...right, x: -right.x, yaw: -right.yaw});
+      assert.ok(right.x > previous.x && right.scale < previous.scale);
+      assert.ok(right.opacity >= 0 && right.opacity <= previous.opacity);
+      previous = right;
+    }
+    assert.equal(previous.opacity, 0);
+  }
+});
 
 test('circular navigation wraps at the start and end of any collection', () => {
   for (const n of [1,2,3,7,9,14,311]) {

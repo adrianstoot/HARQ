@@ -11,6 +11,7 @@ interface MapProps {
   visible: WorkItem[];
   lang: Language;
   active?: string;
+  initialWork?: WorkItem;
   inspect: (w: WorkItem) => void;
   onHover: (id?: string) => void;
   comparing: boolean;
@@ -53,12 +54,14 @@ const labels: [string, Position, number, number][] = [
   ['ATLÁNTICO', [-6.8529,34.0314], 0, -32],
 ];
 
-export function CityMap({ study, index, visible, lang, active, inspect, onHover, comparing, onCompare }: MapProps) {
+export function CityMap({ study, index, visible, lang, active, initialWork, inspect, onHover, comparing, onCompare }: MapProps) {
   const es = lang === 'es';
   const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 960, h: 700 });
   const origin = project(study.centre);
-  const [view, setView] = useState({ ...origin, zoom: 1 });
+  const [view, setView] = useState(() => initialWork
+    ? { ...project([initialWork.lng, initialWork.lat]), zoom: 2 }
+    : { ...origin, zoom: 1 });
   const drag = useRef<{ x: number; y: number; left: number; top: number }>();
   const [split, setSplit] = useState(50);
   const [previous, setPrevious] = useState(Math.max(0, index - 2));

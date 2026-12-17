@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AppScreen, AppSettings, Work3DId, WorkItem } from '@/types/harq';
+import { AppSettings, Work3DId, WorkItem } from '@/types/harq';
 import { WORKS } from '@/data/catalog';
 import { ambientAudio } from '@/utils/ambientAudio';
 import { TitleBar } from '@/components/layout/TitleBar';
@@ -18,6 +18,8 @@ import { Hagia3DScreen } from '@/components/screens/Hagia3DScreen';
 import { Atelier3DScreen } from '@/components/screens/Atelier3DScreen';
 import { CodexScreen } from '@/components/screens/CodexScreen';
 import { models as atelierModels } from '@/three/atelier/AtelierScene';
+import { useArchiveNavigation, type Frame } from '@/components/layout/useArchiveNavigation';
+import { WorkRecord } from '@/components/screens/WorkRecord';
 import { useMedia } from '@/components/ui/archiveUI';
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -30,13 +32,28 @@ const DEFAULT_SETTINGS: AppSettings = {
   showDimensions: true,
 };
 
+const works = new Map(WORKS.map(work => [work.id, work]));
+const studioScreens = {
+  'santa-sofia': Hagia3DScreen, termas: Thermae3DScreen, partenon: Parthenon3DScreen,
+  panteon: Work3DScreen, coliseo: Colosseum3DScreen, domus: Domus3DScreen, teatro: Theatre3DScreen,
+};
+
+function PageLayer({active,children}: {active:boolean;children:React.ReactNode}) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const focus = React.useRef<HTMLElement | null>(null);
+  React.useLayoutEffect(() => {
+    const node = ref.current!;
+    if (!active && node.contains(document.activeElement)) focus.current = document.activeElement as HTMLElement;
+    node.inert = !active;
+    if (active && focus.current?.isConnected) focus.current.focus({preventScroll:true});
+  },[active]);
+  return <div ref={ref} className="hq-page" data-active={active}>{children}</div>;
+}
+
 export const App: React.FC = () => {
-  const [screen, setScreen] = useState<AppScreen>('start');
-  const [activeWork3D, setActiveWork3D] = useState<Work3DId>('santa-sofia');
-  const [activeCodexAuthorId, setActiveCodexAuthorId] = useState<string | null>(null);
-  const [globeLaunchIntent, setGlobeLaunchIntent] = useState<GlobeLaunchIntent | null>(null);
-  const [catalogWork, setCatalogWork] = useState<WorkItem>();
-  const [cityWork, setCityWork] = useState<WorkItem>();
+  const { trail, push, back, navigate, switchStudio } = useArchiveNavigation();
+  const top = trail[trail.length - 1];
+  const screen = top.page === 'record' ? 'catalog' : top.page;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [entering, setEntering] = useState(false);
   const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
@@ -94,50 +111,61 @@ export const App: React.FC = () => {
     setSettings((prev) => ({ ...prev, ...patch }));
   };
 
-  const openCodex = (architectId?: string) => {
-    if (architectId) {
-      setActiveCodexAuthorId(architectId);
-    }
-    setScreen('codex');
-  };
-
-  const navigate = (next: AppScreen) => {
-    if (screen === next) return;
-    setGlobeLaunchIntent(null);
-    setCatalogWork(undefined);
-    setCityWork(undefined);
-    setScreen(next);
-  };
-
-  const openCity = (work: WorkItem) => {
-    setCityWork(work);
-    setScreen('cities');
-  };
-
-  const openWork3D = (workId: string) => {
-    if (
-      workId === 'partenon' ||
-      workId === 'panteon' ||
-      workId === 'coliseo' ||
-      workId === 'domus' ||
-      workId === 'teatro' ||
-      workId === 'termas' ||
-      workId === 'santa-sofia' ||
-      Object.prototype.hasOwnProperty.call(atelierModels, workId)
-    ) {
-      setActiveWork3D(workId as Work3DId);
-      setScreen('work3d');
+  const openRecord = React.useCallback((work: WorkItem) => push({page:'record',workId:work.id}), [push]);
+  const openAuthor = (authorId: string) => push({page:'codex',authorId});
+  const openWork3D = (id: string) => {
+    if (Object.hasOwnProperty.call(studioScreens,id) || Object.hasOwnProperty.call(atelierModels,id)) {
+      push({page:'work3d', workId:id as Work3DId});
     }
   };
 
-  const launchRomanTimeTravel = (opts: { documentary: boolean; epochId?: string }) => {
-    setGlobeLaunchIntent({
-      mode: opts.documentary ? 'historical-documentary' : 'historical-explore',
-      epochId: opts.epochId,
-      nonce: Date.now(),
-    });
-    setScreen('globe');
-  };
+  useEffect(() => {
+    if (trail.length < 2 || settingsOpen || entering) return;
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open], .hq-lang-list')) return;
+      if ((e.target as HTMLElement)?.closest?.('input,textarea,select')) return;
+      if (top.page === 'record' || top.page === 'codex') back();
+    };
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [trail, top, settingsOpen, entering, back]);
+
+  function renderPage(frame: Frame, suspended: boolean) {
+    switch (frame.page) {
+      case 'catalog':
+        return <CatalogScreen settings={settings} reduced={reduced} suspended={suspended}
+          onOpenRecord={openRecord} onOpenWork3D={openWork3D}
+          onNavigate={navigate}
+          onLaunchRomanTimeTravel={({documentary,epochId}) => push({
+            page:'globe', mode:documentary?'historical-documentary':'historical-explore', epochId,
+          })} />;
+      case 'globe': {
+        const intent: GlobeLaunchIntent | null = frame.mode ? {
+          mode:frame.mode, epochId:frame.epochId, work:works.get(frame.workId ?? ''), nonce:frame.key
+        } : null;
+        return <GlobeScreen settings={settings} launchIntent={intent} suspended={suspended}
+          onOpenRecord={openRecord} onOpenWork3D={openWork3D} />;
+      }
+      case 'cities':
+        return <CitiesScreen settings={settings} initialWork={works.get(frame.workId ?? '')}
+          onOpenRecord={openRecord} suspended={suspended}/>;
+      case 'record':
+        return <WorkRecord settings={settings} work={works.get(frame.workId)!} reduced={reduced}
+          onAuthor={openAuthor} onStudio={openWork3D}
+          onCity={() => push({page:'cities',workId:frame.workId})}
+          onGlobe={mode => push({page:'globe',workId:frame.workId,mode})} />;
+      case 'codex':
+        return <CodexScreen settings={settings} reduced={reduced} suspended={suspended}
+          initialAuthorId={frame.authorId} onAuthor={openAuthor}
+          onOpenWork={workId => push({page:'record',workId})} onOpenWork3D={openWork3D} />;
+      case 'work3d': {
+        const Studio = studioScreens[frame.workId as keyof typeof studioScreens];
+        const studioProps = {settings, onBackToCatalog:() => navigate('catalog'), onSwitchWork:switchStudio};
+        return Studio ? <Studio {...studioProps}/> : <Atelier3DScreen workId={frame.workId} {...studioProps}/>;
+      }
+      default: return null;
+    }
+  }
 
   return (
     <div
@@ -149,6 +177,7 @@ export const App: React.FC = () => {
       <TitleBar
         screen={screen}
         onNavigate={navigate}
+        onBack={trail.length>1 ? back : undefined}
         settings={settings}
         onSetLang={(lang) => updateSettings({ lang })}
         onToggleTheme={() => updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
@@ -167,119 +196,11 @@ export const App: React.FC = () => {
         />
       )}
 
-      {screen === 'globe' && (
-        <GlobeScreen
-          settings={settings}
-          launchIntent={globeLaunchIntent}
-          onCity={openCity}
-          onOpenWork3D={openWork3D}
-          onOpenCodex={openCodex}
-        />
-      )}
-
-      {screen === 'catalog' && (
-        <CatalogScreen
-          settings={settings}
-          reduced={reduced}
-          suspended={settingsOpen}
-          initialWork={catalogWork}
-          onCity={openCity}
-          onOpenWork3D={openWork3D}
-          onOpenCodex={openCodex}
-          onNavigate={navigate}
-          onLaunchRomanTimeTravel={launchRomanTimeTravel}
-        />
-      )}
-
-      {screen === 'cities' && (
-        <CitiesScreen
-          settings={settings}
-          initialWork={cityWork}
-          onOpenCodex={openCodex}
-          onOpenWork3D={openWork3D}
-          onGlobe={work => {
-            setGlobeLaunchIntent({ mode: 'atlas', work, nonce: Date.now() });
-            setScreen('globe');
-          }}
-        />
-      )}
-
-      {screen === 'work3d' && activeWork3D === 'santa-sofia' && (
-        <Hagia3DScreen
-          settings={settings}
-          onBackToCatalog={() => setScreen('catalog')}
-          onSwitchWork={(id) => setActiveWork3D(id)}
-        />
-      )}
-
-      {screen === 'work3d' && activeWork3D === 'termas' && (
-        <Thermae3DScreen
-          settings={settings}
-          onBackToCatalog={() => setScreen('catalog')}
-          onSwitchWork={(id) => setActiveWork3D(id)}
-        />
-      )}
-
-      {screen === 'work3d' && activeWork3D === 'partenon' && (
-        <Parthenon3DScreen
-          settings={settings}
-          onBackToCatalog={() => setScreen('catalog')}
-          onSwitchWork={(id) => setActiveWork3D(id)}
-        />
-      )}
-
-      {screen === 'work3d' && activeWork3D === 'panteon' && (
-        <Work3DScreen
-          settings={settings}
-          onBackToCatalog={() => setScreen('catalog')}
-          onSwitchWork={(id) => setActiveWork3D(id)}
-        />
-      )}
-
-      {screen === 'work3d' && activeWork3D === 'coliseo' && (
-        <Colosseum3DScreen
-          settings={settings}
-          onBackToCatalog={() => setScreen('catalog')}
-          onSwitchWork={(id) => setActiveWork3D(id)}
-        />
-      )}
-
-      {screen === 'work3d' && activeWork3D === 'domus' && (
-        <Domus3DScreen
-          settings={settings}
-          onBackToCatalog={() => setScreen('catalog')}
-          onSwitchWork={(id) => setActiveWork3D(id)}
-        />
-      )}
-
-      {screen === 'work3d' && activeWork3D === 'teatro' && (
-        <Theatre3DScreen
-          settings={settings}
-          onBackToCatalog={() => setScreen('catalog')}
-          onSwitchWork={(id) => setActiveWork3D(id)}
-        />
-      )}
-
-      {screen === 'work3d' && Object.prototype.hasOwnProperty.call(atelierModels, activeWork3D) && (
-        <Atelier3DScreen
-          workId={activeWork3D}
-          settings={settings}
-          onBackToCatalog={() => setScreen('catalog')}
-          onSwitchWork={(id) => setActiveWork3D(id)}
-        />
-      )}
-
-      {screen === 'codex' && (
-        <CodexScreen
-          settings={settings}
-          onOpenWork={id => {
-            setCatalogWork(WORKS.find(w => w.id === id));
-            setScreen('catalog');
-          }}
-          onOpenWork3D={openWork3D}
-          initialAuthorId={activeCodexAuthorId}
-        />
-      )}
+      {screen !== 'start' && <div className="hq-pages">
+        {trail.map(frame => <PageLayer active={frame === top} key={frame.key}>
+          {renderPage(frame,settingsOpen || frame !== top)}
+        </PageLayer>)}
+      </div>}
 
       <SettingsModal
         open={settingsOpen}
