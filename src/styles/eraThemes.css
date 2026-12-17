@@ -1,0 +1,185 @@
+/* ==========================================================================
+ * HARQ · Era-Specific Modern Architectural Themes
+ * Applied via [data-era="<eraId>"] on CatalogScreen & WorkRecord.
+ * Preserves modern Apple-like minimalism while adapting mineral accent,
+ * ambient atmosphere, border tint, and subtle typographic character per era.
+ * ========================================================================== */
+
+[data-era] {
+  --era-accent: var(--metal);
+  --era-accent-2: #d4b887;
+  --era-glow: rgba(212, 184, 135, 0.14);
+  --era-surface: rgba(255, 255, 255, 0.032);
+  --era-surface-hover: rgba(255, 255, 255, 0.058);
+  --era-border: rgba(255, 255, 255, 0.11);
+  --era-border-strong: rgba(212, 184, 135, 0.42);
+}
+
+:root:not(.dark) [data-era] {
+  --era-surface: rgba(0, 0, 0, 0.028);
+  --era-surface-hover: rgba(0, 0, 0, 0.052);
+  --era-border: rgba(0, 0, 0, 0.10);
+}
+
+/* I.0 · Antigüedad Universal, Egipto & Persia (Solar Sandstone & Lapis) */
+[data-era='antiguedad-oriental'] {
+  --metal: #dca95c;
+  --era-accent: #dca95c;
+  --era-accent-2: #5b89b8;
+  --era-glow: rgba(220, 169, 92, 0.17);
+  --era-border-strong: rgba(220, 169, 92, 0.48);
+}
+:root:not(.dark) [data-era='antiguedad-oriental'] {
+  --metal: #9e6b21;
+  --era-accent: #9e6b21;
+  --era-glow: rgba(158, 107, 33, 0.11);
+}
+
+/* I.1 · Grecia Clásica (Pentelic Warm Marble & Aegean Mineral) */
+[data-era='grecia'] {
+  --metal: #d8c8a4;
+  --era-accent: #d8c8a4;
+  --era-accent-2: #6d9db8;
+  --era-glow: rgba(109, 157, 184, 0.16);
+  --era-border-strong: rgba(216, 200, 164, 0.46);
+}
+:root:not(.dark) [data-era='grecia'] {
+  --metal: #3e6b89;
+  --era-accent: #3e6b89;
+  --era-glow: rgba(62, 107, 137, 0.10);
+}
+
+/* I.2 · Roma Imperial (Travertine Gold & Imperial Porphyry) */
+[data-era='roma'] {
+  --metal: #d49d6a;
+  --era-accent: #d49d6a;
+  --era-accent-2: #b84a58;
+  --era-glow: rgba(184, 74, 88, 0.16);
+  --era-border-strong: rgba(212, 157, 106, 0.48);
+}
+:root:not(.dark) [data-era='roma'] {
+  --metal: #8f3542;
+  --era-accent: #8f3542;
+  --era-glow: rgba(143, 53, 66, 0.10);
+}
+
+/* I.3 · Edad Media · Bizancio, Islam, Románico & Gótico (Gold & Zellige Teal) */
+[data-era='edad-media'] {
+  --metal: #d8b86a;
+  --era-accent: #d8b86a;
+  --era-accent-2: #4aa39a;
+  --era-glow: rgba(74, 163, 154, 0.15);
+  --era-border-strong: rgba(216, 184, 106, 0.48);
+}
+:root:not(.dark) [data-era='edad-media'] {
+  --metal: #23746c;
+  --era-accent: #23746c;
+  --era-glow: rgba(35, 116, 108, 0.10);
+}
+
+/* I.4 · Renacimiento (Pietra Serena & Warm Ochre) */
+[data-era='renacimiento'] {
+  --metal: #cfa77e;
+  --era-accent: #cfa77e;
+  --era-accent-2: #8a99a8;
+  --era-glow: rgba(207, 167, 126, 0.15);
+  --era-border-strong: rgba(207, 167, 126, 0.46);
+}
+:root:not(.dark) [data-era='renacimiento'] {
+  --metal: #8b5e34;
+  --era-accent: #8b5e34;
+  --era-glow: rgba(139, 94, 52, 0.10);
+}
+
+/* I.5 · Barroco (Antique Bronze & Theatrical Amber) */
+[data-era='barroco'] {
+  --metal: #dfa45d;
+  --era-accent: #dfa45d;
+  --era-accent-2: #9c6b4e;
+  --era-glow: rgba(223, 164, 93, 0.17);
+  --era-border-strong: rgba(223, 164, 93, 0.48);
+}
+:root:not(.dark) [data-era='barroco'] {
+  --metal: #965b1c;
+  --era-accent: #965b1c;
+  --era-glow: rgba(150, 91, 28, 0.10);
+}
+
+/* II.1 · Industrial & Vanguardias (Wrought Iron, Copper & Steel) */
+[data-era='industrial-vanguardias'] {
+  --metal: #c88d65;
+  --era-accent: #c88d65;
+  --era-accent-2: #7699a8;
+  --era-glow: rgba(118, 153, 168, 0.15);
+  --era-border-strong: rgba(200, 141, 101, 0.46);
+}
+:root:not(.dark) [data-era='industrial-vanguardias'] {
+  --metal: #8c4f2b;
+  --era-accent: #8c4f2b;
+  --era-glow: rgba(140, 79, 43, 0.10);
+}
+
+/* II.2 · Movimiento Moderno (Architectural Concrete & Subtle Bauhaus Signal) */
+[data-era='movimiento-moderno'] {
+  --metal: #d8dee6;
+  --era-accent: #d8dee6;
+  --era-accent-2: #d15445;
+  --era-glow: rgba(216, 222, 230, 0.12);
+  --era-border-strong: rgba(216, 222, 230, 0.42);
+}
+:root:not(.dark) [data-era='movimiento-moderno'] {
+  --metal: #232830;
+  --era-accent: #232830;
+  --era-accent-2: #b93c2d;
+  --era-glow: rgba(35, 40, 48, 0.08);
+}
+
+/* II.3 · Contemporánea (Brushed Titanium & Cool Glass) */
+[data-era='contemporanea'] {
+  --metal: #9cc6de;
+  --era-accent: #9cc6de;
+  --era-accent-2: #cbd5e1;
+  --era-glow: rgba(156, 198, 222, 0.15);
+  --era-border-strong: rgba(156, 198, 222, 0.46);
+}
+:root:not(.dark) [data-era='contemporanea'] {
+  --metal: #236485;
+  --era-accent: #236485;
+  --era-glow: rgba(35, 100, 133, 0.10);
+}
+
+/* Maravillas (Stellar Gold) */
+[data-era='maravillas'] {
+  --metal: #ebc978;
+  --era-accent: #ebc978;
+  --era-accent-2: #f4e2b8;
+  --era-glow: rgba(235, 201, 120, 0.18);
+  --era-border-strong: rgba(235, 201, 120, 0.50);
+}
+:root:not(.dark) [data-era='maravillas'] {
+  --metal: #997118;
+  --era-accent: #997118;
+}
+
+/* Hairline era ornament bar */
+.hq-era-motif {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--era-accent);
+  opacity: 0.72;
+  user-select: none;
+  pointer-events: none;
+}
+.hq-era-motif svg {
+  height: 14px;
+  width: auto;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.hq-era-motif-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, currentColor, transparent 92%);
+  opacity: 0.35;
+}

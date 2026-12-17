@@ -56,8 +56,14 @@
 .ws-stage[data-sheet=true] .ws-canvas { inset:auto; position:relative; grid-row:2; }
 .ws-frame,.ws-frame img { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .ws-frame img { object-fit:cover; }
-.ws-frame[data-upright=true] .ws-art,.ws-frame[data-sheet=true] .ws-art { object-fit:contain; }
-.ws-frame .ws-matte { filter:blur(22px) brightness(.46) saturate(.68); transform:scale(1.13); }
+.ws-frame[data-upright=true] { display:grid; place-items:center; padding:clamp(48px,7vh,88px) clamp(20px,3.2vw,52px); }
+.ws-frame[data-upright=true] .ws-art {
+  position:relative; inset:auto; width:auto; height:auto; max-width:100%; max-height:100%;
+  object-fit:contain; border-radius:10px;
+  box-shadow:0 24px 60px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.14);
+}
+.ws-frame[data-sheet=true] .ws-art { object-fit:contain; }
+.ws-frame .ws-matte { filter:blur(28px) brightness(.38) saturate(.62); transform:scale(1.16); }
 .ws-frame[data-sheet=false]::after {
   content:""; position:absolute; inset:0;
   background:linear-gradient(to bottom,#0b0b0a42,transparent 25%,transparent 69%,#08070680);

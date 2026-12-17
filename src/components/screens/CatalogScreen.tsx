@@ -9,6 +9,8 @@ import { CardDistinctionBadges, ModernWonderIcon } from '@/components/ui/Distinc
 import { RomanTimeline } from '@/components/ui/RomanTimeline';
 import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { archiveUI, useAdvance } from '@/components/ui/archiveUI';
+import { EraMotif } from '@/components/ui/EraMotif';
+import '@/styles/eraThemes.css';
 import './catalog.css';
 
 interface CatalogScreenProps {
@@ -166,7 +168,8 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
     setFilters(prev => ({...prev,...patch})); setWorkFocus(''); pause(true);
   };
   const showBack = !eraMode;
-  return <main className="hq-catalog" dir={isRtlLanguage(lang) ? 'rtl' : 'ltr'}>
+  const activeEraTheme = relevantEra?.id ?? (collection === 'maravillas' ? 'maravillas' : !eraMode && filtered[current]?.eraId ? filtered[current].eraId : undefined);
+  return <main className="hq-catalog" data-era={activeEraTheme} dir={isRtlLanguage(lang) ? 'rtl' : 'ltr'}>
     <div className="hq-browse">
       {selected && <div className="hq-ambient" key={selected.id} aria-hidden="true"
         style={{backgroundImage:'url("' + selected.image + '")'}}/>}
@@ -209,6 +212,7 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
         {collection==='roma' && !q && <button className="hq-rome" title={ui('chronology')}
           onClick={() => setPanel('chronology')}><History size={16}/><span>{ui('chronology')}</span></button>}
       </div>
+      {activeEraTheme && <div className="hq-era-ribbon"><EraMotif eraId={activeEraTheme} /></div>}
       {selected ? <ArchiveOrbit key={eraMode?'eras':collection+'-works'} items={items} lang={lang} current={current} mode={eraMode?'eras':'works'}
         onSelect={select} onOpen={open} onStudio={() => onOpenWork3D(selected.id)} stopped={stop}
         paused={paused} onPause={() => pause(p=>!p)} reduced={reduced} onHover={setHover} onInteract={() => pause(true)}/>

@@ -11,6 +11,7 @@ interface WorkStageProps {
   work: ArchiveWork;
   settings: AppSettings;
   reduced: boolean;
+  planTrigger?: number;
 }
 
 const labels = {
@@ -131,16 +132,25 @@ function Magnifier({ slide, lang, title, step, count }: {
 }
 
 function Frame({ slide, title }: { slide:Slide; title:string }) {
-  const [portrait, setPortrait] = useState(false);
+  const [fitMode, setFitMode] = useState<'cover' | 'framed'>('cover');
+  const [nat, setNat] = useState<{ w: number; h: number } | null>(null);
   const plate = slide.plan || slide.src.includes('-plate.') || slide.src.startsWith('assets/studies/');
-  return <span className="ws-frame" data-sheet={plate} data-upright={portrait}>
-    {portrait && !plate && <img className="ws-matte" src={slide.src} draggable={false} alt=""/>}
+  const framed = !plate && fitMode === 'framed';
+  return <span className="ws-frame" data-sheet={plate} data-upright={framed}>
+    {framed && <img className="ws-matte" src={slide.src} draggable={false} alt=""/>}
     <img className="ws-art" src={slide.src} alt={title} draggable={false}
-      onLoad={e => setPortrait(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)} />
+      style={framed && nat ? { maxWidth: Math.round(nat.w * 1.15) + 'px', maxHeight: Math.round(nat.h * 1.15) + 'px' } : undefined}
+      onLoad={e => {
+        const w = e.currentTarget.naturalWidth;
+        const h = e.currentTarget.naturalHeight;
+        setNat({ w, h });
+        // Prevent pixelation on portrait or mid-resolution photos stretched on wide screens
+        setFitMode(h > w || w < 1280 || h < 740 ? 'framed' : 'cover');
+      }} />
   </span>;
 }
 
-function Stage({ work, settings: { lang }, reduced }: WorkStageProps) {
+function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProps) {
   const ui = archiveUI(lang);
   const [gallery, plans, expand] = labels[lang];
   const [index, setIndex] = useState(0);
@@ -154,6 +164,9 @@ function Stage({ work, settings: { lang }, reduced }: WorkStageProps) {
   const count = slides.length;
   const slide = slides[index];
   const firstPlan = slides.findIndex(s=>s.plan);
+  useEffect(() => {
+    if (planTrigger && firstPlan >= 0) setIndex(firstPlan);
+  }, [planTrigger, firstPlan]);
   const alt = title + ' · ' + (slide.caption || (slide.plan ? plans : gallery)) + ' · ' + folio(index+1);
   function select(n:number) {
     setIndex(n);
