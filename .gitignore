@@ -7,3 +7,6 @@ npm-debug.log*
 Thumbs.db
 .env
 .env.*
+
+# Private local reports generated from source packages
+/auditoria-harq/

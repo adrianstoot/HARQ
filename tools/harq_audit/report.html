@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>HARQ · Revisión de obras</title>
+<style>
+:root{color-scheme:dark;--ink:#f4efe6;--dim:#b3b0a9;--gold:#e7cda1;--edge:#393835;--base:#111212}
+*{box-sizing:border-box}
+body{background:var(--base);color:var(--ink);font:15px/1.5 system-ui,sans-serif;margin:0}
+main,header{width:min(1200px,93%);margin:auto}
+header,.line,.tools,nav{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+header{height:74px;border-bottom:1px solid var(--edge)}header b{letter-spacing:.2em;color:var(--gold);font-size:18px}
+small,.meta{font:12px/1.6 Consolas,monospace;color:var(--dim);letter-spacing:.04em}
+h1,h2{font:normal clamp(34px,4vw,55px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:36px 0 8px}
+h2{font-size:28px;margin:12px 0}
+p{margin:8px 0 18px;color:var(--dim)}
+nav{justify-content:flex-start;gap:8px;margin:14px 0}
+button,input,select{background:#1b1c1c;border:1px solid var(--edge);color:inherit;border-radius:5px;font:inherit;padding:9px 14px;cursor:pointer}
+input{cursor:text;flex:1;min-width:0}button:hover,select:hover{border-color:var(--gold)}
+button[aria-pressed=true]{background:var(--gold);color:var(--base);border-color:var(--gold)}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+summary{cursor:pointer;color:var(--gold)}
+details{border-block:1px solid var(--edge);padding:13px 0;margin:20px 0}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:26px;margin-top:12px}
+a{color:var(--gold)}.files{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0}
+#count{min-width:110px;text-align:right}
+.item,.columns{display:grid;align-items:center;grid-template-columns:1.55fr .86fr .68fr .72fr .8fr 14px;gap:18px;padding:15px 14px;text-align:left;width:100%;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:none}
+.columns{padding-block:26px 8px;color:var(--dim);font-size:12px}
+.item:hover{background:#1f201f}.item strong,.item small{display:block}.item small{letter-spacing:0;margin-top:4px}
+.status{color:#b4d7ca}.candidata{color:#c3d2e8}.flag,.arrow{color:var(--gold)}.arrow{font-size:21px}
+dialog{background:#191a1a;color:inherit;width:min(670px,96%);max-height:87dvh;padding:0 24px;border:1px solid #676157;border-radius:9px;overflow-wrap:anywhere}
+dialog::backdrop{background:#000b}dialog .line{position:sticky;top:0;padding:16px 0 8px;background:#191a1a}
+dialog p{white-space:pre-line}dialog b{color:var(--gold)}footer{margin:32px 0}
+@media(max-width:800px){.columns{display:none}.item{grid-template-columns:1fr 1fr;gap:6px;padding:15px 0;font-size:14px}.item span:first-child{grid-column:span 2}.arrow{display:none}.tools input{flex-basis:100%}nav{gap:4px}nav button{padding:9px;font-size:13px}header{font-size:12px}#count{min-width:0}}
+</style>
+</head>
+<body>
+<header><b>HARQ</b><small>HARQ2 / ETSA · UPV &nbsp; / &nbsp; REVISIÓN LOCAL</small></header>
+<main>
+<h1>Cruce de obras</h1>
+<p id="intro"></p>
+<details><summary>Ver cobertura del paquete, duplicados y equivalencias</summary>
+<div class="info" id="coverage"></div>
+<div class="files" id="files"></div>
+</details>
+<nav aria-label="Filtrar por resultado" id="tabs"></nav>
+<div class="tools">
+<input id="search" type="search" placeholder="Buscar obra, autor, ciudad o identificador…" aria-label="Buscar obra, autor, ciudad o identificador">
+<select id="type" aria-label="Tipo de obra"><option value="">Todas las clases</option><option value="construida">Construidas</option><option value="desaparecida">Desaparecidas</option><option value="proyecto">Sin construir</option><option value="sistema">Sistemas</option></select>
+<span id="count" class="meta" aria-live="polite"></span>
+</div>
+<div class="columns" aria-hidden="true"><span>Obra y autoría</span><span>Ubicación</span><span>Resultado</span><span>Clase</span><span>Archivos locales</span><span></span></div>
+<div id="list"></div>
+<footer><small>Informe privado · Selecciona una ficha para comparar fechas, ver sus fuentes y consultar las revisiones pendientes.</small></footer>
+</main>
+<dialog id="detail" aria-labelledby="name">
+<div class="line"><small id="ref"></small><form method="dialog"><button>Cerrar ×</button></form></div>
+<h2 id="name"></h2><div id="body"></div>
+</dialog>
+<script type="application/json" id="data">__AUDIT_JSON__</script>
+<script>
+const {summary:s,rows,resources,eras}=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+function add(parent,tag,text,cls=''){
+  const n=document.createElement(tag); n.textContent=text; n.className=cls; parent.append(n); return n;
+}
+const r=s.repositorios,b=s.biblioteca,t=s.temas,w=s.obras;
+$('intro').textContent=w.lote+' fichas contrastadas con '+w.catalogo+' obras y '+w.perfiles+' perfiles de HARQ. '+
+  (s.archivos_no_disponibles?'Revisión parcial. Faltan los volúmenes anteriores con el catálogo de 353 obras. ':'')+'El catálogo sigue intacto.';
+function section(title,txt){const box=add($('coverage'),'div','');add(box,'b',title);add(box,'p',txt)}
+section('Obras y coordenadas',s.repeticiones_lote+' grupos repetidos dentro del lote y '+s.repeticiones_catalogo+' dentro de HARQ por ID o título y ubicación. '+w.sin_coordenadas_origen+' fichas sin coordenadas de origen. Se conserva la ubicación de las obras ya catalogadas.');
+section('Imágenes y planos',r.imagenes+' imágenes y '+r.planos+' planos del repositorio. '+r.copias_identicas+' copias idénticas por contenido. '+r.enlaces+' enlaces a '+r.url_unicas+' direcciones. Las licencias y los destinos externos quedan por comprobar.');
+section('Índices y libros',s.json_analizados+' JSON procesados. '+r.coincidencias_indices+' registros del índice global ya presentes en los grupos. '+b.libros+' libros y '+b.entradas_historia+' entradas de historia. '+b.solo_fecha+' de las '+b.entradas_oeuvre+' entradas de Œuvre complète son fechas sueltas.');
+section('Técnicas y cronologías',t.imagenes_tecnicas+' imágenes técnicas. '+t.cronologias+' cronologías con '+t.etapas+' etapas, '+t.fechas_por_normalizar+' con fechas de texto y '+t.con_geometria+' con geometría incorporada.');
+const eraBox=add($('coverage'),'div','');add(eraBox,'b','Épocas del lote → HARQ');
+eras.forEach(e=>add(eraBox,'div',e.origen.split(' ')[0]+' → '+e.code+' · '+e.nombre,'meta'));
+for(const key of ['resumen','cola','obras','recursos','temas','biblioteca','inventario'])add($('files'),'a',key+'.json').href=key+'.json';
+const labels={existente:'Existente',candidata:'Candidata','técnica':'Técnica',revisar:'Revisar'};
+const kinds={proyecto:'Sin construir',desaparecida:'Desaparecida',construida:'Construida',sistema:'Sistema',revisar:'Revisar'};
+function openRecord(x){
+  const o=x.origen,body=$('body'),cat=x.harq;body.replaceChildren();
+  $('name').textContent=x.nombre;$('ref').textContent='HARQ2 / '+x.id;
+  function block(head,txt){add(body,'b',head);add(body,'p',txt)}
+  block(labels[x.decision]+' · '+kinds[x.clase],x.motivo+(cat?'\nHARQ · '+cat.title.es+' ('+cat.id+')':''));
+  if(x.alternativas.length)block('Posibles coincidencias',x.alternativas.map(a=>a.id+' · '+a.motivo).join('\n'));
+  block(x.fechas_distintas?'Fechas para contrastar':'Fechas','Lote · '+o.fechas+(cat?'\nHARQ · '+cat.fecha:''));
+  block('Autoría y Códex',o.arquitecto+'\n'+(x.codex.map(a=>a.name+' · '+a.origen).join('\n')||'Sin vinculación propuesta'));
+  block(o.ciudad+' · '+o.pais,x.mapa);
+  block('Descripción del lote',o.descripcion);
+  if(x.revision.length)block('Pendiente',x.revision.join('\n'));
+  block('Fuentes de la ficha',o.fuentes.join('\n'));
+  for(const image of [o.imagen,o.plano])if(image)block(image.archivo,[image.autor,image.licencia,image.fuente].join('\n'));
+  const rr=resources.filter(item=>item.obra_id===x.id);
+  if(rr.length)add(body,'h2','Repositorio · '+rr.length);
+  rr.forEach(item=>block(item.tipo.toUpperCase()+' · '+item.archivo_o_url,item.fuente+'\n'+item.licencia));
+  $('detail').showModal();$('detail').scrollTop=0;
+}
+const norm=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const tabs=[['Todas',()=>true],['Existentes',x=>x.decision==='existente'],['Candidatas',x=>x.decision==='candidata'],['Técnicas',x=>x.decision==='técnica'],['Revisar coincidencia',x=>x.decision==='revisar'],['Fechas distintas',x=>x.fechas_distintas],['Con planos',x=>x.recursos.planos>0]];
+let current=0;
+function show(){
+  const q=norm($('search').value.trim()),type=$('type').value;
+  const found=rows.filter(x=>tabs[current][1](x)&&(!type||x.clase===type)&&norm([x.nombre,x.id,x.origen.nombre_en,x.origen.arquitecto,x.origen.ciudad,x.origen.pais,x.harq?.id].join(' ')).includes(q));
+  $('list').replaceChildren();$('count').textContent=found.length+' de '+rows.length+' fichas';
+  for(const x of found){
+    const row=add($('list'),'button','','item'),o=x.origen;
+    row.onclick=()=>openRecord(x);
+    const title=add(row,'span','');add(title,'strong',x.nombre);add(title,'small',o.arquitecto);
+    const geo=add(row,'span',o.ciudad);add(geo,'small',o.pais);
+    const status=add(row,'span',labels[x.decision],'status '+x.decision);
+    if(x.fechas_distintas)add(status,'small','Revisar fechas','flag');
+    add(row,'span',kinds[x.clase]);add(row,'span',x.recursos.imagenes+' img · '+x.recursos.planos+' pl.','meta');add(row,'span','›','arrow');
+  }
+  if(!found.length)add($('list'),'p','Sin resultados. Prueba otro filtro o nombre.');
+}
+tabs.forEach(([label,test],i)=>{
+  const n=rows.filter(test).length;if(!n)return;
+  const tab=add($('tabs'),'button',label+' · '+n);
+  tab.setAttribute('aria-pressed',String(i===current));
+  tab.onclick=()=>{current=i;for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',String(btn===tab));show()};
+});
+$('search').oninput=show;$('type').onchange=show;show();
+</script>
+</body></html>
