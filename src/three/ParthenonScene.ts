@@ -1251,6 +1251,8 @@ export class ParthenonScene {
     if (this.layers[key]) this.layers[key].visible = visible;
   }
 
+  public getExportRoot(): THREE.Object3D { return this.root; }
+
   public setExploded(amount: number) {
     this.studio?.invalidate();
     this.layers.marbleRoof.position.y = amount * 18;

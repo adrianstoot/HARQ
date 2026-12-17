@@ -1080,6 +1080,8 @@ export class ThermaeScene {
     if (this.layers[key]) this.layers[key].visible = visible;
   }
 
+  public getExportRoot(): THREE.Object3D { return this.root; }
+
   public setExploded(amount: number) {
     this.studio?.invalidate();
     this.layers.caldariumDome.position.y = amount * 26;

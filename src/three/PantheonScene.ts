@@ -676,6 +676,8 @@ export class PantheonScene {
     this.relight();
   }
 
+  public getExportRoot(): THREE.Object3D { return this.root; }
+
   public setExploded(v: number) {
     const offsets: Partial<Record<PantheonLayerKey, number>> = {
       roofTiles: 16,

@@ -142,6 +142,17 @@ export class AtelierScene {
     this.optics.style(this.theme,!!this.scene.overrideMaterial,this.ground.visible);
     this.optics.render();
   };
+  getExportRoot(): THREE.Object3D {
+    return this.model.root;
+  }
+  setExploded(amount: number) {
+    const lifts: Record<Layer, number> = { site: 0, structure: 0.08, envelope: 0.28, roof: 0.56, ornament: 0.82 };
+    const span = this.extent * 0.45 * amount;
+    (Object.keys(lifts) as Layer[]).forEach((k) => {
+      if (this.model.layers[k]) this.model.layers[k].position.y = lifts[k] * span;
+    });
+    this.optics.invalidate();
+  }
   capture4K(){
     if(this.tween){this.setCameraPreset(this.preset,false);this.tween=undefined;}
     return this.optics.capture();

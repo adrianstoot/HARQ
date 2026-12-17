@@ -17,6 +17,7 @@ import { Thermae3DScreen } from '@/components/screens/Thermae3DScreen';
 import { Hagia3DScreen } from '@/components/screens/Hagia3DScreen';
 import { Atelier3DScreen } from '@/components/screens/Atelier3DScreen';
 import { CodexScreen } from '@/components/screens/CodexScreen';
+import { DownloadsScreen } from '@/components/screens/DownloadsScreen';
 import { models as atelierModels } from '@/three/atelier/AtelierScene';
 import { useArchiveNavigation, type Frame } from '@/components/layout/useArchiveNavigation';
 import { WorkRecord } from '@/components/screens/WorkRecord';
@@ -159,6 +160,9 @@ export const App: React.FC = () => {
         return <CodexScreen settings={settings} reduced={reduced} suspended={suspended}
           initialAuthorId={frame.authorId} onAuthor={openAuthor}
           onOpenWork={workId => push({page:'record',workId})} onOpenWork3D={openWork3D} />;
+      case 'downloads':
+        return <DownloadsScreen settings={settings} reduced={reduced} suspended={suspended}
+          onOpenWork3D={openWork3D} onOpenRecord={openRecord} />;
       case 'work3d': {
         const Studio = studioScreens[frame.workId as keyof typeof studioScreens];
         const studioProps = {settings, onBackToCatalog:() => navigate('catalog'), onSwitchWork:switchStudio};

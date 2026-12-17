@@ -1149,6 +1149,15 @@ export const UI_TEXT = {
     ar: 'سجل المعماريين',
     zh: '大师典籍',
   },
+  navDownloads: {
+    es: 'Descargas',
+    en: 'Downloads',
+    fr: 'Téléchargements',
+    pt: 'Transferências',
+    de: 'Downloads',
+    ar: 'التنزيلات',
+    zh: '模型下载',
+  },
   viewByEras: {
     es: 'Por Épocas Históricas',
     en: 'By Historical Eras',
