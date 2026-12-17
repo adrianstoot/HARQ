@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Box, ChevronRight, List, Maximize2, Search, X } from 'lucide-react';
+import { ArrowUpRight, Box, ChevronRight, Hammer, List, Maximize2, Search, X } from 'lucide-react';
+import { ConstructionCodexPanel } from './ConstructionCodexPanel';
 import type { AppSettings, ArchiveVolume, CodexWorkEntry, Language, ArchiveWork } from '@/types/harq';
 import { CODEX_DIRECTORY, LE_CORBUSIER_PROFILE, type CodexDirectoryItem } from '@/data/codex';
 import { ARCHITECT_PRITZKER } from '@/data/distinctions';
@@ -595,9 +596,10 @@ function LeCorbusierDiagrams({ dark, lang }: { dark: boolean; lang: Language }) 
   );
 }
 
-function AuthorGallery({settings:{lang},reduced,suspended,onAuthor}:CodexScreenProps) {
+function AuthorGallery({settings:{lang, theme},reduced,suspended,onAuthor,onOpenWork,onOpenWork3D}:CodexScreenProps) {
   const ui = archiveUI(lang);
   const text = recordText(lang);
+  const [codexMode, setCodexMode] = useState<'authors' | 'techniques'>('authors');
   const [dirQuery, search] = useState('');
   const [volFilter, changeVolume] = useState<'ALL'|ArchiveVolume>('ALL');
   const [authorId, setAuthor] = useState(CODEX_DIRECTORY[0].id);
@@ -648,6 +650,17 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor}:CodexScreenP
   function open() { if (active) {pause(true);onAuthor(active.id);} }
   const projects = active ? worksByAuthor.get(active.id)! : [];
   const background = projects.find(w=>w.hasInteractive3D) ?? projects[0];
+  if (codexMode === 'techniques') {
+    return (
+      <ConstructionCodexPanel
+        lang={lang}
+        dark={theme === 'dark'}
+        onOpenWork={onOpenWork}
+        onOpenWork3D={onOpenWork3D}
+        onBackToAuthors={() => setCodexMode('authors')}
+      />
+    );
+  }
   return <main className="cdx cdx-hall" data-harq-authors dir={lang==='ar'?'rtl':'ltr'}>
     {background && <div className="cdx-wall" key={active.id} style={{backgroundImage:'url("'+background.image+'")'}}/>}
     <div className="hq-catalog-bar">
@@ -657,6 +670,10 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor}:CodexScreenP
             {i===0?ui('any'):i===1?'Vol. I':'Vol. II'}
             <small>{i===0?CODEX_DIRECTORY.length:CODEX_DIRECTORY.filter(a=>a.volume===v).length}</small>
           </button>)}
+        <button type="button" data-codex-techniques onClick={() => setCodexMode('techniques')}>
+          <Hammer size={14} /> {lang === 'es' ? 'Técnicas Constructivas' : 'Construction Codex'}
+          <small>9</small>
+        </button>
       </div>
       <div className="hq-find">
         <label><Search size={16}/><input type="search" data-author-search placeholder={text('names')} aria-label={text('names')}
@@ -811,18 +828,6 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
                 </button>
               ))}
             </div>
-            {!!reading?.writings.length && (
-              <section>
-                <h3 className="cdx-label mb-2">{ui('books')}</h3>
-                <ul className="space-y-1.5 text-[13px]">
-                  {reading.writings.map(book => <li key={book}>
-                    <ExternalLink url={'https://search.worldcat.org/search?q=' + encodeURIComponent(book.replace(/ \(\d{4}.*\)$/, ''))}>
-                      {book}
-                    </ExternalLink>
-                  </li>)}
-                </ul>
-              </section>
-            )}
           </div>
         </section>
 

@@ -150,7 +150,7 @@ export const App: React.FC = () => {
       }
       case 'cities':
         return <CitiesScreen settings={settings} initialWork={sites.get(frame.workId ?? '')}
-          onOpenRecord={openRecord} suspended={suspended}/>;
+          reduced={reduced} onOpenRecord={openRecord} suspended={suspended}/>;
       case 'record':
         return <WorkRecord settings={settings} work={works.get(frame.workId)!} reduced={reduced}
           onAuthor={openAuthor} onStudio={openWork3D}

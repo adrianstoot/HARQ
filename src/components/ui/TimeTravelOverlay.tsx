@@ -29,6 +29,7 @@ import {
   HistoricalLayerVisibility,
 } from '@/data/historicalWorld';
 import {
+  HISTORICAL_WORLD_ORDER,
   HISTORICAL_WORLDS,
   type HistoricalWorldId,
   type HistoricalWorldMeta,
@@ -135,35 +136,54 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
           </button>
         </div>
 
-        {/* Multi-Civilization World Selector (Roma | Marruecos) */}
-        <div
-          className={`grid grid-cols-2 gap-1 p-0.5 rounded-xl border text-[10.5px] ${
-            dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
-          }`}
-          role="tablist"
-        >
-          {(['roma', 'marruecos'] as HistoricalWorldId[]).map((id) => {
-            const w = HISTORICAL_WORLDS[id];
-            const active = id === worldId;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                data-world-tab={id}
-                onClick={() => onSelectWorld(id)}
-                className={`py-1 px-2 rounded-lg font-semibold transition truncate ${
-                  active ? 'text-white shadow-sm' : 'opacity-70 hover:opacity-100'
-                }`}
-                style={active ? { background: w.accent } : undefined}
-              >
-                {id === 'roma'
-                  ? L(lang, { es: 'Roma', en: 'Rome', fr: 'Rome', pt: 'Roma', de: 'Rom', ar: 'روما', zh: '罗马' })
-                  : L(lang, { es: 'Marruecos', en: 'Morocco', fr: 'Maroc', pt: 'Marrocos', de: 'Marokko', ar: 'المغرب', zh: '摩洛哥' })}
-              </button>
-            );
-          })}
+        {/* Multi-Civilization World Selector (All 9 Historical Worlds!) */}
+        <div className="space-y-1.5">
+          <div
+            className={`grid grid-cols-2 gap-1 p-0.5 rounded-xl border text-[10.5px] ${
+              dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
+            }`}
+            role="tablist"
+          >
+            {(['roma', 'marruecos'] as HistoricalWorldId[]).map((id) => {
+              const w = HISTORICAL_WORLDS[id];
+              const active = id === worldId;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  data-world-tab={id}
+                  onClick={() => onSelectWorld(id)}
+                  className={`py-1 px-2 rounded-lg font-semibold transition truncate ${
+                    active ? 'text-white shadow-sm' : 'opacity-70 hover:opacity-100'
+                  }`}
+                  style={active ? { background: w.accent } : undefined}
+                >
+                  {id === 'roma'
+                    ? L(lang, { es: 'Roma', en: 'Rome', fr: 'Rome', pt: 'Roma', de: 'Rom', ar: 'روما', zh: '罗马' })
+                    : L(lang, { es: 'Marruecos', en: 'Morocco', fr: 'Maroc', pt: 'Marrocos', de: 'Marokko', ar: 'المغرب', zh: '摩洛哥' })}
+                </button>
+              );
+            })}
+          </div>
+          <select
+            value={worldId}
+            onChange={(e) => onSelectWorld(e.target.value as HistoricalWorldId)}
+            aria-label={L(lang, { es: 'Civilización histórica (9 mundos)', en: 'Historical civilization (9 worlds)', fr: 'Civilisation (9 mondes)', pt: 'Civilização (9 mundos)', de: 'Zivilisation (9 Welten)', ar: 'الحضارة التاريخية', zh: '历史文明（9 个世界）' })}
+            className={`w-full px-2.5 py-1.5 rounded-xl border text-[11px] font-medium outline-none cursor-pointer ${
+              dark ? 'bg-black/50 border-white/14 text-zinc-100' : 'bg-white border-black/14 text-zinc-900'
+            }`}
+          >
+            {HISTORICAL_WORLD_ORDER.map((id) => {
+              const meta = HISTORICAL_WORLDS[id];
+              return (
+                <option key={id} value={id} className={dark ? 'bg-[#0e0c0f] text-white' : 'bg-white text-black'}>
+                  {meta.code} · {t(meta.title, lang)} ({meta.epochs.length})
+                </option>
+              );
+            })}
+          </select>
         </div>
 
         {/* Two Direct 1-Click Actions */}
@@ -255,31 +275,23 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
             <span>{t(UI_TEXT.backToAtlasBtn, lang)}</span>
           </button>
 
-          {/* World Switcher Pill (Roma ↔ Marruecos) */}
-          <div
-            className={`inline-flex p-0.5 rounded-full border text-[11px] ${
-              dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
-            }`}
+          {/* World Switcher (All 9 Civilizations) */}
+          <select
+            value={world.id}
+            data-tt-world-select
+            onChange={(e) => onSelectWorld(e.target.value as HistoricalWorldId)}
+            className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-white border outline-none cursor-pointer"
+            style={{ background: world.accent, borderColor: world.accentBorder }}
           >
-            {(['roma', 'marruecos'] as HistoricalWorldId[]).map((id) => {
+            {HISTORICAL_WORLD_ORDER.map((id) => {
               const meta = HISTORICAL_WORLDS[id];
-              const active = world.id === id;
               return (
-                <button
-                  key={id}
-                  type="button"
-                  data-tt-world={id}
-                  onClick={() => onSelectWorld(id)}
-                  className={`px-2.5 py-1 rounded-full font-semibold transition ${
-                    active ? 'text-white shadow-sm' : 'opacity-70 hover:opacity-100'
-                  }`}
-                  style={active ? { background: meta.accent } : undefined}
-                >
-                  {meta.code} · {id === 'roma' ? 'Roma' : t(meta.title, lang).split('·')[0].trim()}
-                </button>
+                <option key={id} value={id} className="bg-[#111114] text-white">
+                  {meta.code} · {t(meta.title, lang)} ({meta.spanLabel})
+                </option>
               );
             })}
-          </div>
+          </select>
 
           {/* Mode Toggle: Free Explore vs Documentary Expansion Simulation */}
           <div

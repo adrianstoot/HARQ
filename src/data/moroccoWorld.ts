@@ -10,7 +10,21 @@ import {
   type HistoricalEpoch,
 } from './historicalWorld';
 
-export type HistoricalWorldId = 'roma' | 'marruecos';
+import { EXTRA_HISTORICAL_WORLDS, EXTRA_WORLD_CITIES, type ExtraWorldId } from './empiresCatalog';
+
+export type HistoricalWorldId = 'roma' | 'marruecos' | ExtraWorldId;
+
+export const HISTORICAL_WORLD_ORDER: HistoricalWorldId[] = [
+  'roma',
+  'marruecos',
+  'grecia',
+  'egipto',
+  'al-andalus',
+  'espana',
+  'portugal',
+  'francia',
+  'reino-unido',
+];
 
 export interface HistoricalWorldMeta {
   id: HistoricalWorldId;
@@ -1019,6 +1033,7 @@ export const HISTORICAL_WORLDS: Record<HistoricalWorldId, HistoricalWorldMeta> =
     epochs: MOROCCO_HISTORICAL_EPOCHS,
     majorCityIds: ['mc-walili', 'mc-fez', 'mc-marrakech', 'mc-rabat', 'mc-meknes', 'mc-tanger', 'mc-casablanca'],
   },
+  ...EXTRA_HISTORICAL_WORLDS,
 };
 
 export function buildWorldTerritoriesGeoJSON(
@@ -1026,14 +1041,15 @@ export function buildWorldTerritoriesGeoJSON(
   epoch: HistoricalEpoch,
 ): FeatureCollection<Polygon> {
   if (worldId === 'roma') return buildRomanTerritoriesGeoJSON(epoch);
+  const meta = HISTORICAL_WORLDS[worldId];
   const features: Feature<Polygon>[] = [];
   for (const ring of epoch.romanPolygons) {
     features.push({
       type: 'Feature',
       properties: {
         kind: 'primary',
-        fill: '#1C6B53',
-        line: '#D8B268',
+        fill: meta.accent,
+        line: worldId === 'marruecos' ? '#D8B268' : meta.accentBorder,
         extrudeHeight: 28000,
       },
       geometry: { type: 'Polygon', coordinates: [ring] },
@@ -1045,7 +1061,7 @@ export function buildWorldTerritoriesGeoJSON(
         type: 'Feature',
         properties: {
           kind: 'extension',
-          fill: '#2C856B',
+          fill: meta.accentHover,
           line: '#E8CC6E',
           extrudeHeight: 18000,
         },
@@ -1061,6 +1077,7 @@ export function buildWorldRoutesGeoJSON(
   year: number,
 ): FeatureCollection<LineString> {
   if (worldId === 'roma') return buildHistoricalRoutesGeoJSON(year);
+  if (worldId !== 'marruecos') return { type: 'FeatureCollection', features: [] };
   const routes: { id: string; kind: 'via' | 'limes' | 'silk'; minYear: number; coords: [number, number][] }[] = [
     {
       id: 'ma-route-imperial',
@@ -1104,5 +1121,7 @@ export function getWorldCitiesForYear(
   year: number,
 ): HistoricalCityMarker[] {
   if (worldId === 'roma') return getActiveCitiesForYear(year);
-  return MOROCCO_HISTORICAL_CITIES.filter((c) => c.foundedYear <= year);
+  if (worldId === 'marruecos') return MOROCCO_HISTORICAL_CITIES.filter((c) => c.foundedYear <= year);
+  const extra = EXTRA_WORLD_CITIES[worldId as ExtraWorldId] ?? [];
+  return extra.filter((c) => c.foundedYear <= year);
 }

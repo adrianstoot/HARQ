@@ -132,20 +132,21 @@ function Magnifier({ slide, lang, title, step, count }: {
 }
 
 function Frame({ slide, title }: { slide:Slide; title:string }) {
-  const [fitMode, setFitMode] = useState<'cover' | 'framed'>('cover');
+  const [fitMode, setFitMode] = useState<'cover' | 'framed'>('framed');
   const [nat, setNat] = useState<{ w: number; h: number } | null>(null);
   const plate = slide.plan || slide.src.includes('-plate.') || slide.src.startsWith('assets/studies/');
   const framed = !plate && fitMode === 'framed';
   return <span className="ws-frame" data-sheet={plate} data-upright={framed}>
     {framed && <img className="ws-matte" src={slide.src} draggable={false} alt=""/>}
     <img className="ws-art" src={slide.src} alt={title} draggable={false}
-      style={framed && nat ? { maxWidth: Math.round(nat.w * 1.15) + 'px', maxHeight: Math.round(nat.h * 1.15) + 'px' } : undefined}
+      style={framed && nat ? { maxWidth: `min(88vw, ${Math.round(nat.w * 1.12)}px)`, maxHeight: `min(74vh, ${Math.round(nat.h * 1.12)}px)` } : undefined}
       onLoad={e => {
         const w = e.currentTarget.naturalWidth;
         const h = e.currentTarget.naturalHeight;
+        const aspect = w / Math.max(1, h);
         setNat({ w, h });
-        // Prevent pixelation on portrait or mid-resolution photos stretched on wide screens
-        setFitMode(h > w || w < 1280 || h < 740 ? 'framed' : 'cover');
+        // Only fill edge-to-edge on crisp HD landscape shots; frame all portrait, panoramic, or mid-res photos cleanly without distortion or pixel zoom
+        setFitMode(w >= 1200 && h >= 720 && aspect >= 1.25 && aspect <= 2.05 ? 'cover' : 'framed');
       }} />
   </span>;
 }

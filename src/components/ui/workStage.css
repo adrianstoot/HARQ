@@ -56,24 +56,20 @@
 .ws-stage[data-sheet=true] .ws-canvas { inset:auto; position:relative; grid-row:2; }
 .ws-frame,.ws-frame img { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .ws-frame img { object-fit:cover; }
-.ws-frame[data-upright=true] { display:grid; place-items:center; padding:clamp(48px,7vh,88px) clamp(20px,3.2vw,52px); }
+.ws-frame[data-upright=true] { display:grid; place-items:center; padding:clamp(74px,10vh,112px) clamp(24px,4vw,64px) clamp(92px,12vh,124px); }
 .ws-frame[data-upright=true] .ws-art {
   position:relative; inset:auto; width:auto; height:auto; max-width:100%; max-height:100%;
-  object-fit:contain; border-radius:10px;
-  box-shadow:0 24px 60px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.14);
+  object-fit:contain; border-radius:12px;
+  box-shadow:0 28px 72px rgba(0,0,0,.68), 0 0 0 1px rgba(255,255,255,.14);
 }
-.ws-frame[data-sheet=true] .ws-art { object-fit:contain; }
-.ws-frame .ws-matte { filter:blur(28px) brightness(.38) saturate(.62); transform:scale(1.16); }
+.ws-frame[data-sheet=true] .ws-art { object-fit:contain; padding:clamp(64px,9vh,104px) clamp(24px,4vw,64px) clamp(88px,11vh,116px); }
+.ws-frame .ws-matte { filter:blur(36px) brightness(.32) saturate(1.1); transform:scale(1.18); }
 .ws-frame[data-sheet=false]::after {
   content:""; position:absolute; inset:0;
-  background:linear-gradient(to bottom,#0b0b0a42,transparent 25%,transparent 69%,#08070680);
-  box-shadow:inset 0 0 0 1px #f4e3c42b;
+  background:linear-gradient(to bottom,rgba(8,8,10,.56),transparent 28%,transparent 62%,rgba(8,8,10,.78));
+  box-shadow:inset 0 0 0 1px #f4e3c41e;
 }
-.ws-stage[data-still=false] .ws-frame { animation:ws-reveal .48s var(--ease); }
-.ws-stage[data-still=false] .ws-frame[data-sheet=false][data-upright=false] .ws-art { transition:transform 2.4s var(--ease); }
-@media (hover:hover) {
-  .ws-canvas:hover .ws-frame[data-sheet=false][data-upright=false] .ws-art { transform:scale(1.02); }
-}
+.ws-stage[data-still=false] .ws-frame { animation:ws-reveal .42s var(--ease); }
 @keyframes ws-reveal { from { opacity:.2; } to { opacity:1; } }
 .ws-caption { color:#e4e0d8; font-size:13px; line-height:1.5; text-align:start; text-wrap:pretty; user-select:text; }
 .ws-base .ws-caption { margin:0 0 16px; max-height:5.95em; overflow-y:auto; }

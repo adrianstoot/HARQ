@@ -1,56 +1,420 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronRight, CircleHelp, MapPinned, Pause, Play, X } from 'lucide-react';
-import type { AppSettings, WorkItem } from '@/types/harq';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, CircleHelp, MapPinned, Pause, Play, X } from 'lucide-react';
+import type { AppSettings, BilingualText, WorkItem } from '@/types/harq';
 import { MAPPED_WORKS as WORKS } from '@/data/catalog';
 import { CITY_STUDIES, getCityStudy, type CityStudy } from '@/data/cities';
-import { t } from '@/data/translations';
+import { isRtlLanguage, L, t } from '@/data/translations';
+import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
+import { useAdvance } from '@/components/ui/archiveUI';
 import { MapCredit } from '@/components/ui/MapCredit';
 import { CityMap } from './CityMap';
 import './cities.css';
+import './citiesOrbit.css';
 
 interface CitiesProps {
   settings: AppSettings;
   initialWork?: WorkItem;
+  reduced?: boolean;
   suspended: boolean;
   onOpenRecord: (work: WorkItem) => void;
 }
 
-const chapters = CITY_STUDIES.map(study => ({
+const chapters = CITY_STUDIES.map((study) => ({
   study,
-  works: WORKS.filter(w => getCityStudy(w) === study).sort((a, b) => a.yearSort - b.yearSort),
+  works: WORKS.filter((w) => getCityStudy(w) === study).sort((a, b) => a.yearSort - b.yearSort),
 }));
 
+interface CityCarouselEntry {
+  id: string;
+  studyId?: string;
+  name: BilingualText;
+  localName?: string;
+  country: BilingualText;
+  span: BilingualText;
+  tagline: BilingualText;
+  coverWorkId: string;
+  matchCities: string[];
+}
+
+const CITY_CAROUSEL: CityCarouselEntry[] = [
+  {
+    id: 'rabat',
+    studyId: 'rabat',
+    name: { es: 'Rabat', en: 'Rabat', fr: 'Rabat', pt: 'Rabat', de: 'Rabat', ar: 'الرباط', zh: '拉巴特' },
+    localName: 'الرباط',
+    country: { es: 'Marruecos', en: 'Morocco' },
+    span: { es: 'Siglo I a.C. – XXI', en: '1st c. BC – 21st c.' },
+    tagline: {
+      es: 'De Sala Colonia y Ribat al-Fath a la capital contemporánea · Atlas urbano interactivo',
+      en: 'From Sala Colonia and Ribat al-Fath to the contemporary capital · Interactive urban atlas',
+    },
+    coverWorkId: 'torre-hassan',
+    matchCities: ['rabat'],
+  },
+  {
+    id: 'roma',
+    name: { es: 'Roma', en: 'Rome', fr: 'Rome', pt: 'Roma', de: 'Rom', ar: 'روما', zh: '罗马' },
+    country: { es: 'Italia', en: 'Italy' },
+    span: { es: '753 a.C. – XXI', en: '753 BC – 21st c.' },
+    tagline: {
+      es: 'Palimpsesto urbano del Foro, el Panteón, el Barroco y la ciudad moderna',
+      en: 'Urban palimpsest of the Forum, Pantheon, Baroque Rome, and modern layers',
+    },
+    coverWorkId: 'panteon',
+    matchCities: ['roma', 'rome', 'ciudad del vaticano'],
+  },
+  {
+    id: 'atenas',
+    name: { es: 'Atenas', en: 'Athens', fr: 'Athènes', pt: 'Atenas', de: 'Athen', ar: 'أثينا', zh: '雅典' },
+    country: { es: 'Grecia', en: 'Greece' },
+    span: { es: 'Siglo V a.C. – XXI', en: '5th c. BC – 21st c.' },
+    tagline: {
+      es: 'La Acrópolis, el Ágora clásica y la continuidad topográfica mediterránea',
+      en: 'The Acropolis, classical Agora, and Mediterranean topographic continuity',
+    },
+    coverWorkId: 'partenon',
+    matchCities: ['atenas', 'athens'],
+  },
+  {
+    id: 'marrakech',
+    name: { es: 'Marrakech', en: 'Marrakech', fr: 'Marrakech', pt: 'Marraquexe', de: 'Marrakesch', ar: 'مراكش', zh: '马拉喀什' },
+    localName: 'مراكش',
+    country: { es: 'Marruecos', en: 'Morocco' },
+    span: { es: '1062 – XXI', en: '1062 – 21st c.' },
+    tagline: {
+      es: 'Ciudad imperial almorávide, almohade y saadí al pie del Alto Atlas',
+      en: 'Almoravid, Almohad, and Saadian imperial capital beneath the High Atlas',
+    },
+    coverWorkId: 'kutubiyya',
+    matchCities: ['marrakech'],
+  },
+  {
+    id: 'fez',
+    name: { es: 'Fez', en: 'Fez', fr: 'Fès', pt: 'Fez', de: 'Fès', ar: 'فاس', zh: '非斯' },
+    localName: 'فاس',
+    country: { es: 'Marruecos', en: 'Morocco' },
+    span: { es: '789 – XXI', en: '789 – 21st c.' },
+    tagline: {
+      es: 'Medina idrisí, universidad de Al-Qarawiyyin y madrazas meriníes',
+      en: 'Idrisid medina, Al-Qarawiyyin university, and Marinid madrasas',
+    },
+    coverWorkId: 'qarawiyyin',
+    matchCities: ['fez', 'fès'],
+  },
+  {
+    id: 'paris',
+    name: { es: 'París', en: 'Paris', fr: 'Paris', pt: 'Paris', de: 'Paris', ar: 'باريس', zh: '巴黎' },
+    country: { es: 'Francia', en: 'France' },
+    span: { es: 'Siglo XII – XXI', en: '12th c. – 21st c.' },
+    tagline: {
+      es: 'De Notre-Dame y los trazados de Haussmann al Movimiento Moderno',
+      en: 'From Notre-Dame and Haussmannian axes to the Modern Movement',
+    },
+    coverWorkId: 'notre-dame',
+    matchCities: ['parís', 'paris', 'poissy'],
+  },
+  {
+    id: 'estambul',
+    name: { es: 'Estambul', en: 'Istanbul', fr: 'Istanbul', pt: 'Istambul', de: 'Istanbul', ar: 'إسطنبول', zh: '伊斯坦布尔' },
+    country: { es: 'Turquía', en: 'Turkey' },
+    span: { es: '330 – XXI', en: '330 – 21st c.' },
+    tagline: {
+      es: 'De Constantinopla bizantina y Santa Sofía al horizonte de Sinan',
+      en: 'From Byzantine Constantinople and Hagia Sophia to Mimar Sinan’s skyline',
+    },
+    coverWorkId: 'santa-sofia',
+    matchCities: ['estambul', 'istanbul'],
+  },
+  {
+    id: 'florencia',
+    name: { es: 'Florencia', en: 'Florence', fr: 'Florence', pt: 'Florença', de: 'Florenz', ar: 'فلورنسا', zh: '佛罗伦萨' },
+    country: { es: 'Italia', en: 'Italy' },
+    span: { es: 'Siglo XIII – XXI', en: '13th c. – 21st c.' },
+    tagline: {
+      es: 'Laboratorio del Renacimiento: Brunelleschi, Alberti y la perspectiva urbana',
+      en: 'Renaissance laboratory: Brunelleschi, Alberti, and civic perspective',
+    },
+    coverWorkId: 'santa-maria-fiore',
+    matchCities: ['florencia', 'florence'],
+  },
+  {
+    id: 'barcelona',
+    name: { es: 'Barcelona', en: 'Barcelona', fr: 'Barcelone', pt: 'Barcelona', de: 'Barcelona', ar: 'برشلونة', zh: '巴塞罗那' },
+    country: { es: 'España', en: 'Spain' },
+    span: { es: 'Siglo XIV – XXI', en: '14th c. – 21st c.' },
+    tagline: {
+      es: 'Del Eixample de Cerdà y Gaudí al Pabellón de Mies van der Rohe',
+      en: 'From Cerdà’s Eixample and Gaudí to Mies van der Rohe’s Pavilion',
+    },
+    coverWorkId: 'pabellon-barcelona',
+    matchCities: ['barcelona'],
+  },
+];
+
+const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
 export function CitiesScreen(props: CitiesProps) {
-  const requested = chapters.find(c => c.works.some(w => w.id === props.initialWork?.id));
-  const [chapter, setChapter] = useState(requested ?? chapters[0]);
+  const { settings, initialWork, reduced = false, suspended, onOpenRecord } = props;
+  const { lang, theme } = settings;
+  const dark = theme === 'dark';
+  const es = lang === 'es';
+
+  const requested = chapters.find((c) => c.works.some((w) => w.id === initialWork?.id));
+  const [activeChapterId, setActiveChapterId] = useState<string | null>(requested?.study.id ?? null);
+  const [carouselIdx, setCarouselIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [previewCity, setPreviewCity] = useState<CityCarouselEntry | null>(null);
+
   useEffect(() => {
-    if (requested) setChapter(requested);
-  }, [requested, props.initialWork?.id]);
+    if (requested) setActiveChapterId(requested.study.id);
+  }, [requested, initialWork?.id]);
+
+  const activeChapter = chapters.find((c) => c.study.id === activeChapterId);
+
+  const cityCounts = useMemo(() => {
+    const map = new Map<string, WorkItem[]>();
+    for (const c of CITY_CAROUSEL) {
+      const list = WORKS.filter((w) => c.matchCities.includes(norm(w.city.es)) || c.matchCities.includes(norm(w.city.en)));
+      map.set(c.id, list.sort((a, b) => a.yearSort - b.yearSort));
+    }
+    return map;
+  }, []);
+
+  const orbitItems = useMemo<Exhibit[]>(
+    () =>
+      CITY_CAROUSEL.map((entry, idx) => {
+        const cover = WORKS.find((w) => w.id === entry.coverWorkId) ?? WORKS[0];
+        const count = cityCounts.get(entry.id)?.length ?? 0;
+        const ready = Boolean(entry.studyId);
+        return {
+          id: entry.id,
+          image: cover.image,
+          number: String(idx + 1).padStart(2, '0'),
+          period: `${t(entry.country, lang)} · ${t(entry.span, lang)}`,
+          title: entry.localName ? `${t(entry.name, lang)} · ${entry.localName}` : t(entry.name, lang),
+          caption: t(entry.tagline, lang),
+          badge: ready
+            ? L(lang, {
+                es: `Atlas urbano activo · ${count} obras`,
+                en: `Active urban atlas · ${count} works`,
+                fr: `Atlas urbain actif · ${count} œuvres`,
+                pt: `Atlas urbano ativo · ${count} obras`,
+                de: `Aktiver Stadtatlas · ${count} Werke`,
+                ar: `أطلس حضري نشط · ${count} معلماً`,
+                zh: `已上线城市图谱 · ${count} 项作品`,
+              })
+            : L(lang, {
+                es: `Próximamente · ${count} obras en catálogo`,
+                en: `Coming soon · ${count} works in catalog`,
+                fr: `Bientôt · ${count} œuvres au catalogue`,
+                pt: `Brevemente · ${count} obras no catálogo`,
+                de: `Demnächst · ${count} Werke im Katalog`,
+                ar: `قريبًا · ${count} معلماً في الأرشيف`,
+                zh: `筹备中 · 收录 ${count} 项作品`,
+              }),
+        };
+      }),
+    [cityCounts, lang],
+  );
+
+  const selectedEntry = CITY_CAROUSEL[carouselIdx] ?? CITY_CAROUSEL[0];
+  const stopped = Boolean(activeChapter) || suspended || reduced || paused || hover || Boolean(previewCity);
+
+  useAdvance(!stopped && CITY_CAROUSEL.length > 1, selectedEntry.id, 6500, () => {
+    setCarouselIdx((i) => (i + 1) % CITY_CAROUSEL.length);
+  });
+
+  if (activeChapter) {
+    return (
+      <CityChapter
+        key={activeChapter.study.id + (initialWork?.id ?? '')}
+        {...props}
+        {...activeChapter}
+        onBackToCarousel={() => setActiveChapterId(null)}
+        changeCity={(id) => {
+          const match = chapters.find((c) => c.study.id === id);
+          if (match) setActiveChapterId(match.study.id);
+        }}
+      />
+    );
+  }
+
+  const handleOpenCity = () => {
+    if (selectedEntry.studyId) {
+      setActiveChapterId(selectedEntry.studyId);
+    } else {
+      setPreviewCity(selectedEntry);
+    }
+  };
+
+  const previewWorks = previewCity ? cityCounts.get(previewCity.id) ?? [] : [];
+
   return (
-    <CityChapter key={chapter.study.id + (props.initialWork?.id ?? '')} {...props} {...chapter} changeCity={id => {
-      const match = chapters.find(c => c.study.id === id);
-      if (match) setChapter(match);
-    }} />
+    <main
+      className={`hq-cities-orbit ${dark ? 'is-dark' : 'is-light'}`}
+      dir={isRtlLanguage(lang) ? 'rtl' : 'ltr'}
+      data-harq-cities-orbit
+    >
+      <div className="hq-co-bar">
+        <div className="hq-co-heading">
+          <span className="hq-co-kicker">
+            {L(lang, {
+              es: 'ATLAS URBANO EVOLUTIVO · HARQ',
+              en: 'EVOLUTIONARY URBAN ATLAS · HARQ',
+              fr: 'ATLAS URBAIN ÉVOLUTIF · HARQ',
+              pt: 'ATLAS URBANO EVOLUTIVO · HARQ',
+              de: 'HISTORISCHER STADTATLAS · HARQ',
+              ar: 'الأطلس الحضري التطوري · HARQ',
+              zh: 'HARQ 城市演变图谱',
+            })}
+          </span>
+          <h1 className="hq-display">
+            {L(lang, {
+              es: 'Ciudades Históricas',
+              en: 'Historic Cities',
+              fr: 'Villes Historiques',
+              pt: 'Cidades Históricas',
+              de: 'Historische Städte',
+              ar: 'المدن التاريخية',
+              zh: '历史名城',
+            })}
+          </h1>
+        </div>
+        <div className="hq-co-status">
+          <span className="hq-co-dot" />
+          <span>
+            {L(lang, {
+              es: '1 atlas activo (Rabat) · 8 ciudades preparadas',
+              en: '1 active atlas (Rabat) · 8 cities prepared',
+              fr: '1 atlas actif (Rabat) · 8 villes préparées',
+              pt: '1 atlas ativo (Rabat) · 8 cidades preparadas',
+              de: '1 aktiver Atlas (Rabat) · 8 Städte vorbereitet',
+              ar: 'أطلس نشط واحد (الرباط) · 8 مدن قيد الإعداد',
+              zh: '1 座已上线（拉巴特）· 8 座名城筹备中',
+            })}
+          </span>
+        </div>
+      </div>
+
+      <div className="hq-co-stage">
+        <ArchiveOrbit
+          lang={lang}
+          mode="eras"
+          items={orbitItems}
+          current={carouselIdx}
+          stopped={stopped}
+          paused={paused}
+          reduced={reduced}
+          actionLabel={
+            selectedEntry.studyId
+              ? L(lang, {
+                  es: `Explorar ${t(selectedEntry.name, lang)}`,
+                  en: `Explore ${t(selectedEntry.name, lang)}`,
+                  fr: `Explorer ${t(selectedEntry.name, lang)}`,
+                  pt: `Explorar ${t(selectedEntry.name, lang)}`,
+                  de: `${t(selectedEntry.name, lang)} erkunden`,
+                  ar: `استكشاف ${t(selectedEntry.name, lang)}`,
+                  zh: `探索${t(selectedEntry.name, lang)}`,
+                })
+              : L(lang, {
+                  es: 'Ver obras de la ciudad',
+                  en: 'View city works',
+                  fr: 'Voir les œuvres',
+                  pt: 'Ver obras da cidade',
+                  de: 'Werke ansehen',
+                  ar: 'عرض معالم المدينة',
+                  zh: '查看城市作品',
+                })
+          }
+          onSelect={(i) => setCarouselIdx(i)}
+          onOpen={handleOpenCity}
+          onStudio={handleOpenCity}
+          onPause={() => setPaused((p) => !p)}
+          onHover={setHover}
+          onInteract={() => setPaused(true)}
+        />
+      </div>
+
+      {/* Frosted Drawer for Upcoming Cities (opens catalog works cleanly while urban atlas is being prepared) */}
+      {previewCity && (
+        <div className="hq-co-modal-backdrop" onClick={() => setPreviewCity(null)}>
+          <div className="hq-co-modal" onClick={(e) => e.stopPropagation()}>
+            <header>
+              <div>
+                <span className="hq-co-kicker">
+                  {L(lang, {
+                    es: 'ATLAS URBANO EN PREPARACIÓN',
+                    en: 'URBAN ATLAS COMING SOON',
+                    fr: 'ATLAS URBAIN EN PRÉPARATION',
+                    pt: 'ATLAS URBANO EM PREPARAÇÃO',
+                    de: 'STADTATLAS IN VORBEREITUNG',
+                    ar: 'أطلس حضري قيد الإعداد',
+                    zh: '城市图谱筹备中',
+                  })}
+                </span>
+                <h2 className="hq-display">
+                  {t(previewCity.name, lang)} · {t(previewCity.country, lang)}
+                </h2>
+              </div>
+              <button type="button" onClick={() => setPreviewCity(null)} aria-label="Close">
+                <X size={18} />
+              </button>
+            </header>
+            <p className="hq-co-modal-desc">{t(previewCity.tagline, lang)}</p>
+            <div className="hq-co-modal-list">
+              {previewWorks.map((w, i) => (
+                <button key={w.id} type="button" onClick={() => onOpenRecord(w)}>
+                  <span>{String(i + 1).padStart(2, '0')}</span>
+                  <img src={w.image} alt="" />
+                  <div>
+                    <strong>{t(w.title, lang)}</strong>
+                    <small>{t(w.dateLabel, lang)}</small>
+                  </div>
+                  <ArrowUpRight size={14} />
+                </button>
+              ))}
+              {previewWorks.length === 0 && (
+                <p className="hq-co-empty">{es ? 'Próxima incorporación al archivo urbano.' : 'Upcoming addition to the urban archive.'}</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
   );
 }
 
-function CityChapter({ settings, initialWork, onOpenRecord, suspended, study, works, changeCity }:
-  CitiesProps & { study: CityStudy; works: WorkItem[]; changeCity: (id: string) => void }) {
+function CityChapter({
+  settings,
+  initialWork,
+  onOpenRecord,
+  suspended,
+  study,
+  works,
+  changeCity,
+  onBackToCarousel,
+}: CitiesProps & {
+  study: CityStudy;
+  works: WorkItem[];
+  changeCity: (id: string) => void;
+  onBackToCarousel: () => void;
+}) {
   const { lang } = settings;
   const es = lang === 'es';
   const periods = study.periods;
   const last = periods.length - 1;
   const [index, setIndex] = useState(last);
   const [playing, setPlaying] = useState(false);
-  const initial = works.find(work => work.id === initialWork?.id);
+  const initial = works.find((work) => work.id === initialWork?.id);
   const initialRow = useRef<HTMLButtonElement>(null);
   const [selected, setSelected] = useState(initial);
   const [hovered, setHovered] = useState<string>();
   const [comparing, setComparing] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const period = periods[index];
-  const visible = works.filter(w => w.yearSort <= period.until);
-  const cover = works.find(w => w.id === period.cover) ?? visible[0];
+  const visible = works.filter((w) => w.yearSort <= period.until);
+  const cover = works.find((w) => w.id === period.cover) ?? visible[0];
   const active = hovered ?? selected?.id;
 
   React.useLayoutEffect(() => {
@@ -80,88 +444,167 @@ function CityChapter({ settings, initialWork, onOpenRecord, suspended, study, wo
   }, [index, last, playing, suspended]);
 
   return (
-    <main className="cities">
+    <main className="cities" data-harq-city-atlas={study.id}>
       <section className="city-aside">
-          <div className="city-story" key={index}>
-            <div className="city-cover">
-              {cover && <img src={cover.image} alt={t(cover.title, lang)} />}
-              <div className="city-cover-text">
-                <div className="city-caption"><MapPinned size={14} />{cover && t(cover.country, lang)} · {es ? 'Atlas urbano' : 'Urban atlas'}</div>
-                <div className="city-name">
-                  {chapters.length === 1 ? <h1>{study.name}</h1> : (
-                    <select aria-label={es ? 'Ciudad' : 'City'} value={study.id} onChange={e => changeCity(e.target.value)}>
-                      {chapters.map(({study: c}) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                    </select>
-                  )}
-                  <span lang="ar">{study.localName}</span>
-                </div>
+        <div className="city-story" key={index}>
+          <div className="city-cover">
+            {cover && <img src={cover.image} alt={t(cover.title, lang)} />}
+            <button type="button" className="hq-co-back-btn" onClick={onBackToCarousel}>
+              <ArrowLeft size={14} />
+              <span>{es ? 'Ciudades' : 'Cities'}</span>
+            </button>
+            <div className="city-cover-text">
+              <div className="city-caption">
+                <MapPinned size={14} />
+                {cover && t(cover.country, lang)} · {es ? 'Atlas urbano' : 'Urban atlas'}
+              </div>
+              <div className="city-name">
+                {chapters.length === 1 ? (
+                  <h1>{study.name}</h1>
+                ) : (
+                  <select aria-label={es ? 'Ciudad' : 'City'} value={study.id} onChange={(e) => changeCity(e.target.value)}>
+                    {chapters.map(({ study: c }) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <span lang="ar">{study.localName}</span>
               </div>
             </div>
-            <div className="city-intro" aria-live="polite">
-              <div className="city-caption">{String(index + 1).padStart(2, '0')} / {String(periods.length).padStart(2, '0')} <i /> {t(period.date, lang)}</div>
-              <h2>{t(period.title, lang)}</h2>
-              <p>{t(period.story, lang)}</p>
-              <button className="city-note" onClick={() => {setPlaying(false); dialog.current?.showModal();}}>
-                <BookOpen size={16} /><span>{t(period.fact, lang)}</span><ArrowUpRight size={13} />
-              </button>
-            </div>
-            <div className="city-register">
-              <header className="city-caption">{es ? 'Obras hasta esta etapa' : 'Works by this period'}<b>{visible.length}</b></header>
-              {visible.map((work, i) => (
-                <button key={work.id} ref={initial === work ? initialRow : undefined}
-                  onClick={() => inspect(work)} className={active === work.id ? 'is-over' : ''}
-                  onMouseEnter={() => setHovered(work.id)} onMouseLeave={() => setHovered(undefined)}
-                  onFocus={() => setHovered(work.id)} onBlur={() => setHovered(undefined)}>
-                  <span className="city-index">{String(i + 1).padStart(2, '0')}</span>
-                  <img src={work.image} alt="" loading="lazy" />
-                  <span><strong>{t(work.title, lang)}</strong><small>{t(work.dateLabel, lang)}</small></span>
-                  <ChevronRight size={14} />
-                </button>
-              ))}
-            </div>
           </div>
+          <div className="city-intro" aria-live="polite">
+            <div className="city-caption">
+              {String(index + 1).padStart(2, '0')} / {String(periods.length).padStart(2, '0')} <i /> {t(period.date, lang)}
+            </div>
+            <h2>{t(period.title, lang)}</h2>
+            <p>{t(period.story, lang)}</p>
+            <button
+              className="city-note"
+              onClick={() => {
+                setPlaying(false);
+                dialog.current?.showModal();
+              }}
+            >
+              <BookOpen size={16} />
+              <span>{t(period.fact, lang)}</span>
+              <ArrowUpRight size={13} />
+            </button>
+          </div>
+          <div className="city-register">
+            <header className="city-caption">
+              {es ? 'Obras hasta esta etapa' : 'Works by this period'}
+              <b>{visible.length}</b>
+            </header>
+            {visible.map((work, i) => (
+              <button
+                key={work.id}
+                ref={initial === work ? initialRow : undefined}
+                onClick={() => inspect(work)}
+                className={active === work.id ? 'is-over' : ''}
+                onMouseEnter={() => setHovered(work.id)}
+                onMouseLeave={() => setHovered(undefined)}
+                onFocus={() => setHovered(work.id)}
+                onBlur={() => setHovered(undefined)}
+              >
+                <span className="city-index">{String(i + 1).padStart(2, '0')}</span>
+                <img src={work.image} alt="" loading="lazy" />
+                <span>
+                  <strong>{t(work.title, lang)}</strong>
+                  <small>{t(work.dateLabel, lang)}</small>
+                </span>
+                <ChevronRight size={14} />
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
-      <CityMap study={study} index={index} visible={visible} lang={lang} initialWork={initial}
-        active={active} inspect={inspect} onHover={setHovered}
-        comparing={comparing} onCompare={() => {
-          setPlaying(false); setSelected(undefined); setComparing(val => !val);
-        }} />
+      <CityMap
+        study={study}
+        index={index}
+        visible={visible}
+        lang={lang}
+        initialWork={initial}
+        active={active}
+        inspect={inspect}
+        onHover={setHovered}
+        comparing={comparing}
+        onCompare={() => {
+          setPlaying(false);
+          setSelected(undefined);
+          setComparing((val) => !val);
+        }}
+      />
 
       <section className="city-time" aria-label={es ? 'Evolución urbana' : 'Urban evolution'}>
-        <button className="city-play" aria-label={playing ? es ? 'Pausar' : 'Pause' : es ? 'Reproducir evolución' : 'Play evolution'}
+        <button
+          className="city-play"
+          aria-label={playing ? (es ? 'Pausar' : 'Pause') : es ? 'Reproducir evolución' : 'Play evolution'}
           onClick={() => {
-            if (playing) { setPlaying(false); return; }
+            if (playing) {
+              setPlaying(false);
+              return;
+            }
             choose(index === last ? 0 : index);
-            setComparing(false); setPlaying(true);
-          }}>
+            setComparing(false);
+            setPlaying(true);
+          }}
+        >
           {playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
         </button>
         <div className="city-steps">
           {periods.map((p, i) => (
-            <button key={p.cover} onClick={() => choose(i)} aria-pressed={i === index}
-              className={i < index ? 'passed' : ''}>
-              <span>{t(p.date, lang)}</span><i /><strong>{t(p.short, lang)}</strong>
+            <button
+              key={p.cover}
+              onClick={() => choose(i)}
+              aria-pressed={i === index}
+              className={i < index ? 'passed' : ''}
+            >
+              <span>{t(p.date, lang)}</span>
+              <i />
+              <strong>{t(p.short, lang)}</strong>
               {playing && !suspended && i === index && <div className="city-elapsed" />}
             </button>
           ))}
         </div>
-        <button className="city-refs" onClick={() => {setPlaying(false); dialog.current?.showModal();}}>
-          <CircleHelp size={17} />{es ? 'Guía' : 'Guide'}
+        <button
+          className="city-refs"
+          onClick={() => {
+            setPlaying(false);
+            dialog.current?.showModal();
+          }}
+        >
+          <CircleHelp size={17} />
+          {es ? 'Guía' : 'Guide'}
         </button>
       </section>
 
-      <dialog className="city-biblio" ref={dialog} onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+      <dialog
+        className="city-biblio"
+        ref={dialog}
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current?.close();
+        }}
+      >
         <div>
-          <header><h2>{es ? 'Cómo leer el mapa' : 'Reading the map'}</h2>
-            <button onClick={() => dialog.current?.close()} aria-label={es ? 'Cerrar' : 'Close'}><X size={19} /></button>
+          <header>
+            <h2>{es ? 'Cómo leer el mapa' : 'Reading the map'}</h2>
+            <button onClick={() => dialog.current?.close()} aria-label={es ? 'Cerrar' : 'Close'}>
+              <X size={19} />
+            </button>
           </header>
-          <p>{es
-            ? 'La costa y el viario son actuales. Las manchas de color señalan ámbitos de desarrollo y los trazos siguen recorridos aproximados. No representan límites legales, superficies medidas ni la ocupación exacta de cada fecha.'
-            : 'The coast and streets are modern. Colours show areas of development and lines indicate approximate routes. They cannot establish legal boundaries, measured areas or exact settlement at any date.'}</p>
-          <p>{es
-            ? 'Los números identifican obras acumuladas hasta el final de cada etapa, aunque solo se conserven restos. El extremo de cada línea señala la posición. Arrastra para recorrer el mapa y usa la rueda o los botones para acercarte.'
-            : 'Numbers identify works built by the end of each period, including ruins. The end of each leader marks the location. Drag to pan and use the wheel or buttons to zoom.'}</p>
+          <p>
+            {es
+              ? 'La costa y el viario son actuales. Las manchas de color señalan ámbitos de desarrollo y los trazos siguen recorridos aproximados. No representan límites legales, superficies medidas ni la ocupación exacta de cada fecha.'
+              : 'The coast and streets are modern. Colours show areas of development and lines indicate approximate routes. They cannot establish legal boundaries, measured areas or exact settlement at any date.'}
+          </p>
+          <p>
+            {es
+              ? 'Los números identifican obras acumuladas hasta el final de cada etapa, aunque solo se conserven restos. El extremo de cada línea señala la posición. Arrastra para recorrer el mapa y usa la rueda o los botones para acercarte.'
+              : 'Numbers identify works built by the end of each period, including ruins. The end of each leader marks the location. Drag to pan and use the wheel or buttons to zoom.'}
+          </p>
           <MapCredit />
         </div>
       </dialog>

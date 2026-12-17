@@ -58,6 +58,7 @@ function enrich(work: WorkItem, row: StudyRow): WorkItem {
 const HD_COVERS: Record<string, string> = {
   'rayos-cosmicos': 'assets/works/rayos-cosmicos.jpg',
   'casa-winkler-goetsch': 'assets/works/casa-winkler-goetsch.jpg',
+  'fronton-recoletos': 'assets/harq2/fronton-recoletos.jpg',
 };
 
 function newWork(row: StudyRow, number: number): ArchiveWork {
