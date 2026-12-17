@@ -1,255 +1,602 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeftRight, Columns2, Crosshair, Layers3, Minus, Plus } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import * as maplibregl from 'maplibre-gl';
+import type { Feature, FeatureCollection, LineString, Point, Polygon } from 'geojson';
+import { Columns2, Compass, Crosshair, Layers3, Map as MapIcon, Minus, Plus, Satellite, X } from 'lucide-react';
 import type { Language, WorkItem } from '@/types/harq';
-import { t } from '@/data/translations';
-import type { CityStudy, Position } from '@/data/cities';
-import { MapCredit } from '@/components/ui/MapCredit';
+import { L, t } from '@/data/translations';
+import type { CityDistrict, CityStudy } from '@/data/cities';
+
+export type CityBasemapId = 'modern' | 'satellite' | 'minimal';
 
 interface MapProps {
   study: CityStudy;
   index: number;
   visible: WorkItem[];
   lang: Language;
+  dark: boolean;
   active?: string;
   initialWork?: WorkItem;
+  selectedDistrict: CityDistrict | null;
+  onSelectDistrict: (d: CityDistrict | null) => void;
   inspect: (w: WorkItem) => void;
   onHover: (id?: string) => void;
   comparing: boolean;
   onCompare: () => void;
 }
 
-const clamp = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
+const ESRI_GLYPHS = 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf';
 
-// Local Web Mercator origin and extent of the OpenMapTiles extract, at z14 and 4096 units per tile.
-const width = 6 * 4096, height = 5 * 4096;
-function project([lng, lat]: Position) {
+function buildBasemapStyle(mode: CityBasemapId, dark: boolean): maplibregl.StyleSpecification {
+  if (mode === 'satellite') {
+    return {
+      version: 8,
+      glyphs: ESRI_GLYPHS,
+      sources: {
+        esriSat: {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: 'Esri World Imagery',
+        },
+        esriRef: {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: 'Esri',
+        },
+        esriRoads: {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: 'Esri',
+        },
+      },
+      layers: [
+        { id: 'sat-base', type: 'raster', source: 'esriSat', paint: { 'raster-brightness-max': 0.94, 'raster-contrast': 0.06 } },
+        { id: 'sat-roads', type: 'raster', source: 'esriRoads', paint: { 'raster-opacity': 0.55 } },
+        { id: 'sat-ref', type: 'raster', source: 'esriRef', paint: { 'raster-opacity': 0.92 } },
+      ],
+    };
+  }
+
+  if (mode === 'minimal') {
+    const base = dark ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base';
+    const ref = dark ? 'World_Dark_Gray_Reference' : 'World_Light_Gray_Reference';
+    return {
+      version: 8,
+      glyphs: ESRI_GLYPHS,
+      sources: {
+        esriGray: {
+          type: 'raster',
+          tiles: [`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${base}/MapServer/tile/{z}/{y}/{x}`],
+          tileSize: 256,
+          maxzoom: 16,
+          attribution: 'Esri Canvas',
+        },
+        esriGrayRef: {
+          type: 'raster',
+          tiles: [`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${ref}/MapServer/tile/{z}/{y}/{x}`],
+          tileSize: 256,
+          maxzoom: 16,
+          attribution: 'Esri',
+        },
+      },
+      layers: [
+        { id: 'min-base', type: 'raster', source: 'esriGray' },
+        { id: 'min-ref', type: 'raster', source: 'esriGrayRef', paint: { 'raster-opacity': 0.85 } },
+      ],
+    };
+  }
+
+  // 'modern': Up-to-date ESRI World Street Map (zero API key, complete 2025/2026 Rabat streets, avenues, tram & neighborhoods)
   return {
-    x: ((lng + 180) / 360 * 16384 - 7878) * 4096,
-    y: ((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) * 8192 - 6541) * 4096,
+    version: 8,
+    glyphs: ESRI_GLYPHS,
+    sources: {
+      esriStreet: {
+        type: 'raster',
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
+        tileSize: 256,
+        maxzoom: 19,
+        attribution: 'Esri World Street Map · OpenStreetMap',
+      },
+    },
+    layers: [
+      {
+        id: 'modern-base',
+        type: 'raster',
+        source: 'esriStreet',
+        paint: dark
+          ? { 'raster-brightness-max': 0.86, 'raster-saturation': -0.18, 'raster-contrast': 0.08 }
+          : { 'raster-brightness-max': 1.0 },
+      },
+    ],
   };
 }
 
-// Leaders spread close neighbours apart while preserving their surveyed point on the base map.
-const pins: Record<string, [number, number, string]> = {
-  'bab-oudaia': [-54, -10, 'Bab Oudaïa'],
-  'kasbah-udayas': [48, -12, 'Oudayas'],
-  'medina-rabat': [-39, -25, 'Medina'],
-  'muralla-andalusi': [30, 30, 'Bab Chellah'],
-  'bab-el-had': [-50, 0, 'Bab el-Had'],
-  'bab-er-rouah': [-43, -30, 'Bab er-Rouah'],
-  'torre-hassan': [-40, -26, 'Hassan'],
-  'mausoleo-mohammed-v': [35, 38, 'Mohammed V'],
-  'gran-teatro-rabat': [43, -24, 'Gran Teatro'],
-  'chellah-sala': [46, -26, 'Sala Colonia'],
-  'chellah-merini': [-47, 10, 'Chellah'],
-};
+/** Smoothly round a polygon's corners with Chaikin subdivision so neighborhood zones look organic, never boxy */
+function smoothRing(ring: [number, number][], iterations = 2): [number, number][] {
+  let pts = ring.slice(0, -1);
+  for (let it = 0; it < iterations; it++) {
+    const next: [number, number][] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      next.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
+      next.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+    }
+    pts = next;
+  }
+  return [...pts, pts[0]];
+}
 
-const labels: [string, Position, number, number][] = [
-  ['SALÉ', [-6.8103,34.034], 0, 0],
-  ['VILLE NOUVELLE', [-6.8305,34.0169], 4, -18],
-  ['HABOUS', [-6.84695,34.0128], 4, -18],
-  ['JARDIN D’ESSAIS', [-6.8475,34.0071], 4, 17],
-  ['DAR EL-MAKHZEN', [-6.83245,34.0073], 3, -18],
-  ['BOUREGREG', [-6.8115,34.0134], 0, -74],
-  ['ATLÁNTICO', [-6.8529,34.0314], 0, -32],
-];
-
-export function CityMap({ study, index, visible, lang, active, initialWork, inspect, onHover, comparing, onCompare }: MapProps) {
+export function CityMap({
+  study,
+  index,
+  visible,
+  lang,
+  dark,
+  active,
+  initialWork,
+  selectedDistrict,
+  onSelectDistrict,
+  inspect,
+  onHover,
+  comparing,
+  onCompare,
+}: MapProps) {
   const es = lang === 'es';
-  const frame = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ w: 960, h: 700 });
-  const origin = project(study.centre);
-  const [view, setView] = useState(() => initialWork
-    ? { ...project([initialWork.lng, initialWork.lat]), zoom: 2 }
-    : { ...origin, zoom: 1 });
-  const drag = useRef<{ x: number; y: number; left: number; top: number }>();
-  const [split, setSplit] = useState(50);
-  const [previous, setPrevious] = useState(Math.max(0, index - 2));
-  const [layers, setLayers] = useState({ streets: true, areas: true, lines: true, labels: true, pins: true });
-  const [showLayers, setShowLayers] = useState(false);
-  const layerButton = useRef<HTMLDivElement>(null);
-  const base = Math.max(size.w / width, size.h / height, Math.min(size.w / 11000, size.h / 8550));
-  const scale = base * view.zoom;
-  const halfW = size.w / (scale * 2), halfH = size.h / (scale * 2);
-  const cx = clamp(view.x, halfW, width - halfW), cy = clamp(view.y, halfH, height - halfH);
-  const left = size.w / 2 - cx * scale, top = size.h / 2 - cy * scale;
-  const screen = (coords: Position) => {
-    const { x, y } = project(coords);
-    return { x: left + x * scale, y: top + y * scale };
-  };
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const styleReadyRef = useRef(false);
+  const workMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const selectedMarkerRef = useRef<maplibregl.Marker | null>(null);
 
-  useLayoutEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }));
-    observer.observe(frame.current!);
-    return () => observer.disconnect();
-  }, []);
+  const [basemap, setBasemap] = useState<CityBasemapId>('modern');
+  const [previous, setPrevious] = useState(Math.max(0, index - 3));
+  const [layers, setLayers] = useState({ districts: true, lines: true, labels: true, pins: true });
+  const [showLayers, setShowLayers] = useState(false);
+  const layerButtonRef = useRef<HTMLDivElement | null>(null);
+
+  const before = previous === index ? (index === 0 ? 1 : Math.max(0, index - 1)) : previous;
+
+  const activeDistricts = useMemo(
+    () => study.districts.filter((d) => d.from <= index),
+    [study.districts, index],
+  );
+
+  // Close layers dropdown on outside click
   useEffect(() => {
     if (!showLayers) return;
-    const close = (e: PointerEvent) => { if (!layerButton.current?.contains(e.target as Node)) setShowLayers(false); };
+    const close = (e: PointerEvent) => {
+      if (!layerButtonRef.current?.contains(e.target as Node)) setShowLayers(false);
+    };
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
   }, [showLayers]);
 
-  function zoomBy(factor: number, dx = 0, dy = 0) {
-    const zoom = clamp(view.zoom * factor, 1, 6);
-    const shift = (1 / view.zoom - 1 / zoom) / base;
-    setView({ x: cx + dx * shift, y: cy + dy * shift, zoom });
-  }
-  const metres = 40075016.69 * Math.cos(study.centre[1] * Math.PI / 180) / (16384 * 4096);
-  const ruler = [1000, 500, 250, 100, 50, 25].find(m => m * scale / metres < 118) ?? 25;
-  const before = previous === index ? (index === 0 ? 1 : index - 1) : previous;
-  const layerNames = {
-    streets: es ? 'Viario actual' : 'Present streets',
-    areas: es ? 'Ámbitos urbanos' : 'Urban areas',
-    lines: es ? 'Murallas y ejes' : 'Walls and routes',
-    labels: es ? 'Topónimos' : 'Place names',
-    pins: es ? 'Monumentos' : 'Landmarks',
+  // Smooth GeoJSON polygons for neighborhoods
+  const districtsGeoJSON = useMemo<FeatureCollection<Polygon>>(() => {
+    const features: Feature<Polygon>[] = activeDistricts.map((d) => {
+      const isNew = comparing ? d.from > before : d.from === index;
+      const isSelected = selectedDistrict?.id === d.id;
+      return {
+        type: 'Feature',
+        properties: {
+          id: d.id,
+          name: d.name,
+          color: comparing ? (isNew ? '#10b981' : '#64748b') : d.color,
+          fillOpacity: isSelected ? 0.36 : isNew ? 0.22 : 0.12,
+          lineWidth: isSelected ? 2.6 : isNew ? 1.8 : 1.0,
+        },
+        geometry: { type: 'Polygon', coordinates: [smoothRing(d.polygon, 2)] },
+      };
+    });
+    return { type: 'FeatureCollection', features };
+  }, [activeDistricts, comparing, before, index, selectedDistrict]);
+
+  // Collision-aware WebGL labels for every neighborhood (auto-decluttered by MapLibre!)
+  const districtLabelsGeoJSON = useMemo<FeatureCollection<Point>>(() => {
+    const features: Feature<Point>[] = activeDistricts.map((d) => {
+      const shortName = d.name.split('·')[0].trim();
+      const isSelected = selectedDistrict?.id === d.id;
+      const isNew = comparing ? d.from > before : d.from === index;
+      return {
+        type: 'Feature',
+        properties: {
+          id: d.id,
+          label: `${shortName.toUpperCase()}\n${d.arabicName}`,
+          color: comparing ? (isNew ? '#34d399' : '#cbd5e1') : d.color,
+          priority: isSelected ? 0 : isNew ? 1 : 2,
+        },
+        geometry: { type: 'Point', coordinates: d.center },
+      };
+    });
+    return { type: 'FeatureCollection', features };
+  }, [activeDistricts, comparing, before, index, selectedDistrict]);
+
+  const linesGeoJSON = useMemo<FeatureCollection<LineString>>(() => {
+    const features: Feature<LineString>[] = study.traces
+      .filter((tr) => (tr.type === 'wall' || tr.type === 'axis') && index >= tr.from && (tr.through == null || index <= tr.through))
+      .map((tr) => ({
+        type: 'Feature',
+        properties: {
+          name: tr.name,
+          kind: tr.type,
+          focus: tr.from === index ? 1 : 0,
+        },
+        geometry: { type: 'LineString', coordinates: tr.points },
+      }));
+    return { type: 'FeatureCollection', features };
+  }, [study.traces, index]);
+
+  const ensureVectorLayers = (map: maplibregl.Map) => {
+    if (!map.getSource('city-districts')) {
+      map.addSource('city-districts', { type: 'geojson', data: districtsGeoJSON });
+      map.addLayer({
+        id: 'city-districts-fill',
+        type: 'fill',
+        source: 'city-districts',
+        paint: {
+          'fill-color': ['get', 'color'],
+          'fill-opacity': ['get', 'fillOpacity'],
+        },
+      });
+      map.addLayer({
+        id: 'city-districts-line',
+        type: 'line',
+        source: 'city-districts',
+        paint: {
+          'line-color': ['get', 'color'],
+          'line-width': ['get', 'lineWidth'],
+          'line-opacity': 0.85,
+        },
+      });
+      map.on('click', 'city-districts-fill', (ev: maplibregl.MapLayerMouseEvent) => {
+        const id = ev.features?.[0]?.properties?.id;
+        if (!id) return;
+        const found = study.districts.find((d) => d.id === id) ?? null;
+        if (found) onSelectDistrict(found);
+      });
+      map.on('mouseenter', 'city-districts-fill', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'city-districts-fill', () => {
+        map.getCanvas().style.cursor = '';
+      });
+    }
+
+    if (!map.getSource('city-lines')) {
+      map.addSource('city-lines', { type: 'geojson', data: linesGeoJSON });
+      map.addLayer({
+        id: 'city-walls',
+        type: 'line',
+        source: 'city-lines',
+        filter: ['==', ['get', 'kind'], 'wall'],
+        paint: {
+          'line-color': '#f59e0b',
+          'line-width': 3.0,
+          'line-dasharray': [2.5, 1.5],
+          'line-opacity': 0.95,
+        },
+      });
+      map.addLayer({
+        id: 'city-axes',
+        type: 'line',
+        source: 'city-lines',
+        filter: ['==', ['get', 'kind'], 'axis'],
+        paint: {
+          'line-color': '#9333ea',
+          'line-width': 2.6,
+          'line-opacity': 0.9,
+        },
+      });
+    }
+
+    if (!map.getSource('city-district-labels')) {
+      map.addSource('city-district-labels', { type: 'geojson', data: districtLabelsGeoJSON });
+      map.addLayer({
+        id: 'city-district-symbols',
+        type: 'symbol',
+        source: 'city-district-labels',
+        layout: {
+          'text-field': ['get', 'label'],
+          'text-font': ['Open Sans Semibold'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 11, 9.5, 13, 11.5, 15, 13],
+          'text-letter-spacing': 0.06,
+          'text-line-height': 1.15,
+          'text-padding': 6,
+          'text-allow-overlap': false,
+          'text-ignore-placement': false,
+          'symbol-sort-key': ['get', 'priority'],
+        },
+        paint: {
+          'text-color': basemap === 'satellite' || (basemap === 'minimal' && dark) ? '#f8fafc' : '#0f172a',
+          'text-halo-color': basemap === 'satellite' || (basemap === 'minimal' && dark) ? 'rgba(9,13,20,0.92)' : 'rgba(255,255,255,0.94)',
+          'text-halo-width': 2.2,
+          'text-halo-blur': 0.4,
+        },
+      });
+      map.on('click', 'city-district-symbols', (ev: maplibregl.MapLayerMouseEvent) => {
+        const id = ev.features?.[0]?.properties?.id;
+        if (!id) return;
+        const found = study.districts.find((d) => d.id === id) ?? null;
+        if (found) onSelectDistrict(found);
+      });
+      map.on('mouseenter', 'city-district-symbols', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'city-district-symbols', () => {
+        map.getCanvas().style.cursor = '';
+      });
+    }
   };
 
-  function overlay(i: number, side?: 'left' | 'right') {
-    const style = side && { clipPath: side === 'left' ? 'inset(0 ' + (100 - split) + '% 0 0)' : 'inset(0 0 0 ' + split + '%)' };
-    return (
-      <div className="city-overlay" style={style} key={side ?? 'single'}>
-        <svg width="100%" height="100%" aria-hidden>
-          <defs>
-            <pattern id={'hatch-' + i} patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(35)">
-              <path d="M0 0V6" stroke="var(--map-ink)" opacity=".55" strokeWidth="1.8" />
-            </pattern>
-          </defs>
-          {study.traces.map(trace => {
-            const line = trace.type === 'wall' || trace.type === 'axis';
-            if (i < trace.from || (trace.through != null && i > trace.through) || !(line ? layers.lines : layers.areas)) return null;
-            const points = trace.points.map(coords => {
-              const { x, y } = screen(coords);
-              return x + ',' + y;
-            }).join(' ');
-            return (
-              <g key={trace.name} className={'city-trace ' + trace.type + (i === trace.from ? ' focus' : '')}>
-                <title>{trace.name}</title>
-                {line ? <polyline points={points} /> : <>
-                  <polygon points={points} />
-                  <polygon points={points} fill={'url(#hatch-' + i + ')'} stroke="none" />
-                </>}
-              </g>
-            );
-          })}
-          {layers.labels && labels.map(([label, point, from, angle]) => {
-            if (i < from) return null;
-            const { x, y } = screen(point);
-            return (
-              <text className={from === 0 ? 'geo' : ''} key={label} textAnchor="middle"
-                transform={'translate(' + x + ' ' + y + ') rotate(' + angle + ')'}>
-                {!es && label === 'ATLÁNTICO' ? 'ATLANTIC' : label}
-              </text>
-            );
-          })}
-        </svg>
-      </div>
-    );
-  }
+  // Mount MapLibre GL
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const initCenter: [number, number] = initialWork ? [initialWork.lng, initialWork.lat] : study.centre;
+    const initZoom = initialWork ? 14.5 : study.defaultZoom;
+
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: buildBasemapStyle(basemap, dark),
+      center: initCenter,
+      zoom: initZoom,
+      minZoom: 10.6,
+      maxZoom: 18,
+      attributionControl: false,
+    });
+    mapRef.current = map;
+
+    map.on('style.load', () => {
+      styleReadyRef.current = true;
+      ensureVectorLayers(map);
+      (map.getSource('city-districts') as maplibregl.GeoJSONSource | undefined)?.setData(districtsGeoJSON);
+      (map.getSource('city-district-labels') as maplibregl.GeoJSONSource | undefined)?.setData(districtLabelsGeoJSON);
+      (map.getSource('city-lines') as maplibregl.GeoJSONSource | undefined)?.setData(linesGeoJSON);
+      map.setLayoutProperty('city-districts-fill', 'visibility', layers.districts ? 'visible' : 'none');
+      map.setLayoutProperty('city-districts-line', 'visibility', layers.districts ? 'visible' : 'none');
+      map.setLayoutProperty('city-district-symbols', 'visibility', layers.labels ? 'visible' : 'none');
+      map.setLayoutProperty('city-walls', 'visibility', layers.lines ? 'visible' : 'none');
+      map.setLayoutProperty('city-axes', 'visibility', layers.lines ? 'visible' : 'none');
+    });
+
+    return () => {
+      workMarkersRef.current.forEach((m) => m.remove());
+      selectedMarkerRef.current?.remove();
+      workMarkersRef.current = [];
+      selectedMarkerRef.current = null;
+      map.remove();
+      mapRef.current = null;
+      styleReadyRef.current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [study.id]);
+
+  // Swap basemap / theme cleanly
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    styleReadyRef.current = false;
+    map.setStyle(buildBasemapStyle(basemap, dark));
+  }, [basemap, dark]);
+
+  // Sync GeoJSON data & layer visibility
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !styleReadyRef.current) return;
+    ensureVectorLayers(map);
+    (map.getSource('city-districts') as maplibregl.GeoJSONSource | undefined)?.setData(districtsGeoJSON);
+    (map.getSource('city-district-labels') as maplibregl.GeoJSONSource | undefined)?.setData(districtLabelsGeoJSON);
+    (map.getSource('city-lines') as maplibregl.GeoJSONSource | undefined)?.setData(linesGeoJSON);
+    map.setLayoutProperty('city-districts-fill', 'visibility', layers.districts ? 'visible' : 'none');
+    map.setLayoutProperty('city-districts-line', 'visibility', layers.districts ? 'visible' : 'none');
+    map.setLayoutProperty('city-district-symbols', 'visibility', layers.labels ? 'visible' : 'none');
+    map.setLayoutProperty('city-walls', 'visibility', layers.lines ? 'visible' : 'none');
+    map.setLayoutProperty('city-axes', 'visibility', layers.lines ? 'visible' : 'none');
+  }, [districtsGeoJSON, districtLabelsGeoJSON, linesGeoJSON, layers.districts, layers.labels, layers.lines]);
+
+  // Gently adjust camera when changing urban period
+  useEffect(() => {
+    const map = mapRef.current;
+    const cam = study.periods[index]?.camera;
+    if (!map || !cam) return;
+    map.easeTo({ center: [cam[0], cam[1]], zoom: cam[2], duration: 850 });
+  }, [index, study.periods]);
+
+  // Fly to selected district & show crisp single highlighted pill badge on it
+  useEffect(() => {
+    const map = mapRef.current;
+    selectedMarkerRef.current?.remove();
+    selectedMarkerRef.current = null;
+    if (!map || !selectedDistrict) return;
+    map.easeTo({ center: selectedDistrict.center, zoom: Math.max(map.getZoom(), 13.6), duration: 700 });
+
+    const el = document.createElement('div');
+    el.className = 'city-district-pill is-selected';
+    el.style.setProperty('--dist-color', selectedDistrict.color);
+    el.innerHTML = `<span class="cd-dot"></span><span class="cd-name">${selectedDistrict.name.split('·')[0].trim()}</span><span class="cd-ar" lang="ar">${selectedDistrict.arabicName}</span>`;
+    selectedMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
+      .setLngLat(selectedDistrict.center)
+      .addTo(map);
+  }, [selectedDistrict]);
+
+  // Render 3D miniature monument pins
+  useEffect(() => {
+    const map = mapRef.current;
+    workMarkersRef.current.forEach((m) => m.remove());
+    workMarkersRef.current = [];
+    if (!map || !layers.pins || comparing) return;
+
+    visible.forEach((work, n) => {
+      const focused = work.id === active;
+      const title = t(work.title, lang);
+      const wrap = document.createElement('button');
+      wrap.type = 'button';
+      wrap.className = `city-ml-pin${focused ? ' is-active' : ''}`;
+      wrap.title = title;
+      wrap.innerHTML = `
+        <img alt="" draggable="false" src="assets/miniatures3d/${work.id}.webp" onerror="this.style.display='none'" />
+        <b>${String(n + 1).padStart(2, '0')}</b>
+        <span>${title.split('(')[0].trim()}</span>
+      `;
+      wrap.onclick = (e) => {
+        e.stopPropagation();
+        inspect(work);
+      };
+      wrap.onmouseenter = () => onHover(work.id);
+      wrap.onmouseleave = () => onHover(undefined);
+      const marker = new maplibregl.Marker({ element: wrap, anchor: 'bottom' })
+        .setLngLat([work.lng, work.lat])
+        .addTo(map);
+      workMarkersRef.current.push(marker);
+    });
+
+    return () => {
+      workMarkersRef.current.forEach((m) => m.remove());
+      workMarkersRef.current = [];
+    };
+  }, [visible, layers.pins, comparing, active, lang, inspect, onHover]);
+
+  const layerNames = {
+    districts: L(lang, { es: 'Polígonos de barrios', en: 'Neighborhood zones', fr: 'Quartiers', pt: 'Bairros', de: 'Stadtviertel', ar: 'الأحياء', zh: '街区范围' }),
+    lines: L(lang, { es: 'Murallas y grandes ejes', en: 'Walls & urban axes', fr: 'Remparts et axes', pt: 'Muralhas e eixos', de: 'Mauern & Achsen', ar: 'الأسوار والمحاور', zh: '城墙与轴线' }),
+    labels: L(lang, { es: 'Nombres de barrios (ES/AR)', en: 'Neighborhood names', fr: 'Noms des quartiers', pt: 'Nomes dos bairros', de: 'Viertelnamen', ar: 'أسماء الأحياء', zh: '街区名称' }),
+    pins: L(lang, { es: 'Monumentos HARQ', en: 'HARQ landmarks', fr: 'Monuments HARQ', pt: 'Monumentos HARQ', de: 'HARQ-Bauwerke', ar: 'المعالم', zh: '地标建筑' }),
+  };
 
   return (
     <section className="city-map">
-      <div ref={frame} className="city-viewport" tabIndex={0} role="region" aria-label={es ? 'Mapa de Rabat' : 'Rabat map'}
-        onKeyDown={e => {
-          if (e.target !== e.currentTarget) return;
-          const n = 75 / scale;
-          if (e.key === '+' || e.key === '=') zoomBy(1.3);
-          if (e.key === '-') zoomBy(1/1.3);
-          if (e.key === 'Home') setView({ ...origin, zoom: 1 });
-          if (e.key === 'ArrowLeft') setView({ ...view, x: cx - n });
-          if (e.key === 'ArrowRight') setView({ ...view, x: cx + n });
-          if (e.key === 'ArrowDown') setView({ ...view, y: cy + n });
-          if (e.key === 'ArrowUp') setView({ ...view, y: cy - n });
-        }}
-        onWheel={e => {
-          const box = e.currentTarget.getBoundingClientRect();
-          zoomBy(Math.exp(clamp(-e.deltaY, -160, 160) * .002), e.clientX - box.left - size.w/2, e.clientY - box.top - size.h/2);
-        }}
-        onPointerDown={e => {
-          if (e.button !== 0 || !e.isPrimary || (e.target as Element).closest('button,input,select')) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          drag.current = { x: e.clientX, y: e.clientY, left: cx, top: cy };
-        }}
-        onPointerMove={e => {
-          const d = drag.current;
-          if (!d || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
-          setView({ x: d.left - (e.clientX - d.x) / scale, y: d.top - (e.clientY - d.y) / scale, zoom: view.zoom });
-        }}
-        onLostPointerCapture={() => { drag.current = undefined; }}>
-        <div className="city-basemap" style={{ width: width * scale, height: height * scale, left, top }}>
-          <img alt="" src={'assets/cities/' + study.id + '-coast.svg'} />
-          {layers.streets && <img alt="" className="city-streets" src={'assets/cities/' + study.id + '-streets.svg'} />}
-        </div>
-        <div className="city-grid" />
-        {comparing ? <>{overlay(before, 'left')}{overlay(index, 'right')}</> : overlay(index)}
-        {layers.pins && !comparing && visible.map((work, n) => {
-          const [dx, dy, label] = pins[work.id] ?? [0, -46, t(work.title, lang)];
-          const {x, y} = screen([work.lng, work.lat]);
-          const focused = work.id === active;
-          const leftwards = dx < 0;
-          const title = t(work.title, lang);
-          const longLabel = work.id !== 'muralla-andalusi' && (size.h > 585 || n < 2 || view.zoom > 1.4);
-          const fits = leftwards ? x + dx > 145 : x + dx < size.w - 145;
-          return (
-            <div key={work.id} className={'city-anchor' + (focused ? ' current' : '')} style={{ left: x, top: y }}>
-              <svg width="1" height="1" overflow="visible" aria-hidden>
-                <path d={'M0 0L' + dx + ' ' + dy} fill="none" stroke="currentColor" strokeWidth="1.2" />
-                <circle r="3.2" fill="currentColor" stroke="#101720" strokeWidth="1.3" />
-              </svg>
-              <button onClick={() => inspect(work)} title={title} aria-label={title} aria-pressed={focused}
-                style={{ left: dx, top: dy }} onFocus={() => onHover(work.id)} onBlur={() => onHover()}
-                onMouseEnter={() => onHover(work.id)} onMouseLeave={() => onHover()}>
-                <img alt="" draggable={false} src={'assets/miniatures3d/' + work.id + '.webp'} />
-                <b>{String(n + 1).padStart(2, '0')}</b>
-                {layers.labels && fits && (focused || longLabel) && <span className={leftwards ? 'pin-left' : ''}>
-                  {!es && work.id === 'gran-teatro-rabat' ? 'Grand Theatre' : label}
-                </span>}
-              </button>
-            </div>
-          );
-        })}
-        {comparing && (
-          <>
-            <div className="city-split" style={{ left: split + '%' }}><ArrowLeftRight size={34} />
-              <input aria-label={es ? 'Deslizar comparación' : 'Slide comparison'} type="range" min="5" max="95" value={split}
-                onChange={e => setSplit(Number(e.target.value))} />
-            </div>
-            <div className="city-pair">
-              <select aria-label={es ? 'Etapa izquierda' : 'Left period'} value={before} onChange={e => setPrevious(Number(e.target.value))}>
-                {study.periods.map((p, i) => <option value={i} key={i} disabled={i === index}>{t(p.short, lang)} · {t(p.date, lang)}</option>)}
-              </select>
-              <span>{t(study.periods[index].short, lang)} · {t(study.periods[index].date, lang)}</span>
-            </div>
-          </>
-        )}
-      </div>
+      <div ref={containerRef} className="city-ml-canvas" aria-label={es ? 'Mapa interactivo de Rabat y sus barrios' : 'Interactive map of Rabat & neighborhoods'} />
+
+      {/* Top-Left Tools: Basemap Switcher + Compare + Layers */}
       <div className="city-tools">
-        <button aria-pressed={comparing} onClick={onCompare}><Columns2 size={15}/>{es ? 'Comparar' : 'Compare'}</button>
-        <div ref={layerButton}>
-          <button aria-expanded={showLayers} onClick={() => setShowLayers(v => !v)}><Layers3 size={15}/>{es ? 'Capas' : 'Layers'}</button>
-          {showLayers && <div className="city-options">
-            {(Object.keys(layers) as (keyof typeof layers)[]).map(k => (
-              <label key={k}><input type="checkbox" checked={layers[k]} disabled={comparing && k === 'pins'}
-                onChange={() => setLayers(v => ({ ...v, [k]: !v[k] }))} />{layerNames[k]}</label>
-            ))}
-          </div>}
+        <div className="city-basemap-switch" role="group" aria-label={es ? 'Mapa base' : 'Basemap'}>
+          {(
+            [
+              { id: 'modern', label: L(lang, { es: 'Mapa actual', en: 'Modern map', fr: 'Carte actuelle', pt: 'Mapa atual', de: 'Aktuelle Karte', ar: 'الخريطة الحالية', zh: '现代地图' }), icon: MapIcon },
+              { id: 'satellite', label: L(lang, { es: 'Satélite', en: 'Satellite', fr: 'Satellite', pt: 'Satélite', de: 'Satellit', ar: 'قمر صناعي', zh: '卫星影像' }), icon: Satellite },
+              { id: 'minimal', label: L(lang, { es: 'Plano', en: 'Plan', fr: 'Plan', pt: 'Planta', de: 'Plan', ar: 'مخطط', zh: '底图' }), icon: Compass },
+            ] as const
+          ).map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={basemap === id}
+              onClick={() => setBasemap(id)}
+            >
+              <Icon size={13} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+
+        <button type="button" aria-pressed={comparing} onClick={onCompare}>
+          <Columns2 size={14} />
+          <span>{L(lang, { es: 'Comparar', en: 'Compare', fr: 'Comparer', pt: 'Comparar', de: 'Vergleichen', ar: 'مقارنة', zh: '对比' })}</span>
+        </button>
+
+        <div ref={layerButtonRef} style={{ position: 'relative' }}>
+          <button type="button" aria-expanded={showLayers} onClick={() => setShowLayers((v) => !v)}>
+            <Layers3 size={14} />
+            <span>{L(lang, { es: 'Capas', en: 'Layers', fr: 'Couches', pt: 'Camadas', de: 'Ebenen', ar: 'الطبقات', zh: '图层' })}</span>
+          </button>
+          {showLayers && (
+            <div className="city-options">
+              {(Object.keys(layers) as (keyof typeof layers)[]).map((k) => (
+                <label key={k}>
+                  <input
+                    type="checkbox"
+                    checked={layers[k]}
+                    disabled={comparing && k === 'pins'}
+                    onChange={() => setLayers((v) => ({ ...v, [k]: !v[k] }))}
+                  />
+                  <span>{layerNames[k]}</span>
+                </label>
+              ))}
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Top-Right Zoom & Reset Controls */}
       <div className="city-zoom">
         <div aria-hidden className="city-north">N<i /></div>
-        <button disabled={view.zoom >= 6} onClick={() => zoomBy(1.35)} aria-label={es ? 'Acercar' : 'Zoom in'}><Plus size={18}/></button>
-        <button disabled={view.zoom <= 1} onClick={() => zoomBy(1/1.35)} aria-label={es ? 'Alejar' : 'Zoom out'}><Minus size={18}/></button>
-        <button onClick={() => setView({ ...origin, zoom: 1 })} aria-label={es ? 'Centrar mapa' : 'Reset view'}><Crosshair size={16}/></button>
+        <button type="button" onClick={() => mapRef.current?.zoomIn({ duration: 280 })} aria-label={es ? 'Acercar' : 'Zoom in'}>
+          <Plus size={18} />
+        </button>
+        <button type="button" onClick={() => mapRef.current?.zoomOut({ duration: 280 })} aria-label={es ? 'Alejar' : 'Zoom out'}>
+          <Minus size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onSelectDistrict(null);
+            mapRef.current?.easeTo({ center: study.centre, zoom: study.defaultZoom, duration: 650 });
+          }}
+          aria-label={es ? 'Ver toda la ciudad' : 'View entire city'}
+          title={es ? 'Ver toda Rabat–Salé' : 'Reset full Rabat–Salé view'}
+        >
+          <Crosshair size={16} />
+        </button>
       </div>
-      <div className="city-legend">
-        <h3>{es ? 'Trazados aproximados' : 'Approximate extents'}</h3>
-        {layers.areas && <span><i />{es ? 'Áreas urbanas' : 'Urban areas'}</span>}
-        {layers.lines && <><span><i />{es ? 'Murallas' : 'Walls'}</span><span><i />{es ? 'Ejes' : 'Routes'}</span></>}
-        {layers.streets && <span className="city-base-key"><i />{layerNames.streets}</span>}
-      </div>
-      <div className="city-scale" style={{ width: ruler * scale / metres }}>{ruler} m</div>
-      <MapCredit />
+
+      {/* Floating Selected Neighborhood Detail Card */}
+      {selectedDistrict && (
+        <div className="city-district-card" data-harq-district-card>
+          <div className="cdc-head">
+            <div>
+              <span className="cdc-era" style={{ color: selectedDistrict.color }}>
+                {t(selectedDistrict.eraTag, lang)}
+              </span>
+              <h3>
+                {selectedDistrict.name}{' '}
+                <span className="cdc-ar" lang="ar">{selectedDistrict.arabicName}</span>
+              </h3>
+            </div>
+            <button type="button" onClick={() => onSelectDistrict(null)} aria-label="Close">
+              <X size={15} />
+            </button>
+          </div>
+          <div className="cdc-char">{t(selectedDistrict.character, lang)}</div>
+          <p>{t(selectedDistrict.summary, lang)}</p>
+        </div>
+      )}
+
+      {/* Era Comparison Diff Selector */}
+      {comparing && (
+        <div className="city-pair">
+          <span className="cp-dot cp-old" />
+          <select aria-label={es ? 'Etapa base' : 'Base period'} value={before} onChange={(e) => setPrevious(Number(e.target.value))}>
+            {study.periods.map((p, i) => (
+              <option value={i} key={i} disabled={i >= index}>
+                {t(p.short, lang)} · {t(p.date, lang)}
+              </option>
+            ))}
+          </select>
+          <span className="cp-arrow">→</span>
+          <span className="cp-dot cp-new" />
+          <span>{t(study.periods[index].short, lang)} ({t(study.periods[index].date, lang)})</span>
+        </div>
+      )}
+
+      {/* Bottom-Left Compact Legend */}
+      {!comparing && (
+        <div className="city-legend">
+          <h3>{es ? `Rabat · ${activeDistricts.length} barrios activos` : `Rabat · ${activeDistricts.length} active neighborhoods`}</h3>
+          {layers.districts && <span><i />{es ? 'Barrios (clicables)' : 'Neighborhoods (clickable)'}</span>}
+          {layers.lines && (
+            <>
+              <span><i />{es ? 'Murallas históricas' : 'Historic walls'}</span>
+              <span><i />{es ? 'Grandes ejes' : 'Urban axes'}</span>
+            </>
+          )}
+        </div>
+      )}
     </section>
   );
 }

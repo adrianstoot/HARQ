@@ -125,7 +125,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | ArchCategoryId>('ALL');
   const [architectFilter, setArchitectFilter] = useState<string>('ALL');
   const [distinctionFilter, setDistinctionFilter] = useState<DistinctionFilter>('ALL');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'READY' | 'PENDING'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'READY' | 'PENDING' | 'UNI'>('ALL');
   const [searchFocused, setSearchFocused] = useState(false);
   const [zoomTier, setZoomTier] = useState<GlobeZoomTier>('global');
   const [basemap, setBasemap] = useState<GlobeBasemapStyle>('hybrid');
@@ -218,6 +218,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       if (distinctionFilter === 'DOCOMOMO' && !w.docomomo) return false;
       if (statusFilter === 'READY' && !w.hasFull3DStudio) return false;
       if (statusFilter === 'PENDING' && w.hasFull3DStudio) return false;
+      if (statusFilter === 'UNI' && !w.isMandatoryRecognition) return false;
       if (!q) return true;
       const hay = [
         t(w.title, lang),
@@ -239,6 +240,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
   const readyTotal = useMemo(() => filteredWorks.filter((w) => w.hasFull3DStudio).length, [filteredWorks]);
   const pendingTotal = filteredWorks.length - readyTotal;
+  const uniTotal = useMemo(() => WORKS.filter((w) => w.isMandatoryRecognition).length, []);
   const modernWondersCount = useMemo(
     () => filteredWorks.filter((w) => w.wonderKind === 'modern' || w.wonderKind === 'both').length,
     [filteredWorks],
@@ -641,10 +643,17 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   dark={dark}
                   world={activeWorld}
                   epoch={currentEpoch}
+                  epochIndex={epochIndex}
                   displayYear={displayYear}
                   interpolatedAreaSqKm={interpolatedAreaSqKm}
                   docMode={docMode}
                   isPlaying={isPlaying}
+                  onSelectPower={(power) => {
+                    setSelectedCity(null);
+                    setSelectedPower(power);
+                    ambientAudio.playSubtleClick();
+                  }}
+                  onSelectEpoch={handleSelectEpoch}
                 />
 
                 {/* Compact Zoom & Pitch Controls aligned cleanly on Top-Right */}
@@ -885,7 +894,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   </option>
                 </select>
 
-                {/* Filter: 3D Status Pill */}
+                {/* Filter: 3D Status + UNI Pill */}
                 <div
                   className={`inline-flex p-0.5 rounded-full border text-[10.5px] ${
                     dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
@@ -893,13 +902,16 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                 >
                   {(
                     [
-                      { id: 'ALL', es: `Todas (${filteredWorks.length})`, en: `All (${filteredWorks.length})`, dot: null },
-                      { id: 'READY', es: '3D 360°', en: '3D 360°', dot: '#22c55e' },
-                      { id: 'PENDING', es: 'Pendiente', en: 'Pending', dot: '#ef4444' },
+                      { id: 'ALL', es: `Todas (${filteredWorks.length})`, en: `All (${filteredWorks.length})`, dot: null, titleEs: 'Mostrar todas las obras', titleEn: 'Show all works' },
+                      { id: 'READY', es: '3D 360°', en: '3D 360°', dot: '#22c55e', titleEs: 'Obras con estudio 3D 360° interactivo', titleEn: 'Works with interactive 3D 360° studio' },
+                      { id: 'PENDING', es: 'Pendiente', en: 'Pending', dot: '#ef4444', titleEs: 'Obras sin estudio 3D todavía', titleEn: 'Works pending 3D studio' },
+                      { id: 'UNI', es: `UNI (${uniTotal})`, en: `UNI (${uniTotal})`, dot: '#38bdf8', titleEs: 'Obras de obligado reconocimiento', titleEn: 'Mandatory recognition works' },
                     ] as const
                   ).map((opt) => (
                     <button
                       key={opt.id}
+                      data-status-filter={opt.id}
+                      title={lang === 'es' ? opt.titleEs : opt.titleEn}
                       onClick={() => setStatusFilter(opt.id)}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium transition ${
                         statusFilter === opt.id

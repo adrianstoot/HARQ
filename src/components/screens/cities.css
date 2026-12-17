@@ -174,3 +174,98 @@ html:not(.dark) .city-basemap img { filter:invert(1) hue-rotate(165deg) saturate
   .city-trace.focus polyline,.city-elapsed { animation:none; }
   .city-anchor img { transition:none; }
 }
+
+/* ═══ MAPLIBRE LIVE MODERN URBAN ATLAS + BILINGUAL NEIGHBORHOODS ═══ */
+.city-ml-canvas { position:absolute; inset:0; width:100%; height:100%; }
+.city-basemap-switch {
+  display:inline-flex; align-items:center; gap:2px; padding:3px;
+  border-radius:30px; background:var(--glass); border:1px solid var(--border-strong);
+  backdrop-filter:blur(16px); box-shadow:0 4px 18px #0002;
+}
+.city-basemap-switch button {
+  padding:6px 11px; border:0; background:transparent; box-shadow:none; font-size:11.5px;
+}
+.city-district-pill {
+  display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px;
+  background:rgba(12,16,22,.82); color:#f8fafc; border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(10px); box-shadow:0 4px 14px rgba(0,0,0,.42);
+  font-size:10.5px; font-weight:600; white-space:nowrap; cursor:pointer;
+  transition:transform .16s ease, border-color .16s ease, background .16s ease;
+}
+html:not(.dark) .city-district-pill {
+  background:rgba(255,255,255,.92); color:#0f172a; border-color:rgba(15,23,42,.18);
+  box-shadow:0 4px 12px rgba(15,23,42,.18);
+}
+.city-district-pill:hover, .city-district-pill.is-selected {
+  transform:scale(1.08); border-color:var(--dist-color);
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--dist-color) 40%, transparent), 0 8px 20px rgba(0,0,0,.45);
+}
+.city-district-pill.is-new { border-color:var(--dist-color); }
+.city-district-pill .cd-dot {
+  width:7px; height:7px; border-radius:50%; background:var(--dist-color); flex:none;
+}
+.city-district-pill .cd-ar {
+  font-weight:500; opacity:.72; font-size:10px; margin-left:2px;
+}
+.city-ml-pin {
+  position:relative; display:flex; align-items:center; justify-content:center;
+  width:46px; height:46px; cursor:pointer; background:transparent; border:0; padding:0;
+}
+.city-ml-pin img {
+  width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 4px 8px rgba(0,0,0,.7));
+  transition:transform .2s ease;
+}
+.city-ml-pin:hover img, .city-ml-pin.is-active img { transform:scale(1.28); }
+.city-ml-pin b {
+  position:absolute; bottom:-4px; left:50%; transform:translateX(-50%);
+  font:700 9.5px/15px var(--mono); padding:0 5px; border-radius:999px;
+  background:#0c1118; color:#fff; border:1px solid #f59e0b;
+}
+.city-ml-pin span {
+  position:absolute; left:calc(100% + 4px); top:50%; transform:translateY(-50%);
+  padding:2px 7px; border-radius:6px; font-size:10.5px; font-weight:600; white-space:nowrap;
+  background:rgba(12,15,20,.9); color:#f8fafc; border:1px solid rgba(255,255,255,.16);
+  opacity:0; pointer-events:none; transition:opacity .15s ease;
+}
+.city-ml-pin:hover span, .city-ml-pin.is-active span { opacity:1; }
+.city-district-card {
+  position:absolute; right:20px; bottom:24px; z-index:20; width:min(360px, calc(100% - 40px));
+  background:var(--glass); border:1px solid var(--border-strong); border-radius:16px;
+  padding:15px 17px; backdrop-filter:blur(22px); box-shadow:0 16px 42px rgba(0,0,0,.42);
+}
+.city-district-card .cdc-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.city-district-card .cdc-era { font:700 10px/1.2 var(--mono); letter-spacing:.12em; text-transform:uppercase; }
+.city-district-card h3 { font-size:16px; font-weight:650; margin:4px 0 2px; line-height:1.2; }
+.city-district-card .cdc-ar { font-weight:500; opacity:.72; font-size:14px; margin-left:4px; }
+.city-district-card .cdc-char { font-size:11.5px; font-weight:600; color:var(--ink); margin-bottom:6px; }
+.city-district-card p { font-size:12px; line-height:1.5; color:var(--text-secondary); margin:0; }
+.city-district-card button {
+  width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+  border:1px solid var(--border-subtle); background:transparent; color:inherit; cursor:pointer;
+}
+.city-aside-tabs {
+  display:grid; grid-template-columns:1fr 1fr; gap:6px; padding-bottom:10px;
+  border-bottom:1px solid var(--border-subtle); margin-bottom:6px;
+}
+.city-aside-tabs button {
+  display:flex !important; align-items:center; justify-content:center; gap:7px;
+  padding:8px 10px !important; border-radius:10px; border:1px solid var(--border-subtle) !important;
+  font-size:11.5px; font-weight:600; background:transparent; color:var(--text-secondary);
+}
+.city-aside-tabs button[aria-selected=true] {
+  background:var(--wash); color:var(--ink); border-color:var(--ink) !important;
+}
+.city-district-row {
+  grid-template-columns:10px minmax(0,1fr) auto auto !important; gap:10px !important;
+  padding:9px 6px !important; border-radius:8px;
+}
+.city-district-row .cdr-swatch { width:9px; height:9px; border-radius:50%; }
+.city-district-row .cdr-body em { font-style:normal; font-weight:500; opacity:.7; margin-left:4px; font-size:11.5px; }
+.city-district-row .cdr-badge {
+  font:700 9px/1 var(--mono); text-transform:uppercase; padding:3px 6px; border-radius:999px;
+  background:var(--wash); color:var(--ink); border:1px solid var(--ink);
+}
+.city-pair .cp-dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+.city-pair .cp-old { background:#64748b; }
+.city-pair .cp-new { background:#10b981; }
+.city-pair .cp-arrow { opacity:.6; }

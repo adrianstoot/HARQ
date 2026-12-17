@@ -1371,17 +1371,19 @@ export class GlobeScene {
               : baseTitle;
 
           const showLabelAlways = nextTier !== 'global' || showWonderDirect || isSel;
+          const isGlobal = nextTier === 'global';
           const dim = isSel
-            ? 96
+            ? 84
             : nextTier === 'city'
-              ? 82
+              ? 64
               : nextTier === 'country'
-                ? 72
+                ? 48
                 : wk
-                  ? 72
-                  : 64;
+                  ? 38
+                  : 30;
 
           const ringW = Math.round(dim * 0.56);
+          const pipSize = isGlobal ? (wk ? 10 : 7) : (wk ? 14 : 10);
           const pillBorder = isSel
             ? accentColor
             : isModernWonder
@@ -1396,8 +1398,8 @@ export class GlobeScene {
           btn.title = node.sublabel ? `${node.label} — ${node.sublabel}` : node.label;
           btn.innerHTML = `
             <span class="harq-mini3d-stage" style="width:${dim}px;height:${dim}px;">
-              ${(isReady || isModernWonder || isSel) ? `<span class="harq-mini3d-pulse" style="width:${ringW}px;height:${ringW}px;border:1.8px solid ${accentColor};animation-delay:${delayStr};"></span>` : ''}
-              <span class="harq-mini3d-ring" style="width:${ringW}px;height:${ringW}px;border:${isAncientOnly ? '1.8px dashed' : '2px solid'} ${accentColor};box-shadow:0 0 12px ${accentColor}88;"></span>
+              ${((!isGlobal && isReady) || isModernWonder || isSel) ? `<span class="harq-mini3d-pulse" style="width:${ringW}px;height:${ringW}px;border:1.5px solid ${accentColor};animation-delay:${delayStr};"></span>` : ''}
+              <span class="harq-mini3d-ring" style="width:${ringW}px;height:${ringW}px;border:${isAncientOnly ? '1.5px dashed' : '1.6px solid'} ${accentColor};box-shadow:0 0 ${isGlobal ? 6 : 11}px ${accentColor}77;"></span>
               <span class="harq-mini3d-shadow" style="animation-delay:${delayStr};animation-duration:${phaseDuration}s;"></span>
               <span class="harq-mini3d-body" style="width:${dim}px;height:${dim}px;animation-delay:${delayStr};animation-duration:${phaseDuration}s;">
                 <img
@@ -1410,19 +1412,19 @@ export class GlobeScene {
               </span>
               <span style="
                 position:absolute;
-                right:2px;
-                bottom:3px;
+                right:${isGlobal ? 1 : 2}px;
+                bottom:${isGlobal ? 1 : 3}px;
                 z-index:6;
-                width:${wk ? 14 : 10}px;
-                height:${wk ? 14 : 10}px;
+                width:${pipSize}px;
+                height:${pipSize}px;
                 border-radius:9999px;
                 background:${isModernWonder ? 'linear-gradient(135deg,#F5E096,#C89B2B)' : (isAncientOnly ? '#181326' : accentColor)};
-                border:1.5px ${isAncientOnly ? 'dashed #C4B5FD' : 'solid #FFFFFF'};
-                box-shadow:0 2px 8px rgba(0,0,0,0.75);
+                border:${isGlobal ? '1px' : '1.5px'} ${isAncientOnly ? 'dashed #C4B5FD' : 'solid #FFFFFF'};
+                box-shadow:0 2px 6px rgba(0,0,0,0.72);
                 display:inline-flex;
                 align-items:center;
                 justify-content:center;
-              ">${isModernWonder ? '<svg viewBox="0 0 24 24" width="8" height="8" fill="#141108"><path d="M12 2l2.6 6.8 7.2 3-7.2 3-2.6 6.8-2.6-6.8-7.2-3 7.2-3z"/></svg>' : (isAncientOnly ? '<svg viewBox="0 0 24 24" width="8" height="8" fill="none" stroke="#E9D5FF" stroke-width="2.5"><path d="M12 4L20 12 12 20 4 12z"/></svg>' : '')}</span>
+              ">${!isGlobal && isModernWonder ? '<svg viewBox="0 0 24 24" width="8" height="8" fill="#141108"><path d="M12 2l2.6 6.8 7.2 3-7.2 3-2.6 6.8-2.6-6.8-7.2-3 7.2-3z"/></svg>' : (!isGlobal && isAncientOnly ? '<svg viewBox="0 0 24 24" width="8" height="8" fill="none" stroke="#E9D5FF" stroke-width="2.5"><path d="M12 4L20 12 12 20 4 12z"/></svg>' : '')}</span>
             </span>
             <span style="
               margin-top:2px;
@@ -1459,15 +1461,17 @@ export class GlobeScene {
                 : '#ef4444';
           const ringAccent = hasModernW ? '#E8CC6E' : node.readyCount > 0 ? '#22c55e' : '#ef4444';
           const isGlobalCluster = node.kind === 'country';
-          const dim = isGlobalCluster ? 64 : 72;
+          const dim = isGlobalCluster ? 34 : 48;
           const ringW = Math.round(dim * 0.56);
+          const badgeH = isGlobalCluster ? 16 : 18;
+          const badgeFont = isGlobalCluster ? 9 : 10;
 
           btn.className = 'group harq-mini3d';
           btn.title = `${node.label} · ${count}`;
           btn.innerHTML = `
             <span class="harq-mini3d-stage" style="width:${dim}px;height:${dim}px;">
-              ${node.readyCount > 0 || hasModernW ? `<span class="harq-mini3d-pulse" style="width:${ringW}px;height:${ringW}px;border:1.6px solid ${ringAccent};animation-delay:${delayStr};"></span>` : ''}
-              <span class="harq-mini3d-ring" style="width:${ringW}px;height:${ringW}px;border:1.8px solid ${ringAccent};box-shadow:0 0 10px ${ringAccent}66;"></span>
+              ${!isGlobalCluster && (node.readyCount > 0 || hasModernW) ? `<span class="harq-mini3d-pulse" style="width:${ringW}px;height:${ringW}px;border:1.5px solid ${ringAccent};animation-delay:${delayStr};"></span>` : ''}
+              <span class="harq-mini3d-ring" style="width:${ringW}px;height:${ringW}px;border:1.5px solid ${ringAccent};box-shadow:0 0 ${isGlobalCluster ? 6 : 9}px ${ringAccent}55;"></span>
               <span class="harq-mini3d-shadow" style="animation-delay:${delayStr};animation-duration:${phaseDuration}s;"></span>
               <span class="harq-mini3d-body" style="width:${dim}px;height:${dim}px;animation-delay:${delayStr};animation-duration:${phaseDuration}s;">
                 <img
@@ -1480,25 +1484,25 @@ export class GlobeScene {
               </span>
               <span style="
                 position:absolute;
-                right:-3px;
-                bottom:-2px;
+                right:${isGlobalCluster ? -2 : -3}px;
+                bottom:${isGlobalCluster ? -1 : -2}px;
                 z-index:8;
-                padding:2px;
+                padding:1.5px;
                 border-radius:9999px;
                 background:${ringBg};
-                box-shadow:0 3px 10px rgba(0,0,0,0.75);
+                box-shadow:0 2px 8px rgba(0,0,0,0.72);
                 display:inline-flex;
                 align-items:center;
                 justify-content:center;
               ">
                 <span style="
-                  min-width:19px;
-                  height:19px;
-                  padding:0 5px;
+                  min-width:${badgeH}px;
+                  height:${badgeH}px;
+                  padding:0 ${isGlobalCluster ? 4 : 5}px;
                   border-radius:9999px;
                   background:#090a0e;
                   color:#ffffff;
-                  font-size:10px;
+                  font-size:${badgeFont}px;
                   font-weight:700;
                   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
                   display:inline-flex;

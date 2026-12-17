@@ -8,6 +8,8 @@ import { MOROCCO_WORKS } from './morocco';
 import { ASIA_WORKS } from './asiaWorks';
 import { EMBLEMATIC_WORKS } from './emblematicWorks';
 import { EMBLEMATIC_WORKS_2 } from './emblematicWorks2';
+import { GAUDI_WORKS } from './gaudiWorks';
+import { VALENCIA_WORKS } from './valenciaWorks';
 import { enrichWorkWithDistinctions } from './distinctions';
 
 /**
@@ -1070,6 +1072,8 @@ const original: WorkItem[] = [
   ...ASIA_WORKS,
   ...EMBLEMATIC_WORKS,
   ...EMBLEMATIC_WORKS_2,
+  ...GAUDI_WORKS,
+  ...VALENCIA_WORKS,
 ];
 
 export const WORKS: ArchiveWork[] = integrateStudies(original).map(enrichWorkWithDistinctions)

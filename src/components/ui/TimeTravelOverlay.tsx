@@ -12,6 +12,8 @@ import {
   Landmark,
   Layers,
   MapPin,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
   RotateCcw,
@@ -136,15 +138,15 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
           </button>
         </div>
 
-        {/* Multi-Civilization World Selector (All 9 Historical Worlds!) */}
+        {/* Multi-Civilization World Selector (Roma · Marruecos · España + All 9 Worlds) */}
         <div className="space-y-1.5">
           <div
-            className={`grid grid-cols-2 gap-1 p-0.5 rounded-xl border text-[10.5px] ${
+            className={`grid grid-cols-3 gap-1 p-0.5 rounded-xl border text-[10.5px] ${
               dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
             }`}
             role="tablist"
           >
-            {(['roma', 'marruecos'] as HistoricalWorldId[]).map((id) => {
+            {(['roma', 'marruecos', 'espana'] as HistoricalWorldId[]).map((id) => {
               const w = HISTORICAL_WORLDS[id];
               const active = id === worldId;
               return (
@@ -155,14 +157,16 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
                   aria-selected={active}
                   data-world-tab={id}
                   onClick={() => onSelectWorld(id)}
-                  className={`py-1 px-2 rounded-lg font-semibold transition truncate ${
+                  className={`py-1 px-1.5 rounded-lg font-semibold transition truncate ${
                     active ? 'text-white shadow-sm' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={active ? { background: w.accent } : undefined}
                 >
                   {id === 'roma'
                     ? L(lang, { es: 'Roma', en: 'Rome', fr: 'Rome', pt: 'Roma', de: 'Rom', ar: 'روما', zh: '罗马' })
-                    : L(lang, { es: 'Marruecos', en: 'Morocco', fr: 'Maroc', pt: 'Marrocos', de: 'Marokko', ar: 'المغرب', zh: '摩洛哥' })}
+                    : id === 'marruecos'
+                      ? L(lang, { es: 'Marruecos', en: 'Morocco', fr: 'Maroc', pt: 'Marrocos', de: 'Marokko', ar: 'المغرب', zh: '摩洛哥' })
+                      : L(lang, { es: 'España', en: 'Spain', fr: 'Espagne', pt: 'Espanha', de: 'Spanien', ar: 'إسبانيا', zh: '西班牙' })}
                 </button>
               );
             })}
@@ -363,10 +367,13 @@ interface DocumentaryTelemetryHUDProps {
   dark: boolean;
   world: HistoricalWorldMeta;
   epoch: HistoricalEpoch;
+  epochIndex: number;
   displayYear: number;
   interpolatedAreaSqKm: number;
   docMode: boolean;
   isPlaying: boolean;
+  onSelectPower?: (power: ContemporaryPower) => void;
+  onSelectEpoch?: (index: number) => void;
 }
 
 export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = ({
@@ -374,71 +381,119 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
   dark,
   world,
   epoch,
+  epochIndex,
   displayYear,
   interpolatedAreaSqKm,
   docMode,
   isPlaying,
+  onSelectPower,
+  onSelectEpoch,
 }) => {
+  const [expanded, setExpanded] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [panelTab, setPanelTab] = useState<'chronicle' | 'legend'>('chronicle');
   const rtl = isRtlLanguage(lang);
   const peakPct = Math.max(4, Math.min(100, Math.round((interpolatedAreaSqKm / world.peakAreaScale) * 100)));
   const hasEastSplit = Boolean(epoch.easternRomanPolygons && epoch.easternRomanPolygons.length > 0);
   const formattedArea = `${interpolatedAreaSqKm.toFixed(2).replace('.', ',')} M km²`;
 
+  if (collapsed) {
+    return (
+      <div className="pointer-events-auto self-start">
+        <button
+          type="button"
+          onClick={() => setCollapsed(false)}
+          className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl border backdrop-blur-2xl shadow-xl transition ${
+            dark ? 'bg-[#0D0A0C]/92 text-[#F6F2F3]' : 'bg-[#FCFBF8]/95 text-[#181214]'
+          }`}
+          style={{ borderColor: `${world.accent}88` }}
+        >
+          <span className={`w-2 h-2 rounded-full ${isPlaying ? 'animate-pulse' : ''}`} style={{ background: world.accent }} />
+          <span className="font-mono text-sm font-semibold">{formatHistoricalYear(displayYear, lang)}</span>
+          <span className="text-xs opacity-75 max-w-[170px] truncate">{t(epoch.phaseTitle, lang)}</span>
+          <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div
       dir={rtl ? 'rtl' : 'ltr'}
-      className={`w-[286px] sm:w-[310px] rounded-2xl border backdrop-blur-2xl overflow-hidden pointer-events-none shadow-[0_14px_42px_rgba(0,0,0,0.52)] ${
+      data-harq-telemetry-hud
+      className={`${
+        expanded ? 'w-[420px] sm:w-[500px]' : 'w-[345px] sm:w-[405px]'
+      } max-h-[calc(100vh-305px)] flex flex-col rounded-2xl border backdrop-blur-2xl overflow-hidden pointer-events-auto transition-all duration-200 shadow-[0_18px_52px_rgba(0,0,0,0.58)] ${
         dark
-          ? 'bg-[#0D0A0C]/90 text-[#F6F2F3]'
-          : 'bg-[#FCFBF8]/95 text-[#181214]'
+          ? 'bg-[#0D0A0C]/92 text-[#F6F2F3]'
+          : 'bg-[#FCFBF8]/96 text-[#181214]'
       }`}
-      style={{ borderColor: `${world.accent}66` }}
+      style={{ borderColor: `${world.accent}70` }}
     >
       <div
-        className="h-[2px] w-full"
+        className="h-[2.5px] w-full shrink-0"
         style={{ background: `linear-gradient(90deg, ${world.accent}, #E8CC6E, transparent)` }}
       />
 
-      <div className="p-4 space-y-3">
-        {/* Live Documentary Running Indicator */}
-        {docMode && (
-          <div className="flex items-center justify-between text-[9.5px] font-mono uppercase tracking-[0.16em]">
-            <span className="inline-flex items-center gap-1.5" style={{ color: world.accentText }}>
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  isPlaying ? 'animate-pulse' : 'opacity-50'
-                }`}
-                style={{ background: world.accent }}
-              />
-              <span>
-                {isPlaying
-                  ? L(lang, { es: 'SIMULACIÓN 3D EN VIVO', en: 'LIVE 3D SIMULATION', fr: 'SIMULATION 3D EN COURS', pt: 'SIMULAÇÃO 3D ATIVA', de: 'LIVE-3D-SIMULATION', ar: 'محاكاة ثلاثية الأبعاد مباشرة', zh: '3D 实时模拟播放中' })
-                  : L(lang, { es: 'SIMULACIÓN EN PAUSA', en: 'SIMULATION PAUSED', fr: 'SIMULATION EN PAUSE', pt: 'SIMULAÇÃO EM PAUSA', de: 'SIMULATION PAUSIERT', ar: 'المحاكاة متوقفة مؤقتًا', zh: '模拟已暂停' })}
-              </span>
+      {/* Sticky Header: Year + Expand/Collapse controls */}
+      <div className="px-4 pt-3.5 pb-2.5 space-y-2.5 shrink-0 border-b border-current/10">
+        <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.14em]">
+          <span className="inline-flex items-center gap-1.5 min-w-0" style={{ color: world.accentText }}>
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                docMode && isPlaying ? 'animate-pulse' : 'opacity-65'
+              }`}
+              style={{ background: world.accent }}
+            />
+            <span className="truncate">
+              {docMode
+                ? isPlaying
+                  ? L(lang, { es: 'SIMULACIÓN 3D EN VIVO', en: 'LIVE 3D SIMULATION', fr: 'SIMULATION 3D EN COURS', pt: 'SIMULAÇÃO 3D ATIVA', de: 'LIVE-3D-SIMULATION', ar: 'محاكاة ثلاثية الأبعاد مباشرة', zh: '3D 实时模拟' })
+                  : L(lang, { es: 'SIMULACIÓN EN PAUSA', en: 'SIMULATION PAUSED', fr: 'SIMULATION EN PAUSE', pt: 'SIMULAÇÃO EM PAUSA', de: 'SIMULATION PAUSIERT', ar: 'المحاكاة متوقفة', zh: '模拟已暂停' })
+                : world.epigraphTitle}
             </span>
-            <span className="opacity-55">{world.spanLabel}</span>
+          </span>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="p-1 rounded-lg hover:bg-current/10 transition opacity-70 hover:opacity-100"
+              title={expanded
+                ? L(lang, { es: 'Tamaño estándar', en: 'Standard size', fr: 'Taille standard', pt: 'Tamanho padrão', de: 'Standardgröße', ar: 'حجم قياسي', zh: '标准尺寸' })
+                : L(lang, { es: 'Ampliar ventana de eventos', en: 'Expand events panel', fr: 'Agrandir le panneau', pt: 'Ampliar painel', de: 'Fenster vergrößern', ar: 'تكبير النافذة', zh: '放大事件面板' })}
+            >
+              {expanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCollapsed(true)}
+              className="p-1 rounded-lg hover:bg-current/10 transition opacity-70 hover:opacity-100"
+              title={L(lang, { es: 'Minimizar panel', en: 'Minimize panel', fr: 'Réduire', pt: 'Minimizar', de: 'Minimieren', ar: 'تصغير', zh: '收起' })}
+            >
+              <ChevronUp className="w-3.5 h-3.5" />
+            </button>
           </div>
-        )}
+        </div>
 
         {/* Giant Live Ticking Year + Roman Numeral Epigraphy */}
-        <div className="flex items-baseline justify-between gap-2 border-b border-current/12 pb-2.5">
-          <div className="text-3xl font-semibold tracking-tight font-mono leading-none">
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="text-3xl sm:text-[34px] font-semibold tracking-tight font-mono leading-none">
             {formatHistoricalYear(displayYear, lang)}
           </div>
-          <div className="text-xs font-serif tracking-[0.16em] text-[#E8CC6E] opacity-90">
+          <div className="text-xs font-serif tracking-[0.14em] text-[#E8CC6E] opacity-95">
             {world.id === 'roma' ? formatRomanNumeralYear(displayYear, lang) : epoch.romanNumeral}
           </div>
         </div>
 
         {/* Phase & Rulers */}
-        <div className="space-y-1">
-          <div className="text-xs font-semibold leading-snug">{t(epoch.phaseTitle, lang)}</div>
-          <div className="text-[11px] opacity-70">{t(epoch.rulersLabel, lang)}</div>
+        <div className="space-y-0.5">
+          <div className="text-[13.5px] font-semibold leading-snug">{t(epoch.phaseTitle, lang)}</div>
+          <div className="text-[11.5px] opacity-75 leading-snug">{t(epoch.rulersLabel, lang)}</div>
         </div>
 
         {/* Animated Imperial Territory Progress Bar */}
         <div className="space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-mono">
+          <div className="flex items-center justify-between text-[10.5px] font-mono">
             <span className="opacity-65 uppercase tracking-wider">
               {L(lang, { es: 'Dominio Territorial', en: 'Territorial Extent', fr: 'Étendue Territoriale', pt: 'Domínio Territorial', de: 'Reichsfläche', ar: 'الامتداد الجغرافي', zh: '疆域面积' })}
             </span>
@@ -457,51 +512,183 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
           </div>
         </div>
 
-        {/* Active Campaigns / Conquest Fronts during Documentary Mode */}
-        {docMode && epoch.campaigns.length > 0 && (
-          <div className="pt-2 border-t border-current/10 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[9.5px] font-mono uppercase tracking-[0.14em] opacity-65">
-              <Swords className="w-3 h-3" style={{ color: world.accentText }} />
-              <span>
-                {L(lang, { es: 'Frentes y Campañas Activas', en: 'Active Campaigns & Fronts', fr: 'Campagnes et Fronts Actifs', pt: 'Frentes e Campanhas Ativas', de: 'Aktive Feldzüge & Fronten', ar: 'الجبهات والحملات النشطة', zh: '当前战役与路线' })}
-              </span>
-            </div>
-            <div className="space-y-1">
-              {epoch.campaigns.slice(0, 3).map((cmp) => (
-                <div key={cmp.id} className="flex items-center justify-between gap-2 text-[10.5px]">
-                  <span className="inline-flex items-center gap-1.5 truncate">
-                    <span
-                      className="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{ background: cmp.kind === 'roman' ? world.accentText : '#93C5FD' }}
-                    />
-                    <span className="truncate opacity-90">{t(cmp.name, lang)}</span>
-                  </span>
-                  <span className="font-mono text-[9.5px] opacity-55 shrink-0">{cmp.yearTag}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Color Legend + Clickable Powers Hint */}
-        <div className="pt-2 border-t border-current/10 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] opacity-75">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm" style={{ background: world.accent, border: `1px solid ${world.accentBorder}` }} />
-            <span>{t(world.primaryLegend, lang)}</span>
-          </span>
-          {hasEastSplit && (
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#B88A32] border border-[#F5DA9A]" />
-              <span>{t(world.secondaryLegend, lang)}</span>
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#C4A7D6]" />
-            <span>
-              {L(lang, { es: 'Clic en potencias', en: 'Click rival realms', fr: 'Cliquer sur les peuples', pt: 'Clicar nas potências', de: 'Reiche anklicken', ar: 'انقر على الحضارات', zh: '点击同期文明' })}
-            </span>
-          </span>
+        {/* Tab Switcher: Chronicle/Events vs Legend/Powers */}
+        <div
+          className={`grid grid-cols-2 gap-1 p-0.5 rounded-xl border text-[11px] ${
+            dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setPanelTab('chronicle')}
+            className={`py-1.5 px-2 rounded-lg font-semibold transition ${
+              panelTab === 'chronicle' ? 'text-white shadow-sm' : 'opacity-70 hover:opacity-100'
+            }`}
+            style={panelTab === 'chronicle' ? { background: world.accent } : undefined}
+          >
+            {L(lang, { es: 'Sucesos y Campañas', en: 'Events & Campaigns', fr: 'Événements & Campagnes', pt: 'Eventos e Campanhas', de: 'Ereignisse & Feldzüge', ar: 'الأحداث والحملات', zh: '事件与战役' })}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPanelTab('legend')}
+            className={`py-1.5 px-2 rounded-lg font-semibold transition ${
+              panelTab === 'legend' ? 'text-white shadow-sm' : 'opacity-70 hover:opacity-100'
+            }`}
+            style={panelTab === 'legend' ? { background: world.accent } : undefined}
+          >
+            {L(lang, { es: `Leyenda y Potencias (${epoch.contemporaries.length})`, en: `Legend & Realms (${epoch.contemporaries.length})`, fr: `Légende (${epoch.contemporaries.length})`, pt: `Legenda (${epoch.contemporaries.length})`, de: `Legende (${epoch.contemporaries.length})`, ar: `دليل القوى (${epoch.contemporaries.length})`, zh: `图例与同期文明 (${epoch.contemporaries.length})` })}
+          </button>
         </div>
+      </div>
+
+      {/* Scrollable Body */}
+      <div className="px-4 py-3 overflow-y-auto space-y-3.5 text-[12px]">
+        {panelTab === 'chronicle' ? (
+          <>
+            {/* Complete Unclipped Historical Summary */}
+            <p className="leading-relaxed opacity-90 text-[12.5px]">
+              {t(epoch.summary, lang)}
+            </p>
+
+            {/* All Active Campaigns, Battles & Historical Shifts */}
+            {epoch.campaigns.length > 0 && (
+              <div className="pt-2.5 border-t border-current/12 space-y-2">
+                <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] opacity-70">
+                  <Swords className="w-3.5 h-3.5" style={{ color: world.accentText }} />
+                  <span>
+                    {L(lang, { es: 'Frentes, Campañas e Hitos de la Etapa', en: 'Stage Campaigns, Fronts & Milestones', fr: 'Campagnes et Repères Clés', pt: 'Campanhas e Marcos da Etapa', de: 'Feldzüge & Meilensteine', ar: 'الحملات والمعالم الرئيسية', zh: '本阶段战役与关键事件' })}
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  {epoch.campaigns.map((cmp) => (
+                    <div
+                      key={cmp.id}
+                      className={`rounded-xl border px-3 py-2 flex items-start justify-between gap-2.5 ${
+                        dark ? 'bg-white/[0.04] border-white/10' : 'bg-black/[0.03] border-black/10'
+                      }`}
+                    >
+                      <span className="inline-flex items-start gap-2 min-w-0">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0 mt-1.5"
+                          style={{ background: cmp.kind === 'roman' ? world.accentText : '#93C5FD' }}
+                        />
+                        <span className="leading-snug font-medium opacity-95">{t(cmp.name, lang)}</span>
+                      </span>
+                      <span className="font-mono text-[10.5px] opacity-75 shrink-0 px-1.5 py-0.5 rounded bg-current/10">
+                        {cmp.yearTag}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Live Stage Sequence Navigator (Previous → Current → Next) */}
+            {onSelectEpoch && world.epochs.length > 1 && (
+              <div className="pt-2.5 border-t border-current/12 space-y-1.5">
+                <div className="text-[10px] font-mono uppercase tracking-[0.14em] opacity-65">
+                  {L(lang, { es: 'Secuencia Histórica', en: 'Historical Sequence', fr: 'Séquence Historique', pt: 'Sequência Histórica', de: 'Chronologie', ar: 'التسلسل الزمني', zh: '历史演进序列' })}
+                </div>
+                <div className="space-y-1">
+                  {world.epochs.map((ep, idx) => {
+                    const current = idx === epochIndex;
+                    return (
+                      <button
+                        key={ep.id}
+                        type="button"
+                        onClick={() => onSelectEpoch(idx)}
+                        className={`w-full text-left px-2.5 py-1.5 rounded-lg border text-[11px] flex items-center justify-between gap-2 transition ${
+                          current
+                            ? 'text-white font-semibold'
+                            : dark
+                              ? 'bg-white/[0.02] hover:bg-white/[0.07] border-white/8 opacity-75 hover:opacity-100'
+                              : 'bg-black/[0.02] hover:bg-black/[0.06] border-black/8 opacity-75 hover:opacity-100'
+                        }`}
+                        style={current ? { background: world.accent, borderColor: world.accentBorder } : undefined}
+                      >
+                        <span className="truncate">{idx + 1}. {t(ep.phaseTitle, lang)}</span>
+                        <span className="font-mono text-[10px] opacity-80 shrink-0">{formatHistoricalYear(ep.year, lang)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            {/* Expanded Cartographic Legend */}
+            <div className="space-y-2">
+              <div className="text-[10px] font-mono uppercase tracking-[0.14em] opacity-65">
+                {L(lang, { es: 'Leyenda Cartográfica', en: 'Cartographic Legend', fr: 'Légende Cartographique', pt: 'Legenda Cartográfica', de: 'Kartenlegende', ar: 'مفتاح الخريطة', zh: '地图图例' })}
+              </div>
+              <div className="grid grid-cols-1 gap-1.5 text-[11.5px]">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-3.5 h-3.5 rounded shrink-0" style={{ background: world.accent, border: `1.5px solid ${world.accentBorder}` }} />
+                  <span>{t(world.primaryLegend, lang)}</span>
+                </div>
+                {hasEastSplit && (
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-3.5 h-3.5 rounded shrink-0 bg-[#B88A32] border border-[#F5DA9A]" />
+                    <span>{t(world.secondaryLegend, lang)}</span>
+                  </div>
+                )}
+                <div className="flex items-center gap-2.5">
+                  <span className="w-3.5 h-0.5 rounded-full shrink-0 bg-[#E8CC6E]" />
+                  <span>{L(lang, { es: 'Rutas, calzadas y ejes estratégicos', en: 'Strategic corridors & routes', fr: 'Routes stratégiques', pt: 'Rotas estratégicas', de: 'Strategische Routen', ar: 'الطرق والمحاور الإستراتيجية', zh: '战略通道与商路' })}</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="w-2.5 h-2.5 rotate-45 rounded-[2px] shrink-0 bg-[#E8CC6E] border border-white/80 ml-0.5" />
+                  <span>{L(lang, { es: 'Ciudad histórica con obra en HARQ (clicable)', en: 'Historic city with HARQ work (clickable)', fr: 'Cité liée au catalogue HARQ', pt: 'Cidade histórica em HARQ', de: 'Stadt mit HARQ-Werk', ar: 'مدينة تاريخية مرتبطة بالأرشيف', zh: '关联 HARQ 建筑的历史城市' })}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Clickable Contemporary Powers Board */}
+            <div className="pt-2.5 border-t border-current/12 space-y-2">
+              <div className="text-[10px] font-mono uppercase tracking-[0.14em] opacity-65">
+                {L(lang, { es: 'Potencias y Vecinos en esta Época (clic para comparar)', en: 'Contemporary Realms & Neighbors (click to compare)', fr: 'Puissances Contemporaines (cliquer)', pt: 'Potências Coetâneas (clicar)', de: 'Nachbarreiche dieser Epoche', ar: 'القوى المعاصرة في هذه الحقبة', zh: '同期周边政权与文明（点击查看）' })}
+              </div>
+              {epoch.contemporaries.length === 0 ? (
+                <p className="text-xs opacity-65">
+                  {L(lang, {
+                    es: 'Activa la capa «Potencias» o avanza a etapas con reinos vecinos.',
+                    en: 'Advance to stages with neighboring realms to inspect them.',
+                    fr: 'Avancez vers des étapes avec des puissances voisines.',
+                    pt: 'Avance para etapas com potências vizinhas.',
+                    de: 'Wähle Epochen mit Nachbarreichen.',
+                    ar: 'انتقل إلى مراحل تضم القوى المجاورة.',
+                    zh: '请切换至包含周边政权的历史阶段。',
+                  })}
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {epoch.contemporaries.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => onSelectPower?.(p)}
+                      className={`w-full text-left rounded-xl border p-2.5 transition flex items-start justify-between gap-2.5 ${
+                        dark ? 'bg-white/[0.04] hover:bg-white/[0.09] border-white/10' : 'bg-black/[0.03] hover:bg-black/[0.07] border-black/10'
+                      }`}
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: p.borderColor }} />
+                          <span className="font-semibold text-[12px] truncate">{t(p.name, lang)}</span>
+                        </div>
+                        <div className="text-[11px] opacity-70 truncate">
+                          {t(p.capital, lang)} · {t(p.region, lang)}
+                        </div>
+                      </div>
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60 shrink-0 mt-0.5" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -553,13 +740,13 @@ export const DocumentaryChronologyDock: React.FC<DocumentaryChronologyDockProps>
       {/* Documentary Lower-Third Narration Strip */}
       <div
         dir={rtl ? 'rtl' : 'ltr'}
-        className={`pointer-events-auto max-w-3xl rounded-xl border backdrop-blur-2xl px-4 py-2 text-center shadow-lg ${
+        className={`pointer-events-auto max-w-4xl rounded-xl border backdrop-blur-2xl px-5 py-2.5 text-center shadow-lg ${
           dark
-            ? 'bg-[#0A0A0D]/90 border-white/15 text-zinc-100'
-            : 'bg-white/95 border-black/15 text-zinc-900'
+            ? 'bg-[#0A0A0D]/92 border-white/16 text-zinc-100'
+            : 'bg-white/96 border-black/15 text-zinc-900'
         }`}
       >
-        <p className="text-[11.5px] sm:text-xs leading-snug font-medium">
+        <p className="text-xs sm:text-[13px] leading-snug font-medium">
           {docMode ? t(epoch.documentaryCaption, lang) : t(epoch.headline, lang)}
         </p>
       </div>

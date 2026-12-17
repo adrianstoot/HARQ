@@ -327,6 +327,13 @@ export const WORK_DISTINCTIONS: Record<string, WorkDistinctionMeta> = {
   'jantar-mantar': { unescoYear: 2010 },
   konark: { unescoYear: 1984 },
   'palau-musica': { unescoYear: 1997 },
+  // Antoni Gaudí Monograph Corpus + Valencia Landmarks
+  'casa-vicens': { unescoYear: 2005 },
+  'palacio-guell': { unescoYear: 1984 },
+  'cripta-colonia-guell': { unescoYear: 2005 },
+  'park-guell': { unescoYear: 1984 },
+  'casa-batllo': { unescoYear: 2005 },
+  'lonja-seda-valencia': { unescoYear: 1996 },
 };
 
 /**

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, CircleHelp, MapPinned, Pause, Play, X } from 'lucide-react';
 import type { AppSettings, BilingualText, WorkItem } from '@/types/harq';
 import { MAPPED_WORKS as WORKS } from '@/data/catalog';
-import { CITY_STUDIES, getCityStudy, type CityStudy } from '@/data/cities';
+import { CITY_STUDIES, getCityStudy, type CityDistrict, type CityStudy } from '@/data/cities';
 import { isRtlLanguage, L, t } from '@/data/translations';
 import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { useAdvance } from '@/components/ui/archiveUI';
@@ -143,11 +143,23 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
     country: { es: 'España', en: 'Spain' },
     span: { es: 'Siglo XIV – XXI', en: '14th c. – 21st c.' },
     tagline: {
-      es: 'Del Eixample de Cerdà y Gaudí al Pabellón de Mies van der Rohe',
-      en: 'From Cerdà’s Eixample and Gaudí to Mies van der Rohe’s Pavilion',
+      es: 'Del Eixample de Cerdà y todo el legado de Antoni Gaudí al Pabellón de Mies van der Rohe',
+      en: 'From Cerdà’s Eixample and Antoni Gaudí’s full oeuvre to Mies van der Rohe’s Pavilion',
     },
-    coverWorkId: 'pabellon-barcelona',
-    matchCities: ['barcelona'],
+    coverWorkId: 'sagrada-familia',
+    matchCities: ['barcelona', 'santa coloma de cervello'],
+  },
+  {
+    id: 'valencia',
+    name: { es: 'Valencia', en: 'Valencia', fr: 'Valence', pt: 'Valência', de: 'Valencia', ar: 'بلنسية', zh: '瓦伦西亚' },
+    country: { es: 'España', en: 'Spain' },
+    span: { es: '138 a.C. – XXI', en: '138 BC – 21st c.' },
+    tagline: {
+      es: 'De la Lonja de la Seda y el gótico valenciano al Modernismo y la Ciudad de las Artes',
+      en: 'From the Gothic Silk Exchange to Valencian Modernisme and the City of Arts and Sciences',
+    },
+    coverWorkId: 'ciudad-artes-ciencias',
+    matchCities: ['valencia'],
   },
 ];
 
@@ -285,13 +297,13 @@ export function CitiesScreen(props: CitiesProps) {
           <span className="hq-co-dot" />
           <span>
             {L(lang, {
-              es: '1 atlas activo (Rabat) · 8 ciudades preparadas',
-              en: '1 active atlas (Rabat) · 8 cities prepared',
-              fr: '1 atlas actif (Rabat) · 8 villes préparées',
-              pt: '1 atlas ativo (Rabat) · 8 cidades preparadas',
-              de: '1 aktiver Atlas (Rabat) · 8 Städte vorbereitet',
-              ar: 'أطلس نشط واحد (الرباط) · 8 مدن قيد الإعداد',
-              zh: '1 座已上线（拉巴特）· 8 座名城筹备中',
+              es: '1 atlas activo (Rabat · 23 barrios) · 9 ciudades preparadas',
+              en: '1 active atlas (Rabat · 23 neighborhoods) · 9 cities prepared',
+              fr: '1 atlas actif (Rabat · 23 quartiers) · 9 villes préparées',
+              pt: '1 atlas ativo (Rabat · 23 bairros) · 9 cidades preparadas',
+              de: '1 aktiver Atlas (Rabat · 23 Viertel) · 9 Städte vorbereitet',
+              ar: 'أطلس نشط (الرباط · 23 حيًا) · 9 مدن قيد الإعداد',
+              zh: '1 座已上线（拉巴特 · 23 个街区）· 9 座名城',
             })}
           </span>
         </div>
@@ -400,7 +412,8 @@ function CityChapter({
   changeCity: (id: string) => void;
   onBackToCarousel: () => void;
 }) {
-  const { lang } = settings;
+  const { lang, theme } = settings;
+  const dark = theme === 'dark';
   const es = lang === 'es';
   const periods = study.periods;
   const last = periods.length - 1;
@@ -411,9 +424,12 @@ function CityChapter({
   const [selected, setSelected] = useState(initial);
   const [hovered, setHovered] = useState<string>();
   const [comparing, setComparing] = useState(false);
+  const [asideTab, setAsideTab] = useState<'districts' | 'works'>('districts');
+  const [selectedDistrict, setSelectedDistrict] = useState<CityDistrict | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const period = periods[index];
   const visible = works.filter((w) => w.yearSort <= period.until);
+  const visibleDistricts = study.districts.filter((d) => d.from <= index);
   const cover = works.find((w) => w.id === period.cover) ?? visible[0];
   const active = hovered ?? selected?.id;
 
@@ -493,30 +509,78 @@ function CityChapter({
             </button>
           </div>
           <div className="city-register">
-            <header className="city-caption">
-              {es ? 'Obras hasta esta etapa' : 'Works by this period'}
-              <b>{visible.length}</b>
-            </header>
-            {visible.map((work, i) => (
+            <div className="city-aside-tabs" role="tablist">
               <button
-                key={work.id}
-                ref={initial === work ? initialRow : undefined}
-                onClick={() => inspect(work)}
-                className={active === work.id ? 'is-over' : ''}
-                onMouseEnter={() => setHovered(work.id)}
-                onMouseLeave={() => setHovered(undefined)}
-                onFocus={() => setHovered(work.id)}
-                onBlur={() => setHovered(undefined)}
+                type="button"
+                role="tab"
+                aria-selected={asideTab === 'districts'}
+                onClick={() => setAsideTab('districts')}
               >
-                <span className="city-index">{String(i + 1).padStart(2, '0')}</span>
-                <img src={work.image} alt="" loading="lazy" />
-                <span>
-                  <strong>{t(work.title, lang)}</strong>
-                  <small>{t(work.dateLabel, lang)}</small>
-                </span>
-                <ChevronRight size={14} />
+                <span>{L(lang, { es: 'Barrios', en: 'Neighborhoods', fr: 'Quartiers', pt: 'Bairros', de: 'Stadtviertel', ar: 'الأحياء', zh: '街区' })}</span>
+                <b>{visibleDistricts.length}</b>
               </button>
-            ))}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={asideTab === 'works'}
+                onClick={() => setAsideTab('works')}
+              >
+                <span>{L(lang, { es: 'Obras', en: 'Works', fr: 'Œuvres', pt: 'Obras', de: 'Werke', ar: 'المعالم', zh: '建筑' })}</span>
+                <b>{visible.length}</b>
+              </button>
+            </div>
+
+            {asideTab === 'districts' ? (
+              <div className="city-district-list">
+                {visibleDistricts.map((dist) => {
+                  const isNew = dist.from === index;
+                  const isSel = selectedDistrict?.id === dist.id;
+                  return (
+                    <button
+                      key={dist.id}
+                      type="button"
+                      className={`city-district-row${isSel ? ' is-over' : ''}`}
+                      onClick={() => setSelectedDistrict(dist)}
+                    >
+                      <span className="cdr-swatch" style={{ background: dist.color }} />
+                      <span className="cdr-body">
+                        <strong>
+                          {dist.name} <em lang="ar">{dist.arabicName}</em>
+                        </strong>
+                        <small>
+                          {t(dist.eraTag, lang)} · {t(dist.character, lang)}
+                        </small>
+                      </span>
+                      {isNew && <span className="cdr-badge">{es ? 'Nuevo' : 'New'}</span>}
+                      <ChevronRight size={14} />
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <>
+                {visible.map((work, i) => (
+                  <button
+                    key={work.id}
+                    ref={initial === work ? initialRow : undefined}
+                    onClick={() => inspect(work)}
+                    className={active === work.id ? 'is-over' : ''}
+                    onMouseEnter={() => setHovered(work.id)}
+                    onMouseLeave={() => setHovered(undefined)}
+                    onFocus={() => setHovered(work.id)}
+                    onBlur={() => setHovered(undefined)}
+                  >
+                    <span className="city-index">{String(i + 1).padStart(2, '0')}</span>
+                    <img src={work.image} alt="" loading="lazy" />
+                    <span>
+                      <strong>{t(work.title, lang)}</strong>
+                      <small>{t(work.dateLabel, lang)}</small>
+                    </span>
+                    <ChevronRight size={14} />
+                  </button>
+                ))}
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -526,8 +590,11 @@ function CityChapter({
         index={index}
         visible={visible}
         lang={lang}
+        dark={dark}
         initialWork={initial}
         active={active}
+        selectedDistrict={selectedDistrict}
+        onSelectDistrict={setSelectedDistrict}
         inspect={inspect}
         onHover={setHovered}
         comparing={comparing}
@@ -557,7 +624,7 @@ function CityChapter({
         <div className="city-steps">
           {periods.map((p, i) => (
             <button
-              key={p.cover}
+              key={`${p.short.es}-${i}`}
               onClick={() => choose(i)}
               aria-pressed={i === index}
               className={i < index ? 'passed' : ''}

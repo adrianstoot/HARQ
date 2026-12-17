@@ -11,16 +11,17 @@ import {
 } from './historicalWorld';
 
 import { EXTRA_HISTORICAL_WORLDS, EXTRA_WORLD_CITIES, type ExtraWorldId } from './empiresCatalog';
+import { buildSpainRoutesGeoJSON, SPAIN_HISTORICAL_CITIES, SPAIN_HISTORICAL_WORLD } from './spainWorld';
 
 export type HistoricalWorldId = 'roma' | 'marruecos' | ExtraWorldId;
 
 export const HISTORICAL_WORLD_ORDER: HistoricalWorldId[] = [
   'roma',
   'marruecos',
+  'espana',
   'grecia',
   'egipto',
   'al-andalus',
-  'espana',
   'portugal',
   'francia',
   'reino-unido',
@@ -1034,6 +1035,7 @@ export const HISTORICAL_WORLDS: Record<HistoricalWorldId, HistoricalWorldMeta> =
     majorCityIds: ['mc-walili', 'mc-fez', 'mc-marrakech', 'mc-rabat', 'mc-meknes', 'mc-tanger', 'mc-casablanca'],
   },
   ...EXTRA_HISTORICAL_WORLDS,
+  espana: SPAIN_HISTORICAL_WORLD,
 };
 
 export function buildWorldTerritoriesGeoJSON(
@@ -1077,6 +1079,7 @@ export function buildWorldRoutesGeoJSON(
   year: number,
 ): FeatureCollection<LineString> {
   if (worldId === 'roma') return buildHistoricalRoutesGeoJSON(year);
+  if (worldId === 'espana') return buildSpainRoutesGeoJSON(year);
   if (worldId !== 'marruecos') return { type: 'FeatureCollection', features: [] };
   const routes: { id: string; kind: 'via' | 'limes' | 'silk'; minYear: number; coords: [number, number][] }[] = [
     {
@@ -1122,6 +1125,7 @@ export function getWorldCitiesForYear(
 ): HistoricalCityMarker[] {
   if (worldId === 'roma') return getActiveCitiesForYear(year);
   if (worldId === 'marruecos') return MOROCCO_HISTORICAL_CITIES.filter((c) => c.foundedYear <= year);
+  if (worldId === 'espana') return SPAIN_HISTORICAL_CITIES.filter((c) => c.foundedYear <= year);
   const extra = EXTRA_WORLD_CITIES[worldId as ExtraWorldId] ?? [];
   return extra.filter((c) => c.foundedYear <= year);
 }
