@@ -1,176 +1,145 @@
-import React, { useState } from 'react';
-import { ArrowRight, Settings, Volume2, VolumeX } from 'lucide-react';
-import { AppSettings, Language } from '@/types/harq';
-import { isRtlLanguage, L, t, UI_TEXT } from '@/data/translations';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight, Info, MapPin, Pause, Play, X } from 'lucide-react';
+import type { AppSettings } from '@/types/harq';
+import { t, UI_TEXT } from '@/data/translations';
 import { ERAS, WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY } from '@/data/codex';
-import { LANGUAGE_OPTIONS, LanguageFlag } from '@/components/ui/Flags';
+import { archiveUI, folio, useAdvance } from '@/components/ui/archiveUI';
+import './start.css';
 
 interface StartScreenProps {
   settings: AppSettings;
   onStart: () => void;
-  onToggleSound: () => void;
-  onSetLang: (lang: Language) => void;
-  onOpenSettings: () => void;
+  onSkip: () => void;
+  entering: boolean;
+  suspended: boolean;
+  reduced: boolean;
 }
 
-export const StartScreen: React.FC<StartScreenProps> = ({
-  settings,
-  onStart,
-  onToggleSound,
-  onSetLang,
-  onOpenSettings,
-}) => {
-  const { lang, soundEnabled } = settings;
-  const rtl = isRtlLanguage(lang);
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+const plates = [
+  ['panteon', 'hero-harq'], ['partenon', 'eras/era-grecia'],
+  ['santa-maria-fiore', 'eras/era-renacimiento'], ['villa-savoye', 'eras/era-moderno'],
+  ['guggenheim-bilbao', 'eras/era-contemporanea'],
+].map(([id, url]) => ({ work: WORKS.find(w => w.id === id)!, url: 'assets/' + url + '.jpg' }));
+const eras = ERAS.filter(e => e.id !== 'maravillas').length;
+const wonders = WORKS.filter(w => w.wonderKind).length;
+const duration = 20000;
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const nx = (e.clientX / window.innerWidth - 0.5) * 14;
-    const ny = (e.clientY / window.innerHeight - 0.5) * 10;
-    setParallax({ x: -nx, y: -ny });
+function Projection() {
+  return <svg className="hq-projection" viewBox="-250 -250 500 500" fill="none" stroke="currentColor" aria-hidden="true">
+    <g strokeWidth=".55">
+      <path d="M-245 0H245M0 -245V245M-162 -162L162 162M162 -162L-162 162" strokeDasharray="4 5" />
+      <circle r="205" /><circle r="192" /><circle r="182" />
+      {Array.from({ length: 120 }, (_, i) =>
+        <path key={i} d={i%5 ? 'M0 -195v4' : 'M0 -205v13'} transform={'rotate(' + i*3 + ')'} />)}
+    </g>
+    <g className="hq-meridians" strokeWidth=".95">
+      <circle r="165" />
+      {[1,2,3,4,5].map(i => <ellipse key={i} rx={165*Math.sin(i*Math.PI/12)} ry="165" />)}
+      {[-5,-4,-3,-2,-1,0,1,2,3,4,5].map(i => {
+        const y = 165*Math.sin(i*Math.PI/12), x = 165*Math.cos(i*Math.PI/12);
+        return <line key={i} x1={-x} x2={x} y1={y} y2={y} />;
+      })}
+    </g>
+  </svg>;
+}
+
+const Motes = React.memo(() => <div className="hq-motes" aria-hidden="true">
+  {Array.from({length: 33}, (_, i) => <i key={i} style={{
+    left: (i * 43.8 % 100) + '%', top: (i * 17.4 % 100) + '%',
+    animationDelay: -i * 3.73 + 's', animationDuration: 9 + i%8 + 's',
+  }} />)}
+</div>);
+
+export const StartScreen: React.FC<StartScreenProps> = ({ settings, onStart, onSkip, entering, suspended, reduced }) => {
+  const { lang } = settings;
+  const ui = archiveUI(lang);
+  const [index, setIndex] = useState(0);
+  const [info, setInfo] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [interacting, setInteracting] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  const next = useCallback(() => setIndex(i => (i+1)%plates.length), []);
+  const running = useAdvance(!paused && !interacting && !info && !suspended && !entering && !reduced,
+    String(index), duration, next);
+  const { work } = plates[index];
+  const choose = (n: number) => {
+    setIndex((n + plates.length) % plates.length);
+    setPaused(true);
   };
-
-  return (
-    <div
-      onMouseMove={handleMouseMove}
-      className="relative flex-1 w-full h-full overflow-hidden bg-[#060608] text-white flex flex-col justify-between"
-    >
-      {/* Full-Resolution Pure Monochrome Architectural Hero Background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div
-          className="w-full h-full transition-transform duration-700 ease-out"
-          style={{
-            transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0) scale(1.04)`,
-          }}
-        >
-          <img
-            src="assets/hero-harq.jpg"
-            alt="HARQ Monumental Architecture"
-            className="w-full h-full object-cover object-center animate-hero-drift select-none"
-            draggable={false}
-          />
-        </div>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,5,8,0.52)_0%,rgba(5,5,8,0.78)_68%,rgba(5,5,8,0.92)_100%)]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-[#050507]/65" />
-      </div>
-
-      {/* Subtle Architectural Framing Hairlines */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.09]">
-        <div className="absolute left-12 top-0 bottom-0 w-px bg-white" />
-        <div className="absolute right-12 top-0 bottom-0 w-px bg-white" />
-        <div className="absolute left-0 right-0 bottom-24 h-px bg-white" />
-      </div>
-
-      {/* Top Metadata Strip + 7-Language Flag Selector Pill */}
-      <div className="relative z-10 px-6 lg:px-14 pt-6 flex flex-wrap items-center justify-between gap-3">
-        <div
-          dir={rtl ? 'rtl' : 'ltr'}
-          className={`flex items-center gap-3 text-[10.5px] text-zinc-400 ${
-            rtl ? 'tracking-normal font-medium' : 'font-mono tracking-[0.22em] uppercase'
-          }`}
-        >
-          <span>HARQ · {t(UI_TEXT.subtitleApp, lang)}</span>
-          <span className="hidden xl:inline opacity-40">/</span>
-          <span className="hidden xl:inline">{t(UI_TEXT.educationResearch, lang)}</span>
-        </div>
-
-        {/* All 7 Languages Flag Bar (with Moroccan Flag for Arabic) */}
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-xl">
-          {LANGUAGE_OPTIONS.map((opt) => (
-            <button
-              key={opt.code}
-              onClick={() => onSetLang(opt.code)}
-              title={`${opt.nativeName} (${opt.regionHint})`}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition ${
-                lang === opt.code
-                  ? 'bg-white text-black shadow-sm font-semibold'
-                  : 'text-zinc-300 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <LanguageFlag lang={opt.code} />
-              <span>{opt.shortLabel}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Centered Editorial Monumental Centerpiece */}
-      <div
-        dir={rtl ? 'rtl' : 'ltr'}
-        className="relative z-10 px-8 my-auto flex flex-col items-center text-center max-w-3xl mx-auto space-y-6"
-      >
-        <div
-          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-[10.5px] text-zinc-200 ${
-            rtl ? 'tracking-normal font-medium' : 'font-mono tracking-[0.18em] uppercase'
-          }`}
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-white" />
-          <span>{t(UI_TEXT.heroBadge, lang)}</span>
-        </div>
-
-        <h1 className="text-7xl sm:text-8xl lg:text-[108px] font-semibold tracking-[-0.045em] leading-[0.95] text-white drop-shadow-[0_10px_40px_rgba(0,0,0,0.45)]">
-          HARQ
-        </h1>
-
-        <p className="text-xl sm:text-2xl lg:text-[28px] font-light tracking-[-0.015em] text-zinc-100 max-w-2xl leading-snug">
-          {t(UI_TEXT.heroHeadline, lang)}
-        </p>
-
-        <p className="text-sm sm:text-[15px] text-zinc-300/85 max-w-xl leading-relaxed font-normal">
-          {t(UI_TEXT.heroDescription, lang)}
-        </p>
-
-        <div className="pt-4">
-          <button
-            onClick={onStart}
-            className="group inline-flex items-center gap-3.5 px-10 py-4 rounded-full bg-white text-black text-sm font-semibold tracking-[0.06em] uppercase hover:bg-zinc-200 active:scale-[0.985] transition-all shadow-[0_0_55px_rgba(255,255,255,0.25)]"
-          >
-            <span>{t(UI_TEXT.enterButton, lang)}</span>
-            <ArrowRight
-              className={`w-4 h-4 transition-transform duration-300 ${
-                rtl ? 'rotate-180 group-hover:-translate-x-1' : 'group-hover:translate-x-1'
-              }`}
-            />
-          </button>
-        </div>
-      </div>
-
-      {/* Bottom Dock: Ambient Sound + Configuration + Architectural Caption */}
-      <div className="relative z-10 px-8 lg:px-16 pb-7 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onToggleSound}
-            className={`inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full text-xs font-medium border backdrop-blur-xl transition ${
-              soundEnabled
-                ? 'bg-white text-black border-white'
-                : 'bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border-white/15'
-            }`}
-          >
-            {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 opacity-75" />}
-            <span>{soundEnabled ? t(UI_TEXT.soundOn, lang) : t(UI_TEXT.soundOff, lang)}</span>
-          </button>
-
-          <button
-            onClick={onOpenSettings}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/15 backdrop-blur-xl transition"
-          >
-            <Settings className="w-3.5 h-3.5 opacity-80" />
-            <span>{t(UI_TEXT.settingsButton, lang)}</span>
-          </button>
-        </div>
-
-        <div className="text-right font-mono text-[10.5px] text-zinc-400 tracking-wider">
-          <span className="text-zinc-200">ATLAS 360°</span> · {WORKS.length}{' '}
-          {L(lang, { es: 'OBRAS', en: 'WORKS', fr: 'ŒUVRES', pt: 'OBRAS', de: 'WERKE', ar: 'عملًا', zh: '件作品' })} ·{' '}
-          {CODEX_DIRECTORY.length}{' '}
-          {L(lang, { es: 'ARQUITECTOS', en: 'ARCHITECTS', fr: 'ARCHITECTES', pt: 'ARQUITETOS', de: 'ARCHITEKTEN', ar: 'معماريًا', zh: '位建筑师' })} ·{' '}
-          {ERAS.filter((e) => e.id !== 'maravillas').length}{' '}
-          {L(lang, { es: 'ÉPOCAS', en: 'ERAS', fr: 'ÉPOQUES', pt: 'ÉPOCAS', de: 'EPOCHEN', ar: 'عصور', zh: '个时代' })} ·{' '}
-          {WORKS.filter((w) => Boolean(w.wonderKind)).length}{' '}
-          {L(lang, { es: 'MARAVILLAS', en: 'WONDERS', fr: 'MERVEILLES', pt: 'MARAVILHAS', de: 'WELTWUNDER', ar: 'عجائب', zh: '处奇迹' })}
-        </div>
-      </div>
+  useEffect(() => {
+    if (!entering) return;
+    // The globe initializes behind this scene at its actual viewport size.
+    const siblings = Array.from(root.current!.parentElement!.children).filter(el => el !== root.current) as HTMLElement[];
+    siblings.forEach(el => { el.inert = true; });
+    return () => siblings.forEach(el => { el.inert = false; });
+  }, [entering]);
+  const parallax = !reduced && !entering && settings.graphicsQuality === 'ultra';
+  return <main className="hq-hero" data-entry={entering} ref={root}
+    onKeyDown={e => {
+      if (entering || suspended) return;
+      if (e.key === 'Escape') setInfo(false);
+      if (e.key === 'ArrowLeft') choose(index-1);
+      if (e.key === 'ArrowRight') choose(index+1);
+    }}
+    onPointerMove={e => {
+      if (!parallax || e.pointerType !== 'mouse') return;
+      e.currentTarget.style.setProperty('--dx', (0.5-e.clientX/window.innerWidth)*16+'px');
+      e.currentTarget.style.setProperty('--dy', (0.5-e.clientY/window.innerHeight)*10+'px');
+    }}>
+    <div className="hq-scenes" aria-hidden="true">
+      {plates.map(({url}, i) => <div key={url} data-selected={index === i}>
+        <img src={url} alt="" draggable={false} decoding={i ? 'async' : 'auto'} />
+      </div>)}
     </div>
-  );
+    <div className="hq-shade" />
+    {parallax && <Motes />}
+    <div className="hq-sight" aria-hidden="true"><i /><i /><i /><i /></div>
+    <section className="hq-intro" aria-hidden={entering} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+      <p className="hq-kicker">{t(UI_TEXT.subtitleApp, lang)}</p>
+      <h1 className="hq-display" dir="ltr">HARQ</h1>
+      <h2>{t(UI_TEXT.heroHeadline, lang)}</h2>
+      <button className="hq-primary" data-harq-start disabled={entering} onClick={onStart}>
+        {ui('start')} <ArrowRight strokeWidth={1.5} />
+      </button>
+    </section>
+    {!entering && <footer className="hq-edition">
+      <div className="hq-place" key={work.id}>
+        <MapPin size={19} strokeWidth={1.4} />
+        <div dir="auto"><strong>{t(work.title, lang)}</strong><small>{t(work.city,lang)} · {t(work.country,lang)}</small></div>
+      </div>
+      <div className="hq-shots" onPointerEnter={e => { if (e.pointerType === 'mouse') setInteracting(true); }}
+        onPointerLeave={() => setInteracting(false)}>
+        <button title={ui('previous')} onClick={() => choose(index-1)}><ChevronLeft /></button>
+        <span>{folio(index+1)}</span>
+        <div className="hq-sequence">
+          {plates.map((p, i) => <button key={p.url} title={t(p.work.title, lang)}
+            onClick={() => choose(i)} aria-pressed={i===index}>
+            <i>{i === index && running && <b style={{animationDuration:duration+'ms'}} />}</i>
+          </button>)}
+        </div>
+        <span>{folio(plates.length)}</span>
+        <button title={ui('next')} onClick={() => choose(index+1)}><ChevronRight /></button>
+        {!reduced && <button title={ui(paused ? 'play' : 'pause')} onClick={() => setPaused(v=>!v)}>
+          {paused ? <Play /> : <Pause />}
+        </button>}
+      </div>
+      <button className="hq-about" title={t(UI_TEXT.heroBadge,lang)} onClick={() => setInfo(!info)} aria-expanded={info}>
+        <span>{WORKS.length} {t(UI_TEXT.navWorks,lang)}<i/> {eras} {ui('eras')}</span>
+        {info ? <X size={18} /> : <Info size={18} />}
+      </button>
+      {info && <div className="hq-about-card hq-popover" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <strong>{t(UI_TEXT.heroBadge,lang)}</strong>
+        <p>{t(UI_TEXT.heroDescription,lang)}</p>
+        <small>{CODEX_DIRECTORY.length} {ui('authors')} · {wonders} {ui('wonders')}</small>
+      </div>}
+    </footer>}
+    {entering && <>
+      <Projection />
+      <span className="hq-origin hq-kicker" dir="ltr">
+        {t(work.city, lang)} · {Math.abs(work.lat).toFixed(3)}° {work.lat < 0 ? 'S' : 'N'} · {Math.abs(work.lng).toFixed(3)}° {work.lng < 0 ? 'W' : 'E'}
+      </span>
+      <button autoFocus data-harq-skip className="hq-skip" onClick={onSkip}>{ui('skip')} <ArrowRight size={16} /></button>
+    </>}
+  </main>;
 };

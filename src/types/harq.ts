@@ -71,6 +71,7 @@ export interface AppSettings {
   graphicsQuality: GraphicsQuality;
   showCadGrid: boolean;
   showDimensions: boolean;
+  reduceMotion?: boolean;
 }
 
 export type ArchCategoryId =

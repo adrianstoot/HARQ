@@ -18,6 +18,7 @@ import { Hagia3DScreen } from '@/components/screens/Hagia3DScreen';
 import { Atelier3DScreen } from '@/components/screens/Atelier3DScreen';
 import { CodexScreen } from '@/components/screens/CodexScreen';
 import { models as atelierModels } from '@/three/atelier/AtelierScene';
+import { useMedia } from '@/components/ui/archiveUI';
 
 const DEFAULT_SETTINGS: AppSettings = {
   lang: 'es',
@@ -37,6 +38,8 @@ export const App: React.FC = () => {
   const [catalogWork, setCatalogWork] = useState<WorkItem>();
   const [cityWork, setCityWork] = useState<WorkItem>();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [entering, setEntering] = useState(false);
+  const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
   const [settings, setSettings] = useState<AppSettings>(() => {
     try {
       const raw = localStorage.getItem('harq_settings_v1');
@@ -48,6 +51,19 @@ export const App: React.FC = () => {
     }
     return DEFAULT_SETTINGS;
   });
+
+  const reduced = systemReduced || !!settings.reduceMotion;
+  const finishEntry = React.useCallback(() => setEntering(false), []);
+  useEffect(() => {
+    if (!entering) return;
+    const timer = window.setTimeout(finishEntry, reduced ? 0 : 2650);
+    const skip = (event: KeyboardEvent) => { if (event.key === 'Escape') finishEntry(); };
+    window.addEventListener('keydown', skip);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', skip);
+    };
+  }, [entering, finishEntry, reduced]);
 
   // Sync HTML dark class, language attribute & persist preferences
   useEffect(() => {
@@ -125,7 +141,8 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className={`w-screen h-screen overflow-hidden flex flex-col transition-colors duration-300 ${
+      data-still={reduced} data-entering={entering}
+      className={`hq-shell w-screen h-screen overflow-hidden flex flex-col transition-colors duration-300 ${
         settings.theme === 'dark' ? 'bg-[#070709] text-[#F5F5F7]' : 'bg-[#F6F6F8] text-[#09090B]'
       }`}
     >
@@ -139,13 +156,14 @@ export const App: React.FC = () => {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      {screen === 'start' && (
+      {(screen === 'start' || entering) && (
         <StartScreen
           settings={settings}
-          onStart={() => navigate('globe')}
-          onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
-          onSetLang={(lang) => updateSettings({ lang })}
-          onOpenSettings={() => setSettingsOpen(true)}
+          onStart={() => { setEntering(!reduced); navigate('globe'); }}
+          entering={entering}
+          reduced={reduced}
+          suspended={settingsOpen}
+          onSkip={finishEntry}
         />
       )}
 
@@ -162,6 +180,8 @@ export const App: React.FC = () => {
       {screen === 'catalog' && (
         <CatalogScreen
           settings={settings}
+          reduced={reduced}
+          suspended={settingsOpen}
           initialWork={catalogWork}
           onCity={openCity}
           onOpenWork3D={openWork3D}

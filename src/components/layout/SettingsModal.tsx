@@ -3,6 +3,7 @@ import { Check, Volume2, VolumeX, X } from 'lucide-react';
 import { AppSettings } from '@/types/harq';
 import { isRtlLanguage, t, UI_TEXT } from '@/data/translations';
 import { LANGUAGE_OPTIONS, LanguageFlag } from '@/components/ui/Flags';
+import { archiveUI } from '@/components/ui/archiveUI';
 
 interface SettingsModalProps {
   open: boolean;
@@ -12,18 +13,27 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, settings, onUpdate }) => {
+  const ref = React.useRef<HTMLDialogElement>(null);
+  React.useEffect(() => {
+    const node = ref.current;
+    if (!node || !open) return;
+    node.showModal();
+    return () => node.close();
+  }, [open]);
   if (!open) return null;
   const { lang, theme } = settings;
   const dark = theme === 'dark';
   const rtl = isRtlLanguage(lang);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4"
-      onClick={onClose}
+    <dialog
+      ref={ref}
+      className="archive-settings"
+      aria-label={t(UI_TEXT.settingsTitle,lang)}
+      onCancel={onClose}
+      onClick={e => { if(e.target === ref.current) onClose(); }}
     >
       <div
-        onClick={(e) => e.stopPropagation()}
         dir={rtl ? 'rtl' : 'ltr'}
         className={`w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border shadow-2xl transition ${
           dark ? 'bg-[#111115] border-white/15 text-[#F5F5F7]' : 'bg-white border-black/15 text-[#09090B]'
@@ -40,6 +50,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
             <h2 className="text-base font-semibold tracking-tight">{t(UI_TEXT.settingsTitle, lang)}</h2>
           </div>
           <button
+            aria-label={t(UI_TEXT.closeLabel,lang)}
             onClick={onClose}
             className={`p-1.5 rounded-full transition ${
               dark ? 'hover:bg-white/10 text-zinc-400 hover:text-white' : 'hover:bg-black/10 text-zinc-500 hover:text-black'
@@ -134,6 +145,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
               </button>
             </div>
           </section>
+
+          <label className="flex items-center justify-between text-sm cursor-pointer">
+            {archiveUI(lang)('reduce')}
+            <input type="checkbox" className="w-4 h-4 accent-current" checked={!!settings.reduceMotion}
+              onChange={event => onUpdate({ reduceMotion: event.target.checked })} />
+          </label>
 
           {/* Ambient Audio */}
           <section className="space-y-3">
@@ -243,6 +260,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };
