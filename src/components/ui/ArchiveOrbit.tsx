@@ -60,14 +60,45 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
   paused, onPause, onHover, reduced, onInteract }: Props) {
   const ui = archiveUI(lang);
   const compact = useMedia('(max-width: 720px) and (orientation:portrait)');
-  const drag = useRef<{id:number; x:number; y:number; last:number; time:number; speed:number; moved:boolean}>();
+  const stageRef = useRef<HTMLElement>(null);
+  const drag = useRef<{
+    id: number;
+    anchorX: number;
+    startX: number;
+    startY: number;
+    lastX: number;
+    lastTime: number;
+    speed: number;
+    moved: boolean;
+    steps: number;
+    stepPx: number;
+  }>();
   const ignoreClick = useRef(false);
   const wheelTime = useRef(0);
+  const wheelAccum = useRef(0);
   const [slide, setSlide] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  // Live refs so window-level pointer & wheel listeners never read stale state during continuous spin
+  const currentRef = useRef(current);
+  const countRef = useRef(items.length);
+  const stoppedRef = useRef(stopped);
+  const onSelectRef = useRef(onSelect);
+  const onInteractRef = useRef(onInteract);
+  currentRef.current = current;
+  countRef.current = items.length;
+  stoppedRef.current = stopped;
+  onSelectRef.current = onSelect;
+  onInteractRef.current = onInteract;
+
   const selected = items[current];
   const count = items.length;
   const eras = mode === 'eras';
-  const step = (direction: number) => onSelect(cycle(current + direction, count));
+  const step = (direction: number) => {
+    const nextIdx = cycle(currentRef.current + direction, countRef.current);
+    currentRef.current = nextIdx;
+    onSelectRef.current(nextIdx);
+  };
   const authors = mode === 'authors';
   const openLabel = actionLabel ?? (authors ? recordText(lang)('author') : ui(eras ? 'explore' : 'view'));
 
@@ -78,71 +109,174 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
         (e.target as Element)?.closest('input, select, textarea, [role=dialog], [contenteditable=true]')) return;
       if (['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
         e.preventDefault();
-        if (e.key === 'Home') onSelect(0);
-        else if (e.key === 'End') onSelect(count-1);
+        if (e.key === 'Home') onSelectRef.current(0);
+        else if (e.key === 'End') onSelectRef.current(countRef.current-1);
         else step(e.key === 'ArrowLeft' ? -1 : 1);
       }
     }
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
-  });
+  }, [stopped]);
 
-  function begin(e: React.PointerEvent<HTMLDivElement>) {
-    if (stopped || !e.isPrimary || e.button !== 0 || count < 2) return;
+  // Non-passive mouse-wheel / trackpad spin anywhere across the carousel stage
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const onWheel = (e: WheelEvent) => {
+      if (stoppedRef.current || e.ctrlKey || countRef.current < 2) return;
+      const amount = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(amount) < 3) return;
+      e.preventDefault();
+      const now = e.timeStamp || performance.now();
+      if (now - wheelTime.current > 320) wheelAccum.current = 0;
+      wheelAccum.current += amount;
+      if (Math.abs(wheelAccum.current) < 24 || now - wheelTime.current < 190) return;
+      const dir = Math.sign(wheelAccum.current);
+      wheelAccum.current = 0;
+      wheelTime.current = now;
+      onInteractRef.current();
+      step(dir);
+    };
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', onWheel);
+  }, []);
+
+  // Window-tracked continuous 360° pointer/mouse drag (immune to button quirks, ultrawide widths & lostpointercapture)
+  const cleanupWindowDrag = useRef<(() => void) | null>(null);
+  useEffect(() => () => { cleanupWindowDrag.current?.(); }, []);
+
+  function begin(e: React.PointerEvent<HTMLElement>) {
+    if (stoppedRef.current || !e.isPrimary || e.button !== 0 || countRef.current < 2) return;
+    const target = e.target as Element | null;
+    if (target?.closest('.orbit-prev, .orbit-next, .orbit-actions')) return;
+
+    cleanupWindowDrag.current?.();
     ignoreClick.current = false;
-    drag.current = { id:e.pointerId, x:e.clientX, y:e.clientY, last:e.clientX, time:e.timeStamp, speed:0, moved:false };
-  }
-  function move(e: React.PointerEvent<HTMLDivElement>) {
-    const start = drag.current;
-    if (!start || start.id !== e.pointerId) return;
-    const dx = e.clientX-start.x;
-    if (!start.moved) {
-      if (Math.abs(dx)<6 || Math.abs(dx)<Math.abs(e.clientY-start.y)) return;
-      start.moved = true;
-      e.currentTarget.setPointerCapture(start.id);
-      onInteract();
-    }
-    start.speed = (e.clientX-start.last) / Math.max(8, e.timeStamp-start.time);
-    start.time = e.timeStamp;
-    start.last = e.clientX;
-    setSlide(Math.min(.96,Math.max(-.96,dx / (e.currentTarget.clientWidth * (compact ? .58 : .32)))));
-  }
-  function release(e: React.PointerEvent<HTMLDivElement>) {
-    const start = drag.current;
-    if (!start || e.pointerId !== start.id) return;
-    drag.current = undefined;
-    if (!start.moved) return;
-    ignoreClick.current = true;
-    setSlide(0);
-    if (e.type !== 'pointerup') return;
-    const velocity = e.timeStamp-start.time < 100 ? start.speed : 0;
-    const displacement = e.clientX-start.x + velocity*105;
-    if (Math.abs(displacement) > Math.min(70, e.currentTarget.clientWidth*.11)) step(displacement < 0 ? 1 : -1);
+    const stageWidth = stageRef.current?.clientWidth || window.innerWidth || 1200;
+    const stepPx = compact
+      ? Math.max(120, Math.min(220, stageWidth * 0.46))
+      : Math.max(150, Math.min(250, stageWidth * 0.21));
+
+    drag.current = {
+      id: e.pointerId,
+      anchorX: e.clientX,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastTime: e.timeStamp || performance.now(),
+      speed: 0,
+      moved: false,
+      steps: 0,
+      stepPx,
+    };
+
+    const onMove = (ev: PointerEvent) => {
+      const st = drag.current;
+      if (!st || ev.pointerId !== st.id) return;
+      const totalDx = ev.clientX - st.startX;
+      const totalDy = ev.clientY - st.startY;
+      if (!st.moved) {
+        if (Math.abs(totalDx) < 5) return;
+        // Allow vertical page scroll on touch only if gesture is clearly vertical
+        if (ev.pointerType === 'touch' && Math.abs(totalDy) > Math.abs(totalDx) * 1.25) {
+          finish(ev, true);
+          return;
+        }
+        st.moved = true;
+        setDragging(true);
+        onInteractRef.current();
+      }
+      if (ev.cancelable) ev.preventDefault();
+
+      const now = ev.timeStamp || performance.now();
+      const dt = Math.max(8, now - st.lastTime);
+      st.speed = (ev.clientX - st.lastX) / dt;
+      st.lastX = ev.clientX;
+      st.lastTime = now;
+
+      let delta = (ev.clientX - st.anchorX) / st.stepPx;
+      // Continuous live stepping as the user drags across multiple items
+      while (delta <= -0.82) {
+        step(1);
+        st.anchorX -= st.stepPx;
+        st.steps += 1;
+        delta = (ev.clientX - st.anchorX) / st.stepPx;
+      }
+      while (delta >= 0.82) {
+        step(-1);
+        st.anchorX += st.stepPx;
+        st.steps += 1;
+        delta = (ev.clientX - st.anchorX) / st.stepPx;
+      }
+      setSlide(Math.max(-0.92, Math.min(0.92, delta)));
+    };
+
+    const finish = (ev: PointerEvent, cancelled = false) => {
+      const st = drag.current;
+      if (!st || ev.pointerId !== st.id) return;
+      drag.current = undefined;
+      cleanupWindowDrag.current?.();
+      cleanupWindowDrag.current = null;
+      setDragging(false);
+      setSlide(0);
+      if (!st.moved) return;
+
+      ignoreClick.current = true;
+      window.setTimeout(() => { ignoreClick.current = false; }, 120);
+      if (cancelled) return;
+
+      const now = ev.timeStamp || performance.now();
+      const velocity = now - st.lastTime < 110 ? st.speed : 0;
+      const remDx = ev.clientX - st.anchorX;
+      const impulse = remDx + velocity * 95;
+      if (st.steps === 0) {
+        if (Math.abs(impulse) >= 32) step(impulse < 0 ? 1 : -1);
+      } else if (Math.abs(impulse) >= st.stepPx * 0.42) {
+        step(impulse < 0 ? 1 : -1);
+      }
+    };
+
+    const onUp = (ev: PointerEvent) => finish(ev, false);
+    const onCancel = (ev: PointerEvent) => finish(ev, true);
+
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    cleanupWindowDrag.current = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+    };
   }
 
   return <>
-    <section className="orbit-stage" data-harq-orbit={mode} dir="ltr"
+    <section
+      ref={stageRef}
+      className="orbit-stage"
+      data-harq-orbit={mode}
+      data-drag={dragging}
+      dir="ltr"
+      onPointerDown={begin}
+      onDragStart={e => e.preventDefault()}
+      onClickCapture={e => {
+        if (ignoreClick.current) {
+          e.stopPropagation();
+          e.preventDefault();
+          ignoreClick.current = false;
+        }
+      }}
       onPointerMove={e => { if (e.pointerType === 'mouse') onHover(true); }}
-      onPointerLeave={() => onHover(false)}>
+      onPointerLeave={() => onHover(false)}
+    >
       <SurveyRing />
-      <div className="orbit-track" data-drag={slide !== 0} onPointerDown={begin} onPointerMove={move}
-        onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
-        onClickCapture={e => {
-          if (ignoreClick.current && e.detail) { e.stopPropagation(); ignoreClick.current = false; }
-        }}
-        onWheel={e => {
-          if (stopped || e.ctrlKey || count < 2 || window.innerHeight < 560) return;
-          const amount = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-          if (Math.abs(amount) < 10 || e.timeStamp-wheelTime.current < 550) return;
-          wheelTime.current=e.timeStamp;
-          step(Math.sign(amount));
-        }}>
+      <div className="orbit-track" data-drag={dragging}>
         {orbitWindow(current, count).map(({index, offset}) => {
           const item = items[index];
-          const pos = authors ? portraitPose(offset + (reduced ? 0 : slide), compact) :
-            orbitPose(offset + (reduced ? 0 : slide), count, compact);
+          const pos = authors ? portraitPose(offset + slide, compact) :
+            orbitPose(offset + slide, count, compact);
           const active = !offset;
           return <button type="button" className="orbit-plate" key={item.id} tabIndex={active ? 0 : -1}
+            draggable={false}
             aria-label={active ? openLabel + ' · ' + item.title : item.title}
             aria-current={active ? 'true' : undefined} aria-hidden={!pos.opacity || undefined}
             data-depth={Math.min(3,Math.abs(offset))} dir={lang === 'ar' ? 'rtl' : 'ltr'}
