@@ -38,6 +38,15 @@ export interface CityDistrict {
   color: string;
 }
 
+export interface CityHistoricalPlan {
+  id: string;
+  year: string;
+  title: BilingualText;
+  caption: BilingualText;
+  credit: string;
+  src: string;
+}
+
 export interface CityStudy {
   id: string;
   name: string;
@@ -50,6 +59,7 @@ export interface CityStudy {
   periods: CityPeriod[];
   traces: CityTrace[];
   districts: CityDistrict[];
+  historicalPlans?: CityHistoricalPlan[];
   sources: [string, string][];
 }
 
@@ -64,23 +74,89 @@ const rabat: CityStudy = {
   defaultZoom: 12.15,
   modernFromIndex: 4,
   sources: [
-    ['Chellah · Historia y campañas arqueológicas de 2023', 'https://www.chellah.site/en/visit-chellah/the-story/'],
+    ['Chellah · Excavaciones INSAP 2023 y plano Mugnai (2016)', 'https://www.chellah.site/en/visit-chellah/the-story/'],
     ['UNESCO · Rabat, capitale moderne et ville historique (WHC 1401)', 'https://whc.unesco.org/fr/list/1401/'],
-    ['Fondation pour la sauvegarde du patrimoine culturel de Rabat', 'https://fspcrabat.ma/en/rabat-world-heritage/'],
+    ['Petrofísica de la calcarenita de Salé (EGU 2021 · MIP 16,52 %–34,9 %)', 'https://whc.unesco.org/en/list/1401/maps/'],
     ['Agence pour l’Aménagement de la Vallée du Bouregreg', 'https://www.bouregreg.com/'],
-    ['Plan d’Aménagement Urbain de Rabat · Evolución de barrios', 'https://whc.unesco.org/en/list/1401/maps/'],
+    ['Gallica / BnF & ETH-Bibliothek · Planos históricos de Rabat-Salé', 'https://whc.unesco.org/en/list/1401/maps/'],
+  ],
+  historicalPlans: [
+    {
+      id: 'rabat-plan-fortifications',
+      year: '1197 · s. XVII',
+      title: text('Recinto Murado Almohade (5,20 km) y Muralla Andalusí', 'Almohad Ramparts (5.20 km) & Andalusian Wall'),
+      caption: text('Trazado poligonal de 420 ha con 74 torres, cinco puertas monumentales (Bab er-Rouah, el-Alou, el-Had, el-Zaer, el-Hadid) y el lienzo transversal andalusí de 1609–1614.', 'Polygonal 420 ha Almohad perimeter with 74 towers, five monumental gates, and the 1609–1614 Andalusian dividing wall.'),
+      credit: 'Archivo Cartográfico · Fortificaciones de Rabat',
+      src: 'assets/rabat/plans/plan-fortifications.jpg',
+    },
+    {
+      id: 'rabat-plan-oudayas',
+      year: '1140 – 1921',
+      title: text('Murallas y Ciudadela de la Kasbah de los Udayas', 'Ramparts & Citadel of the Kasbah of the Udayas'),
+      caption: text('Promontorio acantilado de ~25 m con Bab Oudaïa (triple recodo), Mezquita al-Atiqa, Palacio de Moulay Ismail, Jardín Andalusí y batería Borj Sqala.', '25 m coastal cliff citadel with triple-bent Bab Oudaïa, al-Atiqa Mosque, Moulay Ismail Palace, and Borj Sqala.'),
+      credit: 'Les monuments mauresques du Maroc · Archivo Rabat',
+      src: 'assets/rabat/plans/plan-murailles-oudayas.jpg',
+    },
+    {
+      id: 'rabat-plan-prost-1914',
+      year: '1914',
+      title: text('Plan de Ordenación Urbana de Henri Prost (Ville Nouvelle)', 'Henri Prost Urban Masterplan (Ville Nouvelle)'),
+      caption: text('Plan regulador sobre la margen izquierda del Bouregreg: protege íntegramente la medina y la Kasbah mientras articula la Avenue Mohammed V, el Quartier Administratif y el Jardin d’Essais.', 'Left-bank Bouregreg masterplan preserving the medina and Kasbah while structuring Avenue Mohammed V, Quartier Administratif, and Jardin d’Essais.'),
+      credit: 'BnF / Gallica · Service Technique des Plans de Villes du Maroc',
+      src: 'assets/rabat/plans/plan-prost-1914.jpg',
+    },
+    {
+      id: 'rabat-plan-secteur-b',
+      year: 'c. 1916',
+      title: text('Ordenación Residencial · Secteur B (Ville Nouvelle)', 'Residential Subdivision · Sector B (Ville Nouvelle)'),
+      caption: text('Parcelación arbolada y trazado de ensanche moderno dentro de la mitad meridional del antiguo recinto almohade.', 'Tree-lined modern residential subdivision inside the southern half of the Almohad enclosure.'),
+      credit: 'BnF / Gallica · Archivo Urbano de Rabat',
+      src: 'assets/rabat/plans/plan-secteur-b.jpg',
+    },
+    {
+      id: 'rabat-plan-1924',
+      year: '1924',
+      title: text('Plano Topográfico de Rabat y Salé (1924)', 'Topographic Plan of Rabat & Salé (1924)'),
+      caption: text('Consolidación simultánea de ambas orillas del estuario del Bouregreg, la medina histórica, L’Océan, Hassan y el nacimiento de Agdal.', 'Dual-bank estuary map showing historic medina, Salé, L’Océan, Hassan, and early Agdal.'),
+      credit: 'ETH-Bibliothek Zürich · Archivo Histórico',
+      src: 'assets/rabat/plans/plan-rabat-1924.jpg',
+    },
+    {
+      id: 'rabat-plan-1942',
+      year: '1942',
+      title: text('Cartografía Urbana Rabat–Salé (1942)', 'Rabat–Salé Urban Map (1942)'),
+      caption: text('Expansión de los barrios del siglo XX (Agdal, Diour Jamaâ, Akkari, Habous, Touarga) y red ferroviaria y viaria metropolitana.', 'Mid-20th-century growth across Agdal, Diour Jamaâ, Akkari, Habous, and Touarga.'),
+      credit: 'Archivo Cartográfico Histórico · 1942',
+      src: 'assets/rabat/plans/plan-rabat-1942.jpg',
+    },
+    {
+      id: 'rabat-plan-estuario',
+      year: 's. XIX–XX',
+      title: text('Plano Hidrográfico del Estuario Rabat–Salé', 'Hydrographic Plan of the Rabat–Salé Estuary'),
+      caption: text('Relación geomorfológica entre el acantilado de bio-calcarenita, la barra arenosa oceánica, los meandros de Chellah y la boca del Bouregreg.', 'Geomorphology of the bio-calcarenite cliff, ocean sandbar, Chellah meanders, and Bouregreg mouth.'),
+      credit: 'BnF / Gallica (btv1b84463054)',
+      src: 'assets/rabat/plans/plan-estuario-rabat-sale.jpg',
+    },
+    {
+      id: 'rabat-plan-etapes',
+      year: 's. XIX–XX',
+      title: text('Carta de Etapas Territoriales Rabat – Fez', 'Territorial Route Map Rabat – Fez'),
+      caption: text('Inserción de Ribat al-Fath en la gran calzada imperial atlántico-interior hacia Mequinez y Fez.', 'Strategic connection of Ribat al-Fath along the imperial corridor toward Meknes and Fez.'),
+      credit: 'BnF / Gallica (btv1b53146718f)',
+      src: 'assets/rabat/plans/plan-etapes-rabat-fes.jpg',
+    },
   ],
   periods: [
     {
       until: 300,
       date: text('S. VII a.C. – III', '7th c. BCE – 3rd c.'),
       short: text('Sala Colonia', 'Sala Colonia'),
-      title: text('La ciudad antigua sobre el valle', 'The ancient city above the valley'),
+      title: text('Asentamiento Mauritano y Sala Colonia Romana', 'Mauretanian Settlement & Roman Sala Colonia'),
       story: text(
-        'En la colina de Chellah, la ciudad mauritana precedió al foro romano de Sala Colonia. Su decumanus pavimentado unía el arco triunfal, las termas, el Capitolio y un puerto fluvial sobre el Bouregreg.',
-        'On the Chellah hillside, the Mauretanian town preceded the Roman forum of Sala Colonia, linking its triumphal arch, baths, Capitolium, and river port on the Bouregreg.',
+        'Sobre la ladera meridional de Chellah se superponen tres templos mauritanos (s. VII–VI a.C.) y el municipio romano de Sala Colonia (40 d.C., Claudio–Trajano). A lo largo del decumanus maximus se alineaban el Foro porticado, el Capitolio (separado del Templo de cinco cellas según Mugnai 2016), la Curia-Basílica con ninfeo, el Arco de Trajano y las termas.',
+        'Atop Chellah’s hillside, Mauretanian dry-stone temples (7th–6th c. BCE) preceded Roman Sala Colonia (40 CE). Along its paved decumanus stood the Forum, Capitolium (distinct from the Five-Cella Temple, Mugnai 2016), Curia with nymphaeum, Arch of Trajan, and baths.',
       ),
-      fact: text('Las excavaciones de 2023 confirmaron instalaciones portuarias y termas monumentales al este de Chellah.', 'The 2023 excavations confirmed port structures and monumental baths east of Chellah.'),
+      fact: text('Las excavaciones del INSAP en 2023 exhumaron termas inéditas, barrios artesanales y el primer barrio portuario antiguo documentado en Marruecos al este de Chellah.', 'INSAP excavations in 2023 uncovered new baths, artisan quarters, and the first ancient river port district documented in Morocco east of Chellah.'),
       cover: 'chellah-sala',
       source: 0,
       camera: [-6.821, 34.008, 14.3],
@@ -89,12 +165,12 @@ const rabat: CityStudy = {
       until: 1199,
       date: text('1140 – 1199', '1140 – 1199'),
       short: text('Almohades', 'Almohads'),
-      title: text('Ribat al-Fath · Ciudad Imperial', 'Ribat al-Fath · Imperial City'),
+      title: text('Ribat al-Fath · Metrópoli Imperial Almohade', 'Ribat al-Fath · Almohad Imperial Metropolis'),
       story: text(
-        'Los almohades trasladan el centro a la desembocadura del Bouregreg: erigen la Kasbah des Oudayas frente a Salé, la gran explanada de la Mezquita y Torre Hassan y una muralla de tapial de 5,2 km con puertas como Bab er-Rouah y Bab el-Had.',
-        'The Almohads shift the urban center to the Bouregreg estuary, building the Kasbah of the Oudayas facing Salé, the Hassan Mosque esplanade, and 5.2 km of rammed-earth ramparts.',
+        'Bajo Abu Yusuf Yaqub al-Mansur (1191–1199), la ciudad salta al estuario articulando tres polos en bio-calcarenita de Salé (porosidad MIP 16,5–34,9 %) y tapial calicostrado: la Kasbah y Bab Oudaïa (triple recodo), la Gran Mezquita y Torre Hassan (183,12 × 139,32 m; alminar de 44,30 m y rampa al 10,5 %) y una muralla de 5,20 km con 74 torres y 5 puertas como Bab er-Rouah.',
+        'Under Caliph Yaqub al-Mansur (1191–1199), Ribat al-Fath anchored the estuary in Salé bio-calcarenite and rammed earth: the Kasbah and triple-bent Bab Oudaïa, the 25,512 m² Hassan Mosque and 44.30 m minaret, and a 5.20 km rampart with 74 towers and 5 monumental gates led by Bab er-Rouah.',
       ),
-      fact: text('El recinto almohade encerraba cerca de 450 ha: un trazado tan ambicioso que no se colmató hasta el siglo XX.', 'The Almohad ramparts enclosed ~450 ha—so vast that the interior remained largely open until the 20th century.'),
+      fact: text('El recinto almohade de 420 hectáreas y 5,20 km se ejecutó en menos de cinco años mediante tapial modular prefabricado de 0,90 × 2,20–2,50 m.', 'The 420-hectare, 5.20 km Almohad enclosure was built in under five years using standardized 0.90 × 2.20–2.50 m rammed-earth formwork.'),
       cover: 'torre-hassan',
       source: 1,
       camera: [-6.831, 34.021, 13.4],
@@ -103,12 +179,12 @@ const rabat: CityStudy = {
       until: 1500,
       date: text('1285 – s. XV', '1285 – 15th c.'),
       short: text('Meriníes', 'Marinids'),
-      title: text('La necrópolis real de Chellah', 'The Marinid royal necropolis'),
+      title: text('Necrópolis Real e Hidráulica de Chellah', 'Marinid Royal Necropolis & Hydraulics of Chellah'),
       story: text(
-        'Mientras la población se agrupa junto a los Oudayas, la dinastía meriní transforma la ladera de la antigua Sala en su panteón real fortificado, con madraza, zawiya, alminar revestido de zellige y jardines de manantial.',
-        'While settlement clusters near the Oudayas, the Marinids turn ancient Sala into a walled royal necropolis with madrasa, zellige minaret, and spring-fed gardens.',
+        'Los sultanes meriníes Abu al-Hasan (1339) y Abu Inan (1348–1351) cercan las ruinas de Sala con un muro pentagonal de tapial (~360 × 240 m) y fundan la Khalwa (mezquita, madraza y tumbas reales con spolia romanos, zellige azul cobalto temprano y sistema hidráulico por gravedad conectado al Bassin aux Anguilles).',
+        'Marinid sultans Abu al-Hasan (1339) and Abu Inan (1348–1351) enclosed ancient Sala inside a pentagonal rampart (~360 × 240 m) housing the royal Khalwa, early cobalt-blue zellige, Roman spolia, and a gravity-fed spring water cascade.',
       ),
-      fact: text('Fundada en 1285 y ampliada con su muralla poligonal y puerta monumental por Abu al-Hasan en 1339.', 'Founded in 1285 and enclosed with its monumental gateway by Abu al-Hasan in 1339.'),
+      fact: text('Estudiada por Henri Basset (1892–1926) y Évariste Lévi-Provençal (1922) y restaurada integralmente entre 2022 y 2024 con cosidos de fibra de vidrio y pasarelas reversibles.', 'Documented by Henri Basset (1892–1926) & Lévi-Provençal (1922), and comprehensively conserved in 2022–2024 with reversible walkways.'),
       cover: 'chellah-merini',
       source: 0,
       camera: [-6.824, 34.014, 13.5],

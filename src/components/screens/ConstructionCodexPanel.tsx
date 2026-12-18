@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -6,16 +6,16 @@ import {
   ChevronRight,
   Cog,
   Hammer,
-  Image as ImageIcon,
   Layers,
-  Maximize2,
-  X,
+  Sparkles,
 } from 'lucide-react';
-import { CONSTRUCTION_CODEX, type ConstructionEraChapter, type ConstructionPlate } from '@/data/constructionCodex';
+import { CONSTRUCTION_CODEX, type ConstructionEraChapter } from '@/data/constructionCodex';
+import { resolveConstructionSim } from '@/data/constructionSimulations';
 import { WORKS } from '@/data/catalog';
 import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { useAdvance } from '@/components/ui/archiveUI';
-import { EraStageBackdrop } from '@/components/ui/EraStageBackdrop';
+import { EraBuildersBackdrop } from './EraBuildersBackdrop';
+import { Construction3DViewer } from './Construction3DViewer';
 import { isRtlLanguage, L, t } from '@/data/translations';
 import type { Language } from '@/types/harq';
 import './constructionCodex.css';
@@ -35,6 +35,7 @@ interface StarToolMeta {
   starNameEn: string;
   periodEs: string;
   periodEn: string;
+  accentHex: string;
 }
 
 const STAR_TOOLS: Record<string, StarToolMeta> = {
@@ -44,6 +45,7 @@ const STAR_TOOLS: Record<string, StarToolMeta> = {
     starNameEn: 'Bronze adze & monolith wooden sledge',
     periodEs: 'c. 3000 – 500 a.C.',
     periodEn: 'c. 3000 – 500 BC',
+    accentHex: '#dca95c',
   },
   'I.2': {
     image: 'assets/codex/tools3d/I2_grecia.webp',
@@ -51,6 +53,7 @@ const STAR_TOOLS: Record<string, StarToolMeta> = {
     starNameEn: 'Classical Greek trispastos crane & lewis tongs',
     periodEs: 's. VII – I a.C.',
     periodEn: '7th – 1st c. BC',
+    accentHex: '#d8c8a4',
   },
   'I.3': {
     image: 'assets/codex/tools3d/I3_roma.webp',
@@ -58,6 +61,7 @@ const STAR_TOOLS: Record<string, StarToolMeta> = {
     starNameEn: 'Roman Vitruvian treadwheel crane (Polyspastos)',
     periodEs: 's. II a.C. – V d.C.',
     periodEn: '2nd c. BC – 5th c. AD',
+    accentHex: '#d49d6a',
   },
   'I.4': {
     image: 'assets/codex/tools3d/I4_edad_media.webp',
@@ -65,6 +69,7 @@ const STAR_TOOLS: Record<string, StarToolMeta> = {
     starNameEn: 'Cathedral treadmill crane & Gothic centering',
     periodEs: 's. V – XV',
     periodEn: '5th – 15th c.',
+    accentHex: '#d8b86a',
   },
   'I.5': {
     image: 'assets/codex/tools3d/I5_renacimiento.webp',
@@ -72,34 +77,39 @@ const STAR_TOOLS: Record<string, StarToolMeta> = {
     starNameEn: 'Domenico Fontana obelisk lifting tower (Castello)',
     periodEs: '1420 – 1600',
     periodEn: '1420 – 1600',
+    accentHex: '#cfa77e',
   },
   'I.6': {
     image: 'assets/codex/tools3d/I6_barroco.webp',
-    starNameEs: 'Polipasto compuesto y cabrestante ilustrado',
-    starNameEn: 'Compound block-and-tackle & geared windlass',
+    starNameEs: 'Polipasto compuesto y husillo de Leupold',
+    starNameEn: 'Compound block-and-tackle & Leupold jackscrew',
     periodEs: '1600 – 1780',
     periodEn: '1600 – 1780',
+    accentHex: '#dfa45d',
   },
-  'II.1': {
+  'I.7': {
     image: 'assets/codex/tools3d/I7_industrial.webp',
     starNameEs: 'Grúa trepadora de celosía metálica (Eiffel)',
     starNameEn: 'Riveted iron lattice climbing crane (Eiffel)',
     periodEs: '1780 – 1914',
     periodEn: '1780 – 1914',
+    accentHex: '#c88d65',
   },
-  'II.2': {
+  'I.8': {
     image: 'assets/codex/tools3d/I8_siglo_xx.webp',
     starNameEs: 'Grúa torre y encofrado de hormigón armado',
     starNameEn: 'Tower crane & reinforced-concrete formwork',
     periodEs: '1914 – 1990',
     periodEn: '1914 – 1990',
+    accentHex: '#d8dee6',
   },
-  'II.3': {
+  'I.9': {
     image: 'assets/codex/tools3d/I9_digital.webp',
     starNameEs: 'Brazo robótico de fabricación digital y CLT',
     starNameEn: '6-axis robotic fabrication arm & CLT assembly',
     periodEs: '1990 – 2026',
     periodEn: '1990 – 2026',
+    accentHex: '#9cc6de',
   },
 };
 
@@ -109,6 +119,8 @@ const getStarMeta = (era: ConstructionEraChapter, idx: number): StarToolMeta => 
   const values = Object.values(STAR_TOOLS);
   return values[idx % values.length];
 };
+
+type DetailTab = 'tools' | 'machines' | 'systems';
 
 export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
   lang,
@@ -123,8 +135,8 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
   const [openedIdx, setOpenedIdx] = useState<number | null>(null);
-  const [detailTab, setDetailTab] = useState<'tools' | 'machines' | 'systems' | 'plates'>('tools');
-  const [zoomPlate, setZoomPlate] = useState<ConstructionPlate | null>(null);
+  const [detailTab, setDetailTab] = useState<DetailTab>('tools');
+  const [selectedItemIdx, setSelectedItemIdx] = useState(0);
 
   const orbitItems = useMemo<Exhibit[]>(
     () =>
@@ -148,10 +160,32 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
   const activeEra = CONSTRUCTION_CODEX[openedIdx ?? orbitIdx] ?? CONSTRUCTION_CODEX[0];
   const activeStar = getStarMeta(activeEra, openedIdx ?? orbitIdx);
 
-  const stopAuto = openedIdx !== null || suspended || reduced || paused || hover || Boolean(zoomPlate);
-  useAdvance(!stopAuto && CONSTRUCTION_CODEX.length > 1, orbitItems[orbitIdx]?.id ?? '', 6500, () => {
+  // IMPORTANT: Separate auto-advance pause from interactive `stopped` so cursor dragging & wheel ALWAYS work!
+  const pauseAuto = openedIdx !== null || suspended || reduced || paused || hover;
+  const interactionStopped = suspended || openedIdx !== null;
+
+  useAdvance(!pauseAuto && CONSTRUCTION_CODEX.length > 1, orbitItems[orbitIdx]?.id ?? '', 6800, () => {
     setOrbitIdx((i) => (i + 1) % CONSTRUCTION_CODEX.length);
   });
+
+  // Reset selected item when switching era or category tab
+  useEffect(() => {
+    setSelectedItemIdx(0);
+  }, [openedIdx, detailTab]);
+
+  const currentItems = useMemo(() => {
+    if (detailTab === 'tools') return activeEra.tools;
+    if (detailTab === 'machines') return activeEra.machines;
+    return activeEra.systems;
+  }, [activeEra, detailTab]);
+
+  const clampedIdx = Math.min(selectedItemIdx, Math.max(0, currentItems.length - 1));
+  const selectedItem = currentItems[clampedIdx] ?? currentItems[0];
+
+  const activeSimSpec = useMemo(
+    () => resolveConstructionSim(activeEra.code, detailTab, selectedItem, clampedIdx),
+    [activeEra.code, detailTab, selectedItem, clampedIdx],
+  );
 
   const linkedWorks = useMemo(
     () =>
@@ -161,7 +195,7 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
     [activeEra],
   );
 
-  // ═══════════════════ LEVEL 1: ROTATING 3D ARCHIVE ORBIT OF THE 9 ERAS ═══════════════════
+  // ═══════════════════ LEVEL 1: INTERACTIVE 3D ARCHIVE ORBIT OF THE 9 ERAS ═══════════════════
   if (openedIdx === null) {
     return (
       <main
@@ -170,7 +204,7 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
         data-harq-construction-codex
         data-era={activeEra.eraId}
       >
-        <EraStageBackdrop eraId={activeEra.eraId} immersive />
+        <EraBuildersBackdrop eraCode={activeEra.code} eraId={activeEra.eraId} />
 
         <div className="hq-to-bar">
           <div className="hq-to-left">
@@ -181,13 +215,13 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
             <div className="hq-to-heading">
               <span className="hq-to-kicker">
                 {L(lang, {
-                  es: 'CÓDEX CONSTRUCTIVO · DE LA ANTIGÜEDAD A LA ROBÓTICA',
-                  en: 'CONSTRUCTION CODEX · FROM ANTIQUITY TO ROBOTICS',
-                  fr: 'CODEX CONSTRUCTIF · DE L’ANTIQUITÉ À LA ROBOTIQUE',
-                  pt: 'CÓDICE CONSTRUTIVO · DA ANTIGUIDADE À ROBÓTICA',
-                  de: 'BAUKONSTRUKTIONS-KODEX · ANTIKE BIS ROBOTIK',
-                  ar: 'موسوعة تقنيات البناء · من العصور القديمة إلى الروبوتات',
-                  zh: '建造技术典籍 · 从古代到数字机器人',
+                  es: 'LABORATORIO 3D CONSTRUCTIVO · DE LA ANTIGÜEDAD A LA ROBÓTICA',
+                  en: '3D CONSTRUCTION LAB · FROM ANTIQUITY TO ROBOTICS',
+                  fr: 'LABORATOIRE 3D CONSTRUCTIF · DE L’ANTIQUITÉ À LA ROBOTIQUE',
+                  pt: 'LABORATÓRIO 3D CONSTRUTIVO · DA ANTIGUIDADE À ROBÓTICA',
+                  de: '3D-BAUKONSTRUKTIONS-LABOR · ANTIKE BIS ROBOTIK',
+                  ar: 'مختبر البناء ثلاثي الأبعاد · من العصور القديمة إلى الروبوتات',
+                  zh: '3D 建造工程实验室 · 从古代到数字机器人',
                 })}
               </span>
               <h1 className="hq-display">
@@ -197,7 +231,7 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
           </div>
 
           <div className="hq-to-counter">
-            <Hammer size={14} />
+            <Sparkles size={14} />
             <span>
               {String(orbitIdx + 1).padStart(2, '0')} / {String(CONSTRUCTION_CODEX.length).padStart(2, '0')} · {es ? activeStar.starNameEs : activeStar.starNameEn}
             </span>
@@ -216,26 +250,28 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
             }}
             onOpen={() => {
               setDetailTab('tools');
+              setSelectedItemIdx(0);
               setOpenedIdx(orbitIdx);
             }}
             onStudio={() => {
               setDetailTab('tools');
+              setSelectedItemIdx(0);
               setOpenedIdx(orbitIdx);
             }}
-            stopped={stopAuto}
+            stopped={interactionStopped}
             paused={paused}
             onPause={() => setPaused((p) => !p)}
             reduced={reduced}
             onHover={setHover}
             onInteract={() => setPaused(true)}
             actionLabel={L(lang, {
-              es: `EXPLORAR ${t(activeEra.name, lang).split('·')[0].trim().toUpperCase()}`,
-              en: `EXPLORE ${t(activeEra.name, lang).split('·')[0].trim().toUpperCase()}`,
-              fr: `EXPLORER`,
-              pt: `EXPLORAR`,
-              de: `ERKUNDEN`,
-              ar: 'استكشاف الحقبة',
-              zh: '进入该时期',
+              es: `ABRIR TALLER 3D · ${t(activeEra.name, lang).split('·')[0].trim().toUpperCase()}`,
+              en: `OPEN 3D LAB · ${t(activeEra.name, lang).split('·')[0].trim().toUpperCase()}`,
+              fr: `OUVRIR ATELIER 3D`,
+              pt: `ABRIR LABORATÓRIO 3D`,
+              de: `3D-LABOR ÖFFNEN`,
+              ar: 'فتح المختبر ثلاثي الأبعاد',
+              zh: '进入 3D 实验室',
             })}
           />
         </div>
@@ -243,7 +279,7 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
     );
   }
 
-  // ═══════════════════ LEVEL 2: DEDICATED FULL-SCREEN ERA TECHNIQUES STUDIO ═══════════════════
+  // ═══════════════════ LEVEL 2: DEDICATED INTERACTIVE 3D ENGINEERING LAB (ZERO PDFs / ZERO FLAT PLATES) ═══════════════════
   return (
     <main
       className={`hq-tech-studio ${dark ? 'is-dark' : 'is-light'}`}
@@ -251,7 +287,9 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
       data-harq-construction-detail
       data-era={activeEra.eraId}
     >
-      {/* Top Navigation & Era Stepper */}
+      <EraBuildersBackdrop eraCode={activeEra.code} eraId={activeEra.eraId} />
+
+      {/* Top Translucent Game HUD Navigation & Era Stepper */}
       <header className="hq-ts-header">
         <div className="hq-ts-nav-left">
           <button type="button" className="hq-to-back" onClick={() => setOpenedIdx(null)}>
@@ -259,7 +297,7 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
             <span>{L(lang, { es: 'Técnicas Constructivas', en: 'Construction Techniques', fr: 'Techniques', pt: 'Técnicas', de: 'Techniken', ar: 'تقنيات البناء', zh: '返回技术轮播' })}</span>
           </button>
           <span className="hq-ts-crumb">
-            {activeEra.code} · {es ? activeStar.periodEs : activeStar.periodEn}
+            {activeEra.code} · {es ? activeStar.periodEs : activeStar.periodEn} · {t(activeEra.name, lang)}
           </span>
         </div>
 
@@ -305,14 +343,14 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
         </div>
       </header>
 
-      {/* Clean 2-Column Architectural Studio Body */}
+      {/* Assassin's Creed Discovery Tour-style Translucent 2-Column Lab Body */}
       <div className="hq-ts-body">
-        {/* Left: 3D Star Tool Showcase Vitrine & Era Materials */}
+        {/* Left Slim Era Showcase Rail: 3D Star Icon, Materials & Linked HARQ Works */}
         <aside className="hq-ts-showcase">
           <div className="hq-ts-vitrine">
             <img src={activeStar.image} alt={es ? activeStar.starNameEs : activeStar.starNameEn} />
             <div className="hq-ts-vitrine-caption">
-              <span>{es ? 'HERRAMIENTA / MÁQUINA ESTRELLA 3D' : 'SIGNATURE 3D TOOL / MACHINE'}</span>
+              <span>{es ? 'INSIGNIA 3D DE LA ÉPOCA' : 'ERA 3D SIGNATURE'}</span>
               <strong>{es ? activeStar.starNameEs : activeStar.starNameEn}</strong>
             </div>
           </div>
@@ -329,7 +367,7 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
 
             {activeEra.materials.length > 0 && (
               <div className="hq-ts-materials">
-                <h3>{es ? 'Materiales constructivos clave' : 'Key construction materials'}</h3>
+                <h3>{es ? 'Materiales clave' : 'Key materials'}</h3>
                 <div className="hq-ts-mat-list">
                   {activeEra.materials.map((m) => (
                     <span key={m}>{m}</span>
@@ -337,130 +375,96 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
                 </div>
               </div>
             )}
+
+            {linkedWorks.length > 0 && (
+              <div className="hq-ts-linked">
+                <h3>{es ? 'Obras en HARQ' : 'HARQ Monuments'}</h3>
+                <div className="hq-ts-works">
+                  {linkedWorks.slice(0, 5).map((w) => (
+                    <button key={w.id} type="button" onClick={() => onOpenWork(w.id)}>
+                      <img src={w.image} alt="" />
+                      <div>
+                        <strong>{t(w.title, lang)}</strong>
+                        <small>{t(w.city, lang)}</small>
+                      </div>
+                      <ArrowUpRight size={13} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </aside>
 
-        {/* Right: Clean Tabbed Knowledge Deck */}
+        {/* Right Hero Workspace: Illuminated Category Tabs + Compact Selectors + Full 3D PBR Simulation Lab */}
         <section className="hq-ts-deck">
-          <div className="hq-ts-tabs" role="tablist">
-            {(
-              [
-                { id: 'tools', icon: Hammer, count: activeEra.tools.length, label: es ? 'Herramientas' : 'Craft Tools' },
-                { id: 'machines', icon: Cog, count: activeEra.machines.length, label: es ? 'Maquinaria' : 'Lifting Machines' },
-                { id: 'systems', icon: Layers, count: activeEra.systems.length, label: es ? 'Sistemas y Obras' : 'Systems & Works' },
-                { id: 'plates', icon: ImageIcon, count: activeEra.plates.length, label: es ? 'Láminas de Archivo' : 'Archival Plates' },
-              ] as const
-            ).map(({ id, icon: Icon, count, label }) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={detailTab === id}
-                onClick={() => setDetailTab(id)}
-              >
-                <Icon size={14} />
-                <span>{label}</span>
-                <small>{count}</small>
-              </button>
-            ))}
+          <div className="hq-ts-tabs-row">
+            <div className="hq-ts-tabs" role="tablist">
+              {(
+                [
+                  { id: 'tools', icon: Hammer, count: activeEra.tools.length, label: es ? 'Herramientas' : 'Craft Tools' },
+                  { id: 'machines', icon: Cog, count: activeEra.machines.length, label: es ? 'Maquinaria' : 'Lifting Machines' },
+                  { id: 'systems', icon: Layers, count: activeEra.systems.length, label: es ? 'Sistemas Constructivos' : 'Structural Systems' },
+                ] as const
+              ).map(({ id, icon: Icon, count, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={detailTab === id}
+                  onClick={() => setDetailTab(id)}
+                >
+                  <Icon size={14} />
+                  <span>{label}</span>
+                  <small>{count}</small>
+                </button>
+              ))}
+            </div>
+
+            <div className="hq-ts-live-pill">
+              <span className="hq-live-dot" />
+              <span>{es ? 'SIMULACIÓN 3D EN VIVO' : 'LIVE 3D SIMULATION'}</span>
+            </div>
           </div>
 
-          <div className="hq-ts-panel">
-            {detailTab === 'tools' && (
-              <div className="hq-ts-grid">
-                {activeEra.tools.map((item, idx) => (
-                  <article key={item.name} className="hq-ts-card">
+          {/* Illuminated Horizontal Selector Strip */}
+          <div className="hq-ts-selector-strip" role="listbox" aria-label={es ? 'Seleccionar elemento 3D' : 'Select 3D item'}>
+            {currentItems.map((item, idx) => {
+              const selected = idx === clampedIdx;
+              const simPreview = resolveConstructionSim(activeEra.code, detailTab, item, idx);
+              return (
+                <button
+                  key={item.name}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  className={`hq-ts-chip-card ${selected ? 'is-selected' : ''}`}
+                  onClick={() => setSelectedItemIdx(idx)}
+                >
+                  <div className="hq-chip-top">
                     <span className="hq-ts-num">{String(idx + 1).padStart(2, '0')}</span>
-                    <h4>{item.name}</h4>
-                    <p>{item.detail}</p>
-                  </article>
-                ))}
-              </div>
-            )}
-
-            {detailTab === 'machines' && (
-              <div className="hq-ts-grid">
-                {activeEra.machines.map((item, idx) => (
-                  <article key={item.name} className="hq-ts-card">
-                    <span className="hq-ts-num">{String(idx + 1).padStart(2, '0')}</span>
-                    <h4>{item.name}</h4>
-                    <p>{item.detail}</p>
-                  </article>
-                ))}
-              </div>
-            )}
-
-            {detailTab === 'systems' && (
-              <div className="hq-ts-systems-wrap">
-                <div className="hq-ts-grid">
-                  {activeEra.systems.map((item, idx) => (
-                    <article key={item.name} className="hq-ts-card">
-                      <span className="hq-ts-num">{String(idx + 1).padStart(2, '0')}</span>
-                      <h4>{item.name}</h4>
-                      <p>{item.detail}</p>
-                    </article>
-                  ))}
-                </div>
-
-                {linkedWorks.length > 0 && (
-                  <div className="hq-ts-linked">
-                    <h3>{es ? 'Obras en HARQ construidas con estas técnicas' : 'HARQ monuments built with these techniques'}</h3>
-                    <div className="hq-ts-works">
-                      {linkedWorks.map((w) => (
-                        <button key={w.id} type="button" onClick={() => onOpenWork(w.id)}>
-                          <img src={w.image} alt="" />
-                          <div>
-                            <strong>{t(w.title, lang)}</strong>
-                            <small>{t(w.city, lang)} · {t(w.dateLabel, lang)}</small>
-                          </div>
-                          <ArrowUpRight size={14} />
-                        </button>
-                      ))}
-                    </div>
+                    <span className="hq-chip-tag">{t(simPreview.badge, lang).split('·')[0].trim()}</span>
                   </div>
-                )}
-              </div>
-            )}
-
-            {detailTab === 'plates' && (
-              <div className="hq-ts-plates-grid">
-                {activeEra.plates.map((plate) => (
-                  <figure key={plate.src} className="hq-ts-plate">
-                    <button type="button" onClick={() => setZoomPlate(plate)} className="hq-ts-plate-frame">
-                      <img src={plate.src} alt={plate.title} loading="lazy" />
-                      <span className="hq-ts-plate-zoom"><Maximize2 size={14} /></span>
-                    </button>
-                    <figcaption>
-                      <strong>{plate.title}</strong>
-                      <p>{plate.caption}</p>
-                      <small>{plate.credit}</small>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
+                  <h4>{item.name}</h4>
+                  <p>{item.detail}</p>
+                </button>
+              );
+            })}
           </div>
+
+          {/* Interactive Three.js 3D PBR Model & Live 4-Phase Simulation Stage (fills entire main space!) */}
+          {selectedItem && (
+            <Construction3DViewer
+              spec={activeSimSpec}
+              itemName={selectedItem.name}
+              itemDetail={selectedItem.detail}
+              accentHex={activeStar.accentHex}
+              lang={lang}
+              dark={dark}
+            />
+          )}
         </section>
       </div>
-
-      {/* Clean Lightbox for Archival Plates */}
-      {zoomPlate && (
-        <div className="hq-ts-lightbox" onClick={() => setZoomPlate(null)}>
-          <div className="hq-ts-lightbox-card" onClick={(e) => e.stopPropagation()}>
-            <header>
-              <div>
-                <strong>{zoomPlate.title}</strong>
-                <small>{zoomPlate.credit}</small>
-              </div>
-              <button type="button" onClick={() => setZoomPlate(null)} aria-label="Close">
-                <X size={18} />
-              </button>
-            </header>
-            <img src={zoomPlate.src} alt={zoomPlate.title} />
-            <p>{zoomPlate.caption}</p>
-          </div>
-        </div>
-      )}
     </main>
   );
 };

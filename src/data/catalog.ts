@@ -10,6 +10,9 @@ import { EMBLEMATIC_WORKS } from './emblematicWorks';
 import { EMBLEMATIC_WORKS_2 } from './emblematicWorks2';
 import { GAUDI_WORKS } from './gaudiWorks';
 import { VALENCIA_WORKS } from './valenciaWorks';
+import { RABAT_TREATISE_WORKS } from './rabatTreatiseWorks';
+import { LE_CORBUSIER_WORKS } from './leCorbusierWorks';
+import { WRIGHT_WORKS } from './wrightWorks';
 import { enrichWorkWithDistinctions } from './distinctions';
 
 /**
@@ -1074,6 +1077,9 @@ const original: WorkItem[] = [
   ...EMBLEMATIC_WORKS_2,
   ...GAUDI_WORKS,
   ...VALENCIA_WORKS,
+  ...RABAT_TREATISE_WORKS,
+  ...LE_CORBUSIER_WORKS,
+  ...WRIGHT_WORKS,
 ];
 
 export const WORKS: ArchiveWork[] = integrateStudies(original).map(enrichWorkWithDistinctions)

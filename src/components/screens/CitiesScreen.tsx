@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, CircleHelp, MapPinned, Pause, Play, X } from 'lucide-react';
 import type { AppSettings, BilingualText, WorkItem } from '@/types/harq';
 import { MAPPED_WORKS as WORKS } from '@/data/catalog';
-import { CITY_STUDIES, getCityStudy, type CityDistrict, type CityStudy } from '@/data/cities';
+import { CITY_STUDIES, getCityStudy, type CityDistrict, type CityHistoricalPlan, type CityStudy } from '@/data/cities';
 import { isRtlLanguage, L, t } from '@/data/translations';
 import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { useAdvance } from '@/components/ui/archiveUI';
@@ -233,9 +233,10 @@ export function CitiesScreen(props: CitiesProps) {
   );
 
   const selectedEntry = CITY_CAROUSEL[carouselIdx] ?? CITY_CAROUSEL[0];
-  const stopped = Boolean(activeChapter) || suspended || reduced || paused || hover || Boolean(previewCity);
+  const pauseAuto = Boolean(activeChapter) || suspended || reduced || paused || hover || Boolean(previewCity);
+  const interactionStopped = Boolean(activeChapter) || suspended || Boolean(previewCity);
 
-  useAdvance(!stopped && CITY_CAROUSEL.length > 1, selectedEntry.id, 6500, () => {
+  useAdvance(!pauseAuto && CITY_CAROUSEL.length > 1, selectedEntry.id, 6500, () => {
     setCarouselIdx((i) => (i + 1) % CITY_CAROUSEL.length);
   });
 
@@ -317,7 +318,7 @@ export function CitiesScreen(props: CitiesProps) {
           mode="eras"
           items={orbitItems}
           current={carouselIdx}
-          stopped={stopped}
+          stopped={interactionStopped}
           paused={paused}
           reduced={reduced}
           actionLabel={
@@ -426,8 +427,10 @@ function CityChapter({
   const [selected, setSelected] = useState(initial);
   const [hovered, setHovered] = useState<string>();
   const [comparing, setComparing] = useState(false);
-  const [asideTab, setAsideTab] = useState<'districts' | 'works'>('districts');
+  const [asideTab, setAsideTab] = useState<'districts' | 'works' | 'plans'>('districts');
   const [selectedDistrict, setSelectedDistrict] = useState<CityDistrict | null>(null);
+  const [zoomPlan, setZoomPlan] = useState<CityHistoricalPlan | null>(null);
+  const plans = study.historicalPlans ?? [];
   const dialog = useRef<HTMLDialogElement>(null);
   const period = periods[index];
   const visible = works.filter((w) => w.yearSort <= period.until);
@@ -530,9 +533,38 @@ function CityChapter({
                 <span>{L(lang, { es: 'Obras', en: 'Works', fr: 'Œuvres', pt: 'Obras', de: 'Werke', ar: 'المعالم', zh: '建筑' })}</span>
                 <b>{visible.length}</b>
               </button>
+              {plans.length > 0 && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={asideTab === 'plans'}
+                  onClick={() => setAsideTab('plans')}
+                >
+                  <span>{L(lang, { es: 'Planos', en: 'Plans', fr: 'Plans', pt: 'Plantas', de: 'Pläne', ar: 'المخططات', zh: '历史地图' })}</span>
+                  <b>{plans.length}</b>
+                </button>
+              )}
             </div>
 
-            {asideTab === 'districts' ? (
+            {asideTab === 'plans' ? (
+              <div className="city-plans-list">
+                {plans.map((pl) => (
+                  <button
+                    key={pl.id}
+                    type="button"
+                    className="city-plan-card"
+                    onClick={() => setZoomPlan(pl)}
+                  >
+                    <img src={pl.src} alt={t(pl.title, lang)} loading="lazy" />
+                    <div className="city-plan-copy">
+                      <span className="city-plan-year">{pl.year}</span>
+                      <strong>{t(pl.title, lang)}</strong>
+                      <small>{pl.credit}</small>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ) : asideTab === 'districts' ? (
               <div className="city-district-list">
                 {visibleDistricts.map((dist) => {
                   const isNew = dist.from === index;
@@ -677,6 +709,27 @@ function CityChapter({
           <MapCredit />
         </div>
       </dialog>
+
+      {zoomPlan && (
+        <div className="city-plan-lightbox" onClick={() => setZoomPlan(null)}>
+          <div className="city-plan-modal" onClick={(e) => e.stopPropagation()}>
+            <header>
+              <div>
+                <span className="city-plan-year">{zoomPlan.year}</span>
+                <h3>{t(zoomPlan.title, lang)}</h3>
+                <small>{zoomPlan.credit}</small>
+              </div>
+              <button type="button" onClick={() => setZoomPlan(null)} aria-label={es ? 'Cerrar' : 'Close'}>
+                <X size={18} />
+              </button>
+            </header>
+            <div className="city-plan-canvas">
+              <img src={zoomPlan.src} alt={t(zoomPlan.title, lang)} />
+            </div>
+            <p>{t(zoomPlan.caption, lang)}</p>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

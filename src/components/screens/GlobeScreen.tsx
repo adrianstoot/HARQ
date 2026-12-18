@@ -941,38 +941,40 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                 )}
               </div>
 
-              {/* FLOATING PET PALETTES: LEFT (VIAJE EN EL TIEMPO: ROMA + MARRUECOS) & RIGHT (COMPARADOR 2 CASILLAS) */}
-              <div className="flex items-start justify-between gap-3 pointer-events-none">
-                <TimeTravelPetPalette
-                  lang={lang}
-                  dark={dark}
-                  worldId={worldId}
-                  onSelectWorld={(id) => setWorldId(id)}
-                  onEnterExplore={(id) => enterHistoricalExplore(id)}
-                  onEnterDocumentary={(id) => enterHistoricalDocumentary(id)}
-                />
+              {/* FLOATING PET PALETTES: ONLY VISIBLE ON ACTIVE 360° GLOBE */}
+              {!suspended && (
+                <div className="flex items-start justify-between gap-3 pointer-events-none">
+                  <TimeTravelPetPalette
+                    lang={lang}
+                    dark={dark}
+                    worldId={worldId}
+                    onSelectWorld={(id) => setWorldId(id)}
+                    onEnterExplore={(id) => enterHistoricalExplore(id)}
+                    onEnterDocumentary={(id) => enterHistoricalDocumentary(id)}
+                  />
 
-                <GlobeComparatorPalette
-                  works={WORKS}
-                  slotAId={compareSlotA}
-                  slotBId={compareSlotB}
-                  pickingSlot={pickingCompareSlot}
-                  lang={lang}
-                  dark={dark}
-                  onChangeSlotA={(id) => setCompareSlotA(id)}
-                  onChangeSlotB={(id) => setCompareSlotB(id)}
-                  onArmPickSlot={(slot) => setPickingCompareSlot(slot)}
-                  onSwap={() => {
-                    setCompareSlotA(compareSlotB);
-                    setCompareSlotB(compareSlotA);
-                  }}
-                  onFocusWork={(w) => focusWork(w)}
-                  onOpenComparator={() => {
-                    setPickingCompareSlot(null);
-                    setCompareOpen(true);
-                  }}
-                />
-              </div>
+                  <GlobeComparatorPalette
+                    works={WORKS}
+                    slotAId={compareSlotA}
+                    slotBId={compareSlotB}
+                    pickingSlot={pickingCompareSlot}
+                    lang={lang}
+                    dark={dark}
+                    onChangeSlotA={(id) => setCompareSlotA(id)}
+                    onChangeSlotB={(id) => setCompareSlotB(id)}
+                    onArmPickSlot={(slot) => setPickingCompareSlot(slot)}
+                    onSwap={() => {
+                      setCompareSlotA(compareSlotB);
+                      setCompareSlotB(compareSlotA);
+                    }}
+                    onFocusWork={(w) => focusWork(w)}
+                    onOpenComparator={() => {
+                      setPickingCompareSlot(null);
+                      setCompareOpen(true);
+                    }}
+                  />
+                </div>
+              )}
             </div>
 
             {/* BOTTOM-LEFT: ZOOM TIER + LEGEND HUD */}

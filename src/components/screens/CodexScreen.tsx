@@ -596,13 +596,363 @@ function LeCorbusierDiagrams({ dark, lang }: { dark: boolean; lang: Language }) 
   );
 }
 
+const WRIGHT_TYPOLOGIES = [
+  {
+    id: 'prairie',
+    code: '01 · 1900–1910',
+    title: { es: 'Escuela de la Pradera', en: 'Prairie School' },
+    plate: 'assets/works/wright/prairie-axon-plan.jpg',
+    works: 'Robie House · Darwin D. Martin · Willits · Oak Park',
+    bullets: {
+      es: [
+        'Aleros horizontales en gran voladizo que anclan la casa a la llanura del Medio Oeste.',
+        'Hogar-chimenea de ladrillo romano como anclaje gravitacional central de la planta.',
+        'Destrucción de la caja victoriana: ventanas en esquina y espacio fluido continuo.',
+      ],
+      en: [
+        'Deep cantilevered horizontal eaves anchoring the residence to the Midwest horizon.',
+        'Central Roman-brick hearth core serving as gravitational anchor of the open plan.',
+        'Destruction of the Victorian box via corner glazing and continuous flowing rooms.',
+      ],
+    },
+  },
+  {
+    id: 'textile',
+    code: '02 · 1923–1925',
+    title: { es: 'Bloques Textiles (Textile Block)', en: 'Textile Block System' },
+    plate: 'assets/works/wright/textile-block-axon.jpg',
+    works: 'Millard («La Miniatura») · Storer · Freeman · Ennis',
+    bullets: {
+      es: [
+        'Bloques prefabricados en relieve moldeados in situ con la arena del propio solar.',
+        'Doble hoja tejida mediante varillas de acero horizontales y verticales inyectadas con mortero.',
+        'Muro monolítico autoportante donde estructura, textura y celosía luminosa son un solo elemento.',
+      ],
+      en: [
+        'Patterned concrete blocks cast on site from local ravine sand and gravel.',
+        'Double-wythe wall woven together by horizontal and vertical grouted steel rods.',
+        'Monolithic self-supporting membrane uniting structure, relief ornament, and light.',
+      ],
+    },
+  },
+  {
+    id: 'usonian',
+    code: '03 · 1936–1959',
+    title: { es: 'Casa Usoniana', en: 'Usonian House' },
+    plate: 'assets/works/wright/usonian-jacobs-lplan.jpg',
+    works: 'Jacobs House I (UNESCO) · Pope-Leighey · Zimmerman · Rosenbaum',
+    bullets: {
+      es: [
+        'Planta en L en una sola altura, ciega a la calle y totalmente acristalada hacia el jardín, con carport.',
+        'Muros sándwich laminares de madera (board-and-batten) prefabricados sin yeso ni pintura.',
+        'Losa de hormigón pigmentado «rojo Cherokee» con calefacción radiante por agua caliente.',
+      ],
+      en: [
+        'Single-storey L-plan shielded from the street, opened to the garden, introducing the carport.',
+        'Three-ply board-and-batten wood sandwich walls eliminating plaster and trim.',
+        'Cherokee-red concrete floor slab pioneering radiant hydronic floor heating in the US.',
+      ],
+    },
+  },
+  {
+    id: 'spiral',
+    code: '04 · 1943–1959',
+    title: { es: 'Espiral y Núcleo Arraigado (Taproot)', en: 'Spiral & Taproot Core' },
+    plate: 'assets/works/wright/price-tower-taproot.jpg',
+    works: 'Museo Guggenheim NY · Price Tower · Johnson Wax Research Tower',
+    bullets: {
+      es: [
+        'Núcleo central estructural arraigado en el terreno («taproot») que libera las esquinas en voladizo.',
+        'Rampa helicoidal continua sin compartimentación muraria iluminada por lucernario cenital.',
+        'Geometrías no ortogonales (círculo, hexágono, triángulo 30°–60°) que sintetizan su madurez orgánica.',
+      ],
+      en: [
+        'Deeply anchored central “taproot” concrete core freeing cantilevered floor plates at every corner.',
+        'Continuous helical gallery ramp illuminated by a crowning glazed oculus dome.',
+        'Non-orthogonal circular, hexagonal, and 30°–60° geometries defining his late organic synthesis.',
+      ],
+    },
+  },
+] as const;
+
+const WRIGHT_STRUCTURES = [
+  {
+    id: 'fallingwater',
+    tag: '1935–1939 · POSTENSADO 2002',
+    title: { es: 'Voladizos de Fallingwater (Casa de la Cascada)', en: 'Fallingwater Cantilevers (Kaufmann House)' },
+    plate: 'assets/works/wright/fallingwater-cantilever-plate.jpg',
+    summary: {
+      es: 'Bandejas de hormigón armado empotradas en la roca viva de Bear Run y ancladas al núcleo vertical de piedra. En 2002 Robert Silman Associates detuvo la flecha histórica (≈ 18 cm) mediante cables de acero postensado ocultos dentro de las vigas principales sin alterar su imagen exterior.',
+      en: 'Reinforced-concrete trays cantilevered over Bear Run waterfall from a solid sandstone hearth core. In 2002 Robert Silman Associates halted historic deflection (≈ 18 cm) via concealed post-tensioned steel cables without altering its silhouette.',
+    },
+  },
+  {
+    id: 'johnson',
+    tag: '1936–1950 · DENDRIFORME & TAPROOT',
+    title: { es: 'Sistema Johnson Wax (Columna Dendriforme y Torre Taproot)', en: 'Johnson Wax System (Dendriform Column & Taproot Tower)' },
+    plate: 'assets/works/wright/johnson-dendriform-taproot.jpg',
+    summary: {
+      es: 'Columnas huecas de hormigón armado con malla metálica fina que se estrechan hasta 23 cm en la base y se abren en cálices de 5,6 m (probadas en 1937 bajo 60 toneladas de carga, cinco veces lo exigido). La Torre de Investigación (1944–1950) alterna losas cuadradas y circulares en voladizo desde un único núcleo central arraigado 16 m en el terreno.',
+      en: 'Hollow concrete lily-pad columns tapering to 23 cm bases and flaring to 5.6 m capitals (load-tested to 60 tons in 1937, 5× code). The 1950 Research Tower alternates square and circular cantilevered slabs off a single central core rooted 16 m underground.',
+    },
+  },
+  {
+    id: 'guggenheim',
+    tag: '1943–1959 · GUNITE & RAMPA HELICOIDAL',
+    title: { es: 'Rotonda del Guggenheim (Rampa Helicoidal y Muros Radiales)', en: 'Guggenheim Rotunda (Helical Ramp & Radial Web Walls)' },
+    plate: 'assets/works/wright/guggenheim-rotunda-section.jpg',
+    summary: {
+      es: 'Una cinta continua de hormigón proyectado (gunite) asciende seis vueltas abriéndose hacia arriba como un zigurat invertido. Doce muros radiales portantes transfieren el peso de las rampas inclinadas y de la gran cúpula acristalada cenital hasta la cimentación anular.',
+      en: 'A continuous ribbon of sprayed concrete (gunite) coils upward six turns as an inverted ziggurat. Twelve radial structural web walls channel gravity and lateral loads from the cantilevered ramp and crowning glass dome directly to the ring foundation.',
+    },
+  },
+] as const;
+
+function WrightDiagrams({ dark, lang, zoom }: { dark: boolean; lang: Language; zoom: (image: Zoom) => void }) {
+  const es = lang === 'es';
+  const [activeTypo, setActiveTypo] = useState<(typeof WRIGHT_TYPOLOGIES)[number]['id']>('prairie');
+  const [activeStruct, setActiveStruct] = useState<(typeof WRIGHT_STRUCTURES)[number]['id']>('fallingwater');
+  const selTypo = WRIGHT_TYPOLOGIES.find((x) => x.id === activeTypo) ?? WRIGHT_TYPOLOGIES[0];
+  const selStruct = WRIGHT_STRUCTURES.find((x) => x.id === activeStruct) ?? WRIGHT_STRUCTURES[0];
+
+  const kpis = [
+    { val: '1.114', label: es ? 'Diseños catalogados (1885–1959)' : 'Cataloged designs (1885–1959)' },
+    { val: '532', label: es ? 'Obras construidas (47,8 %)' : 'Built works (47.8%)' },
+    { val: '380', label: es ? 'Conservadas (censo 2019)' : 'Extant structures (2019)' },
+    { val: '8', label: es ? 'Sitios UNESCO (2019 · completos)' : 'UNESCO sites (2019 · complete)' },
+    { val: '>24.000', label: es ? 'Láminas en Avery Library / MoMA' : 'Drawings at Avery Library / MoMA' },
+  ];
+
+  return (
+    <section className="space-y-7">
+      <div className="space-y-1.5">
+        <div className="text-[11px] font-mono uppercase tracking-[0.2em] opacity-60">
+          {es ? 'ATLAS TECTÓNICO Y SISTEMAS ORGÁNICOS · 1885–1959' : 'TECTONIC ATLAS & ORGANIC SYSTEMS · 1885–1959'}
+        </div>
+        <h2 className="text-2xl font-semibold tracking-tight">
+          {es ? 'Frank Lloyd Wright · Tipologías, Ingeniería y Balance Patrimonial' : 'Frank Lloyd Wright · Typologies, Engineering & Heritage Census'}
+        </h2>
+      </div>
+
+      {/* Quantitative Archive KPI Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {kpis.map((k) => (
+          <div key={k.val} className="rounded-xl border p-4 space-y-1">
+            <div className="text-2xl font-semibold font-mono tracking-tight" style={{ color: 'var(--metal)' }}>{k.val}</div>
+            <div className="text-[11px] opacity-75 leading-snug">{k.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Interactive Dual Engineering Labs */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        {/* LAB A: 4 Tipologías Constructivas */}
+        <div className="rounded-2xl border p-6 space-y-5 flex flex-col justify-between">
+          <div className="space-y-1">
+            <span className="text-[10px] font-mono uppercase tracking-wider opacity-60">
+              {es ? 'Laboratorio 01 · Cuatro Sistemas Espaciales' : 'Lab 01 · Four Spatial Systems'}
+            </span>
+            <h3 className="text-lg font-semibold">
+              {es ? 'Evolución Tipológica de la Arquitectura Orgánica' : 'Typological Evolution of Organic Architecture'}
+            </h3>
+          </div>
+
+          <button
+            type="button"
+            className="cdx-photo rounded-xl border overflow-hidden aspect-[16/10] bg-white"
+            onClick={() => zoom({ src: 'assets/codex/wright/flw_diagram_5.png', title: es ? 'Cuatro Sistemas Tipológicos de Frank Lloyd Wright' : 'Four Typological Systems of Frank Lloyd Wright' })}
+            aria-label={es ? 'Ampliar lámina completa de tipologías' : 'Enlarge full typology plate'}
+          >
+            <img src={selTypo.plate} alt={t(selTypo.title, lang)} className="cdx-document bg-white" />
+            <Maximize2 size={16} aria-hidden />
+          </button>
+
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-1.5">
+              {WRIGHT_TYPOLOGIES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTypo(item.id)}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition ${
+                    activeTypo === item.id
+                      ? dark ? 'bg-white text-black border-white' : 'bg-black text-white border-black'
+                      : dark ? 'bg-white/[0.03] border-white/10 text-zinc-300' : 'bg-black/[0.03] border-black/10 text-zinc-700'
+                  }`}
+                >
+                  <span className="font-mono text-[10px] opacity-65 mr-1">{item.code.split(' · ')[0]}</span>
+                  <span>{t(item.title, lang)}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="p-4 rounded-xl border text-xs leading-relaxed space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <strong>{t(selTypo.title, lang)}</strong>
+                <span className="font-mono text-[10px] opacity-65">{selTypo.code}</span>
+              </div>
+              <p className="text-[11px] opacity-70">{selTypo.works}</p>
+              <ul className="space-y-1 list-disc pl-4">
+                {(es ? selTypo.bullets.es : selTypo.bullets.en).map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* LAB B: 3 Sistemas Estructurales */}
+        <div className="rounded-2xl border p-6 space-y-5 flex flex-col justify-between">
+          <div className="space-y-1">
+            <span className="text-[10px] font-mono uppercase tracking-wider opacity-60">
+              {es ? 'Laboratorio 02 · Secciones Estructurales' : 'Lab 02 · Structural Cutaways'}
+            </span>
+            <h3 className="text-lg font-semibold">
+              {es ? 'Voladizos, Columnas Dendriformes y Rampa en Gunite' : 'Cantilevers, Dendriform Columns & Gunite Ramp'}
+            </h3>
+          </div>
+
+          <button
+            type="button"
+            className="cdx-photo rounded-xl border overflow-hidden aspect-[16/10] bg-white"
+            onClick={() => zoom({ src: 'assets/codex/wright/flw_diagram_2.png', title: es ? 'Secciones estructurales: Fallingwater, Johnson Wax y Guggenheim' : 'Structural cutaways: Fallingwater, Johnson Wax & Guggenheim' })}
+            aria-label={es ? 'Ampliar lámina estructural completa' : 'Enlarge full structural cutaway plate'}
+          >
+            <img src={selStruct.plate} alt={t(selStruct.title, lang)} className="cdx-document bg-white" />
+            <Maximize2 size={16} aria-hidden />
+          </button>
+
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-1.5">
+              {WRIGHT_STRUCTURES.map((st, idx) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setActiveStruct(st.id)}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition ${
+                    activeStruct === st.id
+                      ? dark ? 'bg-white text-black border-white' : 'bg-black text-white border-black'
+                      : dark ? 'bg-white/[0.03] border-white/10 text-zinc-300' : 'bg-black/[0.03] border-black/10 text-zinc-700'
+                  }`}
+                >
+                  <span className="font-mono text-[10px] opacity-65 mr-1">0{idx + 1}</span>
+                  <span>{st.id === 'fallingwater' ? 'Fallingwater' : st.id === 'johnson' ? 'Johnson Wax' : 'Guggenheim NY'}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="p-4 rounded-xl border text-xs leading-relaxed space-y-1.5">
+              <div className="font-mono text-[10px] opacity-65">{selStruct.tag}</div>
+              <strong className="block">{t(selStruct.title, lang)}</strong>
+              <p>{t(selStruct.summary, lang)}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Archival Data Graphics (Click to Zoom Lightbox) */}
+      <div className="space-y-3">
+        <div className="text-[11px] font-mono uppercase tracking-[0.18em] opacity-60">
+          {es ? 'INFOGRAFÍAS DE ARCHIVO · PULSA PARA AMPLIAR EN ALTA RESOLUCIÓN' : 'ARCHIVAL DATA CHARTS · CLICK TO INSPECT IN HIGH RESOLUTION'}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            {
+              src: 'assets/codex/wright/flw_diagram_4.png',
+              title: es ? 'Balance cuantitativo (1.114 diseños · Archivo Avery & MoMA)' : 'Quantitative Corpus Balance (1,114 Designs · Avery & MoMA)',
+              sub: es ? '532 construidas · 380 conservadas · >200.000 piezas documentales' : '532 built · 380 extant · >200,000 archival items',
+            },
+            {
+              src: 'assets/codex/wright/flw_diagram_1.png',
+              title: es ? 'Sistemas seriados y canon de los 8 sitios UNESCO (2019)' : 'Modular Series & 8 UNESCO World Heritage Sites (2019)',
+              sub: es ? '25,723 ha de zona núcleo UNESCO · Usonian Automatic y Textile Block' : '25.723 ha UNESCO core zones · Usonian Automatic & Textile Block',
+            },
+            {
+              src: 'assets/codex/wright/flw_diagram_3.png',
+              title: es ? 'Siglo en tensión: demoliciones, traslados y obra póstuma (1922–2025)' : 'A Century in Tension: Demolitions, Relocations & Posthumous Works (1922–2025)',
+              sub: es ? 'Larkin, Imperial Hotel Meiji-Mura, Marin County TAA y debates contemporáneos' : 'Larkin, Imperial Hotel Meiji-Mura, Marin County TAA & preservation debates',
+            },
+          ].map((chart) => (
+            <button
+              key={chart.src}
+              type="button"
+              onClick={() => zoom({ src: chart.src, title: chart.title })}
+              className="rounded-xl border overflow-hidden text-left flex flex-col transition hover:border-[var(--metal)]"
+            >
+              <div className="cdx-photo aspect-[16/10] w-full bg-white">
+                <img src={chart.src} alt={chart.title} loading="lazy" className="object-cover object-top" />
+                <Maximize2 size={15} aria-hidden />
+              </div>
+              <div className="p-3.5 space-y-1">
+                <strong className="block text-xs leading-snug">{chart.title}</strong>
+                <span className="block text-[11px] opacity-65 leading-snug">{chart.sub}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const VOL1_MASTERS_ORDER = [
+  'wright',            // Left of Le Corbusier
+  'le-corbusier',      // Center hero portrait!
+  'mies',              // Right of Le Corbusier
+  'gaudi',
+  'moneo',
+  'aalto',
+  'gropius',
+  'foster',
+  'hadid',
+  'gehry',
+  'piano-rogers',
+  'tadao-ando',
+  'calatrava',
+  'niemeyer',
+  'torroja',
+  'koolhaas',
+  'zumthor',
+  'siza',
+  'toyo-ito',
+  'herzog-de-meuron',
+  'scarpa',
+  'barragan',
+  'i-m-pei',
+  'jean-nouvel',
+  'saarinen',
+  'tange',
+  'utzon',
+  'candela',
+  'eiffel',
+  'brunelleschi',
+  'miguel-angel',
+  'palladio',
+  'bernini',
+  'borromini',
+  'sinan',
+  'ictino-calicrates',
+];
+
+const VOL1_MASTER_SET = new Set(VOL1_MASTERS_ORDER);
+
+const ORDERED_CODEX_DIRECTORY: CodexDirectoryItem[] = [
+  ...VOL1_MASTERS_ORDER
+    .map((id) => CODEX_DIRECTORY.find((a) => a.id === id))
+    .filter((a): a is CodexDirectoryItem => Boolean(a))
+    .map((a) => ({ ...a, volume: 'VOL1' as ArchiveVolume })),
+  ...CODEX_DIRECTORY
+    .filter((a) => !VOL1_MASTER_SET.has(a.id))
+    .map((a) => ({ ...a, volume: 'VOL2' as ArchiveVolume })),
+];
+
 function AuthorGallery({settings:{lang, theme},reduced,suspended,onAuthor,onOpenWork,onOpenWork3D}:CodexScreenProps) {
   const ui = archiveUI(lang);
   const text = recordText(lang);
   const [codexMode, setCodexMode] = useState<'authors' | 'techniques'>('authors');
   const [dirQuery, search] = useState('');
   const [volFilter, changeVolume] = useState<'ALL'|ArchiveVolume>('ALL');
-  const [authorId, setAuthor] = useState(CODEX_DIRECTORY[0].id);
+  const [authorId, setAuthor] = useState('le-corbusier');
   const [directory, showDirectory] = useState(false);
   const [typing, setTyping] = useState(false);
   const [paused, pause] = useState(false);
@@ -610,7 +960,7 @@ function AuthorGallery({settings:{lang, theme},reduced,suspended,onAuthor,onOpen
   const dialog = useRef<HTMLDialogElement>(null);
   const filteredDirectory = useMemo(() => {
     const q = searchKey(dirQuery.trim());
-    return CODEX_DIRECTORY.filter((item) => {
+    return ORDERED_CODEX_DIRECTORY.filter((item) => {
       if (volFilter !== 'ALL' && item.volume !== volFilter) return false;
       if (!q) return true;
       const hay = [
@@ -641,7 +991,9 @@ function AuthorGallery({settings:{lang, theme},reduced,suspended,onAuthor,onOpen
       caption, period:years(a,lang), badge:pic||lc ? undefined : text('example'),
     };
   }),[filteredDirectory,lang]);
-  const index = Math.max(0,filteredDirectory.findIndex(a => a.id===authorId));
+  const foundIdx = filteredDirectory.findIndex(a => a.id===authorId);
+  const defaultIdx = filteredDirectory.findIndex(a => a.id==='le-corbusier');
+  const index = foundIdx >= 0 ? foundIdx : (defaultIdx >= 0 ? defaultIdx : 0);
   const active = filteredDirectory[index];
   const next = useCallback(() => setAuthor(filteredDirectory[(index+1)%items.length].id),[index,filteredDirectory,items.length]);
   const stopped = suspended || directory;
@@ -667,9 +1019,9 @@ function AuthorGallery({settings:{lang, theme},reduced,suspended,onAuthor,onOpen
     <div className="hq-catalog-bar">
       <div className="hq-collections">
         {(['ALL','VOL1','VOL2'] as const).map((v,i) =>
-          <button key={v} aria-pressed={volFilter===v} onClick={() => {changeVolume(v);setAuthor('');pause(true);}}>
+          <button key={v} aria-pressed={volFilter===v} onClick={() => {changeVolume(v);setAuthor(v === 'VOL2' ? '' : 'le-corbusier');pause(true);}}>
             {i===0?ui('any'):i===1?'Vol. I':'Vol. II'}
-            <small>{i===0?CODEX_DIRECTORY.length:CODEX_DIRECTORY.filter(a=>a.volume===v).length}</small>
+            <small>{i===0?ORDERED_CODEX_DIRECTORY.length:ORDERED_CODEX_DIRECTORY.filter(a=>a.volume===v).length}</small>
           </button>)}
         <button type="button" data-codex-techniques onClick={() => setCodexMode('techniques')}>
           <Hammer size={14} /> {lang === 'es' ? 'Técnicas Constructivas' : 'Construction Codex'}
@@ -722,6 +1074,8 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
   const ui = recordText(lang);
   const profile = LE_CORBUSIER_PROFILE;
   const lc = author.id === profile.id;
+  const isWright = author.id === 'wright';
+  const hasDiagrams = lc || isWright;
   const es = lang === 'es';
   const dark = theme === 'dark';
   const works = worksByAuthor.get(author.id)!;
@@ -743,7 +1097,7 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
   useAdvance(chapter==='works' && !reduced && !suspended && !hover && !paused && works.length>1, selected.id,9000,next);
   const showWork = (i:number) => {setIndex(i);setDomino(false);pause(true);};
   const go = (tab:Chapter) => {setChapter(tab);setHover(false);setDomino(false);};
-  const tabs:Chapter[] = ['reading','works',...(lc ? ['diagrams' as const] : []),'archive'];
+  const tabs:Chapter[] = ['reading','works',...(hasDiagrams ? ['diagrams' as const] : []),'archive'];
   const name = authorName(author,lang);
   const worksLabel=t(UI_TEXT.navWorks,lang);
   return <main className="cdx cdx-profile" data-harq-profile={author.id} dir={lang==='ar'?'rtl':'ltr'}>
@@ -810,7 +1164,7 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
             <div className="cdx-links">
               <button className="hq-primary" data-profile-works onClick={()=>go('works')}>{worksLabel} · {folio(works.length)} <ArrowUpRight/></button>
               {primary && <button className="cdx-action" onClick={()=>onOpenWork3D(primary.id)}><Box size={16}/>{t(primary.title,lang)} · 3D</button>}
-              {lc && <button className="cdx-action" onClick={()=>go('diagrams')}>{ui('diagrams')}<ArrowUpRight size={15}/></button>}
+              {hasDiagrams && <button className="cdx-action" onClick={()=>go('diagrams')}>{ui('diagrams')}<ArrowUpRight size={15}/></button>}
             </div>
             <h3 className="cdx-label">{ui('about')}</h3>
             <div className="cdx-timeline">
@@ -834,6 +1188,7 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
 
       )}
       {chapter==='diagrams' && lc && <div className="cdx-le"><LeCorbusierDiagrams dark={dark} lang={lang}/></div>}
+      {chapter==='diagrams' && isWright && <div className="cdx-le"><WrightDiagrams dark={dark} lang={lang} zoom={setZoomImg}/></div>}
       {chapter==='archive' && <section>
         <div className="cdx-label">{ui('archive')} / {name}</div>
         <div className="cdx-docs">
@@ -849,7 +1204,7 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
 }
 
 export function CodexScreen(props:CodexScreenProps) {
-  const author = CODEX_DIRECTORY.find(a=>a.id===props.initialAuthorId);
+  const author = ORDERED_CODEX_DIRECTORY.find(a=>a.id===props.initialAuthorId);
   return author ? <AuthorProfile {...props} author={author}/> : <AuthorGallery {...props}/>;
 }
 

@@ -248,12 +248,13 @@ html:not(.dark) .city-district-pill {
   border:1px solid var(--border-subtle); background:transparent; color:inherit; cursor:pointer;
 }
 .city-aside-tabs {
-  display:grid; grid-template-columns:1fr 1fr; gap:6px; padding-bottom:10px;
+  display:flex; flex-wrap:nowrap; gap:6px; padding-bottom:10px;
   border-bottom:1px solid var(--border-subtle); margin-bottom:6px;
 }
 .city-aside-tabs button {
-  display:flex !important; align-items:center; justify-content:center; gap:7px;
-  padding:8px 10px !important; border-radius:10px; border:1px solid var(--border-subtle) !important;
+  flex:1; min-width:0; white-space:nowrap;
+  display:flex !important; align-items:center; justify-content:center; gap:6px;
+  padding:8px 8px !important; border-radius:10px; border:1px solid var(--border-subtle) !important;
   font-size:11.5px; font-weight:600; background:transparent; color:var(--text-secondary);
 }
 .city-aside-tabs button[aria-selected=true] {
@@ -273,3 +274,124 @@ html:not(.dark) .city-district-pill {
 .city-pair .cp-old { background:#64748b; }
 .city-pair .cp-new { background:#10b981; }
 .city-pair .cp-arrow { opacity:.6; }
+
+/* Historical Cartography Plans inside City Atlas */
+.city-plans-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.city-plan-card {
+  display: grid !important;
+  grid-template-columns: 74px 1fr !important;
+  gap: 10px !important;
+  align-items: center !important;
+  padding: 7px 8px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  text-align: start !important;
+}
+.city-plan-card:hover {
+  border-color: var(--metal, #e2b55a) !important;
+  background: rgba(226, 181, 90, 0.1) !important;
+}
+.city-plan-card img {
+  width: 74px !important;
+  height: 56px !important;
+  border-radius: 7px !important;
+  object-fit: cover !important;
+}
+.city-plan-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.city-plan-year {
+  font: 700 9.5px/1 var(--mono, monospace);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--metal, #e2b55a);
+}
+.city-plan-copy strong {
+  font-size: 12px;
+  line-height: 1.25;
+}
+.city-plan-copy small {
+  font-size: 10px;
+  opacity: 0.65;
+}
+.city-plan-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(5, 7, 12, 0.86);
+  backdrop-filter: blur(14px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.city-plan-modal {
+  width: min(1040px, 94vw);
+  max-height: 90vh;
+  border-radius: 18px;
+  border: 1px solid rgba(226, 181, 90, 0.28);
+  background: rgba(12, 14, 20, 0.94);
+  color: #f4f4f6;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+}
+.city-plan-modal header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.city-plan-modal header h3 {
+  margin: 3px 0 2px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.city-plan-modal header small {
+  font-size: 11px;
+  opacity: 0.65;
+}
+.city-plan-modal header button {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.city-plan-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #07080b;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+.city-plan-canvas img {
+  max-width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.city-plan-modal > p {
+  margin: 0;
+  padding: 12px 18px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  opacity: 0.85;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}

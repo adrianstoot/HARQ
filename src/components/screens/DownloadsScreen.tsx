@@ -112,8 +112,9 @@ export const DownloadsScreen: React.FC<DownloadsScreenProps> = ({
     [visibleWorks, lang],
   );
 
-  const stopped = suspended || reduced || paused || hover || compareOpen || exporting;
-  useAdvance(!stopped && visibleWorks.length > 1, selectedWork?.id ?? '', 6500, () => {
+  const pauseAuto = suspended || reduced || paused || hover || compareOpen || exporting;
+  const interactionStopped = suspended || compareOpen || exporting;
+  useAdvance(!pauseAuto && visibleWorks.length > 1, selectedWork?.id ?? '', 6500, () => {
     const next = visibleWorks[(currentIdx + 1) % visibleWorks.length];
     if (next) setFocusId(next.id);
   });
@@ -232,7 +233,7 @@ export const DownloadsScreen: React.FC<DownloadsScreenProps> = ({
           mode="works"
           items={items}
           current={currentIdx}
-          stopped={stopped}
+          stopped={interactionStopped}
           paused={paused}
           reduced={reduced}
           actionLabel={es ? 'Ver ficha' : 'Open record'}
