@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
-  archTube, arrow, beam, box, cone, cyl, ease, group, lerp, setBeam, sph, timber, torus, V, type Mats,
+  archTube, arrow, beam, box, chamferBox, cone, cyl, ease, group, lerp, rivetRow, setBeam, sph,
+  timber, torus, V, worker, type Mats,
 } from './kit';
 import { makeModel, type LabBuilder } from './types';
 
@@ -89,12 +90,13 @@ export const greekAnathyrosisOrder: LabBuilder = (M) => {
   const { root, forces, explode, ex } = makeModel();
   // Two dry-jointed Pentelic marble blocks showcasing anathyrosis band & double-T clamp in molten lead
   const bL = group(root, -0.88, 0.52, 0);
-  box(bL, M.marble, 1.35, 0.92, 0.96, 0, 0, 0);
+  chamferBox(bL, M.marble, 1.35, 0.92, 0.96, 0, 0, 0, 0.022);
   box(bL, M.stone, 0.03, 0.62, 0.66, 0.68, 0, 0); // recessed center
   box(bL, M.gold, 0.02, 0.92, 0.1, 0.68, 0, 0.43); // polished anathyrosis margin
   box(bL, M.gold, 0.02, 0.92, 0.1, 0.68, 0, -0.43);
   const bR = group(root, 0.88, 0.52, 0);
-  box(bR, M.marble, 1.35, 0.92, 0.96, 0, 0, 0);
+  chamferBox(bR, M.marble, 1.35, 0.92, 0.96, 0, 0, 0, 0.022);
+  worker(root, M, -1.85, 0, 0.95, Math.PI / 3, 0.58);
   // Double-T iron clamp + molten lead casing dropping into mortise
   const clamp = group(root, 0, 1.02, 0);
   box(clamp, M.iron, 0.62, 0.05, 0.08, 0, 0, 0);
@@ -155,9 +157,17 @@ export const romanConcreteDome: LabBuilder = (M) => {
     domeG.add(mesh);
     ex(mesh, 0, 0.35 + idx * 0.42, 0);
   });
-  // Glowing oculus compression ring at crown
-  const oculus = torus(domeG, M.gold, 0.44, 0.075, 0, 1.72, 0, Math.PI * 2, 12, 40);
+  // Glowing oculus compression ring + golden Pantheon sunbeam shaft + Roman master builder for scale
+  const oculus = torus(domeG, M.gold, 0.44, 0.078, 0, 1.72, 0, Math.PI * 2, 14, 44);
   oculus.rotation.x = Math.PI / 2;
+  const sunBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42, 0.78, 3.25, 24, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffdf9a, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  sunBeam.position.set(0.28, 0.25, 0.18);
+  sunBeam.rotation.set(0.14, 0, -0.22);
+  domeG.add(sunBeam);
+  worker(root, M, -0.45, 0, 0.85, Math.PI / 5, 0.54);
   ex(oculus, 0, 1.6, 0);
   // Meridional compression & hoop arrows
   const fHoop = torus(forces, M.tension, 1.9, 0.025, 0, 1.65, 0, Math.PI * 1.25, 8, 40);
@@ -182,10 +192,11 @@ export const romanConcreteDome: LabBuilder = (M) => {
 export const gothicFlyingButtress: LabBuilder = (M) => {
   const { root, forces, explode, ex } = makeModel();
   // Nave clustered piers + side outer buttress piers weighted by pinnacles
-  box(root, M.limestone, 0.42, 2.75, 0.42, -1.05, 1.375, 0);
-  box(root, M.limestone, 0.42, 2.75, 0.42, 1.05, 1.375, 0);
-  box(root, M.stone, 0.58, 2.55, 0.65, -2.55, 1.275, 0);
-  box(root, M.stone, 0.58, 2.55, 0.65, 2.55, 1.275, 0);
+  chamferBox(root, M.limestone, 0.44, 2.75, 0.44, -1.05, 1.375, 0, 0.022);
+  chamferBox(root, M.limestone, 0.44, 2.75, 0.44, 1.05, 1.375, 0, 0.022);
+  chamferBox(root, M.stone, 0.62, 2.55, 0.68, -2.55, 1.275, 0, 0.025);
+  chamferBox(root, M.stone, 0.62, 2.55, 0.68, 2.55, 1.275, 0, 0.025);
+  worker(root, M, 0, 0, 0.95, Math.PI, 0.56);
   // Pointed Gothic stone ribs + vault webbing
   const ribs = group(root, 0, 2.45, 0);
   archTube(ribs, M.marble, 2.1, 1.45, 0.08, true, 0, 0, 0);
@@ -437,12 +448,13 @@ export const ironSteelTruss: LabBuilder = (M) => {
 
 export const modernDominoCurtain: LabBuilder = (M) => {
   const { root, forces, explode, ex } = makeModel();
-  // Le Corbusier Maison Dom-Ino: 6 recessed pilotis + 3 flat cantilevered slabs + stair
+  // Le Corbusier Maison Dom-Ino: 6 recessed pilotis + 3 beveled flat cantilevered slabs
   const slabs = [0.22, 1.42, 2.62].map((y, i) => {
-    const s = box(root, M.concrete, 3.4, 0.14, 2.1, 0, y, 0);
+    const s = chamferBox(root, M.concrete, 3.4, 0.15, 2.1, 0, y, 0, 0.015);
     ex(s, 0, i * 0.55, 0);
     return s;
   });
+  worker(root, M, -1.95, 0, 1.25, Math.PI / 3.5, 0.56, 'clothDark', 'I.8');
   // 6 recessed slender pilotis (free facade cantilever!)
   const cols: THREE.Mesh[] = [];
   [-1.2, 0, 1.2].forEach((x) => [-0.62, 0.62].forEach((z) => cols.push(cyl(root, M.concrete, 0.08, 0.08, 2.42, x, 1.42, z, 14))));
@@ -490,15 +502,16 @@ export const cltDiagrid3dprint: LabBuilder = (M) => {
     const pg = group(cltG, 0, l * 0.14, 0);
     const ortho = l % 2 === 1;
     for (let k = -2; k <= 2; k++) {
-      const plank = box(pg, ortho ? M.woodLight : M.clt, ortho ? 0.3 : 1.65, 0.115, ortho ? 1.65 : 0.3, ortho ? k * 0.33 : 0, 0, ortho ? 0 : k * 0.33);
-      void plank;
+      chamferBox(pg, ortho ? M.woodLight : M.clt, ortho ? 0.30 : 1.66, 0.118, ortho ? 1.66 : 0.30, ortho ? k * 0.33 : 0, 0, ortho ? 0 : k * 0.33, 0.008);
     }
     plies.push(pg);
     ex(pg, 0, l * 0.32, 0);
   }
-  // Right: Triangulated steel Diagrid node + 3D concrete printing nozzle extruding ribbed layers
+  // Right: Triangulated steel Diagrid node + bolts + 3D concrete printing nozzle + 21st-c. hi-vis engineer
   const diag = group(root, 1.35, 0, 0);
-  const node = sph(diag, M.steel, 0.16, 0, 1.2, 0, 16);
+  const node = sph(diag, M.steel, 0.17, 0, 1.2, 0, 20);
+  rivetRow(diag, M.iron, 4, 0.24, 0.018, 0, 1.2, 0.17, 'x');
+  worker(root, M, -0.05, 0, 1.55, Math.PI / 1.3, 0.58, 'clothDark', 'I.9');
   [V(-0.75, 0, -0.55), V(0.75, 0, -0.55), V(-0.75, 0, 0.55), V(0.75, 0, 0.55), V(-0.75, 2.4, 0), V(0.75, 2.4, 0)].forEach((pt) =>
     beam(diag, M.steel, V(0, 1.2, 0), pt, 0.055),
   );

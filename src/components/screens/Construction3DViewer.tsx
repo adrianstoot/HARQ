@@ -14,9 +14,11 @@ import type { ConstructionSimSpec } from '@/data/constructionSimulations';
 import type { Language } from '@/types/harq';
 import { L, t } from '@/data/translations';
 import { ConstructionLabScene } from '@/three/constructionLab/ConstructionLabScene';
+import type { EraCostumeId } from '@/three/constructionLab/npc';
 
 interface Construction3DViewerProps {
   spec: ConstructionSimSpec;
+  eraCode: string;
   itemName: string;
   itemDetail: string;
   accentHex: string;
@@ -26,6 +28,7 @@ interface Construction3DViewerProps {
 
 export const Construction3DViewer: React.FC<Construction3DViewerProps> = ({
   spec,
+  eraCode,
   itemName,
   itemDetail,
   accentHex,
@@ -72,7 +75,7 @@ export const Construction3DViewer: React.FC<Construction3DViewerProps> = ({
   useEffect(() => {
     setActivePhase(0);
     setProgress(0);
-    engineRef.current?.setModel(spec.modelId, accentHex);
+    engineRef.current?.setModel(spec.modelId, accentHex, eraCode as EraCostumeId);
     engineRef.current?.setPlaying(playing);
     engineRef.current?.setSpeed(speed);
     engineRef.current?.setXray(xray);
@@ -80,7 +83,7 @@ export const Construction3DViewer: React.FC<Construction3DViewerProps> = ({
     engineRef.current?.setShowForces(showForces);
     engineRef.current?.setAutoRotate(autoRotate);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spec.modelId, accentHex, itemName]);
+  }, [spec.modelId, eraCode, accentHex, itemName]);
 
   useEffect(() => { engineRef.current?.setPlaying(playing); }, [playing]);
   useEffect(() => { engineRef.current?.setSpeed(speed); }, [speed]);

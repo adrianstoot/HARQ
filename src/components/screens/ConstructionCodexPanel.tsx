@@ -456,6 +456,7 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
           {selectedItem && (
             <Construction3DViewer
               spec={activeSimSpec}
+              eraCode={activeEra.code}
               itemName={selectedItem.name}
               itemDetail={selectedItem.detail}
               accentHex={activeStar.accentHex}

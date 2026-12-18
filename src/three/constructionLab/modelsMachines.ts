@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import {
-  animatePull, animateWalk, arrow, beam, box, cone, cyl, ease, extrude, group, helix, lerp,
-  pointCloud, setBeam, sph, timber, torus, V, wheel, win, worker, type Mats,
+  animatePull, animateWalk, arrow, beam, box, chamferBox, cone, cyl, ease, extrude, group, helix,
+  lerp, pointCloud, pulleyBlock, rivetRow, setBeam, sparkBurst, sph, timber, torus, V, wheel, win,
+  worker, type Mats,
 } from './kit';
 import { makeModel, type LabBuilder } from './types';
 
@@ -19,16 +20,16 @@ export const wetSandSled: LabBuilder = (M) => {
     prow.rotation.z = 0.55;
   });
   [-0.75, 0, 0.75].forEach((x) => box(sled, M.wood, 0.16, 0.08, 1.2, x, 0.13, 0));
-  const monolith = box(sled, M.limestone, 1.45, 1.25, 0.92, -0.05, 0.8, 0);
+  const monolith = chamferBox(sled, M.limestone, 1.48, 1.28, 0.94, -0.05, 0.81, 0, 0.035);
   // Criss-cross hemp lashings
   [-0.45, 0.45].forEach((x) => {
-    beam(sled, M.rope, V(x, 0.15, -0.52), V(x, 1.44, -0.47), 0.022);
-    beam(sled, M.rope, V(x, 0.15, 0.52), V(x, 1.44, 0.47), 0.022);
-    beam(sled, M.rope, V(x, 1.44, -0.47), V(x, 1.44, 0.47), 0.022);
+    beam(sled, M.rope, V(x, 0.15, -0.52), V(x, 1.46, -0.48), 0.024);
+    beam(sled, M.rope, V(x, 0.15, 0.52), V(x, 1.46, 0.48), 0.024);
+    beam(sled, M.rope, V(x, 1.46, -0.48), V(x, 1.46, 0.48), 0.024);
   });
-  const pourer = worker(sled, M, 0.95, 0.12, 0.0, Math.PI / 2, 0.48);
-  cyl(pourer.armR, M.clay, 0.09, 0.06, 0.24, 0, -0.45, 0.14, 12).rotation.x = 1.1;
-  const drops = pointCloud(sled, 65, '#67e8f9', 0.032, () => V(1.32 + Math.random() * 0.28, 0.05 + Math.random() * 0.55, (Math.random() - 0.5) * 0.35));
+  const pourer = worker(sled, M, 0.95, 0.12, 0.0, Math.PI / 2, 0.50);
+  cyl(pourer.armR, M.clay, 0.095, 0.065, 0.25, 0, -0.45, 0.16, 14).rotation.x = 1.1;
+  const drops = sparkBurst(sled, 65, '#67e8f9', 0.036, 0.45, 2.8);
   const rearLever = timber(sled, M.woodLight, V(-1.45, 0.04, 0), V(-0.92, 0.22, 0), 0.065);
   const pullers = [
     worker(root, M, 0.6, 0.08, -0.42, Math.PI / 2, 0.52),
@@ -51,8 +52,7 @@ export const wetSandSled: LabBuilder = (M) => {
       sled.position.x = -1.6 + travel;
       wetStrip.visible = phase >= 1;
       wetStrip.scale.x = phase === 1 ? Math.max(0.05, ease(p)) : 1;
-      drops.visible = phase >= 1;
-      drops.position.y = -((t * 1.6) % 0.25);
+      drops.update(t, V(1.26, 0.55, 0), phase >= 1);
       pourer.armR.rotation.x = phase >= 1 ? -1.1 + Math.sin(t * 4) * 0.1 : -0.4;
       setBeam(rearLever, V(-1.45, 0.04 + (phase === 2 ? Math.sin(p * Math.PI) * 0.3 : 0), 0), V(-0.92, 0.2, 0));
       pullers.forEach((w, i) => {
@@ -186,34 +186,34 @@ export const nileBarge: LabBuilder = (M) => {
 
 export const greekTrispastos: LabBuilder = (M) => {
   const { root, forces, explode, ex } = makeModel();
-  // Rising Doric temple wall course
-  box(root, M.marble, 3.2, 1.35, 0.9, 1.25, 0.675, 0);
+  // Rising Doric temple wall course (beveled Pentelic marble blocks)
+  chamferBox(root, M.marble, 3.2, 1.35, 0.92, 1.25, 0.675, 0, 0.03);
   // Classical A-frame crane legs
   const boom = group(root, -0.3, 0, 0);
-  timber(boom, M.wood, V(0, 0, -0.78), V(0.55, 3.45, 0), 0.12);
-  timber(boom, M.wood, V(0, 0, 0.78), V(0.55, 3.45, 0), 0.12);
-  timber(boom, M.woodDark, V(0.14, 0.95, -0.58), V(0.14, 0.95, 0.58), 0.085);
-  timber(boom, M.woodDark, V(0.32, 2.05, -0.35), V(0.32, 2.05, 0.35), 0.075);
+  timber(boom, M.wood, V(0, 0, -0.78), V(0.55, 3.45, 0), 0.13);
+  timber(boom, M.wood, V(0, 0, 0.78), V(0.55, 3.45, 0), 0.13);
+  timber(boom, M.woodDark, V(0.14, 0.95, -0.58), V(0.14, 0.95, 0.58), 0.09);
+  timber(boom, M.woodDark, V(0.32, 2.05, -0.35), V(0.32, 2.05, 0.35), 0.08);
   // Windlass drum + crank bars
   const drum = group(boom, 0.14, 1.0, 0);
-  cyl(drum, M.woodLight, 0.12, 0.12, 1.25, 0, 0, 0, 16).rotation.x = Math.PI / 2;
+  cyl(drum, M.woodLight, 0.13, 0.13, 1.28, 0, 0, 0, 20).rotation.x = Math.PI / 2;
   [0, Math.PI / 2].forEach((a) => {
-    const bar = cyl(drum, M.woodDark, 0.025, 0.025, 0.95, 0, 0, 0.72, 8);
+    const bar = cyl(drum, M.woodDark, 0.028, 0.028, 1.0, 0, 0, 0.72, 10);
     bar.rotation.z = a;
   });
   // Rear tension guy ropes to ground stakes
-  cyl(root, M.woodDark, 0.05, 0.05, 0.4, -2.15, 0.2, -0.85, 8);
-  cyl(root, M.woodDark, 0.05, 0.05, 0.4, -2.15, 0.2, 0.85, 8);
-  const guy1 = beam(root, M.rope, V(-2.15, 0.34, -0.85), V(0.25, 3.45, 0), 0.02);
-  const guy2 = beam(root, M.rope, V(-2.15, 0.34, 0.85), V(0.25, 3.45, 0), 0.02);
-  // Upper & lower 3-sheave pulley blocks (Trispastos)
-  const topBlock = box(boom, M.bronze, 0.2, 0.28, 0.16, 0.55, 3.22, 0);
+  cyl(root, M.woodDark, 0.055, 0.055, 0.44, -2.15, 0.22, -0.85, 10);
+  cyl(root, M.woodDark, 0.055, 0.055, 0.44, -2.15, 0.22, 0.85, 10);
+  const guy1 = beam(root, M.rope, V(-2.15, 0.34, -0.85), V(0.25, 3.45, 0), 0.022);
+  const guy2 = beam(root, M.rope, V(-2.15, 0.34, 0.85), V(0.25, 3.45, 0), 0.022);
+  // Real grooved multi-sheave upper & lower pulley blocks (Trispastos!)
+  const topBlock = pulleyBlock(boom, M, 3, 0.11, 0.55, 3.16, 0);
   const hookG = group(root, 0.25, 1.05, 0);
-  box(hookG, M.bronze, 0.18, 0.24, 0.14, 0, 0.78, 0);
-  // Iron lewis / scissor tongs gripping Pentelic marble block
-  beam(hookG, M.iron, V(0, 0.62, 0), V(-0.34, 0.25, 0), 0.025);
-  beam(hookG, M.iron, V(0, 0.62, 0), V(0.34, 0.25, 0), 0.025);
-  const ashlar = box(hookG, M.marble, 0.85, 0.52, 0.62, 0, 0.05, 0);
+  pulleyBlock(hookG, M, 2, 0.10, 0, 0.82, 0);
+  // Forged iron scissor tongs (karkinoi) gripping Pentelic marble block
+  beam(hookG, M.iron, V(0, 0.58, 0), V(-0.36, 0.22, 0), 0.026);
+  beam(hookG, M.iron, V(0, 0.58, 0), V(0.36, 0.22, 0), 0.026);
+  const ashlar = chamferBox(hookG, M.marble, 0.88, 0.54, 0.64, 0, 0.04, 0, 0.024);
   const falls = [-0.05, 0, 0.05].map((z) => beam(root, M.rope, V(0.25, 3.22, z), V(0.25, 1.85, z), 0.012));
   const haul = beam(root, M.rope, V(-0.16, 1.0, 0), V(0.25, 3.22, 0), 0.014);
   const op = worker(root, M, -0.6, 0, 1.0, Math.PI / 3, 0.58);
@@ -258,10 +258,11 @@ export const treadwheelCrane: LabBuilder = (M) => {
   // Giant spoked wooden treadwheel (Magna Rota / Tympanum)
   const tw = wheel(craneG, M.woodLight, M.woodDark, 1.08, 0.56, 12, -0.45, 1.45, 0);
   const walker = worker(craneG, M, -0.45, 0.48, 0, Math.PI / 2, 0.44);
-  // Winding cable + multi-sheave polyspastos pulley hoisting heavy ashlar
+  // Winding cable + multi-sheave polyspastos pulley hoisting heavy beveled ashlar
+  pulleyBlock(craneG, M, 3, 0.10, 2.05, 3.48, 0);
   const loadG = group(root, 1.45, 0.65, 0);
-  box(loadG, M.bronze, 0.18, 0.24, 0.16, 0, 0.58, 0);
-  const stone = box(loadG, M.limestone, 0.92, 0.56, 0.68, 0, 0, 0);
+  pulleyBlock(loadG, M, 2, 0.10, 0, 0.62, 0);
+  const stone = chamferBox(loadG, M.limestone, 0.96, 0.58, 0.70, 0, 0, 0, 0.025);
   const cTop = V(1.45, 3.78, 0);
   const ropes = [-0.05, 0, 0.05].map((z) => beam(root, M.rope, cTop.clone().setZ(z), V(1.45, 1.2, z), 0.013));
   const drumRope = beam(root, M.rope, V(-1.05, 1.61, 0), cTop, 0.016);
@@ -349,18 +350,19 @@ export const vaultCentering: LabBuilder = (M) => {
     pts.forEach((pt, i) => { if (i > 0 && i < 10) timber(cimbra, M.woodLight, V(pt.x * 0.35, 0, z), pt.clone().setZ(z), 0.045); });
   });
   pts.forEach((pt) => timber(cimbra, M.wood, pt.clone().setZ(-0.48), pt.clone().setZ(0.48), 0.045));
-  // 11 stone voussoirs + sculpted keystone
+  // 11 beveled stone voussoirs + sculpted keystone
   const n = 11;
   const vous: THREE.Mesh[] = [];
   for (let i = 0; i < n; i++) {
     const a = Math.PI * (1 - (i + 0.5) / n);
     const isKey = i === 5;
-    const v = box(root, isKey ? M.gold : M.limestone, 0.36, isKey ? 0.44 : 0.34, 1.02, Math.cos(a) * 1.42, 1.5 + Math.sin(a) * 1.42, 0);
+    const v = chamferBox(root, isKey ? M.gold : M.limestone, 0.36, isKey ? 0.46 : 0.35, 1.04, Math.cos(a) * 1.42, 1.5 + Math.sin(a) * 1.42, 0, 0.018);
     v.rotation.z = a - Math.PI / 2;
     v.userData.home = v.position.clone();
     vous.push(v);
     ex(v, Math.cos(a) * 0.55, Math.sin(a) * 0.55, 0);
   }
+  worker(root, M, -2.25, 0, 0.75, Math.PI / 3, 0.56);
   const thrustArc = torus(forces, M.compression, 1.42, 0.032, 0, 1.5, 0.56, Math.PI, 8, 48);
   ex(cimbra, 0, -0.5, 1.1);
   return {
@@ -569,10 +571,16 @@ export const towerCraneSlipform: LabBuilder = (M) => {
     beam(mast, M.robot, V(0.22, y, -0.22), V(-0.22, y + 0.45, -0.22), 0.02);
   }
   const slew = group(mast, 0, 3.68, 0);
-  box(slew, M.robot, 4.3, 0.22, 0.26, 0.85, 0, 0); // jib + counterjib
-  box(slew, M.stoneDark, 0.72, 0.34, 0.44, -1.05, 0.14, 0); // counterweights
-  beam(slew, M.steel, V(0, 0.55, 0), V(2.7, 0.1, 0), 0.018);
-  beam(slew, M.steel, V(0, 0.55, 0), V(-1.15, 0.12, 0), 0.018);
+  chamferBox(slew, M.robot, 4.35, 0.24, 0.28, 0.85, 0, 0, 0.015); // jib + counterjib
+  // Glazed operator cab beside slew ring + stacked concrete ballast slabs
+  chamferBox(slew, M.steel, 0.42, 0.48, 0.38, 0.16, -0.26, 0.34, 0.016);
+  box(slew, M.glass, 0.36, 0.30, 0.32, 0.22, -0.24, 0.38);
+  chamferBox(slew, M.concrete, 0.78, 0.38, 0.48, -1.08, 0.18, 0, 0.02); // concrete counterweights
+  rivetRow(slew, M.iron, 4, 0.56, 0.02, -1.08, 0.38, 0, 'x');
+  beam(slew, M.steel, V(0, 0.62, 0), V(2.75, 0.1, 0), 0.02);
+  beam(slew, M.steel, V(0, 0.62, 0), V(-1.18, 0.14, 0), 0.02);
+  cyl(slew, M.robot, 0.08, 0.18, 0.66, 0, 0.34, 0, 4);
+  worker(root, M, -0.25, 0, 1.15, Math.PI * 0.8, 0.56, 'clothDark', 'I.8');
   const trolley = group(slew, 2.05, -0.14, 0);
   box(trolley, M.steel, 0.28, 0.12, 0.28, 0, 0, 0);
   const cable = beam(trolley, M.iron, V(0, 0, 0), V(0, -1.45, 0), 0.012);
@@ -600,8 +608,9 @@ export const towerCraneSlipform: LabBuilder = (M) => {
 
 export const roboticArmClimber: LabBuilder = (M) => {
   const { root, forces, explode, ex } = makeModel();
-  // Digital assembly plinth + parametric timber modules
-  box(root, M.iron, 4.4, 0.14, 3.0, 0, 0.07, 0);
+  // Digital assembly plinth + 6-axis robot + modern hi-vis safety engineer
+  chamferBox(root, M.iron, 4.45, 0.14, 3.05, 0, 0.07, 0, 0.02);
+  worker(root, M, -2.0, 0.14, 1.15, Math.PI / 3, 0.58, 'clothDark', 'I.9');
   const pedestal = cyl(root, M.rubber, 0.42, 0.48, 0.36, -0.95, 0.32, 0, 24);
   // 6-axis articulated industrial robotic arm
   const j1 = group(root, -0.95, 0.52, 0);

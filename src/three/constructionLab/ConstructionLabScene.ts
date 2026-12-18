@@ -3,11 +3,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { LabModelId } from '@/data/constructionSimulations';
 import { createMaterials, type Mats } from './kit';
+import type { EraCostumeId } from './npc';
+import { getPBRTextures } from './textures';
 import type { LabBuilder, LabModel } from './types';
 import {
-  baroqueSagoma, bronzeChisel, carpenterAdze, columnDrumLathe, digitalLidarCnc, doleritePounder,
-  brickMoldKiln, quarryWedges, romanGroma, royalCubitLevel, steamRiveter, stereotomyTemplate,
-  tubularDrill, weldingVibrator,
+  baroqueSagoma, bronzeChisel, carpenterAdze, cncLaserPlasma, columnDrumLathe, digitalLidarCnc,
+  doleritePounder, brickMoldKiln, quarryWedges, romanGroma, royalCubitLevel, steamRiveter,
+  stereotomyTemplate, tubularDrill, weldingVibrator,
 } from './modelsTools';
 import {
   archimedesScrew, eiffelClimbingCrane, fontanaCastello, greekTrispastos, hatnubRampRocker,
@@ -35,6 +37,7 @@ export const LAB_BUILDERS: Record<LabModelId, LabBuilder> = {
   'steam-riveter': steamRiveter,
   'welding-vibrator': weldingVibrator,
   'digital-lidar-cnc': digitalLidarCnc,
+  'cnc-laser-plasma': cncLaserPlasma,
   'wet-sand-sled': wetSandSled,
   'hatnub-ramp-rocker': hatnubRampRocker,
   'nile-barge': nileBarge,
@@ -139,32 +142,33 @@ export class ConstructionLabScene {
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     this.envRT = this.pmrem.fromScene(new RoomEnvironment(), 0.04);
     this.scene.environment = this.envRT.texture;
-    this.scene.environmentIntensity = dark ? 0.55 : 0.72;
+    this.scene.environmentIntensity = dark ? 0.78 : 0.92;
 
-    // Dramatic museum lighting (warm key + cool fill + golden rim)
-    const hemi = new THREE.HemisphereLight(dark ? 0xfff0d4 : 0xffffff, dark ? 0x1a1e2e : 0x8b867d, dark ? 0.65 : 0.9);
+    // Cinematic museum 3-point lighting (warm studio key + cool sky fill + golden rim)
+    const hemi = new THREE.HemisphereLight(dark ? 0xfff2dc : 0xffffff, dark ? 0x1b2030 : 0x8b867d, dark ? 0.82 : 1.0);
     this.scene.add(hemi);
 
-    this.keyLight = new THREE.DirectionalLight(0xfff1d6, dark ? 2.2 : 1.9);
-    this.keyLight.position.set(6, 9, 6);
+    this.keyLight = new THREE.DirectionalLight(0xfff3de, dark ? 2.55 : 2.1);
+    this.keyLight.position.set(6.5, 10.5, 6.5);
     this.keyLight.castShadow = true;
-    this.keyLight.shadow.mapSize.set(1024, 1024);
+    this.keyLight.shadow.mapSize.set(2048, 2048);
     this.keyLight.shadow.camera.near = 1;
-    this.keyLight.shadow.camera.far = 26;
-    const d = 6;
+    this.keyLight.shadow.camera.far = 28;
+    const d = 5.6;
     this.keyLight.shadow.camera.left = -d;
     this.keyLight.shadow.camera.right = d;
     this.keyLight.shadow.camera.top = d;
     this.keyLight.shadow.camera.bottom = -d;
-    this.keyLight.shadow.bias = -0.0005;
+    this.keyLight.shadow.bias = -0.00035;
+    this.keyLight.shadow.normalBias = 0.015;
     this.scene.add(this.keyLight);
 
-    const fill = new THREE.DirectionalLight(0x8ec5ff, dark ? 0.7 : 0.45);
-    fill.position.set(-6, 4, -5);
+    const fill = new THREE.DirectionalLight(0x9bd0ff, dark ? 0.95 : 0.6);
+    fill.position.set(-6.5, 4.8, -5);
     this.scene.add(fill);
 
-    this.rimLight = new THREE.PointLight(0xe5b96c, dark ? 1.8 : 0.9, 14, 1.8);
-    this.rimLight.position.set(-3.5, 4.2, -3.5);
+    this.rimLight = new THREE.PointLight(0xe5b96c, dark ? 2.4 : 1.1, 16, 1.6);
+    this.rimLight.position.set(-3.8, 4.4, -4.0);
     this.scene.add(this.rimLight);
 
     this.xrayMat = new THREE.MeshBasicMaterial({
@@ -186,23 +190,45 @@ export class ConstructionLabScene {
   }
 
   private buildReticlePlinth(dark: boolean) {
-    // Shadow-catching subtle museum floor + concentric Animus brass reticle rings
-    const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(4.4, 64),
-      new THREE.ShadowMaterial({ opacity: dark ? 0.36 : 0.18 }),
+    // Grounded museum architectural diorama plinth (subtle basalt disk + beveled brass trim + reticle)
+    const gTex = getPBRTextures('ground');
+    const plinthDisk = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.15, 4.32, 0.14, 72),
+      new THREE.MeshStandardMaterial({
+        map: gTex.map,
+        bumpMap: gTex.bumpMap,
+        bumpScale: 0.02,
+        color: dark ? '#2a2e38' : '#e6e0d4',
+        roughness: dark ? 0.82 : 0.78,
+        metalness: 0.14,
+      }),
     );
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    this.plinthGroup.add(floor);
+    plinthDisk.position.y = -0.072;
+    plinthDisk.receiveShadow = true;
+    this.plinthGroup.add(plinthDisk);
 
+    // Brushed brass perimeter bezel around diorama pedestal
+    const bezel = new THREE.Mesh(
+      new THREE.TorusGeometry(4.16, 0.024, 10, 96),
+      new THREE.MeshStandardMaterial({
+        color: dark ? '#d8b473' : '#9c7b3c',
+        roughness: 0.28,
+        metalness: 0.88,
+      }),
+    );
+    bezel.rotation.x = Math.PI / 2;
+    bezel.position.y = -0.004;
+    this.plinthGroup.add(bezel);
+
+    // Subtle concentric Animus compass rings & graduation ticks
     const ringColor = dark ? 0xd8b473 : 0x9c7b3c;
-    [2.1, 3.2, 4.15].forEach((r, idx) => {
+    [2.1, 3.2, 4.02].forEach((r, idx) => {
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(r - 0.012, r + 0.012, 96),
+        new THREE.RingGeometry(r - 0.01, r + 0.01, 96),
         new THREE.MeshBasicMaterial({
           color: ringColor,
           transparent: true,
-          opacity: idx === 1 ? 0.26 : 0.14,
+          opacity: idx === 1 ? 0.24 : 0.14,
           side: THREE.DoubleSide,
           depthWrite: false,
         }),
@@ -212,33 +238,33 @@ export class ConstructionLabScene {
       this.plinthGroup.add(ring);
     });
 
-    // Subtle 8-point compass ticks on outer reticle
     const tickMat = new THREE.MeshBasicMaterial({
       color: ringColor,
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.34,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      const tick = new THREE.Mesh(new THREE.PlaneGeometry(0.03, i % 2 === 0 ? 0.35 : 0.18), tickMat);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const major = i % 4 === 0;
+      const tick = new THREE.Mesh(new THREE.PlaneGeometry(major ? 0.032 : 0.018, major ? 0.32 : 0.14), tickMat);
       tick.rotation.x = -Math.PI / 2;
       tick.rotation.z = -a;
-      tick.position.set(Math.sin(a) * 3.85, 0.004, Math.cos(a) * 3.85);
+      tick.position.set(Math.sin(a) * 3.84, 0.004, Math.cos(a) * 3.84);
       this.plinthGroup.add(tick);
     }
   }
 
   public setTheme(dark: boolean) {
     this.renderer.toneMappingExposure = dark ? 1.18 : 1.06;
-    this.scene.environmentIntensity = dark ? 0.55 : 0.72;
+    this.scene.environmentIntensity = dark ? 0.78 : 0.92;
   }
 
-  public setModel(modelId: LabModelId, accentHex = '#e2b55a') {
+  public setModel(modelId: LabModelId, accentHex = '#e2b55a', eraCode: EraCostumeId = 'I.1') {
     this.clearModel();
     const builder = LAB_BUILDERS[modelId] ?? LAB_BUILDERS['treadwheel-crane'];
-    this.mats = createMaterials(accentHex);
+    this.mats = createMaterials(accentHex, eraCode);
     this.rimLight.color.set(accentHex);
 
     const built = builder(this.mats);
@@ -277,7 +303,11 @@ export class ConstructionLabScene {
       this.model = null;
     }
     if (this.mats) {
-      Object.values(this.mats).forEach((m) => m.dispose());
+      Object.values(this.mats).forEach((m) => {
+        if (m && typeof (m as THREE.Material).dispose === 'function') {
+          (m as THREE.Material).dispose();
+        }
+      });
       this.mats = null;
     }
   }

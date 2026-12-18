@@ -17,6 +17,7 @@ export type LabModelId =
   | 'steam-riveter'
   | 'welding-vibrator'
   | 'digital-lidar-cnc'
+  | 'cnc-laser-plasma'
   // Machines
   | 'wet-sand-sled'
   | 'hatnub-ramp-rocker'
@@ -396,6 +397,30 @@ export const SIM_SPECS: Record<LabModelId, ConstructionSimSpec> = {
   },
 
   // ═══════════════════ MACHINES ═══════════════════
+
+  'cnc-laser-plasma': {
+    modelId: 'cnc-laser-plasma',
+    badge: { es: 'CNC 5 EJES · LÁSER/PLASMA Y ROBOT', en: '5-AXIS CNC · LASER/PLASMA & ROBOT' },
+    principle: {
+      es: 'La fabricación digital sustractiva y robotizada traduce geometría paramétrica BIM directamente a código G: pórticos CNC de 5 ejes y brazos robóticos de 6 ejes cortan acero y madera laminada con láser/plasma y ejecutan soldaduras continuas con tolerancias submilimétricas.',
+      en: 'Digital CNC and robotic fabrication translates parametric BIM geometry directly into G-code: 5-axis CNC gantries and 6-axis articulated robots cut steel and CLT via laser/plasma and execute continuous precision welds.',
+    },
+    metrics: [
+      { label: { es: 'Precisión', en: 'Accuracy' }, value: '± 0,05 mm' },
+      { label: { es: 'Cinemática', en: 'Kinematics' }, value: '5–6 ejes CNC' },
+      { label: { es: 'Corte acero', en: 'Steel cut' }, value: '12 – 40 mm' },
+    ],
+    forceLegend: {
+      es: 'Haz láser/plasma de alta densidad + trayectoria robotizada de 6 ejes',
+      en: 'High-density laser/plasma kerf beam + 6-axis robotic toolpath',
+    },
+    steps: [
+      { title: { es: 'Fijación en bancada CNC', en: 'CNC bed clamping' }, detail: { es: 'La chapa estructural o tablero CLT se amarra en mesa ranurada y se calibra el cero-pieza óptico.', en: 'Structural steel plate or CLT blank is clamped to the slotted bed with optical zeroing.' } },
+      { title: { es: 'Corte láser / plasma G-Code', en: 'G-Code laser/plasma cutting' }, detail: { es: 'El pórtico de 5 ejes recorta nudos complejos y taladros de precisión con chorro plasma o láser fibra.', en: 'The 5-axis gantry slices parametric gussets and bolt holes with fiber laser or plasma.' } },
+      { title: { es: 'Soldadura robotizada 6 ejes', en: '6-axis robotic welding' }, detail: { es: 'El brazo industrial articula cordones de soldadura homogéneos con control térmico en tiempo real.', en: 'The articulated industrial robot lays continuous fillet welds under real-time thermal control.' } },
+      { title: { es: 'Verificación y pieza DfMA', en: 'Optical QC & DfMA node' }, detail: { es: 'El nudo prefabricado y numerado sale listo para ensamblaje rápido en seco sobre la obra.', en: 'The numbered prefabricated connector exits ready for dry rapid site assembly.' } },
+    ],
+  },
 
   'wet-sand-sled': {
     modelId: 'wet-sand-sled',
@@ -990,39 +1015,40 @@ export function resolveConstructionSim(
 
   if (kind === 'tools') {
     if (hay.includes('dolerita') || hay.includes('percutor')) return SIM_SPECS['dolerite-pounder'];
-    if (hay.includes('tubular') || hay.includes('cuarzo')) return SIM_SPECS['tubular-drill-saw'];
-    if (hay.includes('azuela') && eraCode === 'I.1') return SIM_SPECS['carpenter-adze'];
+    if (hay.includes('taladro tubular') || hay.includes('arena de cuarzo') || (hay.includes('tubular') && eraCode === 'I.1')) return SIM_SPECS['tubular-drill-saw'];
     if (hay.includes('codo real') || hay.includes('merkhet') || hay.includes('nivel en a')) return SIM_SPECS['royal-cubit-level'];
     if (hay.includes('molde') || hay.includes('horno') || hay.includes('adobe')) return SIM_SPECS['brick-mold-kiln'];
-    if (hay.includes('cincel') && eraCode === 'I.1') return SIM_SPECS['bronze-chisel'];
     if (hay.includes('cuñas') || hay.includes('pentélico')) return SIM_SPECS['quarry-wedges'];
     if (hay.includes('torno tambores') || hay.includes('empolion')) return SIM_SPECS['column-drum-lathe'];
     if (hay.includes('groma') || hay.includes('chorobates') || hay.includes('dioptra')) return SIM_SPECS['roman-groma-chorobates'];
-    if (hay.includes('azuela') || hay.includes('carpinter') || hay.includes('cartabon') || hay.includes('hacha')) return SIM_SPECS['carpenter-adze'];
     if (hay.includes('sagoma') || hay.includes('molduras')) return SIM_SPECS['baroque-sagoma'];
+    if (hay.includes('cnc') || hay.includes('plasma') || hay.includes('corte láser') || hay.includes('robotiz')) return SIM_SPECS['cnc-laser-plasma'];
+    if (hay.includes('escáner') || hay.includes('láser') || hay.includes('bim') || hay.includes('dron') || hay.includes('gemelo')) return SIM_SPECS['digital-lidar-cnc'];
+    if (hay.includes('soldadura') || hay.includes('vibrador') || hay.includes('encofrado') || hay.includes('cross') || eraCode === 'I.8') return SIM_SPECS['welding-vibrator'];
+    if (hay.includes('remach') || hay.includes('vapor') || hay.includes('máquina-herramienta') || hay.includes('estática') || eraCode === 'I.7') return SIM_SPECS['steam-riveter'];
     if (hay.includes('plantilla') || hay.includes('montea') || hay.includes('perspectiva') || hay.includes('ovalos') || hay.includes('compas')) return SIM_SPECS['stereotomy-template'];
-    if (hay.includes('remach') || hay.includes('vapor') || hay.includes('máquina-herramienta') || hay.includes('estática')) return SIM_SPECS['steam-riveter'];
-    if (hay.includes('soldadura') || hay.includes('vibrador') || hay.includes('encofrado') || hay.includes('cross')) return SIM_SPECS['welding-vibrator'];
-    if (hay.includes('láser') || hay.includes('cnc') || hay.includes('bim') || hay.includes('dron')) return SIM_SPECS['digital-lidar-cnc'];
+    if (hay.includes('azuela') || hay.includes('carpinter') || hay.includes('cartabon') || hay.includes('hacha')) return SIM_SPECS['carpenter-adze'];
     if (hay.includes('cincel') || hay.includes('puntero') || hay.includes('pico') || hay.includes('escoda')) return SIM_SPECS['bronze-chisel'];
     return index % 2 === 0 ? SIM_SPECS['bronze-chisel'] : SIM_SPECS['stereotomy-template'];
   }
 
   if (kind === 'machines') {
-    if (hay.includes('trineo') || hay.includes('arena húmeda')) return SIM_SPECS['wet-sand-sled'];
-    if (hay.includes('rampa') || hay.includes('hatnub') || hay.includes('palanca') || hay.includes('andamio/plataforma')) return SIM_SPECS['hatnub-ramp-rocker'];
-    if (hay.includes('barco') || hay.includes('canal') || hay.includes('merer')) return SIM_SPECS['nile-barge'];
+    if (eraCode === 'I.1') {
+      if (hay.includes('trineo') || hay.includes('arena húmeda') || hay.includes('senaquerib')) return SIM_SPECS['wet-sand-sled'];
+      if (hay.includes('barco') || hay.includes('canal') || hay.includes('merer')) return SIM_SPECS['nile-barge'];
+      return SIM_SPECS['hatnub-ramp-rocker'];
+    }
+    if (hay.includes('marco elevación') || hay.includes('agarres') || hay.includes('lewis') || hay.includes('trispastos') || hay.includes('polea compuesta')) return SIM_SPECS['greek-trispastos'];
+    if (hay.includes('rampa') && eraCode === 'I.2') return SIM_SPECS['hatnub-ramp-rocker'];
     if (hay.includes('tornillo') && (hay.includes('agua') || hay.includes('villard'))) return SIM_SPECS['archimedes-screw'];
     if (hay.includes('cimbra') || hay.includes('mechinal') || hay.includes('andamiaje') || hay.includes('andamio')) return SIM_SPECS['vault-centering'];
     if (hay.includes('fontana') || hay.includes('obelisco') || hay.includes('leonardo')) return SIM_SPECS['fontana-castello'];
-    if (hay.includes('rueda') || hay.includes('tympanum') || hay.includes('magna rota') || hay.includes('brunelleschi')) return SIM_SPECS['treadwheel-crane'];
-    if (hay.includes('trispastos') || hay.includes('polea compuesta') || hay.includes('agarres') || hay.includes('marco elevación') || hay.includes('lewis')) return SIM_SPECS['greek-trispastos'];
     if (hay.includes('cabrestante') && eraCode === 'I.6') return SIM_SPECS['leupold-screw-pulley'];
-    if (hay.includes('cabrestante') || hay.includes('polyspastos')) return SIM_SPECS['treadwheel-crane'];
+    if (hay.includes('rueda') || hay.includes('tympanum') || hay.includes('magna rota') || hay.includes('brunelleschi') || hay.includes('polyspastos') || hay.includes('cabrestante')) return SIM_SPECS['treadwheel-crane'];
     if (hay.includes('eiffel') || hay.includes('grúa de vapor')) return SIM_SPECS['eiffel-climbing-crane'];
     if (hay.includes('hidráulic') || hay.includes('neumátic') || hay.includes('otis') || hay.includes('ascensor seguro')) return SIM_SPECS['hydraulic-caisson'];
-    if (hay.includes('telemetría') || hay.includes('automatizado') || hay.includes('pemp') || hay.includes('cremallera')) return SIM_SPECS['robotic-arm-climber'];
-    if (hay.includes('grúa torre') || hay.includes('deslizante') || hay.includes('montacargas')) return SIM_SPECS['tower-crane-slipform'];
+    if (hay.includes('telemetría') || hay.includes('automatizado') || hay.includes('pemp') || hay.includes('cremallera') || eraCode === 'I.9') return SIM_SPECS['robotic-arm-climber'];
+    if (hay.includes('grúa torre') || hay.includes('deslizante') || hay.includes('montacargas') || eraCode === 'I.8') return SIM_SPECS['tower-crane-slipform'];
     return SIM_SPECS['treadwheel-crane'];
   }
 
