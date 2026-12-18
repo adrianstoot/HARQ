@@ -12,6 +12,14 @@ import {
 
 import { EXTRA_HISTORICAL_WORLDS, EXTRA_WORLD_CITIES, type ExtraWorldId } from './empiresCatalog';
 import { buildSpainRoutesGeoJSON, SPAIN_HISTORICAL_CITIES, SPAIN_HISTORICAL_WORLD } from './spainWorld';
+import {
+  BRITAIN_HISTORICAL_CITIES,
+  BRITAIN_HISTORICAL_WORLD,
+  buildBritainRoutesGeoJSON,
+  buildFranceRoutesGeoJSON,
+  FRANCE_HISTORICAL_CITIES,
+  FRANCE_HISTORICAL_WORLD,
+} from './britainFranceWorld';
 
 export type HistoricalWorldId = 'roma' | 'marruecos' | ExtraWorldId;
 
@@ -19,12 +27,12 @@ export const HISTORICAL_WORLD_ORDER: HistoricalWorldId[] = [
   'roma',
   'marruecos',
   'espana',
+  'reino-unido',
+  'francia',
   'grecia',
   'egipto',
   'al-andalus',
   'portugal',
-  'francia',
-  'reino-unido',
 ];
 
 export interface HistoricalWorldMeta {
@@ -1036,6 +1044,8 @@ export const HISTORICAL_WORLDS: Record<HistoricalWorldId, HistoricalWorldMeta> =
   },
   ...EXTRA_HISTORICAL_WORLDS,
   espana: SPAIN_HISTORICAL_WORLD,
+  'reino-unido': BRITAIN_HISTORICAL_WORLD,
+  francia: FRANCE_HISTORICAL_WORLD,
 };
 
 export function buildWorldTerritoriesGeoJSON(
@@ -1080,6 +1090,8 @@ export function buildWorldRoutesGeoJSON(
 ): FeatureCollection<LineString> {
   if (worldId === 'roma') return buildHistoricalRoutesGeoJSON(year);
   if (worldId === 'espana') return buildSpainRoutesGeoJSON(year);
+  if (worldId === 'reino-unido') return buildBritainRoutesGeoJSON(year);
+  if (worldId === 'francia') return buildFranceRoutesGeoJSON(year);
   if (worldId !== 'marruecos') return { type: 'FeatureCollection', features: [] };
   const routes: { id: string; kind: 'via' | 'limes' | 'silk'; minYear: number; coords: [number, number][] }[] = [
     {
@@ -1127,6 +1139,8 @@ export function getWorldCitiesForYear(
   if (worldId === 'roma') return getActiveCitiesForYear(year);
   if (worldId === 'marruecos') return MOROCCO_HISTORICAL_CITIES.filter(active);
   if (worldId === 'espana') return SPAIN_HISTORICAL_CITIES.filter(active);
+  if (worldId === 'reino-unido') return BRITAIN_HISTORICAL_CITIES.filter(active);
+  if (worldId === 'francia') return FRANCE_HISTORICAL_CITIES.filter(active);
   const extra = EXTRA_WORLD_CITIES[worldId as ExtraWorldId] ?? [];
   return extra.filter(active);
 }

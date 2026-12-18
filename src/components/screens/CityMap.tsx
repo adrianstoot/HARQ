@@ -1,10 +1,34 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { Feature, FeatureCollection, LineString, Point, Polygon } from 'geojson';
-import { Columns2, Compass, Crosshair, Layers3, Map as MapIcon, Minus, Plus, Satellite, X } from 'lucide-react';
+import {
+  Building2,
+  Columns2,
+  Compass,
+  Crosshair,
+  Factory,
+  Landmark,
+  Layers3,
+  Map as MapIcon,
+  Minus,
+  Plus,
+  Route,
+  Satellite,
+  Scan,
+  Trees,
+  X,
+} from 'lucide-react';
 import type { Language, WorkItem } from '@/types/harq';
 import { L, t } from '@/data/translations';
 import type { CityDistrict, CityStudy } from '@/data/cities';
+import {
+  CITY_URBAN_ANALYSIS,
+  URBAN_LAYER_COLORS,
+  type UrbanAnalysisLayerKind,
+  type UrbanAnalysisZone,
+  type UrbanRoadAxis,
+} from '@/data/cityUrbanAnalysis';
+import { epsg, toUTM } from '@/geo/coordinates';
 
 export type CityBasemapId = 'editorial' | 'modern' | 'satellite';
 
@@ -83,7 +107,6 @@ function buildBasemapStyle(mode: CityBasemapId, dark: boolean, showModernRef: bo
     };
   }
 
-  // 'editorial' (default): Refined HARQ obsidian/ivory canvas — zero anachronistic modern labels in ancient eras!
   const base = dark ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base';
   const ref = dark ? 'World_Dark_Gray_Reference' : 'World_Light_Gray_Reference';
   const layers: maplibregl.LayerSpecification[] = [
@@ -120,7 +143,6 @@ function buildBasemapStyle(mode: CityBasemapId, dark: boolean, showModernRef: bo
   };
 }
 
-/** Smoothly round a polygon's corners with Chaikin subdivision so neighborhood zones look organic, never boxy */
 function smoothRing(ring: [number, number][], iterations = 2): [number, number][] {
   let pts = ring.slice(0, -1);
   for (let it = 0; it < iterations; it++) {
@@ -135,6 +157,11 @@ function smoothRing(ring: [number, number][], iterations = 2): [number, number][
   }
   return [...pts, pts[0]];
 }
+
+type GisSelection =
+  | { type: 'zone'; zone: UrbanAnalysisZone }
+  | { type: 'road'; road: UrbanRoadAxis }
+  | null;
 
 export function CityMap({
   study,
@@ -163,6 +190,39 @@ export function CityMap({
   const [layers, setLayers] = useState({ districts: true, lines: true, labels: true, pins: true });
   const [showLayers, setShowLayers] = useState(false);
   const layerButtonRef = useRef<HTMLDivElement | null>(null);
+
+  // Current-Era GIS / SRC Urban Analysis state (ONLY active on the final/current stage!)
+  const isCurrentStage = index === study.periods.length - 1;
+  const urbanAnalysis = CITY_URBAN_ANALYSIS[study.id];
+  const canShowGis = Boolean(isCurrentStage && urbanAnalysis && !comparing);
+  const [gisOpen, setGisOpen] = useState(false);
+  const [gisLayers, setGisLayers] = useState<Record<UrbanAnalysisLayerKind, boolean>>({
+    green: true,
+    residential: true,
+    industrial: true,
+    roads: true,
+    civic: true,
+  });
+  const [selectedGis, setSelectedGis] = useState<GisSelection>(null);
+  const [cursorPt, setCursorPt] = useState<{ lat: number; lng: number }>({
+    lat: study.centre[1],
+    lng: study.centre[0],
+  });
+
+  // Automatically clear GIS selection & close GIS mode if user scrubs to an older historical stage
+  useEffect(() => {
+    if (!canShowGis) {
+      setSelectedGis(null);
+    }
+  }, [canShowGis]);
+
+  useEffect(() => {
+    setSelectedGis(null);
+    setCursorPt({ lat: study.centre[1], lng: study.centre[0] });
+  }, [study.id, study.centre]);
+
+  const gisRenderActive = canShowGis && gisOpen;
+
   const showModernRef = index >= (study.modernFromIndex ?? 4);
   const styleKey = `${study.id}|${basemap}|${dark}|${showModernRef}`;
   const appliedStyleKeyRef = useRef<string>(styleKey);
@@ -174,7 +234,6 @@ export function CityMap({
     [study.districts, index],
   );
 
-  // Close layers dropdown on outside click
   useEffect(() => {
     if (!showLayers) return;
     const close = (e: PointerEvent) => {
@@ -184,27 +243,27 @@ export function CityMap({
     return () => document.removeEventListener('pointerdown', close);
   }, [showLayers]);
 
-  // Smooth GeoJSON polygons for neighborhoods
+  // Smooth GeoJSON polygons for historical/modern neighborhoods (dimmed when GIS mode is active so GIS zoning stands out cleanly)
   const districtsGeoJSON = useMemo<FeatureCollection<Polygon>>(() => {
     const features: Feature<Polygon>[] = activeDistricts.map((d) => {
       const isNew = comparing ? d.from > before : d.from === index;
       const isSelected = selectedDistrict?.id === d.id;
+      const baseOp = isSelected ? 0.36 : isNew ? 0.22 : 0.12;
       return {
         type: 'Feature',
         properties: {
           id: d.id,
           name: d.name,
           color: comparing ? (isNew ? '#10b981' : '#64748b') : d.color,
-          fillOpacity: isSelected ? 0.36 : isNew ? 0.22 : 0.12,
-          lineWidth: isSelected ? 2.6 : isNew ? 1.8 : 1.0,
+          fillOpacity: gisRenderActive ? baseOp * 0.25 : baseOp,
+          lineWidth: gisRenderActive ? 0.7 : isSelected ? 2.6 : isNew ? 1.8 : 1.0,
         },
         geometry: { type: 'Polygon', coordinates: [smoothRing(d.polygon, 2)] },
       };
     });
     return { type: 'FeatureCollection', features };
-  }, [activeDistricts, comparing, before, index, selectedDistrict]);
+  }, [activeDistricts, comparing, before, index, selectedDistrict, gisRenderActive]);
 
-  // Collision-aware WebGL labels for every neighborhood (auto-decluttered by MapLibre!)
   const districtLabelsGeoJSON = useMemo<FeatureCollection<Point>>(() => {
     const features: Feature<Point>[] = activeDistricts.map((d) => {
       const shortName = d.name.split('·')[0].trim();
@@ -239,11 +298,66 @@ export function CityMap({
     return { type: 'FeatureCollection', features };
   }, [study.traces, index]);
 
-  // Keep fresh refs so style.load callbacks never read stale closures
+  // GIS Urban Analysis GeoJSON (ONLY populated when gisRenderActive === true on current stage)
+  const gisZonesGeoJSON = useMemo<FeatureCollection<Polygon>>(() => {
+    if (!gisRenderActive || !urbanAnalysis) return { type: 'FeatureCollection', features: [] };
+    const features: Feature<Polygon>[] = urbanAnalysis.zones
+      .filter((z) => gisLayers[z.kind])
+      .map((z) => ({
+        type: 'Feature',
+        properties: {
+          id: z.id,
+          kind: z.kind,
+          color: URBAN_LAYER_COLORS[z.kind],
+          fillOpacity: selectedGis?.type === 'zone' && selectedGis.zone.id === z.id ? 0.56 : z.kind === 'green' ? 0.36 : 0.28,
+          lineWidth: selectedGis?.type === 'zone' && selectedGis.zone.id === z.id ? 3.2 : 2.0,
+        },
+        geometry: { type: 'Polygon', coordinates: [smoothRing(z.polygon, 2)] },
+      }));
+    return { type: 'FeatureCollection', features };
+  }, [gisRenderActive, urbanAnalysis, gisLayers, selectedGis]);
+
+  const gisZoneLabelsGeoJSON = useMemo<FeatureCollection<Point>>(() => {
+    if (!gisRenderActive || !urbanAnalysis) return { type: 'FeatureCollection', features: [] };
+    const features: Feature<Point>[] = urbanAnalysis.zones
+      .filter((z) => gisLayers[z.kind])
+      .map((z) => ({
+        type: 'Feature',
+        properties: {
+          id: z.id,
+          label: t(z.name, lang).split('(')[0].trim().toUpperCase(),
+          color: URBAN_LAYER_COLORS[z.kind],
+        },
+        geometry: { type: 'Point', coordinates: z.center },
+      }));
+    return { type: 'FeatureCollection', features };
+  }, [gisRenderActive, urbanAnalysis, gisLayers, lang]);
+
+  const gisRoadsGeoJSON = useMemo<FeatureCollection<LineString>>(() => {
+    if (!gisRenderActive || !urbanAnalysis || !gisLayers.roads) return { type: 'FeatureCollection', features: [] };
+    const features: Feature<LineString>[] = urbanAnalysis.roads.map((r) => ({
+      type: 'Feature',
+      properties: {
+        id: r.id,
+        name: t(r.name, lang),
+        category: r.category,
+        color: r.category === 'ring' ? '#f97316' : r.category === 'highway' ? '#ef4444' : '#38bdf8',
+        width: r.category === 'highway' ? 4.2 : r.category === 'ring' ? 3.6 : 3.0,
+      },
+      geometry: { type: 'LineString', coordinates: r.points },
+    }));
+    return { type: 'FeatureCollection', features };
+  }, [gisRenderActive, urbanAnalysis, gisLayers.roads, lang]);
+
   const latestRef = useRef({
     districtsGeoJSON,
     districtLabelsGeoJSON,
     linesGeoJSON,
+    gisZonesGeoJSON,
+    gisZoneLabelsGeoJSON,
+    gisRoadsGeoJSON,
+    gisRenderActive,
+    urbanAnalysis,
     layers,
     basemap,
     dark,
@@ -254,6 +368,11 @@ export function CityMap({
     districtsGeoJSON,
     districtLabelsGeoJSON,
     linesGeoJSON,
+    gisZonesGeoJSON,
+    gisZoneLabelsGeoJSON,
+    gisRoadsGeoJSON,
+    gisRenderActive,
+    urbanAnalysis,
     layers,
     basemap,
     dark,
@@ -285,6 +404,7 @@ export function CityMap({
         },
       });
       map.on('click', 'city-districts-fill', (ev: maplibregl.MapLayerMouseEvent) => {
+        if (latestRef.current.gisRenderActive) return;
         const id = ev.features?.[0]?.properties?.id;
         if (!id) return;
         const found = latestRef.current.study.districts.find((d) => d.id === id) ?? null;
@@ -325,6 +445,107 @@ export function CityMap({
       });
     }
 
+    // GIS Current-Era Urban Analysis Layers
+    if (!map.getSource('city-gis-zones')) {
+      map.addSource('city-gis-zones', { type: 'geojson', data: cur.gisZonesGeoJSON });
+      map.addLayer({
+        id: 'city-gis-zones-fill',
+        type: 'fill',
+        source: 'city-gis-zones',
+        paint: {
+          'fill-color': ['get', 'color'],
+          'fill-opacity': ['get', 'fillOpacity'],
+        },
+      });
+      map.addLayer({
+        id: 'city-gis-zones-line',
+        type: 'line',
+        source: 'city-gis-zones',
+        paint: {
+          'line-color': ['get', 'color'],
+          'line-width': ['get', 'lineWidth'],
+          'line-opacity': 0.95,
+        },
+      });
+      map.on('click', 'city-gis-zones-fill', (ev: maplibregl.MapLayerMouseEvent) => {
+        const id = ev.features?.[0]?.properties?.id;
+        const zone = latestRef.current.urbanAnalysis?.zones.find((z) => z.id === id);
+        if (zone) {
+          latestRef.current.onSelectDistrict(null);
+          setSelectedGis({ type: 'zone', zone });
+        }
+      });
+      map.on('mouseenter', 'city-gis-zones-fill', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'city-gis-zones-fill', () => {
+        map.getCanvas().style.cursor = '';
+      });
+    }
+
+    if (!map.getSource('city-gis-roads')) {
+      map.addSource('city-gis-roads', { type: 'geojson', data: cur.gisRoadsGeoJSON });
+      map.addLayer({
+        id: 'city-gis-roads-glow',
+        type: 'line',
+        source: 'city-gis-roads',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': ['get', 'color'],
+          'line-width': 9,
+          'line-opacity': 0.24,
+          'line-blur': 3,
+        },
+      });
+      map.addLayer({
+        id: 'city-gis-roads-line',
+        type: 'line',
+        source: 'city-gis-roads',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': ['get', 'color'],
+          'line-width': ['get', 'width'],
+          'line-opacity': 0.96,
+        },
+      });
+      map.on('click', 'city-gis-roads-line', (ev: maplibregl.MapLayerMouseEvent) => {
+        const id = ev.features?.[0]?.properties?.id;
+        const road = latestRef.current.urbanAnalysis?.roads.find((r) => r.id === id);
+        if (road) {
+          latestRef.current.onSelectDistrict(null);
+          setSelectedGis({ type: 'road', road });
+        }
+      });
+      map.on('mouseenter', 'city-gis-roads-line', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'city-gis-roads-line', () => {
+        map.getCanvas().style.cursor = '';
+      });
+    }
+
+    if (!map.getSource('city-gis-zone-labels')) {
+      map.addSource('city-gis-zone-labels', { type: 'geojson', data: cur.gisZoneLabelsGeoJSON });
+      map.addLayer({
+        id: 'city-gis-zone-symbols',
+        type: 'symbol',
+        source: 'city-gis-zone-labels',
+        layout: {
+          'text-field': ['get', 'label'],
+          'text-font': ['Open Sans Semibold'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 11, 9, 13, 11, 15, 12.5],
+          'text-letter-spacing': 0.05,
+          'text-padding': 6,
+          'text-allow-overlap': false,
+        },
+        paint: {
+          'text-color': '#f8fafc',
+          'text-halo-color': 'rgba(7, 10, 16, 0.95)',
+          'text-halo-width': 2.2,
+        },
+      });
+    }
+
     if (!map.getSource('city-district-labels')) {
       map.addSource('city-district-labels', { type: 'geojson', data: cur.districtLabelsGeoJSON });
       map.addLayer({
@@ -350,6 +571,7 @@ export function CityMap({
         },
       });
       map.on('click', 'city-district-symbols', (ev: maplibregl.MapLayerMouseEvent) => {
+        if (latestRef.current.gisRenderActive) return;
         const id = ev.features?.[0]?.properties?.id;
         if (!id) return;
         const found = latestRef.current.study.districts.find((d) => d.id === id) ?? null;
@@ -364,7 +586,6 @@ export function CityMap({
     }
   };
 
-  // Mount MapLibre GL
   useEffect(() => {
     if (!containerRef.current) return;
     const initCenter: [number, number] = initialWork ? [initialWork.lng, initialWork.lat] : study.centre;
@@ -389,16 +610,28 @@ export function CityMap({
       (map.getSource('city-districts') as maplibregl.GeoJSONSource | undefined)?.setData(cur.districtsGeoJSON);
       (map.getSource('city-district-labels') as maplibregl.GeoJSONSource | undefined)?.setData(cur.districtLabelsGeoJSON);
       (map.getSource('city-lines') as maplibregl.GeoJSONSource | undefined)?.setData(cur.linesGeoJSON);
+      (map.getSource('city-gis-zones') as maplibregl.GeoJSONSource | undefined)?.setData(cur.gisZonesGeoJSON);
+      (map.getSource('city-gis-zone-labels') as maplibregl.GeoJSONSource | undefined)?.setData(cur.gisZoneLabelsGeoJSON);
+      (map.getSource('city-gis-roads') as maplibregl.GeoJSONSource | undefined)?.setData(cur.gisRoadsGeoJSON);
       map.setLayoutProperty('city-districts-fill', 'visibility', cur.layers.districts ? 'visible' : 'none');
       map.setLayoutProperty('city-districts-line', 'visibility', cur.layers.districts ? 'visible' : 'none');
-      map.setLayoutProperty('city-district-symbols', 'visibility', cur.layers.labels ? 'visible' : 'none');
-      map.setLayoutProperty('city-walls', 'visibility', cur.layers.lines ? 'visible' : 'none');
-      map.setLayoutProperty('city-axes', 'visibility', cur.layers.lines ? 'visible' : 'none');
+      map.setLayoutProperty('city-district-symbols', 'visibility', cur.layers.labels && !cur.gisRenderActive ? 'visible' : 'none');
+      map.setLayoutProperty('city-walls', 'visibility', cur.layers.lines && !cur.gisRenderActive ? 'visible' : 'none');
+      map.setLayoutProperty('city-axes', 'visibility', cur.layers.lines && !cur.gisRenderActive ? 'visible' : 'none');
+      const gisVis = cur.gisRenderActive ? 'visible' : 'none';
+      map.setLayoutProperty('city-gis-zones-fill', 'visibility', gisVis);
+      map.setLayoutProperty('city-gis-zones-line', 'visibility', gisVis);
+      map.setLayoutProperty('city-gis-zone-symbols', 'visibility', gisVis);
+      map.setLayoutProperty('city-gis-roads-glow', 'visibility', gisVis);
+      map.setLayoutProperty('city-gis-roads-line', 'visibility', gisVis);
     };
 
     map.on('style.load', syncLayersOnStyle);
     map.on('load', () => {
       if (!styleReadyRef.current) syncLayersOnStyle();
+    });
+    map.on('mousemove', (ev) => {
+      setCursorPt({ lat: ev.lngLat.lat, lng: ev.lngLat.lng });
     });
 
     return () => {
@@ -413,7 +646,6 @@ export function CityMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [study.id]);
 
-  // Swap basemap / theme / historical vs modern reference layer cleanly ONLY when changed after mount
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -423,7 +655,6 @@ export function CityMap({
     map.setStyle(buildBasemapStyle(basemap, dark, showModernRef));
   }, [styleKey, basemap, dark, showModernRef]);
 
-  // Sync GeoJSON data & layer visibility
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !styleReadyRef.current) return;
@@ -431,14 +662,33 @@ export function CityMap({
     (map.getSource('city-districts') as maplibregl.GeoJSONSource | undefined)?.setData(districtsGeoJSON);
     (map.getSource('city-district-labels') as maplibregl.GeoJSONSource | undefined)?.setData(districtLabelsGeoJSON);
     (map.getSource('city-lines') as maplibregl.GeoJSONSource | undefined)?.setData(linesGeoJSON);
+    (map.getSource('city-gis-zones') as maplibregl.GeoJSONSource | undefined)?.setData(gisZonesGeoJSON);
+    (map.getSource('city-gis-zone-labels') as maplibregl.GeoJSONSource | undefined)?.setData(gisZoneLabelsGeoJSON);
+    (map.getSource('city-gis-roads') as maplibregl.GeoJSONSource | undefined)?.setData(gisRoadsGeoJSON);
     map.setLayoutProperty('city-districts-fill', 'visibility', layers.districts ? 'visible' : 'none');
     map.setLayoutProperty('city-districts-line', 'visibility', layers.districts ? 'visible' : 'none');
-    map.setLayoutProperty('city-district-symbols', 'visibility', layers.labels ? 'visible' : 'none');
-    map.setLayoutProperty('city-walls', 'visibility', layers.lines ? 'visible' : 'none');
-    map.setLayoutProperty('city-axes', 'visibility', layers.lines ? 'visible' : 'none');
-  }, [districtsGeoJSON, districtLabelsGeoJSON, linesGeoJSON, layers.districts, layers.labels, layers.lines]);
+    map.setLayoutProperty('city-district-symbols', 'visibility', layers.labels && !gisRenderActive ? 'visible' : 'none');
+    map.setLayoutProperty('city-walls', 'visibility', layers.lines && !gisRenderActive ? 'visible' : 'none');
+    map.setLayoutProperty('city-axes', 'visibility', layers.lines && !gisRenderActive ? 'visible' : 'none');
+    const gisVis = gisRenderActive ? 'visible' : 'none';
+    map.setLayoutProperty('city-gis-zones-fill', 'visibility', gisVis);
+    map.setLayoutProperty('city-gis-zones-line', 'visibility', gisVis);
+    map.setLayoutProperty('city-gis-zone-symbols', 'visibility', gisVis);
+    map.setLayoutProperty('city-gis-roads-glow', 'visibility', gisVis);
+    map.setLayoutProperty('city-gis-roads-line', 'visibility', gisVis);
+  }, [
+    districtsGeoJSON,
+    districtLabelsGeoJSON,
+    linesGeoJSON,
+    gisZonesGeoJSON,
+    gisZoneLabelsGeoJSON,
+    gisRoadsGeoJSON,
+    gisRenderActive,
+    layers.districts,
+    layers.labels,
+    layers.lines,
+  ]);
 
-  // Gently adjust camera when changing urban period
   useEffect(() => {
     const map = mapRef.current;
     const cam = study.periods[index]?.camera;
@@ -446,7 +696,6 @@ export function CityMap({
     map.easeTo({ center: [cam[0], cam[1]], zoom: cam[2], duration: 850 });
   }, [index, study.periods]);
 
-  // Fly to selected district & show crisp single highlighted pill badge on it
   useEffect(() => {
     const map = mapRef.current;
     selectedMarkerRef.current?.remove();
@@ -463,7 +712,6 @@ export function CityMap({
       .addTo(map);
   }, [selectedDistrict]);
 
-  // Render 3D miniature monument pins
   useEffect(() => {
     const map = mapRef.current;
     workMarkersRef.current.forEach((m) => m.remove());
@@ -505,15 +753,25 @@ export function CityMap({
   const layerNames = {
     districts: L(lang, { es: 'Polígonos de barrios', en: 'Neighborhood zones', fr: 'Quartiers', pt: 'Bairros', de: 'Stadtviertel', ar: 'الأحياء', zh: '街区范围' }),
     lines: L(lang, { es: 'Murallas y grandes ejes', en: 'Walls & urban axes', fr: 'Remparts et axes', pt: 'Muralhas e eixos', de: 'Mauern & Achsen', ar: 'الأسوار والمحاور', zh: '城墙与轴线' }),
-    labels: L(lang, { es: 'Nombres de barrios (ES/AR)', en: 'Neighborhood names', fr: 'Noms des quartiers', pt: 'Nomes dos bairros', de: 'Viertelnamen', ar: 'أسماء الأحياء', zh: '街区名称' }),
+    labels: L(lang, { es: 'Nombres de barrios', en: 'Neighborhood names', fr: 'Noms des quartiers', pt: 'Nomes dos bairros', de: 'Viertelnamen', ar: 'أسماء الأحياء', zh: '街区名称' }),
     pins: L(lang, { es: 'Monumentos HARQ', en: 'HARQ landmarks', fr: 'Monuments HARQ', pt: 'Monumentos HARQ', de: 'HARQ-Bauwerke', ar: 'المعالم', zh: '地标建筑' }),
   };
 
+  const gisLayerMeta: { id: UrbanAnalysisLayerKind; label: string; icon: React.ComponentType<{ size?: number | string }> }[] = [
+    { id: 'green', label: L(lang, { es: 'Zonas verdes', en: 'Green areas', fr: 'Espaces verts', pt: 'Zonas verdes', de: 'Grünflächen', ar: 'المساحات الخضراء', zh: '生态绿地' }), icon: Trees },
+    { id: 'residential', label: L(lang, { es: 'Residencial', en: 'Residential', fr: 'Résidentiel', pt: 'Residencial', de: 'Wohngebiet', ar: 'سكني', zh: '居住区' }), icon: Building2 },
+    { id: 'industrial', label: L(lang, { es: 'Industrial / Puerto', en: 'Industrial / Port', fr: 'Industrie / Port', pt: 'Industrial / Porto', de: 'Industrie / Hafen', ar: 'صناعي / ميناء', zh: '工业/港区' }), icon: Factory },
+    { id: 'roads', label: L(lang, { es: 'Carreteras / Rondas', en: 'Highways / Rings', fr: 'Axes routiers', pt: 'Rodovias', de: 'Verkehrsachsen', ar: 'الطرق والمحاور', zh: '干道/环线' }), icon: Route },
+    { id: 'civic', label: L(lang, { es: 'Equipamientos', en: 'Civic & Heritage', fr: 'Équipements', pt: 'Equipamentos', de: 'Kultur & Campus', ar: 'التجهيزات', zh: '公共与遗产' }), icon: Landmark },
+  ];
+
+  const liveUtm = useMemo(() => toUTM(cursorPt), [cursorPt]);
+
   return (
     <section className="city-map">
-      <div ref={containerRef} className="city-ml-canvas" aria-label={es ? 'Mapa interactivo de Rabat y sus barrios' : 'Interactive map of Rabat & neighborhoods'} />
+      <div ref={containerRef} className="city-ml-canvas" aria-label={es ? `Mapa interactivo de ${study.name}` : `Interactive map of ${study.name}`} />
 
-      {/* Top-Left Tools: Basemap Switcher + Compare + Layers */}
+      {/* Top-Left Tools: Basemap Switcher + GIS Current Analysis + Compare + Layers */}
       <div className="city-tools">
         <div className="city-basemap-switch" role="group" aria-label={es ? 'Mapa base' : 'Basemap'}>
           {(
@@ -534,6 +792,33 @@ export function CityMap({
             </button>
           ))}
         </div>
+
+        {/* GIS / SRC Urban Analysis toggle — STRICTLY available on current-era stage only */}
+        {canShowGis && (
+          <button
+            type="button"
+            className={`city-gis-btn${gisOpen ? ' is-active' : ''}`}
+            aria-pressed={gisOpen}
+            data-city-gis-toggle
+            onClick={() => {
+              setGisOpen((v) => !v);
+              onSelectDistrict(null);
+            }}
+          >
+            <Scan size={14} />
+            <span>
+              {L(lang, {
+                es: 'Análisis GIS · SRC',
+                en: 'GIS · SRC Analysis',
+                fr: 'Analyse GIS · SRC',
+                pt: 'Análise GIS · SRC',
+                de: 'GIS · SRC Analyse',
+                ar: 'تحليل GIS · SRC',
+                zh: 'GIS · SRC 规划分析',
+              })}
+            </span>
+          </button>
+        )}
 
         <button type="button" aria-pressed={comparing} onClick={onCompare}>
           <Columns2 size={14} />
@@ -563,6 +848,65 @@ export function CityMap({
         </div>
       </div>
 
+      {/* Floating Current-Era GIS & SRC Urban Planning Panel (ONLY on final/current stage!) */}
+      {gisRenderActive && urbanAnalysis && (
+        <aside className="city-gis-panel" data-city-gis-panel aria-label="Análisis Urbanístico GIS">
+          <div className="cgp-head">
+            <div>
+              <span className="cgp-kicker">GIS · SRC · {study.name.toUpperCase()} 2026</span>
+              <strong>{es ? 'Análisis Urbanístico por Capas' : 'Urban Zoning & Network GIS'}</strong>
+            </div>
+            <button type="button" onClick={() => setGisOpen(false)} aria-label="Close">
+              <X size={14} />
+            </button>
+          </div>
+          <p className="cgp-summary">{t(urbanAnalysis.summary, lang)}</p>
+
+          <div className="cgp-toggles">
+            {gisLayerMeta.map(({ id, label, icon: Icon }) => {
+              const activeChip = gisLayers[id];
+              const color = URBAN_LAYER_COLORS[id];
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`cgp-chip${activeChip ? ' is-on' : ''}`}
+                  style={{ '--gis-color': color } as React.CSSProperties}
+                  onClick={() => setGisLayers((prev) => ({ ...prev, [id]: !prev[id] }))}
+                  data-gis-layer={id}
+                >
+                  <span className="cgp-dot" />
+                  <Icon size={13} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="cgp-metrics">
+            {urbanAnalysis.metrics.map((m, i) => (
+              <div key={i} className="cgp-metric">
+                <span style={{ color: URBAN_LAYER_COLORS[m.kind] }}>{m.value}</span>
+                <small>{t(m.label, lang)}</small>
+              </div>
+            ))}
+          </div>
+
+          {/* Live SRC Coordinate Readout */}
+          <div className="cgp-src">
+            <span className="cgp-src-crs">{urbanAnalysis.crsLabel}</span>
+            <div className="cgp-src-coords">
+              <span>WGS84: {cursorPt.lat.toFixed(5)}°, {cursorPt.lng.toFixed(5)}°</span>
+              {liveUtm && (
+                <span>
+                  {epsg(liveUtm)} · E {Math.round(liveUtm.east)} · N {Math.round(liveUtm.north)}
+                </span>
+              )}
+            </div>
+          </div>
+        </aside>
+      )}
+
       {/* Top-Right Zoom & Reset Controls */}
       <div className="city-zoom">
         <div aria-hidden className="city-north">N<i /></div>
@@ -576,17 +920,45 @@ export function CityMap({
           type="button"
           onClick={() => {
             onSelectDistrict(null);
+            setSelectedGis(null);
             mapRef.current?.easeTo({ center: study.centre, zoom: study.defaultZoom, duration: 650 });
           }}
           aria-label={es ? 'Ver toda la ciudad' : 'View entire city'}
-          title={es ? 'Ver toda Rabat–Salé' : 'Reset full Rabat–Salé view'}
+          title={es ? `Ver toda ${study.name}` : `Reset full ${study.name} view`}
         >
           <Crosshair size={16} />
         </button>
       </div>
 
+      {/* Floating Selected GIS Feature Detail Card */}
+      {gisRenderActive && selectedGis && (
+        <div className="city-district-card is-gis" data-harq-gis-card>
+          <div className="cdc-head">
+            <div>
+              <span
+                className="cdc-era"
+                style={{
+                  color: selectedGis.type === 'zone' ? URBAN_LAYER_COLORS[selectedGis.zone.kind] : URBAN_LAYER_COLORS.roads,
+                }}
+              >
+                {selectedGis.type === 'zone'
+                  ? `GIS · ${selectedGis.zone.kind.toUpperCase()}${selectedGis.zone.areaHa ? ` · ~${selectedGis.zone.areaHa} ha` : ''}`
+                  : `GIS · RED VIARIA (${selectedGis.road.category.toUpperCase()})`}
+              </span>
+              <h3>
+                {selectedGis.type === 'zone' ? t(selectedGis.zone.name, lang) : t(selectedGis.road.name, lang)}
+              </h3>
+            </div>
+            <button type="button" onClick={() => setSelectedGis(null)} aria-label="Close">
+              <X size={15} />
+            </button>
+          </div>
+          <p>{selectedGis.type === 'zone' ? t(selectedGis.zone.detail, lang) : t(selectedGis.road.detail, lang)}</p>
+        </div>
+      )}
+
       {/* Floating Selected Neighborhood Detail Card */}
-      {selectedDistrict && (
+      {!gisRenderActive && selectedDistrict && (
         <div className="city-district-card" data-harq-district-card>
           <div className="cdc-head">
             <div>
@@ -625,7 +997,7 @@ export function CityMap({
       )}
 
       {/* Bottom-Left Compact Legend */}
-      {!comparing && (
+      {!comparing && !gisRenderActive && (
         <div className="city-legend">
           <h3>{es ? `${study.name} · ${activeDistricts.length} barrios en esta etapa` : `${study.name} · ${activeDistricts.length} active neighborhoods`}</h3>
           {layers.districts && <span><i />{es ? 'Barrios (clicables)' : 'Neighborhoods (clickable)'}</span>}

@@ -36,6 +36,7 @@ import {
   type HistoricalWorldId,
   type HistoricalWorldMeta,
 } from '@/data/moroccoWorld';
+import type { TacticalBattle } from '@/data/tacticalInvasions';
 import { isRtlLanguage, L, t, UI_TEXT } from '@/data/translations';
 
 /** Minimalist 1px geometric Roman laurel wreath SVG (Apple-minimalist epigraphic style) */
@@ -138,17 +139,27 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
           </button>
         </div>
 
-        {/* Multi-Civilization World Selector (Roma · Marruecos · España + All 9 Worlds) */}
+        {/* Multi-Civilization World Selector (Roma · Marruecos · España · Reino Unido · Francia + All 9 Worlds) */}
         <div className="space-y-1.5">
           <div
-            className={`grid grid-cols-3 gap-1 p-0.5 rounded-xl border text-[10.5px] ${
+            className={`grid grid-cols-3 gap-1 p-0.5 rounded-xl border text-[10px] ${
               dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
             }`}
             role="tablist"
           >
-            {(['roma', 'marruecos', 'espana'] as HistoricalWorldId[]).map((id) => {
+            {(['roma', 'marruecos', 'espana', 'reino-unido', 'francia'] as HistoricalWorldId[]).map((id) => {
               const w = HISTORICAL_WORLDS[id];
               const active = id === worldId;
+              const shortLabel =
+                id === 'roma'
+                  ? L(lang, { es: 'Roma', en: 'Rome', fr: 'Rome', pt: 'Roma', de: 'Rom', ar: 'روما', zh: '罗马' })
+                  : id === 'marruecos'
+                    ? L(lang, { es: 'Marruecos', en: 'Morocco', fr: 'Maroc', pt: 'Marrocos', de: 'Marokko', ar: 'المغرب', zh: '摩洛哥' })
+                    : id === 'espana'
+                      ? L(lang, { es: 'España', en: 'Spain', fr: 'Espagne', pt: 'Espanha', de: 'Spanien', ar: 'إسبانيا', zh: '西班牙' })
+                      : id === 'reino-unido'
+                        ? L(lang, { es: 'Británico', en: 'British', fr: 'Britannique', pt: 'Britânico', de: 'Britisch', ar: 'بريطانيا', zh: '大英帝国' })
+                        : L(lang, { es: 'Francés', en: 'French', fr: 'Français', pt: 'Francês', de: 'Frankreich', ar: 'فرنسا', zh: '法兰西' });
               return (
                 <button
                   key={id}
@@ -158,15 +169,11 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
                   data-world-tab={id}
                   onClick={() => onSelectWorld(id)}
                   className={`py-1 px-1.5 rounded-lg font-semibold transition truncate ${
-                    active ? 'text-white shadow-sm' : 'opacity-70 hover:opacity-100'
+                    active ? 'text-white shadow-sm' : 'opacity-72 hover:opacity-100'
                   }`}
                   style={active ? { background: w.accent } : undefined}
                 >
-                  {id === 'roma'
-                    ? L(lang, { es: 'Roma', en: 'Rome', fr: 'Rome', pt: 'Roma', de: 'Rom', ar: 'روما', zh: '罗马' })
-                    : id === 'marruecos'
-                      ? L(lang, { es: 'Marruecos', en: 'Morocco', fr: 'Maroc', pt: 'Marrocos', de: 'Marokko', ar: 'المغرب', zh: '摩洛哥' })
-                      : L(lang, { es: 'España', en: 'Spain', fr: 'Espagne', pt: 'Espanha', de: 'Spanien', ar: 'إسبانيا', zh: '西班牙' })}
+                  {shortLabel}
                 </button>
               );
             })}
@@ -1095,5 +1102,88 @@ export const HistoricalDetailDrawer: React.FC<HistoricalDetailDrawerProps> = ({
         </>
       )}
     </aside>
+  );
+};
+
+
+// ═══════════════════ 6. STRATEGY-GAME TACTICAL BATTLE DOSSIER CARD ═══════════════════
+
+interface TacticalBattleCardProps {
+  lang: Language;
+  dark: boolean;
+  battle: TacticalBattle;
+  onClose: () => void;
+}
+
+export const TacticalBattleCard: React.FC<TacticalBattleCardProps> = ({
+  lang,
+  dark,
+  battle,
+  onClose,
+}) => {
+  const es = lang === 'es';
+  const kindLabel =
+    battle.kind === 'naval'
+      ? (es ? 'BATALLA NAVAL' : 'NAVAL ENGAGEMENT')
+      : battle.kind === 'siege'
+        ? (es ? 'ASEDIO HISTÓRICO' : 'HISTORIC SIEGE')
+        : (es ? 'BATALLA CAMPAL' : 'PITCHED BATTLE');
+
+  return (
+    <div
+      data-harq-battle-card
+      className={`pointer-events-auto w-[340px] max-w-[calc(100vw-32px)] rounded-2xl border backdrop-blur-2xl overflow-hidden shadow-[0_20px_54px_rgba(0,0,0,0.62)] ${
+        dark
+          ? 'bg-[#120A0D]/95 border-[#F59E0B]/55 text-[#FAF5EB]'
+          : 'bg-[#FFFDF9]/96 border-[#B45309]/45 text-[#1A1315]'
+      }`}
+    >
+      <div
+        className="h-[3px] w-full"
+        style={{ background: 'linear-gradient(90deg, #EF4444, #F59E0B, #FDE68A)' }}
+      />
+      <div className="p-4 space-y-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-0.5 min-w-0">
+            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.16em] text-[#F59E0B]">
+              <Swords className="w-3.5 h-3.5 shrink-0" />
+              <span>{kindLabel} · {battle.yearLabel}</span>
+            </div>
+            <h3 className="text-base font-semibold leading-snug">{t(battle.name, lang)}</h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-full hover:bg-current/10 transition shrink-0"
+            aria-label={es ? 'Cerrar' : 'Close'}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className={`rounded-xl border p-2.5 space-y-1.5 text-[11.5px] ${dark ? 'bg-white/[0.04] border-white/10' : 'bg-black/[0.03] border-black/10'}`}>
+          <div>
+            <span className="text-[9.5px] font-mono uppercase tracking-wider opacity-60 block">
+              {es ? 'Beligerantes' : 'Belligerents'}
+            </span>
+            <strong className="font-semibold">{t(battle.belligerents, lang)}</strong>
+          </div>
+          <div>
+            <span className="text-[9.5px] font-mono uppercase tracking-wider opacity-60 block">
+              {es ? 'Comandantes' : 'Commanders'}
+            </span>
+            <span>{t(battle.commanders, lang)}</span>
+          </div>
+          <div>
+            <span className="text-[9.5px] font-mono uppercase tracking-wider opacity-60 block">
+              {es ? 'Desenlace táctico' : 'Outcome'}
+            </span>
+            <span className="text-[#F59E0B] font-medium">{t(battle.outcome, lang)}</span>
+          </div>
+        </div>
+
+        <p className="text-xs leading-relaxed opacity-85">{t(battle.summary, lang)}</p>
+      </div>
+    </div>
   );
 };

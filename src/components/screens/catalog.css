@@ -93,7 +93,59 @@
   color:var(--metal); background:transparent; font-size:13px; cursor:pointer;
 }
 .hq-study-type option { background:var(--panel); color:var(--paper); }
-.hq-context .hq-tech-link { color:var(--metal); padding-inline:10px; height:26px; border-inline-start:1px solid var(--line); }
+.hq-context .hq-tech-link {
+  display:inline-flex; align-items:center; gap:7px; color:var(--metal); padding:0 12px; height:28px;
+  margin-inline-start:6px; border:1px solid color-mix(in srgb, var(--metal) 45%, transparent);
+  background:color-mix(in srgb, var(--metal) 10%, transparent); border-radius:999px; font-size:12px; font-weight:600;
+  transition:all .2s ease;
+}
+.hq-context .hq-tech-link:hover {
+  background:var(--metal); color:var(--ink); box-shadow:0 0 18px color-mix(in srgb, var(--metal) 45%, transparent);
+}
+
+/* Floating Era Construction Techniques Pet Palette inside Obras -> Era */
+.hq-era-tech-pet {
+  position:absolute; left:clamp(16px,2.4vw,32px); bottom:clamp(76px,11vh,126px); z-index:26;
+  width:274px; padding:12px; border-radius:16px;
+  border:1px solid color-mix(in srgb, var(--metal) 36%, transparent);
+  background:rgba(12,13,18,.78); backdrop-filter:blur(18px);
+  box-shadow:0 18px 46px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+  display:flex; flex-direction:column; gap:10px; color:#f4f1ea;
+  animation:hq-lift .4s var(--ease);
+}
+html:not(.dark) .hq-era-tech-pet {
+  background:rgba(252,250,245,.86); color:#161513; box-shadow:0 14px 36px rgba(0,0,0,.14);
+}
+.hq-era-tech-pet.is-min { width:auto; padding:0; border:none; background:none; box-shadow:none; }
+.hq-etp-pill {
+  display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:999px;
+  border:1px solid color-mix(in srgb, var(--metal) 48%, transparent);
+  background:rgba(12,13,18,.84); color:var(--metal); font-size:12px; font-weight:600; cursor:pointer;
+  backdrop-filter:blur(14px);
+}
+.hq-etp-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.hq-etp-kicker {
+  display:inline-flex; align-items:center; gap:5px; font:700 9.5px/1 var(--mono); letter-spacing:.14em; color:var(--metal);
+}
+.hq-etp-head button {
+  width:24px; height:24px; border-radius:999px; display:grid; place-items:center; opacity:.7; cursor:pointer;
+}
+.hq-etp-head button:hover { opacity:1; background:rgba(255,255,255,.08); }
+.hq-etp-body { display:flex; align-items:center; gap:10px; }
+.hq-etp-thumb {
+  width:56px; height:56px; border-radius:10px; object-fit:cover; flex-shrink:0;
+  border:1px solid color-mix(in srgb, var(--metal) 32%, transparent); background:#111;
+}
+.hq-etp-copy { min-width:0; display:flex; flex-direction:column; gap:3px; }
+.hq-etp-copy strong { font-size:13px; line-height:1.2; font-weight:600; }
+.hq-etp-copy small { font-size:10.5px; opacity:.72; line-height:1.3; }
+.hq-etp-open {
+  display:flex; align-items:center; justify-content:center; gap:7px; padding:8px 12px; border-radius:10px;
+  background:linear-gradient(135deg, var(--metal), color-mix(in srgb, var(--metal) 78%, #fff));
+  color:#111; font-size:12px; font-weight:700; cursor:pointer; transition:transform .16s ease, box-shadow .16s ease;
+}
+.hq-etp-open:hover { transform:translateY(-1px); box-shadow:0 6px 20px color-mix(in srgb, var(--metal) 45%, transparent); }
+@media (max-width:960px) { .hq-era-tech-pet { display:none; } }
 .hq-dialog[data-panel=technique] { width:min(820px,94vw); }
 .hq-technique { display:grid; grid-template-columns:45% 1fr; gap:28px; align-items:center; padding-top:6px; }
 .hq-technique img { max-height:56vh; object-fit:contain; width:100%; }

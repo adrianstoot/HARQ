@@ -1158,6 +1158,15 @@ export const UI_TEXT = {
     ar: 'التنزيلات',
     zh: '模型下载',
   },
+  navQuizz: {
+    es: 'Quizz',
+    en: 'Quizz',
+    fr: 'Quizz',
+    pt: 'Quizz',
+    de: 'Quiz',
+    ar: 'اختبار',
+    zh: '建筑问答',
+  },
   viewByEras: {
     es: 'Por Épocas Históricas',
     en: 'By Historical Eras',

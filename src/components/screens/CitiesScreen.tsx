@@ -59,11 +59,25 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
     country: { es: 'España', en: 'Spain' },
     span: { es: '138 a.C. – 2026', en: '138 BC – 2026' },
     tagline: {
-      es: 'De Valentia romana y la Huerta histórica a la Lonja, el Ensanche, el Jardín del Turia y la Ciudad de las Artes · Atlas urbano activo',
-      en: 'From Roman Valentia and the historic Huerta to the Silk Exchange, Eixample, Turia Garden & City of Arts · Active urban atlas',
+      es: 'De Valentia romana y la Huerta histórica a la Lonja, el Ensanche, el Jardín del Turia y la Ciudad de las Artes · Atlas urbano + GIS activo',
+      en: 'From Roman Valentia and the historic Huerta to the Silk Exchange, Eixample, Turia Garden & City of Arts · Active urban atlas + GIS',
     },
     coverWorkId: 'lonja-seda-valencia',
     matchCities: ['valencia'],
+  },
+  {
+    id: 'barcelona',
+    studyId: 'barcelona',
+    name: { es: 'Barcelona', en: 'Barcelona', fr: 'Barcelone', pt: 'Barcelona', de: 'Barcelona', ar: 'برشلونة', zh: '巴塞罗那' },
+    localName: 'BARCINO · 15 a.C.',
+    country: { es: 'España', en: 'Spain' },
+    span: { es: '15 a.C. – 2026', en: '15 BC – 2026' },
+    tagline: {
+      es: 'De Barcino romana y Ciutat Vella al Plan Cerdà, todo el legado de Gaudí, Mies van der Rohe y el distrito 22@ · Atlas urbano + GIS activo',
+      en: 'From Roman Barcino and Ciutat Vella to Cerdà’s Eixample, Gaudí’s full oeuvre, Mies Pavilion & 22@ · Active urban atlas + GIS',
+    },
+    coverWorkId: 'sagrada-familia',
+    matchCities: ['barcelona', 'barcelona (original en paris)', 'santa coloma de cervello'],
   },
   {
     id: 'roma',
@@ -150,18 +164,6 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
     },
     coverWorkId: 'santa-maria-fiore',
     matchCities: ['florencia', 'florence'],
-  },
-  {
-    id: 'barcelona',
-    name: { es: 'Barcelona', en: 'Barcelona', fr: 'Barcelone', pt: 'Barcelona', de: 'Barcelona', ar: 'برشلونة', zh: '巴塞罗那' },
-    country: { es: 'España', en: 'Spain' },
-    span: { es: 'Siglo XIV – XXI', en: '14th c. – 21st c.' },
-    tagline: {
-      es: 'Del Eixample de Cerdà y todo el legado de Antoni Gaudí al Pabellón de Mies van der Rohe',
-      en: 'From Cerdà’s Eixample and Antoni Gaudí’s full oeuvre to Mies van der Rohe’s Pavilion',
-    },
-    coverWorkId: 'sagrada-familia',
-    matchCities: ['barcelona', 'santa coloma de cervello'],
   },
 ];
 
@@ -300,13 +302,13 @@ export function CitiesScreen(props: CitiesProps) {
           <span className="hq-co-dot" />
           <span>
             {L(lang, {
-              es: '2 atlas activos (Rabat · Valencia) · 8 ciudades preparadas',
-              en: '2 active atlases (Rabat · Valencia) · 8 cities prepared',
-              fr: '2 atlas actifs (Rabat · Valence) · 8 villes préparées',
-              pt: '2 atlas ativos (Rabat · Valência) · 8 cidades preparadas',
-              de: '2 aktive Atlanten (Rabat · Valencia) · 8 Städte vorbereitet',
-              ar: 'أطلسان نشطان (الرباط · بلنسية) · 8 مدن قيد الإعداد',
-              zh: '2 座已上线（拉巴特 · 瓦伦西亚）· 8 座名城',
+              es: '3 atlas activos + GIS (Rabat · Valencia · Barcelona) · 7 ciudades preparadas',
+              en: '3 active GIS atlases (Rabat · Valencia · Barcelona) · 7 cities prepared',
+              fr: '3 atlas GIS actifs (Rabat · Valence · Barcelone) · 7 villes préparées',
+              pt: '3 atlas GIS ativos (Rabat · Valência · Barcelona) · 7 cidades preparadas',
+              de: '3 aktive GIS-Atlanten (Rabat · Valencia · Barcelona) · 7 Städte vorbereitet',
+              ar: '3 أطالس GIS نشطة (الرباط · بلنسية · برشلونة) · 7 مدن قيد الإعداد',
+              zh: '3 座 GIS 城市图谱（拉巴特 · 瓦伦西亚 · 巴塞罗那）· 7 座名城',
             })}
           </span>
         </div>

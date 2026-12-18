@@ -215,13 +215,13 @@ export const GlobeComparatorPalette: React.FC<GlobeComparatorPaletteProps> = ({
           <Columns size={14} />
           <span>
             {L(lang, {
-              es: 'Comparar secciones',
-              en: 'Compare sections',
-              fr: 'Comparer les coupes',
-              pt: 'Comparar secções',
-              de: 'Schnitte vergleichen',
-              ar: 'مقارنة المقاطع',
-              zh: '对比剖面尺度',
+              es: 'Abrir Comparador VFX',
+              en: 'Open VFX Comparator',
+              fr: 'Ouvrir Comparateur VFX',
+              pt: 'Abrir Comparador VFX',
+              de: 'VFX-Vergleich öffnen',
+              ar: 'فتح المقارن VFX',
+              zh: '打开 VFX 对比台',
             })}
           </span>
         </button>

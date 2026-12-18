@@ -395,3 +395,184 @@ html:not(.dark) .city-district-pill {
   opacity: 0.85;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
+
+
+/* ═══ CURRENT-ERA GIS & SRC URBAN PLANNING PANEL (RABAT · VALENCIA · BARCELONA) ═══ */
+.city-gis-btn {
+  border-color: rgba(34, 197, 94, 0.55) !important;
+  color: #16a34a !important;
+}
+.dark .city-gis-btn {
+  color: #6ee7b7 !important;
+  border-color: rgba(52, 211, 153, 0.5) !important;
+  background: rgba(10, 26, 22, 0.84) !important;
+}
+.city-gis-btn.is-active {
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+  color: #06130e !important;
+  border-color: #6ee7b7 !important;
+  box-shadow: 0 0 22px rgba(16, 185, 129, 0.42) !important;
+}
+
+.city-gis-panel {
+  position: absolute;
+  left: 20px;
+  bottom: 22px;
+  z-index: 22;
+  width: min(390px, calc(100% - 90px));
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(11, 16, 22, 0.9);
+  border: 1px solid rgba(52, 211, 153, 0.36);
+  color: #f1f5f9;
+  backdrop-filter: blur(22px);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.52), 0 0 32px rgba(16, 185, 129, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html:not(.dark) .city-gis-panel {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.cgp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cgp-kicker {
+  display: block;
+  font: 700 9.5px/1.2 var(--mono);
+  letter-spacing: 0.14em;
+  color: #34d399;
+}
+html:not(.dark) .cgp-kicker {
+  color: #059669;
+}
+
+.cgp-head strong {
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.cgp-head button {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cgp-summary {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  opacity: 0.78;
+}
+
+.cgp-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cgp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  opacity: 0.56;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+html:not(.dark) .cgp-chip {
+  border-color: rgba(15, 23, 42, 0.14);
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.cgp-chip.is-on {
+  opacity: 1;
+  border-color: var(--gis-color);
+  background: color-mix(in srgb, var(--gis-color) 20%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--gis-color) 26%, transparent);
+}
+
+.cgp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gis-color);
+  flex: none;
+}
+
+.cgp-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.cgp-metric {
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+html:not(.dark) .cgp-metric {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.cgp-metric span {
+  font: 700 12.5px/1.2 var(--mono);
+}
+
+.cgp-metric small {
+  font-size: 10px;
+  opacity: 0.72;
+}
+
+.cgp-src {
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: 10px/1.35 var(--mono);
+}
+
+.cgp-src-crs {
+  color: #34d399;
+  font-weight: 600;
+}
+html:not(.dark) .cgp-src-crs {
+  color: #059669;
+}
+
+.cgp-src-coords {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  opacity: 0.78;
+}

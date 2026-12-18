@@ -23,7 +23,10 @@ import {
   HistoricalLayerVisibility,
 } from '@/data/historicalWorld';
 import { HISTORICAL_WORLDS, type HistoricalWorldId } from '@/data/moroccoWorld';
+import type { TacticalBattle } from '@/data/tacticalInvasions';
+import { WORLD_ERA_SNAPSHOTS, type WorldEraSnapshot, type WorldEraSnapshotId } from '@/data/worldChronology';
 import { GlobeComparatorPalette } from '@/components/ui/GlobeComparatorPalette';
+import { WorldChronologyPalette } from '@/components/ui/WorldChronologyPalette';
 import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
 import {
   AncientWonderIcon,
@@ -34,6 +37,7 @@ import {
   DocumentaryChronologyDock,
   DocumentaryTelemetryHUD,
   HistoricalDetailDrawer,
+  TacticalBattleCard,
   TimeTravelHeaderBar,
   TimeTravelPetPalette,
 } from '@/components/ui/TimeTravelOverlay';
@@ -163,6 +167,14 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   });
   const [selectedPower, setSelectedPower] = useState<ContemporaryPower | null>(null);
   const [selectedCity, setSelectedCity] = useState<HistoricalCityMarker | null>(null);
+  const [selectedBattle, setSelectedBattle] = useState<TacticalBattle | null>(null);
+
+  // World Eras Chronological Globe Sync Pet Palette state
+  const [worldEraId, setWorldEraId] = useState<WorldEraSnapshotId>('present');
+  const activeWorldEra = useMemo(
+    () => WORLD_ERA_SNAPSHOTS.find((e) => e.id === worldEraId) ?? WORLD_ERA_SNAPSHOTS[0],
+    [worldEraId],
+  );
 
   // Floating 2-Slot Globe Comparator Pet Palette state
   const [compareSlotA, setCompareSlotA] = useState<string>('panteon');
@@ -219,6 +231,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       if (statusFilter === 'READY' && !w.hasFull3DStudio) return false;
       if (statusFilter === 'PENDING' && w.hasFull3DStudio) return false;
       if (statusFilter === 'UNI' && !w.isMandatoryRecognition) return false;
+      if (activeWorldEra.id !== 'present' && w.yearSort > activeWorldEra.maxWorkYear) return false;
       if (!q) return true;
       const hay = [
         t(w.title, lang),
@@ -236,7 +249,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [query, eraFilter, categoryFilter, architectFilter, distinctionFilter, statusFilter, lang]);
+  }, [query, eraFilter, categoryFilter, architectFilter, distinctionFilter, statusFilter, activeWorldEra, lang]);
 
   const readyTotal = useMemo(() => filteredWorks.filter((w) => w.hasFull3DStudio).length, [filteredWorks]);
   const pendingTotal = filteredWorks.length - readyTotal;
@@ -287,7 +300,14 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       },
       onSelectHistoricalCity: (city) => {
         setSelectedPower(null);
+        setSelectedBattle(null);
         setSelectedCity(city);
+        ambientAudio.playSubtleClick();
+      },
+      onSelectBattle: (battle) => {
+        setSelectedPower(null);
+        setSelectedCity(null);
+        setSelectedBattle(battle);
         ambientAudio.playSubtleClick();
       },
     });
@@ -394,6 +414,10 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   useEffect(() => {
     sceneRef.current?.setGhostMode(ghostMode);
   }, [ghostMode]);
+
+  useEffect(() => {
+    sceneRef.current?.setWorldEraSnapshot(activeWorldEra);
+  }, [activeWorldEra]);
 
   // Sync Historical Epoch changes to GlobeScene
   useEffect(() => {
@@ -516,6 +540,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     setHistoricalMode(false);
     setSelectedPower(null);
     setSelectedCity(null);
+    setSelectedBattle(null);
     sceneRef.current?.setHistoricalMode(false);
     ambientAudio.playSubtleClick();
   };
@@ -656,8 +681,16 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   onSelectEpoch={handleSelectEpoch}
                 />
 
-                {/* Compact Zoom & Pitch Controls aligned cleanly on Top-Right */}
-                <div className="pointer-events-auto flex flex-col gap-1.5">
+                {/* Compact Zoom & Pitch Controls + Active Tactical Battle Dossier on Top-Right */}
+                <div className="pointer-events-auto flex flex-col items-end gap-2">
+                  {selectedBattle && (
+                    <TacticalBattleCard
+                      lang={lang}
+                      dark={dark}
+                      battle={selectedBattle}
+                      onClose={() => setSelectedBattle(null)}
+                    />
+                  )}
                   <div
                     className={`inline-flex flex-col items-center gap-1 p-1 rounded-full border backdrop-blur-xl ${
                       dark
@@ -944,14 +977,27 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               {/* FLOATING PET PALETTES: ONLY VISIBLE ON ACTIVE 360° GLOBE */}
               {!suspended && (
                 <div className="flex items-start justify-between gap-3 pointer-events-none">
-                  <TimeTravelPetPalette
-                    lang={lang}
-                    dark={dark}
-                    worldId={worldId}
-                    onSelectWorld={(id) => setWorldId(id)}
-                    onEnterExplore={(id) => enterHistoricalExplore(id)}
-                    onEnterDocumentary={(id) => enterHistoricalDocumentary(id)}
-                  />
+                  <div className="flex flex-col gap-2 pointer-events-none">
+                    <TimeTravelPetPalette
+                      lang={lang}
+                      dark={dark}
+                      worldId={worldId}
+                      onSelectWorld={(id) => setWorldId(id)}
+                      onEnterExplore={(id) => enterHistoricalExplore(id)}
+                      onEnterDocumentary={(id) => enterHistoricalDocumentary(id)}
+                    />
+                    <WorldChronologyPalette
+                      lang={lang}
+                      dark={dark}
+                      activeEraId={worldEraId}
+                      syncedWorkCount={filteredWorks.length}
+                      totalWorkCount={WORKS.length}
+                      onSelectEra={(snap: WorldEraSnapshot) => {
+                        setWorldEraId(snap.id);
+                        ambientAudio.playSubtleClick();
+                      }}
+                    />
+                  </div>
 
                   <GlobeComparatorPalette
                     works={WORKS}

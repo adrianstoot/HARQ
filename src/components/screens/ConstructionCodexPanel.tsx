@@ -17,7 +17,7 @@ import { useAdvance } from '@/components/ui/archiveUI';
 import { EraBuildersBackdrop } from './EraBuildersBackdrop';
 import { Construction3DViewer } from './Construction3DViewer';
 import { isRtlLanguage, L, t } from '@/data/translations';
-import type { Language } from '@/types/harq';
+import type { EraId, Language } from '@/types/harq';
 import './constructionCodex.css';
 
 interface ConstructionCodexPanelProps {
@@ -25,6 +25,8 @@ interface ConstructionCodexPanelProps {
   dark: boolean;
   reduced?: boolean;
   suspended?: boolean;
+  initialEraId?: EraId;
+  backLabel?: string;
   onOpenWork: (workId: string) => void;
   onBackToAuthors: () => void;
 }
@@ -127,16 +129,33 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
   dark,
   reduced = false,
   suspended = false,
+  initialEraId,
+  backLabel,
   onOpenWork,
   onBackToAuthors,
 }) => {
   const es = lang === 'es';
-  const [orbitIdx, setOrbitIdx] = useState(0);
+  const resolvedInitialIdx = useMemo(() => {
+    if (!initialEraId) return null;
+    const match = CONSTRUCTION_CODEX.findIndex((c) => c.eraId === initialEraId);
+    return match >= 0 ? match : 0;
+  }, [initialEraId]);
+
+  const [orbitIdx, setOrbitIdx] = useState(() => resolvedInitialIdx ?? 0);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
-  const [openedIdx, setOpenedIdx] = useState<number | null>(null);
+  const [openedIdx, setOpenedIdx] = useState<number | null>(() => resolvedInitialIdx);
   const [detailTab, setDetailTab] = useState<DetailTab>('tools');
   const [selectedItemIdx, setSelectedItemIdx] = useState(0);
+
+  useEffect(() => {
+    if (resolvedInitialIdx !== null) {
+      setOrbitIdx(resolvedInitialIdx);
+      setOpenedIdx(resolvedInitialIdx);
+      setDetailTab('tools');
+      setSelectedItemIdx(0);
+    }
+  }, [resolvedInitialIdx]);
 
   const orbitItems = useMemo<Exhibit[]>(
     () =>
@@ -292,10 +311,36 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
       {/* Top Translucent Game HUD Navigation & Era Stepper */}
       <header className="hq-ts-header">
         <div className="hq-ts-nav-left">
-          <button type="button" className="hq-to-back" onClick={() => setOpenedIdx(null)}>
+          <button
+            type="button"
+            className="hq-to-back"
+            onClick={() => (initialEraId ? onBackToAuthors() : setOpenedIdx(null))}
+          >
             <ArrowLeft size={14} />
-            <span>{L(lang, { es: 'Técnicas Constructivas', en: 'Construction Techniques', fr: 'Techniques', pt: 'Técnicas', de: 'Techniken', ar: 'تقنيات البناء', zh: '返回技术轮播' })}</span>
+            <span>
+              {backLabel ??
+                L(lang, {
+                  es: 'Técnicas Constructivas',
+                  en: 'Construction Techniques',
+                  fr: 'Techniques',
+                  pt: 'Técnicas',
+                  de: 'Techniken',
+                  ar: 'تقنيات البناء',
+                  zh: '返回技术轮播',
+                })}
+            </span>
           </button>
+          {initialEraId && (
+            <button
+              type="button"
+              className="hq-to-back"
+              onClick={() => setOpenedIdx(null)}
+              title={es ? 'Ver carrusel de las 9 épocas constructivas' : 'View 9-era construction carousel'}
+            >
+              <Sparkles size={13} />
+              <span>{es ? '9 Épocas 3D' : '9 Eras 3D'}</span>
+            </button>
+          )}
           <span className="hq-ts-crumb">
             {activeEra.code} · {es ? activeStar.periodEs : activeStar.periodEn} · {t(activeEra.name, lang)}
           </span>

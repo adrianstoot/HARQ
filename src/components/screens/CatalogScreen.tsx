@@ -1,18 +1,32 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronRight, History, Info, List, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ChevronUp, Hammer, History, Info, List, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import type { AppScreen, AppSettings, ArchiveVolume, DistinctionFilter, EraId, Language, ArchiveWork } from '@/types/harq';
 import { ERAS, WORKS, MAPPED_WORKS } from '@/data/catalog';
+import { CONSTRUCTION_CODEX } from '@/data/constructionCodex';
 import { recordText } from '@/components/ui/recordText';
 import { ROMAN_DYNASTIES } from '@/data/romanTimeline';
-import { isRtlLanguage, t, UI_TEXT } from '@/data/translations';
+import { isRtlLanguage, L, t, UI_TEXT } from '@/data/translations';
 import { CardDistinctionBadges, ModernWonderIcon } from '@/components/ui/DistinctionBadges';
 import { RomanTimeline } from '@/components/ui/RomanTimeline';
 import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { archiveUI, useAdvance } from '@/components/ui/archiveUI';
 import { EraMotif } from '@/components/ui/EraMotif';
 import { EraStageBackdrop } from '@/components/ui/EraStageBackdrop';
+import { ConstructionCodexPanel } from './ConstructionCodexPanel';
 import '@/styles/eraThemes.css';
 import './catalog.css';
+
+const ERA_TOOL_THUMBS: Partial<Record<EraId, string>> = {
+  'antiguedad-oriental': 'assets/codex/tools3d/I1_antiguedad.webp',
+  grecia: 'assets/codex/tools3d/I2_grecia.webp',
+  roma: 'assets/codex/tools3d/I3_roma.webp',
+  'edad-media': 'assets/codex/tools3d/I4_edad_media.webp',
+  renacimiento: 'assets/codex/tools3d/I5_renacimiento.webp',
+  barroco: 'assets/codex/tools3d/I6_barroco.webp',
+  'industrial-vanguardias': 'assets/codex/tools3d/I7_industrial.webp',
+  'movimiento-moderno': 'assets/codex/tools3d/I8_siglo_xx.webp',
+  contemporanea: 'assets/codex/tools3d/I9_digital.webp',
+};
 
 interface CatalogScreenProps {
   settings: AppSettings;
@@ -92,6 +106,8 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
   const [query, setQuery] = useState('');
   const [dynasty, setDynasty] = useState<string | null>(null);
   const [panel, setPanel] = useState<Panel>();
+  const [techniquesEra, setTechniquesEra] = useState<EraId | null>(null);
+  const [petMinimized, setPetMinimized] = useState(false);
   const [paused, pause] = useState(false);
   const [hover, setHover] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -170,6 +186,33 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
   };
   const showBack = !eraMode;
   const activeEraTheme = relevantEra?.id ?? (collection === 'maravillas' ? 'maravillas' : !eraMode && filtered[current]?.eraId ? filtered[current].eraId : undefined);
+  const eraChapter = useMemo(() => {
+    if (!relevantEra || relevantEra.id === 'maravillas') return undefined;
+    return CONSTRUCTION_CODEX.find((c) => c.eraId === relevantEra.id);
+  }, [relevantEra]);
+
+  if (techniquesEra) {
+    const eraDef = ERAS.find((e) => e.id === techniquesEra);
+    return (
+      <ConstructionCodexPanel
+        lang={lang}
+        dark={theme === 'dark'}
+        reduced={reduced}
+        suspended={suspended}
+        initialEraId={techniquesEra}
+        backLabel={eraDef ? t(eraDef.name, lang) : t(UI_TEXT.navWorks, lang)}
+        onBackToAuthors={() => setTechniquesEra(null)}
+        onOpenWork={(workId) => {
+          const w = WORKS.find((item) => item.id === workId);
+          if (w) {
+            setTechniquesEra(null);
+            onOpenRecord(w);
+          }
+        }}
+      />
+    );
+  }
+
   return <main className="hq-catalog" data-era={activeEraTheme} dir={isRtlLanguage(lang) ? 'rtl' : 'ltr'}>
     <div className="hq-browse">
       {selected && <div className="hq-ambient" key={selected.id} aria-hidden="true"
@@ -211,6 +254,28 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
         <h1 className="hq-kicker">{q ? ui('results') : eraMode ? t(UI_TEXT.navWorks,lang) + '  /  ' + ui('eras')
           : relevantEra ? t(relevantEra.name,lang) : ui('all')}</h1>
         {selected && <button title={ui('detail')} onClick={() => setPanel('detail')}><Info size={16} /></button>}
+        {eraChapter && relevantEra && !q && (
+          <button
+            type="button"
+            className="hq-tech-link"
+            data-era-techniques
+            title={t({ es: 'Técnicas Constructivas 3D de esta época', en: '3D Construction Techniques of this era' }, lang)}
+            onClick={() => setTechniquesEra(relevantEra.id)}
+          >
+            <Hammer size={14} />
+            <span>
+              {L(lang, {
+                es: 'Técnicas Constructivas 3D',
+                en: '3D Construction Techniques',
+                fr: 'Techniques Constructives 3D',
+                pt: 'Técnicas Construtivas 3D',
+                de: '3D-Bautechniken',
+                ar: 'تقنيات البناء ثلاثية الأبعاد',
+                zh: '3D 建造技术',
+              })}
+            </span>
+          </button>
+        )}
         {collection==='roma' && !q && <button className="hq-rome" title={ui('chronology')}
           onClick={() => setPanel('chronology')}><History size={16}/><span>{ui('chronology')}</span></button>}
       </div>
@@ -221,6 +286,41 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
         : <div className="hq-none"><p className="hq-display">{ui('empty')}</p>
           <button className="hq-primary" onClick={reset}>{ui('reset')}</button>
         </div>}
+
+      {/* Floating Era Construction Techniques Pet Palette (appears inside any Era view in Obras) */}
+      {!eraMode && eraChapter && relevantEra && !q && (
+        <aside className={`hq-era-tech-pet ${petMinimized ? 'is-min' : ''}`} data-era-tech-palette>
+          {petMinimized ? (
+            <button type="button" className="hq-etp-pill" onClick={() => setPetMinimized(false)}>
+              <Hammer size={14} />
+              <span>{L(lang, { es: 'Técnicas 3D', en: '3D Techniques', fr: 'Techniques 3D', pt: 'Técnicas 3D', de: '3D-Techniken', ar: 'تقنيات ٣D', zh: '3D 建造技术' })}</span>
+            </button>
+          ) : (
+            <>
+              <div className="hq-etp-head">
+                <span className="hq-etp-kicker"><Sparkles size={11} /> {eraChapter.code} · {t({ es: 'TALLER CONSTRUCTIVO 3D', en: '3D CONSTRUCTION LAB' }, lang)}</span>
+                <button type="button" onClick={() => setPetMinimized(true)} aria-label={t(UI_TEXT.closeLabel, lang)}><ChevronUp size={14} /></button>
+              </div>
+              <div className="hq-etp-body">
+                {ERA_TOOL_THUMBS[relevantEra.id] && (
+                  <img src={ERA_TOOL_THUMBS[relevantEra.id]} alt="" className="hq-etp-thumb" />
+                )}
+                <div className="hq-etp-copy">
+                  <strong>{t(eraChapter.name, lang)}</strong>
+                  <small>
+                    {eraChapter.tools.length} {lang === 'es' ? 'herramientas' : 'tools'} · {eraChapter.machines.length} {lang === 'es' ? 'máquinas' : 'machines'} · {eraChapter.systems.length} {lang === 'es' ? 'sistemas' : 'systems'}
+                  </small>
+                </div>
+              </div>
+              <button type="button" className="hq-etp-open" onClick={() => setTechniquesEra(relevantEra.id)}>
+                <Hammer size={14} />
+                <span>{L(lang, { es: 'Abrir simulaciones 3D', en: 'Open 3D simulations', fr: 'Ouvrir simulations 3D', pt: 'Abrir simulações 3D', de: '3D-Simulationen öffnen', ar: 'فتح المحاكاة ثلاثية الأبعاد', zh: '开启 3D 建造模拟' })}</span>
+                <ChevronRight size={14} />
+              </button>
+            </>
+          )}
+        </aside>
+      )}
       {panel && <CatalogDialog panel={panel} lang={lang} title={ui(panel)} close={() => setPanel(undefined)}>
         {panel === 'filters' && <div className="hq-filter-list">
           <label>{ui('volume')}

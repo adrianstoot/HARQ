@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, Building2, Box, Check, ChevronDown, Download, Globe2, Home, LayoutGrid,
-  Maximize2, Minus, Moon, Settings, Sun, Volume2, VolumeX, X } from 'lucide-react';
+  Maximize2, Minus, Moon, Settings, Sun, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import type { AppScreen, AppSettings, Language } from '@/types/harq';
 import { t, UI_TEXT } from '@/data/translations';
 import { LANGUAGE_OPTIONS, LanguageFlag } from '@/components/ui/Flags';
@@ -21,6 +21,7 @@ const destinations = [
   ['start', UI_TEXT.navStart, Home], ['globe', UI_TEXT.navGlobe, Globe2],
   ['catalog', UI_TEXT.navWorks, LayoutGrid], ['cities', UI_TEXT.navCities, Building2],
   ['codex', UI_TEXT.navCodex, BookOpen], ['downloads', UI_TEXT.navDownloads, Download],
+  ['quizz', UI_TEXT.navQuizz, Trophy],
   ['work3d', UI_TEXT.navStudio3D, Box],
 ] as const;
 

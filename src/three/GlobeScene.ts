@@ -29,6 +29,17 @@ import {
   buildEditorialGraticuleGeoJSON,
   EDITORIAL_GEO_LABELS,
 } from '@/data/editorialAtlas';
+import {
+  getActiveBattlesForWorldYear,
+  getActiveUnitsForWorldYear,
+  sampleRouteAt,
+  type TacticalBattle,
+  type TacticalUnitRoute,
+} from '@/data/tacticalInvasions';
+import {
+  buildWorldEraGeoJSON,
+  type WorldEraSnapshot,
+} from '@/data/worldChronology';
 import { isRtlLanguage, t } from '@/data/translations';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
@@ -173,6 +184,7 @@ export interface GlobeSceneOptions {
   onTierChange?: (tier: GlobeZoomTier, zoom: number) => void;
   onSelectHistoricalPower?: (power: ContemporaryPower) => void;
   onSelectHistoricalCity?: (city: HistoricalCityMarker) => void;
+  onSelectBattle?: (battle: TacticalBattle) => void;
 }
 
 /** Great-circle angular distance in degrees between two (lat, lng) points */
@@ -427,6 +439,11 @@ export class GlobeScene {
   private selectedCityId: string | null = null;
   private lastCityCountForYear = -1;
 
+  // Strategy-game live moving fleets/armies & global World Era overlay
+  private tacticalUnitMarkers: { route: TacticalUnitRoute; marker: maplibregl.Marker; phaseOffset: number }[] = [];
+  private worldEraSnapshot: WorldEraSnapshot | null = null;
+  private worldEraMarkers: maplibregl.Marker[] = [];
+
   private currentTier: GlobeZoomTier = 'global';
   private disposed = false;
   private reference?: { point: Point; spacing: number; pin: maplibregl.Marker };
@@ -462,12 +479,16 @@ export class GlobeScene {
       }
       if (this.historicalMode) {
         this.clearEditorialMarkers();
+        this.clearWorldEraMarkers();
         this.installHistoricalVectorLayers();
         this.rebuildHistoricalMarkers();
       } else {
+        this.clearTacticalUnitMarkers();
         this.installEditorialOverlayLayers();
+        this.installWorldEraLayers();
         this.installAncientGhostLayers();
         this.rebuildEditorialMarkers(true);
+        this.rebuildWorldEraMarkers();
         this.rebuildMarkers(true);
         this.drawReference();
       }
@@ -491,12 +512,16 @@ export class GlobeScene {
       if (this.disposed) return;
       if (this.historicalMode) {
         this.clearEditorialMarkers();
+        this.clearWorldEraMarkers();
         this.installHistoricalVectorLayers();
         this.rebuildHistoricalMarkers();
       } else {
+        this.clearTacticalUnitMarkers();
         this.installEditorialOverlayLayers();
+        this.installWorldEraLayers();
         this.installAncientGhostLayers();
         this.rebuildEditorialMarkers(true);
+        this.rebuildWorldEraMarkers();
         this.rebuildMarkers(true);
       }
     });
@@ -941,6 +966,202 @@ export class GlobeScene {
         this.markers.push(m);
       }
     }
+
+    // 4. STRATEGY-GAME INTERACTIVE BATTLE MARKERS (Crossed Swords ⚔ — Civ / Crusader Kings feel!)
+    const activeBattles = getActiveBattlesForWorldYear(this.historicalWorldId, this.historicalDisplayYear);
+    for (const battle of activeBattles) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cursor = 'pointer';
+      btn.className = 'group focus:outline-none select-none';
+      btn.setAttribute('data-harq-battle-marker', battle.id);
+      btn.title = `${t(battle.name, this.lang)} (${battle.yearLabel})`;
+      const ringColor = battle.kind === 'naval' ? '#38BDF8' : battle.kind === 'siege' ? '#FB923C' : '#F59E0B';
+      btn.innerHTML = `
+        <span style="position:relative;display:inline-flex;align-items:center;gap:5px;">
+          <span style="
+            width:26px;height:26px;border-radius:9999px;
+            background:radial-gradient(circle at 35% 30%, #2a1216, #0d0709);
+            border:1.8px solid ${ringColor};
+            box-shadow:0 0 0 3px ${ringColor}33, 0 0 18px ${ringColor}66, 0 4px 14px rgba(0,0,0,0.72);
+            display:inline-flex;align-items:center;justify-content:center;
+            transition:transform 160ms ease;
+          " class="group-hover:scale-125">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="${ringColor}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+              <line x1="13" y1="19" x2="19" y2="13"/>
+              <line x1="16" y1="16" x2="20" y2="20"/>
+              <line x1="19" y1="21" x2="21" y2="19"/>
+              <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>
+              <line x1="5" y1="14" x2="9" y2="18"/>
+              <line x1="7" y1="17" x2="4" y2="20"/>
+              <line x1="3" y1="19" x2="5" y2="21"/>
+            </svg>
+          </span>
+          <span style="
+            padding:2px 7px;border-radius:6px;
+            font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+            font-size:9px;font-weight:700;letter-spacing:0.06em;white-space:nowrap;
+            background:rgba(15,8,10,0.9);color:#FDE68A;
+            border:1px solid ${ringColor}88;
+            box-shadow:0 4px 12px rgba(0,0,0,0.55);
+          ">${t(battle.name, this.lang).split('(')[0].trim()} · ${battle.yearLabel}</span>
+        </span>
+      `;
+      btn.onclick = (ev) => {
+        ev.stopPropagation();
+        this.map.flyTo({ center: [battle.lng, battle.lat], zoom: Math.max(this.map.getZoom(), 4.5), pitch: 38, duration: 900 });
+        this.opts.onSelectBattle?.(battle);
+      };
+      const m = new maplibregl.Marker({ element: btn, anchor: 'left', offset: [-13, 0] })
+        .setLngLat([battle.lng, battle.lat])
+        .addTo(this.map);
+      this.markers.push(m);
+    }
+
+    // 5. ANIMATED TACTICAL FLEETS (SHIPS) & MARCHING ARMIES (SOLDIERS / LEGIONS)
+    this.rebuildTacticalUnitMarkers();
+  }
+
+  private clearTacticalUnitMarkers() {
+    for (const item of this.tacticalUnitMarkers) item.marker.remove();
+    this.tacticalUnitMarkers = [];
+  }
+
+  private rebuildTacticalUnitMarkers() {
+    this.clearTacticalUnitMarkers();
+    if (this.disposed || !this.historicalMode) return;
+    const routes = getActiveUnitsForWorldYear(this.historicalWorldId, this.historicalDisplayYear);
+    routes.forEach((route, idx) => {
+      const phaseOffset = (idx * 0.31) % 1;
+      const t01 = (this.historicalCampaignProgress * 0.85 + phaseOffset) % 1;
+      const pt = sampleRouteAt(route.coords, t01);
+      const el = document.createElement('div');
+      el.className = 'pointer-events-none select-none';
+      el.setAttribute('data-harq-tactical-unit', route.kind);
+      const iconSvg =
+        route.kind === 'fleet'
+          ? `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${route.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M4 17l1.5-5h13L20 17"/><path d="M12 12V3l5 4.5-5 1.5"/></svg>`
+          : `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${route.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 7v8"/><path d="M9 11h6"/></svg>`;
+      el.innerHTML = `
+        <span style="display:inline-flex;align-items:center;gap:4px;">
+          <span style="
+            width:26px;height:26px;border-radius:9999px;
+            background:rgba(9,11,16,0.9);
+            border:1.5px solid ${route.color};
+            box-shadow:0 0 14px ${route.color}66, 0 3px 10px rgba(0,0,0,0.65);
+            display:inline-flex;align-items:center;justify-content:center;
+          ">${iconSvg}</span>
+          <span style="
+            padding:1.5px 6px;border-radius:9999px;
+            background:rgba(9,11,16,0.84);color:${route.color};
+            border:1px solid ${route.color}55;
+            font:600 8.5px ui-monospace,SFMono-Regular,Menlo,monospace;
+            white-space:nowrap;
+          ">${t(route.label, this.lang)}</span>
+        </span>
+      `;
+      const marker = new maplibregl.Marker({ element: el, anchor: 'left', offset: [-13, 0] })
+        .setLngLat([pt.lng, pt.lat])
+        .addTo(this.map);
+      this.tacticalUnitMarkers.push({ route, marker, phaseOffset });
+    });
+  }
+
+  private updateTacticalUnitPositions(progress01: number) {
+    for (const item of this.tacticalUnitMarkers) {
+      const t01 = (progress01 * 0.9 + item.phaseOffset) % 1;
+      const pt = sampleRouteAt(item.route.coords, t01);
+      item.marker.setLngLat([pt.lng, pt.lat]);
+    }
+  }
+
+  // ═══════════════════ WORLD ERAS SYNCHRONIZED GLOBE OVERLAY ═══════════════════
+
+  private clearWorldEraMarkers() {
+    for (const m of this.worldEraMarkers) m.remove();
+    this.worldEraMarkers = [];
+  }
+
+  private installWorldEraLayers() {
+    if (this.disposed || this.historicalMode) return;
+    const snap = this.worldEraSnapshot;
+    const isPast = Boolean(snap && snap.id !== 'present' && snap.realms.length > 0);
+    const data = isPast && snap
+      ? buildWorldEraGeoJSON(snap)
+      : { type: 'FeatureCollection' as const, features: [] };
+
+    const existing = this.map.getSource('world-era-realms') as maplibregl.GeoJSONSource | undefined;
+    if (existing) {
+      existing.setData(data);
+    } else {
+      this.map.addSource('world-era-realms', { type: 'geojson', data });
+    }
+
+    if (!this.map.getLayer('world-era-fill')) {
+      this.map.addLayer({
+        id: 'world-era-fill',
+        type: 'fill',
+        source: 'world-era-realms',
+        paint: {
+          'fill-color': ['get', 'fill'],
+          'fill-opacity': 0.34,
+        },
+      });
+    }
+    if (!this.map.getLayer('world-era-line')) {
+      this.map.addLayer({
+        id: 'world-era-line',
+        type: 'line',
+        source: 'world-era-realms',
+        paint: {
+          'line-color': ['get', 'border'],
+          'line-width': 1.8,
+          'line-opacity': 0.9,
+        },
+      });
+    }
+
+    if (this.map.getLayer('editorial-borders-line')) {
+      this.map.setLayoutProperty('editorial-borders-line', 'visibility', isPast ? 'none' : 'visible');
+    }
+  }
+
+  private rebuildWorldEraMarkers() {
+    this.clearWorldEraMarkers();
+    if (this.disposed || this.historicalMode) return;
+    const snap = this.worldEraSnapshot;
+    if (!snap || snap.id === 'present') return;
+    const dark = this.theme === 'dark';
+
+    for (const realm of snap.realms) {
+      const el = document.createElement('div');
+      el.className = 'pointer-events-none select-none';
+      el.innerHTML = `<span style="
+        display:inline-flex;align-items:center;gap:5px;
+        padding:2px 8px;border-radius:9999px;
+        background:${dark ? 'rgba(9,10,15,0.82)' : 'rgba(255,253,247,0.9)'};
+        border:1px solid ${realm.border};
+        font-family:Georgia,serif;font-size:9px;font-weight:700;letter-spacing:0.14em;
+        color:${dark ? '#F8FAFC' : '#0F172A'};
+        box-shadow:0 3px 12px rgba(0,0,0,0.45);
+        white-space:nowrap;
+      "><span style="width:6px;height:6px;border-radius:9999px;background:${realm.border};"></span>${t(realm.name, this.lang)}</span>`;
+      const m = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([realm.labelLng, realm.labelLat])
+        .addTo(this.map);
+      this.worldEraMarkers.push(m);
+    }
+  }
+
+  public setWorldEraSnapshot(snapshot: WorldEraSnapshot | null) {
+    this.worldEraSnapshot = snapshot;
+    if (this.disposed || this.historicalMode) return;
+    if (this.map.isStyleLoaded()) {
+      this.installWorldEraLayers();
+      this.rebuildWorldEraMarkers();
+      this.rebuildEditorialMarkers(true);
+    }
   }
 
   // ═══════════════════ EDITORIAL GRAPHIC-DESIGN OVERLAY (GRATICULE + HAIRLINE BORDERS + MINIMALIST TYPE) ═══════════════════
@@ -1023,7 +1244,7 @@ export class GlobeScene {
   }
 
   private rebuildEditorialMarkers(force = false) {
-    if (this.disposed || this.historicalMode) {
+    if (this.disposed || this.historicalMode || (this.worldEraSnapshot && this.worldEraSnapshot.id !== 'present')) {
       this.clearEditorialMarkers();
       return;
     }
@@ -1790,6 +2011,7 @@ export class GlobeScene {
     if (!enabled) {
       this.selectedPowerId = null;
       this.selectedCityId = null;
+      this.clearTacticalUnitMarkers();
     }
 
     if (modeChanged) {
@@ -1896,6 +2118,11 @@ export class GlobeScene {
     if (showCampaigns && this.map.getLayer('hist-campaigns-heads-halo')) {
       const pulse = 11 + Math.sin(performance.now() * 0.008) * 5.5;
       this.map.setPaintProperty('hist-campaigns-heads-halo', 'circle-radius', pulse);
+    }
+
+    // Move tactical naval fleets & marching legions smoothly along their conquest routes
+    if (this.tacticalUnitMarkers.length > 0) {
+      this.updateTacticalUnitPositions(progress01);
     }
 
     // Light up newly founded cities on the fly as the historical clock crosses their founding year!
@@ -2086,6 +2313,8 @@ export class GlobeScene {
     this.reference?.pin.remove();
     this.disposed = true;
     this.clearMarkers();
+    this.clearTacticalUnitMarkers();
+    this.clearWorldEraMarkers();
     this.clearEditorialMarkers();
     this.map.remove();
   }
