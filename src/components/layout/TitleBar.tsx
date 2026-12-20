@@ -116,14 +116,46 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           {recordText(lang)('back')}
         </button>
       ) : (
-        <button
-          className="hq-brand at-brand app-no-drag"
-          onClick={() => go('start')}
-          title="ARCHITOOL · Architecture & Engineering OS"
-        >
-          <ArchitoolEmblem size={26} variant={emblemVariant} className="at-brand-emblem" />
-          <span className="at-brand-wordmark">ARCHITOOL</span>
-        </button>
+        <div className="at-brand-stack app-no-drag">
+          <button
+            className="hq-brand at-brand"
+            onClick={() => go('start')}
+            title="ARCHITOOL · Architecture & Engineering OS"
+          >
+            <ArchitoolEmblem size={26} variant={emblemVariant} className="at-brand-emblem" />
+            <span className="at-brand-wordmark">ARCHITOOL</span>
+          </button>
+          {screen === 'globe' && (
+            <button
+              type="button"
+              data-harq-nav="ancient-globe"
+              className="at-ancient-subbtn"
+              onClick={() => go('ancient-globe')}
+              title={L(lang, {
+                es: 'Explorar las 7 Maravillas del Mundo Antiguo en el globo histórico',
+                en: 'Explore the 7 Wonders of the Ancient World on the historical globe',
+                fr: 'Explorer les 7 Merveilles du Monde Antique',
+                pt: 'Explorar as 7 Maravilhas do Mundo Antigo',
+                de: 'Die 7 Weltwunder der Antike erkunden',
+                ar: 'استكشاف عجائب الدنيا السبع القديمة',
+                zh: '探索世界七大古代奇迹',
+              })}
+            >
+              <AntiqueGlobeIcon size={18} />
+              <span>
+                {L(lang, {
+                  es: 'Mundo Antiguo',
+                  en: 'Ancient World',
+                  fr: 'Monde Antique',
+                  pt: 'Mundo Antigo',
+                  de: 'Antike Welt',
+                  ar: 'العالم القديم',
+                  zh: '古代世界',
+                })}
+              </span>
+            </button>
+          )}
+        </div>
       )}
 
       {/* Center floating frosted glass navigation capsule */}
@@ -244,23 +276,6 @@ export const TitleBar: React.FC<TitleBarProps> = ({
 
       {/* Right floating frosted glass utility capsule */}
       <div className="hq-tools at-tools-pill app-no-drag">
-        <button
-          data-harq-nav="ancient-globe"
-          className="at-antique-globe-btn"
-          aria-pressed={screen === 'ancient-globe'}
-          onClick={() => go(screen === 'ancient-globe' ? 'globe' : 'ancient-globe')}
-          title={L(lang, {
-            es: 'Globo Antiguo · Las 7 Maravillas del Mundo Antiguo',
-            en: 'Antique Globe · The 7 Wonders of the Ancient World',
-            fr: 'Globe Antique · Les 7 Merveilles du Monde Antique',
-            pt: 'Globo Antigo · As 7 Maravilhas do Mundo Antigo',
-            de: 'Antiker Globus · Die 7 Weltwunder der Antike',
-            ar: 'الكرة القديمة · عجائب الدنيا السبع',
-            zh: '古典地球仪 · 世界七大古代奇迹',
-          })}
-        >
-          <AntiqueGlobeIcon size={17} />
-        </button>
         <button
           onClick={onToggleSound}
           aria-pressed={soundEnabled}

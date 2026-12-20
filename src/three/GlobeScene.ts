@@ -1602,14 +1602,14 @@ export class GlobeScene {
   private applyMarkerDeclutter() {
     if (this.disposed || this.historicalMode || this.reference || this.declutterNodes.length < 2) return;
     const zoom = this.map.getZoom();
+    // Keep global, continental & regional markers 100% locked to exact coordinates on the 3D globe;
+    // only declutter dense city clusters between zoom 10.5 and 16.4 (converging back onto exact roofs >= 16.4).
     const strength =
-      zoom >= 16.4
+      zoom < 10.5 || zoom >= 16.4
         ? 0
         : zoom > 14.8
           ? Math.max(0, 1 - (zoom - 14.8) / 1.6)
-          : zoom >= 10.2
-            ? 1.0
-            : 0.45;
+          : 1.0;
 
     if (strength <= 0.01) {
       for (const item of this.declutterNodes) {
@@ -1623,9 +1623,9 @@ export class GlobeScene {
       return { x: p.x, y: p.y, ox: 0, oy: 0, r: item.radius, fixed: item.fixed };
     });
 
-    const maxDrift = zoom >= 10.2 ? 78 : 26;
-    const pad = zoom >= 10.2 ? 8 : 3;
-    const passes = zoom >= 10.2 ? 24 : 10;
+    const maxDrift = 78;
+    const pad = 8;
+    const passes = 24;
 
     for (let iter = 0; iter < passes; iter++) {
       let moved = false;
