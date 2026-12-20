@@ -85,12 +85,12 @@
 
 .awg-epoch-header {
   text-align: center;
-  padding: 7px 22px 8px;
+  padding: 5px 18px 6px;
   border-radius: 9999px !important;
-  background: rgba(22, 16, 11, 0.7);
-  border: 1px solid rgba(226, 188, 118, 0.32);
+  background: rgba(20, 14, 10, 0.56);
+  border: 1px solid rgba(226, 188, 118, 0.24);
   backdrop-filter: blur(18px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
 }
 .awg-epoch-kicker {
   display: block;
@@ -214,11 +214,16 @@
   font-size: 9.5px;
   letter-spacing: 0.08em;
 }
-.hq-shell button.awg-dossier-close {
+.awg-dossier-actions {
   position: absolute;
   top: 8px;
   right: 8px;
   z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.hq-shell button.awg-dossier-close {
   width: 24px;
   height: 24px;
   border-radius: 9999px !important;
@@ -228,6 +233,35 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #f4ead4;
   cursor: pointer;
+}
+.hq-shell button.awg-dossier-close:hover {
+  border-color: rgba(235, 198, 126, 0.72);
+  color: #fff2c8;
+}
+.hq-shell button.awg-dossier-handle {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 28px;
+  height: 54px;
+  border-radius: 9999px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(22, 16, 11, 0.72);
+  border: 1px solid rgba(226, 188, 118, 0.46);
+  color: #f4dfb0;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.hq-shell button.awg-dossier-handle:hover {
+  background: rgba(214, 174, 102, 0.22);
+  border-color: rgba(235, 198, 126, 0.85);
+  transform: translateY(-50%) translateX(-2px);
 }
 .awg-dossier-headtext {
   position: absolute;
@@ -334,7 +368,44 @@
   z-index: 22;
   display: flex;
   justify-content: center;
+  align-items: center;
   pointer-events: none;
+}
+.awg-ribbon-wrap.is-column {
+  flex-direction: column;
+  gap: 6px;
+}
+.hq-shell button.awg-ribbon-handle,
+.hq-shell button.awg-ribbon-collapse-btn {
+  pointer-events: auto;
+  width: 54px;
+  height: 26px;
+  border-radius: 9999px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(22, 16, 11, 0.74);
+  border: 1px solid rgba(226, 188, 118, 0.46);
+  color: #f4dfb0;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.hq-shell button.awg-ribbon-handle:hover,
+.hq-shell button.awg-ribbon-collapse-btn:hover {
+  background: rgba(214, 174, 102, 0.22);
+  border-color: rgba(235, 198, 126, 0.85);
+}
+.hq-shell button.awg-ribbon-handle:hover {
+  transform: translateY(-2px);
+}
+.hq-shell button.awg-ribbon-collapse-btn {
+  width: 44px;
+  height: 22px;
+}
+.hq-shell button.awg-ribbon-collapse-btn:hover {
+  transform: translateY(1px);
 }
 .awg-ribbon {
   pointer-events: auto;
@@ -497,21 +568,23 @@
 /* Historical Empire serif labels painted directly over the globe */
 .awg-polity-label {
   pointer-events: none !important;
+  max-width: 108px;
   font-family: var(--at-serif);
-  font-size: 10px;
+  font-size: 8.4px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
+  line-height: 1.12;
   text-transform: uppercase;
   text-align: center;
   color: #fdf4df;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.85);
-  white-space: nowrap;
-  opacity: 0.92;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.96), 0 0 12px rgba(0, 0, 0, 0.88);
+  white-space: normal;
+  opacity: 0.9;
 }
 .awg-polity-label.is-host {
-  font-size: 11px;
+  font-size: 9.2px;
   color: #fff2c4;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95), 0 0 18px rgba(228, 180, 92, 0.7);
+  text-shadow: 0 1px 7px rgba(0, 0, 0, 0.96), 0 0 16px rgba(228, 180, 92, 0.72);
 }
 .awg-city-label {
   pointer-events: none !important;

@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { ArrowLeft, ArrowRight, Eye, Globe2, RotateCcw, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, RotateCcw, X } from 'lucide-react';
+import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { AppSettings, ArchiveWork } from '@/types/harq';
 import { WORKS } from '@/data/catalog';
 import { buildAncientWondersGhostGeoJSON, VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
@@ -16,6 +17,7 @@ import {
   buildAncientRoutesGeoJSON,
   type AncientViewId,
   type AncientWonderEpoch,
+  type ExactPolityGeoMap,
 } from '@/data/ancientWondersAtlas';
 import { isRtlLanguage, L, t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
@@ -142,10 +144,14 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const wonderMarkersRef = useRef<maplibregl.Marker[]>([]);
   const labelMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const exactGeoRef = useRef<ExactPolityGeoMap>(new Map());
   const styleReadyRef = useRef(false);
 
   const [activeView, setActiveView] = useState<AncientViewId>('all');
   const [ghostActive, setGhostActive] = useState(false);
+  const [geoVersion, setGeoVersion] = useState(0);
+  const [dossierOpen, setDossierOpen] = useState(false);
+  const [ribbonOpen, setRibbonOpen] = useState(false);
 
   const activeEpoch: AncientWonderEpoch | null = useMemo(
     () => (activeView === 'all' ? null : ANCIENT_WONDER_EPOCHS.find((e) => e.id === activeView) ?? null),
@@ -160,8 +166,12 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
   const applyEpochToMap = (map: maplibregl.Map, viewId: AncientViewId, showGhost: boolean) => {
     const epoch = viewId === 'all' ? null : ANCIENT_WONDER_EPOCHS.find((e) => e.id === viewId) ?? null;
 
-    // 1. Update Historical Empires GeoJSON source
-    const polityData = buildAncientPolitiesGeoJSON(epoch ? epoch.polities : []);
+    // 1. Update Coastline-Exact Historical Empires GeoJSON source
+    const polityData = buildAncientPolitiesGeoJSON(
+      epoch ? epoch.id : null,
+      epoch ? epoch.polities : [],
+      exactGeoRef.current,
+    );
     const pSrc = map.getSource('awg-polities') as maplibregl.GeoJSONSource | undefined;
     if (pSrc) pSrc.setData(polityData);
 
@@ -187,6 +197,8 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
 
     if (epoch) {
       for (const p of epoch.polities) {
+        // Tiny island city-state Rhodes is already clearly labeled by the active Colossus medallion
+        if (p.id === 'rhodes-280' || p.id === 'rhodes-247') continue;
         const el = document.createElement('div');
         el.className = `awg-polity-label${p.isWonderHost ? ' is-host' : ''}`;
         el.textContent = t(p.name, lang);
@@ -266,14 +278,41 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         setGhostActive(false);
         setActiveView(w.id);
       };
-      const offset: [number, number] = isOverview ? (overviewOffsets[w.id] ?? [0, 14]) : [0, 14];
+      const offset: [number, number] = isOverview ? (overviewOffsets[w.id] ?? [0, 14]) : [0, 0];
       wonderMarkersRef.current.push(
-        new maplibregl.Marker({ element: btn, anchor: 'bottom', offset })
+        new maplibregl.Marker({ element: btn, anchor: isOverview ? 'bottom' : 'center', offset })
           .setLngLat([w.lng, w.lat])
           .addTo(map),
       );
     }
   };
+
+  // Load real coastline-clipped historical empire polygons (NE 50m land + historical-basemaps)
+  useEffect(() => {
+    let alive = true;
+    const url = `${import.meta.env.BASE_URL}assets/geo/ancient-wonders-polities.geojson`;
+    fetch(url)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((fc: FeatureCollection<Polygon | MultiPolygon> | null) => {
+        if (!alive || !fc?.features) return;
+        const map = new Map<string, Polygon | MultiPolygon>();
+        for (const f of fc.features) {
+          const wid = f.properties?.wonderId;
+          const pid = f.properties?.polityId;
+          if (wid && pid && f.geometry) {
+            map.set(`${wid}:${pid}`, f.geometry);
+          }
+        }
+        exactGeoRef.current = map;
+        setGeoVersion((v) => v + 1);
+      })
+      .catch(() => {
+        // Fallback to inline polygons if offline/unavailable
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Mount MapLibre Antique Globe once
   useEffect(() => {
@@ -333,7 +372,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         source: 'awg-polities',
         paint: {
           'fill-color': ['get', 'fill'],
-          'fill-opacity': ['case', ['==', ['get', 'isHost'], 1], 0.52, 0.34],
+          'fill-opacity': ['case', ['==', ['get', 'isHost'], 1], 0.44, 0.30],
         },
       });
       map.addLayer({
@@ -342,8 +381,8 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         source: 'awg-polities',
         paint: {
           'line-color': '#18110b',
-          'line-width': 2.6,
-          'line-opacity': 0.6,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.9, 5, 1.5],
+          'line-opacity': 0.5,
         },
       });
       map.addLayer({
@@ -352,8 +391,8 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         source: 'awg-polities',
         paint: {
           'line-color': ['get', 'border'],
-          'line-width': ['case', ['==', ['get', 'isHost'], 1], 2.0, 1.25],
-          'line-opacity': 0.92,
+          'line-width': ['case', ['==', ['get', 'isHost'], 1], 1.55, 0.95],
+          'line-opacity': 0.88,
         },
       });
 
@@ -417,13 +456,13 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Re-sync layers, markers & camera when switching wonder era or language
+  // Re-sync layers, markers & camera when switching wonder era, GeoJSON load or language
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !styleReadyRef.current) return;
     applyEpochToMap(map, activeView, ghostActive);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeView, ghostActive, lang]);
+  }, [activeView, ghostActive, lang, geoVersion]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -482,13 +521,8 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
           <h2 className="awg-epoch-title">
             {activeEpoch
               ? t(activeEpoch.fullName, lang)
-              : L(lang, { es: 'Las Siete Maravillas del Mundo Antiguo', en: 'The Seven Wonders of the Ancient World', fr: 'Les Sept Merveilles du Monde Antique', pt: 'As Sete Maravilhas do Mundo Antigo', de: 'Die Sieben Weltwunder der Antike', ar: 'عجائب الدنيا السبع القديمة', zh: '世界七大古代奇迹' })}
+              : L(lang, { es: 'Siete Maravillas del Mundo Antiguo', en: 'Seven Wonders of the Ancient World', fr: 'Sept Merveilles du Monde Antique', pt: 'Sete Maravilhas do Mundo Antigo', de: 'Sieben Weltwunder der Antike', ar: 'عجائب الدنيا السبع القديمة', zh: '世界七大古代奇迹' })}
           </h2>
-          <span className="awg-epoch-sub">
-            {activeEpoch
-              ? t(activeEpoch.eraHeadline, lang)
-              : L(lang, { es: 'Pulsa cualquier maravilla para ver los imperios exactos de su época', en: 'Select any wonder to view the exact empires of its era', fr: 'Cliquez sur une merveille pour voir les empires de son époque', pt: 'Selecione uma maravilha para ver os impérios de sua época', de: 'Wähle ein Weltwunder, um die Reiche seiner Epoche zu sehen', ar: 'اختر أي معلم لعرض إمبراطوريات عصره', zh: '点击任一奇迹查看其所处时代的帝国版图' })}
-          </span>
         </div>
 
         <div className="awg-top-tools">
@@ -504,20 +538,46 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         </div>
       </div>
 
-      {/* Right Dossier Card (when a specific Ancient Wonder is selected) */}
-      {activeEpoch && (
+      {/* Right Dossier Card (hidden by default; toggled via sleek arrow on the right edge) */}
+      {activeEpoch && !dossierOpen && (
+        <button
+          type="button"
+          className="awg-dossier-handle"
+          onClick={() => setDossierOpen(true)}
+          aria-expanded={false}
+          title={L(lang, { es: 'Mostrar ficha e imperios', en: 'Show dossier & empires', fr: 'Afficher la fiche', pt: 'Mostrar ficha', de: 'Details einblenden', ar: 'إظهار التفاصيل', zh: '展开详情' })}
+        >
+          <ChevronLeft size={15} strokeWidth={1.8} />
+        </button>
+      )}
+      {activeEpoch && dossierOpen && (
         <aside className="awg-dossier">
           <div className="awg-dossier-hero">
             <img src={activeEpoch.photoUrl} alt={t(activeEpoch.fullName, lang)} />
             <span className="awg-dossier-badge">{t(activeEpoch.yearLabel, lang)}</span>
-            <button
-              type="button"
-              className="awg-dossier-close"
-              onClick={() => selectView('all')}
-              aria-label="Close"
-            >
-              <X size={13} />
-            </button>
+            <div className="awg-dossier-actions">
+              <button
+                type="button"
+                className="awg-dossier-close"
+                onClick={() => setDossierOpen(false)}
+                aria-label="Collapse dossier"
+                title={L(lang, { es: 'Ocultar panel', en: 'Hide panel', fr: 'Masquer', pt: 'Ocultar', de: 'Ausblenden', ar: 'إخفاء', zh: '收起' })}
+              >
+                <ChevronRight size={13} />
+              </button>
+              <button
+                type="button"
+                className="awg-dossier-close"
+                onClick={() => {
+                  setDossierOpen(false);
+                  selectView('all');
+                }}
+                aria-label="Close"
+                title={L(lang, { es: 'Volver a Vista 7', en: 'Back to All 7', fr: 'Retour aux 7', pt: 'Voltar', de: 'Zurück', ar: 'رجوع', zh: '返回' })}
+              >
+                <X size={13} />
+              </button>
+            </div>
             <div className="awg-dossier-headtext">
               <h3>{t(activeEpoch.fullName, lang)}</h3>
               <small>{t(activeEpoch.empireHost, lang)}</small>
@@ -586,72 +646,68 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         </aside>
       )}
 
-      {/* Bottom Chronological 7-Wonder Selector Ribbon */}
-      <div className="awg-ribbon-wrap">
-        <div className="awg-ribbon" role="tablist">
+      {/* Bottom Chronological 7-Wonder Selector Ribbon (hidden by default; toggled via arrow pill) */}
+      {!ribbonOpen ? (
+        <div className="awg-ribbon-wrap">
           <button
             type="button"
-            role="tab"
-            aria-selected={activeView === 'all'}
-            className={`awg-wonder-tab is-all${activeView === 'all' ? ' is-active' : ''}`}
-            onClick={() => selectView('all')}
+            className="awg-ribbon-handle"
+            onClick={() => setRibbonOpen(true)}
+            aria-expanded={false}
+            title={L(lang, { es: 'Mostrar selector de las 7 maravillas', en: 'Show 7 wonders selector', fr: 'Afficher le sélecteur', pt: 'Mostrar seletor', de: 'Auswahl einblenden', ar: 'إظهار القائمة', zh: '展开奇迹列表' })}
           >
-            <AntiqueGlobeIcon size={17} />
-            <span className="awg-tab-text">
-              <strong>{L(lang, { es: 'Todas (7)', en: 'All (7)', fr: 'Toutes (7)', pt: 'Todas (7)', de: 'Alle (7)', ar: 'الكل (7)', zh: '全部(7)' })}</strong>
-              <small>2560–247 a.C.</small>
-            </span>
+            <ChevronUp size={15} strokeWidth={1.8} />
           </button>
-
-          {ANCIENT_WONDER_EPOCHS.map((w) => {
-            const on = activeView === w.id;
-            return (
-              <button
-                key={w.id}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                data-awg-tab={w.id}
-                className={`awg-wonder-tab${on ? ' is-active' : ''}`}
-                onClick={() => selectView(w.id)}
-              >
-                <span className="awg-tab-thumb">
-                  <img src={w.miniatureUrl} alt="" draggable={false} />
-                </span>
-                <span className="awg-tab-text">
-                  <strong>{t(w.shortName, lang)}</strong>
-                  <small>{t(w.yearLabel, lang)}</small>
-                </span>
-              </button>
-            );
-          })}
         </div>
-      </div>
+      ) : (
+        <div className="awg-ribbon-wrap is-column">
+          <button
+            type="button"
+            className="awg-ribbon-collapse-btn"
+            onClick={() => setRibbonOpen(false)}
+            aria-expanded={true}
+            title={L(lang, { es: 'Ocultar selector', en: 'Hide selector', fr: 'Masquer', pt: 'Ocultar', de: 'Ausblenden', ar: 'إخفاء', zh: '收起' })}
+          >
+            <ChevronDown size={14} strokeWidth={1.8} />
+          </button>
+          <div className="awg-ribbon" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'all'}
+              className={`awg-wonder-tab is-all${activeView === 'all' ? ' is-active' : ''}`}
+              onClick={() => selectView('all')}
+            >
+              <AntiqueGlobeIcon size={17} />
+              <span className="awg-tab-text">
+                <strong>{L(lang, { es: 'Todas (7)', en: 'All (7)', fr: 'Toutes (7)', pt: 'Todas (7)', de: 'Alle (7)', ar: 'الكل (7)', zh: '全部(7)' })}</strong>
+                <small>2560–247 a.C.</small>
+              </span>
+            </button>
 
-      {/* Subtle empty-map helper badge */}
-      {!activeEpoch && (
-        <div
-          className="pointer-events-none"
-          style={{
-            position: 'absolute',
-            left: 18,
-            bottom: 76,
-            zIndex: 12,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '5px 12px',
-            borderRadius: 9999,
-            background: 'rgba(20, 14, 9, 0.7)',
-            border: '1px solid rgba(226, 188, 118, 0.28)',
-            color: 'rgba(244, 226, 190, 0.85)',
-            fontSize: 10,
-            fontFamily: 'var(--at-mono)',
-            letterSpacing: '0.08em',
-          }}
-        >
-          <Globe2 size={12} color="#e4c17a" />
-          <span>{L(lang, { es: 'MAPA FÍSICO ANTIGUO · SIN FRONTERAS MODERNAS', en: 'ANTIQUE PHYSICAL GLOBE · NO MODERN BORDERS', fr: 'GLOBE ANTIQUE · SANS FRONTIÈRES MODERNES', pt: 'GLOBO ANTIGO · SEM FRONTEIRAS MODERNAS', de: 'ANTIKER GLOBUS · OHNE MODERNE GRENZEN', ar: 'كرة قديمة بلا حدود حديثة', zh: '古典无国界地球仪' })}</span>
+            {ANCIENT_WONDER_EPOCHS.map((w) => {
+              const on = activeView === w.id;
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  data-awg-tab={w.id}
+                  className={`awg-wonder-tab${on ? ' is-active' : ''}`}
+                  onClick={() => selectView(w.id)}
+                >
+                  <span className="awg-tab-thumb">
+                    <img src={w.miniatureUrl} alt="" draggable={false} />
+                  </span>
+                  <span className="awg-tab-text">
+                    <strong>{t(w.shortName, lang)}</strong>
+                    <small>{t(w.yearLabel, lang)}</small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

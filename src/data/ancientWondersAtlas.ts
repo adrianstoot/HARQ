@@ -1,5 +1,7 @@
-import type { Feature, FeatureCollection, LineString, Point, Polygon } from 'geojson';
+import type { Feature, FeatureCollection, LineString, MultiPolygon, Point, Polygon } from 'geojson';
 import type { BilingualText } from '@/types/harq';
+
+export type ExactPolityGeoMap = Map<string, Polygon | MultiPolygon>;
 
 export type AncientWonderId =
   | 'piramide-guiza'
@@ -744,8 +746,8 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
         name: bt('REPÚBLICA DE RODAS', 'REPUBLIC OF RHODES'),
         rulerOrEra: bt('Ciudad-Estado Marítima Independiente', 'Free Maritime Republic'),
         capital: bt('Rodas (Mandraki)', 'Rhodes (Mandraki)'),
-        labelLat: 36.2,
-        labelLng: 28.0,
+        labelLat: 35.15,
+        labelLng: 28.15,
         fill: '#e3b352',
         border: '#fff0bf',
         isWonderHost: true,
@@ -758,7 +760,7 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
         name: bt('IMPERIO SELÉUCIDA', 'SELEUCID EMPIRE'),
         rulerOrEra: bt('Antíoco I Sóter', 'Antiochus I Soter'),
         capital: bt('Antioquía / Seleucia', 'Antioch / Seleucia'),
-        labelLat: 34.0,
+        labelLat: 34.4,
         labelLng: 43.2,
         fill: '#b58d38',
         border: '#f0d68a',
@@ -785,8 +787,8 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
         name: bt('MACEDONIA ANTIGÓNIDA', 'ANTIGONID MACEDON'),
         rulerOrEra: bt('Antígono II Gónatas', 'Antigonus II Gonatas'),
         capital: bt('Pella', 'Pella'),
-        labelLat: 40.4,
-        labelLng: 22.6,
+        labelLat: 41.6,
+        labelLng: 22.3,
         fill: '#5c4b9e',
         border: '#b5a6ee',
         polygons: [
@@ -798,8 +800,8 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
         name: bt('REINO DE PÉRGAMO', 'KINGDOM OF PERGAMON'),
         rulerOrEra: bt('Filetero', 'Philetaerus'),
         capital: bt('Pérgamo', 'Pergamon'),
-        labelLat: 39.2,
-        labelLng: 27.9,
+        labelLat: 40.3,
+        labelLng: 29.8,
         fill: '#8c446e',
         border: '#dfa2c4',
         polygons: [
@@ -811,8 +813,8 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
         name: bt('REPÚBLICA ROMANA', 'ROMAN REPUBLIC'),
         rulerOrEra: bt('Guerra contra Pirro', 'Pyrrhic War'),
         capital: bt('Roma', 'Rome'),
-        labelLat: 42.4,
-        labelLng: 13.0,
+        labelLat: 42.1,
+        labelLng: 13.7,
         fill: '#a62b3e',
         border: '#f094a2',
         polygons: [
@@ -824,8 +826,8 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
         name: bt('CARTAGO', 'CARTHAGE'),
         rulerOrEra: bt('República Púnica', 'Punic Republic'),
         capital: bt('Cartago', 'Carthage'),
-        labelLat: 35.8,
-        labelLng: 9.8,
+        labelLat: 35.1,
+        labelLng: 8.6,
         fill: '#b55b33',
         border: '#eab190',
         polygons: [
@@ -989,9 +991,27 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
   },
 ];
 
-export function buildAncientPolitiesGeoJSON(polities: AncientPolity[]): FeatureCollection<Polygon> {
-  const features: Feature<Polygon>[] = [];
+export function buildAncientPolitiesGeoJSON(
+  wonderId: AncientWonderId | null,
+  polities: AncientPolity[],
+  exactGeoMap?: ExactPolityGeoMap,
+): FeatureCollection<Polygon | MultiPolygon> {
+  const features: Feature<Polygon | MultiPolygon>[] = [];
   for (const p of polities) {
+    const exact = wonderId && exactGeoMap ? exactGeoMap.get(`${wonderId}:${p.id}`) : undefined;
+    if (exact) {
+      features.push({
+        type: 'Feature',
+        properties: {
+          id: p.id,
+          fill: p.fill,
+          border: p.border,
+          isHost: p.isWonderHost ? 1 : 0,
+        },
+        geometry: exact,
+      });
+      continue;
+    }
     for (const ring of p.polygons) {
       features.push({
         type: 'Feature',

@@ -289,6 +289,56 @@ html:not(.dark) .hq-header.at-header:not([data-screen='globe']):not([data-screen
 /* ─────────────────────────── GLOBO 360° EXACT HUD ─────────────────────────── */
 
 /* Discreet, compact, ultra-minimalist centered filter & search capsule */
+.hq-shell button.at-filter-handle-pill {
+  position: relative;
+  width: 50px;
+  height: 22px;
+  border-radius: 9999px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 22, 31, 0.64);
+  border: 1px solid rgba(230, 194, 120, 0.36);
+  color: rgba(242, 228, 196, 0.88);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, color 0.18s ease;
+}
+.hq-shell button.at-filter-handle-pill:hover {
+  background: rgba(214, 174, 102, 0.18);
+  border-color: var(--at-gold-border);
+  color: var(--at-gold-bright);
+  transform: translateY(1px);
+}
+.at-filter-active-dot {
+  position: absolute;
+  right: 9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--at-gold);
+  box-shadow: 0 0 8px rgba(228, 197, 135, 0.9);
+}
+.hq-shell button.at-filter-collapse-btn {
+  width: 40px;
+  height: 18px;
+  border-radius: 9999px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 22, 31, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(232, 222, 198, 0.8);
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.hq-shell button.at-filter-collapse-btn:hover {
+  background: rgba(214, 174, 102, 0.18);
+  border-color: var(--at-gold-border);
+  color: var(--at-gold-bright);
+}
 .at-globe-filterbar {
   display: flex;
   align-items: center;

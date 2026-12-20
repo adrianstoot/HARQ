@@ -170,7 +170,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [markerMode, setMarkerMode] = useState<GlobeMarkerMode>('cutouts');
   const [ghostMode, setGhostMode] = useState<GhostOverlayMode>('3d');
   const [mapToolsOpen, setMapToolsOpen] = useState(false);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [dockCollapsed, setDockCollapsed] = useState(true);
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
   const [reference, setReference] = useState<Location>();
   const [spacing, setSpacing] = useState(0);
@@ -906,8 +907,21 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         ) : (
           /* ═══════════════ ARCHITOOL v4 LUXURY 360° GLOBE HUD ═══════════════ */
           <>
-            {/* FLOATING SEARCH & FILTER CAPSULE (centered right below floating TitleBar) */}
-            <div className="absolute top-[56px] left-4 right-4 z-30 pointer-events-none flex flex-col gap-2.5">
+            {/* FLOATING SEARCH & FILTER CAPSULE (hidden by default; toggled via centered arrow pill) */}
+            <div className="absolute top-[56px] left-4 right-4 z-30 pointer-events-none flex flex-col items-center gap-1.5">
+              {!filtersOpen ? (
+                <button
+                  type="button"
+                  className="at-filter-handle-pill pointer-events-auto"
+                  onClick={() => setFiltersOpen(true)}
+                  aria-expanded={false}
+                  title={L(lang, { es: 'Mostrar buscador y filtros', en: 'Show search & filters', fr: 'Afficher les filtres', pt: 'Mostrar filtros', de: 'Filter einblenden', ar: 'إظهار الفلاتر', zh: '展开筛选' })}
+                >
+                  <ChevronDown size={14} strokeWidth={1.8} />
+                  {hasActiveFilters && <span className="at-filter-active-dot" aria-hidden="true" />}
+                </button>
+              ) : (
+              <div className="at-globe-filterbar-stack pointer-events-auto flex flex-col items-center gap-1">
               <div className="at-globe-filterbar pointer-events-auto">
                 {/* Search Input */}
                 <div
@@ -1107,6 +1121,20 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   )}
                 </div>
               </div>
+              <button
+                type="button"
+                className="at-filter-collapse-btn pointer-events-auto"
+                onClick={() => {
+                  setSearchFocused(false);
+                  setFiltersOpen(false);
+                }}
+                aria-expanded={true}
+                title={L(lang, { es: 'Ocultar buscador y filtros', en: 'Hide search & filters', fr: 'Masquer les filtres', pt: 'Ocultar filtros', de: 'Filter ausblenden', ar: 'إخفاء الفلاتر', zh: '收起筛选' })}
+              >
+                <ChevronUp size={13} strokeWidth={1.8} />
+              </button>
+              </div>
+              )}
 
               {/* Active City Cluster floating card (only visible after clicking a city cluster) */}
               {!suspended && syncedCityCluster && (
