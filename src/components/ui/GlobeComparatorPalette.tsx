@@ -12,6 +12,7 @@ interface GlobeComparatorPaletteProps {
   pickingSlot: 0 | 1 | null;
   lang: Language;
   dark: boolean;
+  collapseTrigger?: number;
   onChangeSlotA: (id: string) => void;
   onChangeSlotB: (id: string) => void;
   onArmPickSlot: (slot: 0 | 1 | null) => void;
@@ -37,6 +38,7 @@ export const GlobeComparatorPalette: React.FC<GlobeComparatorPaletteProps> = ({
   pickingSlot,
   lang,
   dark,
+  collapseTrigger = 0,
   onChangeSlotA,
   onChangeSlotB,
   onArmPickSlot,
@@ -46,6 +48,10 @@ export const GlobeComparatorPalette: React.FC<GlobeComparatorPaletteProps> = ({
 }) => {
   const [minimized, setMinimized] = useState(false);
   const rtl = isRtlLanguage(lang);
+
+  React.useEffect(() => {
+    if (collapseTrigger > 0) setMinimized(true);
+  }, [collapseTrigger]);
 
   const sortedWorks = useMemo(
     () => [...works].sort((a, b) => t(a.title, lang).localeCompare(t(b.title, lang))),
@@ -163,7 +169,7 @@ export const GlobeComparatorPalette: React.FC<GlobeComparatorPaletteProps> = ({
       <div className="hq-gcomp-inner">
         <header className="hq-gcomp-head">
           <div>
-            <span className="hq-gcomp-kicker">HARQ · {titleLabel.toUpperCase()}</span>
+            <span className="hq-gcomp-kicker">ARCHITOOL · {titleLabel.toUpperCase()}</span>
             <strong>
               {L(lang, {
                 es: 'Escala en el Globo',

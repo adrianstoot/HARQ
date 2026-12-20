@@ -1,7 +1,7 @@
 export type Language = 'es' | 'en' | 'fr' | 'pt' | 'de' | 'ar' | 'zh';
 export type ThemeMode = 'dark' | 'light';
 export type GraphicsQuality = 'ultra' | 'balanced';
-export type AppScreen = 'start' | 'globe' | 'catalog' | 'cities' | 'work3d' | 'codex' | 'downloads' | 'quizz';
+export type AppScreen = 'start' | 'globe' | 'catalog' | 'cities' | 'work3d' | 'codex' | 'concrete' | 'alarife' | 'downloads' | 'quizz';
 export type Work3DId =
   | 'partenon'
   | 'panteon'
@@ -342,6 +342,12 @@ export type ParthenonLayerKey =
 
 export type ParthenonCameraPreset =
   | 'orbit'
+  | 'acropolisAerial'
+  | 'sacredWayWalk'
+  | 'propylaeaView'
+  | 'erechtheionView'
+  | 'athenaNikeView'
+  | 'southSlopeView'
   | 'eastFront'
   | 'doricCorner'
   | 'naosInterior'

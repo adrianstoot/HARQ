@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { AppSettings, ArchCategoryId, DistinctionFilter, EraId, WorkItem } from '@/types/harq';
 import { ERAS, MAPPED_WORKS as WORKS } from '@/data/catalog';
-import { GlobeBasemapStyle, GlobeMarkerMode, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
+import { GlobeBasemapStyle, GlobeCitySelection, GlobeMarkerMode, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
 import { GhostOverlayMode, VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
 import {
   ContemporaryPower,
@@ -26,6 +26,7 @@ import { HISTORICAL_WORLDS, type HistoricalWorldId } from '@/data/moroccoWorld';
 import type { TacticalBattle } from '@/data/tacticalInvasions';
 import { WORLD_ERA_SNAPSHOTS, type WorldEraSnapshot, type WorldEraSnapshotId } from '@/data/worldChronology';
 import { GlobeComparatorPalette } from '@/components/ui/GlobeComparatorPalette';
+import { GlobeCityWorksPalette } from '@/components/ui/GlobeCityWorksPalette';
 import { WorldChronologyPalette } from '@/components/ui/WorldChronologyPalette';
 import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
 import {
@@ -44,11 +45,13 @@ import {
 import { isRtlLanguage, L, t, UI_TEXT } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
 import { GeoPanel } from '@/components/ui/GeoPanel';
+import { OrbitalSpaceBackdrop, type OrbitalCameraState } from '@/components/ui/OrbitalSpaceBackdrop';
 import type { Location } from '@/geo/coordinates';
 
 export interface GlobeLaunchIntent {
-  mode: 'atlas' | 'reference' | 'historical-explore' | 'historical-documentary';
+  mode: 'atlas' | 'reference' | 'historical-explore' | 'historical-documentary' | 'world-snapshot';
   epochId?: string;
+  snapshotId?: WorldEraSnapshotId;
   work?: WorkItem;
   nonce: number;
 }
@@ -119,6 +122,13 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<GlobeScene | null>(null);
+  const orbitalCameraRef = useRef<OrbitalCameraState>({
+    lng: 12.0,
+    lat: 39.0,
+    zoom: 2.35,
+    bearing: 0,
+    pitch: 0,
+  });
   // The scene owns long-lived marker handlers, while the parent route changes.
   const recordRef = useRef(onOpenRecord);
   React.useLayoutEffect(() => { recordRef.current = onOpenRecord; }, [onOpenRecord]);
@@ -132,6 +142,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'READY' | 'PENDING' | 'UNI'>('ALL');
   const [searchFocused, setSearchFocused] = useState(false);
   const [zoomTier, setZoomTier] = useState<GlobeZoomTier>('global');
+  const [mapLoading, setMapLoading] = useState(true);
+  const [selectedCityCluster, setSelectedCityCluster] = useState<GlobeCitySelection | null>(null);
+  const [comparatorCollapseTick, setComparatorCollapseTick] = useState(0);
   const [basemap, setBasemap] = useState<GlobeBasemapStyle>('hybrid');
   const [markerMode, setMarkerMode] = useState<GlobeMarkerMode>('cutouts');
   const [ghostMode, setGhostMode] = useState<GhostOverlayMode>('3d');
@@ -144,6 +157,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   function openReference() {
     const point = sceneRef.current?.centrePoint();
     if (!point) return;
+    setSelectedCityCluster(null);
     setReference(selectedWork
       ? { point: { lat: selectedWork.lat, lng: selectedWork.lng }, work: selectedWork, source: 'catalog' }
       : { point, source: 'centre' });
@@ -292,6 +306,17 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         ambientAudio.playSubtleClick();
         recordRef.current(work);
       },
+      onSelectCityCluster: (city) => {
+        setSelectedCityCluster(city);
+        setComparatorCollapseTick((n) => n + 1);
+        ambientAudio.playSubtleClick();
+      },
+      onClearCitySelection: () => {
+        setSelectedCityCluster(null);
+      },
+      onLoadingChange: (loading) => {
+        setMapLoading(loading);
+      },
       onTierChange: (tier) => setZoomTier(tier),
       onSelectHistoricalPower: (power) => {
         setSelectedCity(null);
@@ -309,6 +334,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         setSelectedCity(null);
         setSelectedBattle(battle);
         ambientAudio.playSubtleClick();
+      },
+      onCameraMove: (cam) => {
+        orbitalCameraRef.current = cam;
       },
     });
     sceneRef.current = instance;
@@ -354,6 +382,15 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       setGuidedCamera(true);
       const ep = romanEpochs[targetIdx];
       sceneRef.current?.setHistoricalMode(true, ep, histLayers, ep.year, true, 0.05, 'roma');
+    } else if (launchIntent.mode === 'world-snapshot') {
+      if (historicalMode) exitHistoricalMode();
+      clearFilters();
+      if (launchIntent.snapshotId) {
+        setWorldEraId(launchIntent.snapshotId);
+      }
+      if (launchIntent.work) {
+        focusWork(launchIntent.work);
+      }
     } else if (launchIntent.mode === 'historical-explore') {
       const romanEpochs = HISTORICAL_WORLDS.roma.epochs;
       const targetIdx = launchIntent.epochId
@@ -373,6 +410,21 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [launchIntent?.nonce]);
+
+  // Keep the open city-works palette synchronized when filters or language change
+  const syncedCityCluster = useMemo<GlobeCitySelection | null>(() => {
+    if (!selectedCityCluster) return null;
+    const allowedIds = new Set(filteredWorks.map((w) => w.id));
+    const nextWorks = selectedCityCluster.works
+      .filter((w) => allowedIds.has(w.id))
+      .sort((a, b) => (a.yearSort !== b.yearSort ? a.yearSort - b.yearSort : t(a.title, lang).localeCompare(t(b.title, lang))));
+    if (nextWorks.length === 0) return null;
+    return {
+      ...selectedCityCluster,
+      country: t(nextWorks[0].country, lang),
+      works: nextWorks,
+    };
+  }, [selectedCityCluster, filteredWorks, lang]);
 
   // Sync works, theme, lang, basemap, ghost mode
   useEffect(() => {
@@ -505,6 +557,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     setWorldId(targetWorld);
     setPickingCompareSlot(null);
     setSelectedWork(null);
+    setSelectedCityCluster(null);
     setSelectedPower(null);
     setSelectedCity(null);
     setHistoricalMode(true);
@@ -522,6 +575,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     setWorldId(targetWorld);
     setPickingCompareSlot(null);
     setSelectedWork(null);
+    setSelectedCityCluster(null);
     setSelectedPower(null);
     setSelectedCity(null);
     setHistoricalMode(true);
@@ -625,17 +679,74 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     return WORKS.find((w) => w.id === selectedCity.harqWorkId) ?? null;
   }, [selectedCity]);
 
-  const selectClass = `px-3 py-1.5 rounded-full text-[11px] font-medium border outline-none transition cursor-pointer ${
+  const handleQuickRegionJump = (r: { label: { es: string; en: string }; lat: number; lng: number; z: number; p: number; cityMatch?: string }) => {
+    if (r.cityMatch) {
+      const cityWorks = filteredWorks
+        .filter((w) => w.city.es.toLowerCase() === r.cityMatch!.toLowerCase())
+        .sort((a, b) => (a.yearSort !== b.yearSort ? a.yearSort - b.yearSort : t(a.title, lang).localeCompare(t(b.title, lang))));
+      if (cityWorks.length > 0) {
+        setSelectedCityCluster({
+          key: `quick-${r.cityMatch.toLowerCase()}`,
+          label: t(cityWorks[0].city, lang),
+          country: t(cityWorks[0].country, lang),
+          lat: r.lat,
+          lng: r.lng,
+          works: cityWorks,
+        });
+        setComparatorCollapseTick((n) => n + 1);
+        sceneRef.current?.fitWorksBounds(cityWorks, { maxZoom: 14.3, pitch: 28, bearing: -6 });
+        ambientAudio.playSubtleClick();
+        return;
+      }
+    }
+    setSelectedCityCluster(null);
+    sceneRef.current?.flyTo(r.lat, r.lng, r.z, r.p, 0);
+    ambientAudio.playSubtleClick();
+  };
+
+  const selectClass = `px-2.5 py-1.5 text-[12px] font-semibold border outline-none transition cursor-pointer whitespace-nowrap shrink-0 ${
     dark
-      ? 'bg-black/80 border-white/15 text-zinc-100 hover:border-white/30'
-      : 'bg-white/95 border-black/15 text-zinc-900 hover:border-black/30 shadow-sm'
+      ? 'bg-[#070f1e] border-cyan-400/40 text-slate-50 hover:border-cyan-300/80 hover:bg-[#0d1c33]'
+      : 'bg-white border-sky-700/35 text-slate-900 hover:border-sky-600 shadow-sm'
   }`;
 
   return (
     <div className="relative flex-1 flex overflow-hidden select-none">
       {/* ─────────────── LEFT PANE: 360° GLOBE CANVAS + FLOATING HUDs ─────────────── */}
-      <div className="relative flex-1 min-w-0 h-full overflow-hidden">
-        <div ref={mountRef} className="relative w-full h-full overflow-hidden" />
+      <div className="relative flex-1 min-w-0 h-full overflow-hidden bg-[#010205]">
+        <OrbitalSpaceBackdrop
+          cameraRef={orbitalCameraRef}
+          dark={dark}
+          historicalMode={historicalMode}
+          suspended={suspended}
+        />
+        <div ref={mountRef} className="relative z-10 w-full h-full overflow-hidden bg-transparent" />
+
+        {/* FUTURISTIC MAP LOADING INDICATOR */}
+        {mapLoading && !suspended && (
+          <div
+            role="status"
+            aria-live="polite"
+            data-harq-map-loader
+            className={`hq-map-loader ${dark ? 'is-dark' : 'is-light'}`}
+          >
+            <span className="hq-map-loader-ring" aria-hidden="true" />
+            <div className="hq-map-loader-text">
+              <span className="hq-map-loader-label">
+                {L(lang, {
+                  es: 'Cargando mapa…',
+                  en: 'Loading map…',
+                  fr: 'Chargement carte…',
+                  pt: 'Carregando mapa…',
+                  de: 'Karte wird geladen…',
+                  ar: 'جاري تحميل الخريطة…',
+                  zh: '正在加载地图…',
+                })}
+              </span>
+              <span className="hq-map-loader-track" aria-hidden="true" />
+            </div>
+          </div>
+        )}
 
         {historicalMode ? (
           /* ═══════════════ TIME-TRAVEL HISTORICAL WORLD & DOCUMENTARY HUD ═══════════════ */
@@ -692,39 +803,39 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                     />
                   )}
                   <div
-                    className={`inline-flex flex-col items-center gap-1 p-1 rounded-full border backdrop-blur-xl ${
+                    className={`inline-flex flex-col items-center gap-1.5 p-1.5 border backdrop-blur-xl shadow-2xl ${
                       dark
-                        ? 'bg-[#0E0A0C]/90 border-[#A62B3E]/40 text-zinc-200'
-                        : 'bg-[#FCFBF8]/95 border-[#A62B3E]/30 text-zinc-800 shadow-md'
+                        ? 'bg-[#08101c]/95 border-cyan-400/45 text-slate-50'
+                        : 'bg-white/95 border-sky-700/40 text-slate-900'
                     }`}
                   >
                     <button
                       onClick={() => sceneRef.current?.zoomBy(1.1)}
-                      className="p-2 rounded-full hover:bg-current/10 transition"
+                      className="p-2.5 hover:bg-cyan-400/20 transition"
                       title="Zoom +"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus className="w-[18px] h-[18px]" />
                     </button>
                     <button
                       onClick={() => sceneRef.current?.zoomBy(-1.1)}
-                      className="p-2 rounded-full hover:bg-current/10 transition"
+                      className="p-2.5 hover:bg-cyan-400/20 transition"
                       title="Zoom -"
                     >
-                      <Minus className="w-3.5 h-3.5" />
+                      <Minus className="w-[18px] h-[18px]" />
                     </button>
                     <button
                       onClick={() => sceneRef.current?.togglePitch()}
-                      className="p-2 rounded-full hover:bg-current/10 transition text-[10px] font-mono font-semibold"
+                      className="p-2.5 hover:bg-cyan-400/20 transition text-[11px] font-mono font-bold"
                       title="3D"
                     >
-                      <Compass className="w-3.5 h-3.5" />
+                      <Compass className="w-[18px] h-[18px]" />
                     </button>
                     <button
                       onClick={() => sceneRef.current?.resetGlobalView()}
-                      className="p-2 rounded-full hover:bg-current/10 transition"
+                      className="p-2.5 hover:bg-cyan-400/20 transition"
                       title={t(UI_TEXT.resetView, lang)}
                     >
-                      <RotateCcw className="w-3.5 h-3.5" />
+                      <RotateCcw className="w-[18px] h-[18px]" />
                     </button>
                   </div>
                 </div>
@@ -758,24 +869,24 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         ) : (
           /* ═══════════════ NORMAL 360° ATLAS ACTUAL HUD + TIME-TRAVEL PET PALETTE ═══════════════ */
           <>
-            {/* TOP FLOATING SEARCH & FILTER COMMAND BAR */}
-            <div className="absolute top-3.5 left-4 right-4 z-30 pointer-events-none flex flex-col gap-2">
+            {/* TOP FLOATING SEARCH & FILTER COMMAND BAR + BOUNDED PALETTE LAYER */}
+            <div className="absolute top-3.5 left-4 right-4 bottom-[176px] z-30 pointer-events-none flex flex-col gap-2.5">
               <div
-                className={`pointer-events-auto mx-auto w-full max-w-6xl rounded-2xl border backdrop-blur-xl px-3.5 py-2.5 flex flex-wrap items-center gap-2 ${
+                className={`pointer-events-auto mx-auto w-full max-w-[1408px] border backdrop-blur-2xl px-3.5 py-2 flex flex-wrap min-[1400px]:flex-nowrap items-center gap-2 shrink-0 ${
                   dark
-                    ? 'bg-black/80 border-white/15 text-zinc-100 shadow-[0_12px_40px_rgba(0,0,0,0.45)]'
-                    : 'bg-white/95 border-black/12 text-zinc-900 shadow-lg'
+                    ? 'bg-[#050b16]/95 border-cyan-400/40 text-slate-50 shadow-[0_14px_44px_rgba(0,0,0,0.72),0_0_20px_rgba(34,211,238,0.12)]'
+                    : 'bg-white/95 border-sky-700/35 text-slate-900 shadow-[0_12px_32px_rgba(15,23,42,0.18)]'
                 }`}
               >
                 {/* Search Input */}
-                <div className="relative flex-1 min-w-[210px]"
+                <div className="relative flex-1 min-w-[200px]"
                   onBlur={event => {
                     if (!event.currentTarget.contains(event.relatedTarget)) setSearchFocused(false);
                   }}
                   onKeyDown={event => {
                     if (event.key === 'Escape') setSearchFocused(false);
                   }}>
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-50" />
+                  <Search className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${dark ? 'text-cyan-300' : 'text-sky-700'}`} />
                   <input
                     type="text"
                     value={query}
@@ -788,18 +899,18 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                       }
                     }}
                     placeholder={t(UI_TEXT.searchPlaceholder, lang)}
-                    className={`w-full pl-9 pr-8 py-1.5 rounded-full text-xs border outline-none transition ${
+                    className={`w-full pl-9 pr-9 py-1.5 text-[12.5px] font-medium border outline-none transition ${
                       dark
-                        ? 'bg-white/[0.06] border-white/12 focus:border-white/40 placeholder:text-zinc-500 text-white'
-                        : 'bg-black/[0.04] border-black/12 focus:border-black/40 placeholder:text-zinc-500 text-black'
+                        ? 'bg-[#0a1424] border-cyan-400/35 focus:border-cyan-300 placeholder:text-slate-400 text-white'
+                        : 'bg-slate-50 border-sky-700/30 focus:border-sky-600 placeholder:text-slate-500 text-slate-900'
                     }`}
                   />
                   {query && (
                     <button
                       onClick={() => setQuery('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-55 hover:opacity-100"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-75 hover:opacity-100"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                     </button>
                   )}
 
@@ -880,7 +991,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                 <select
                   value={architectFilter}
                   onChange={(e) => setArchitectFilter(e.target.value)}
-                  className={`${selectClass} max-w-[165px]`}
+                  className={`${selectClass} w-[186px]`}
                 >
                   <option value="ALL" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
                     {L(lang, { es: 'Todos los arquitectos', en: 'All architects', fr: 'Tous les architectes', pt: 'Todos os arquitetos', de: 'Alle Architekten', ar: 'جميع المعماريين', zh: '全部建筑师' })}
@@ -929,8 +1040,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
                 {/* Filter: 3D Status + UNI Pill */}
                 <div
-                  className={`inline-flex p-0.5 rounded-full border text-[10.5px] ${
-                    dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
+                  className={`inline-flex p-0.5 border text-[11.5px] shrink-0 whitespace-nowrap ${
+                    dark ? 'bg-[#081221] border-cyan-400/35' : 'bg-slate-100 border-sky-700/30'
                   }`}
                 >
                   {(
@@ -946,15 +1057,17 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                       data-status-filter={opt.id}
                       title={lang === 'es' ? opt.titleEs : opt.titleEn}
                       onClick={() => setStatusFilter(opt.id)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium transition ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-semibold transition ${
                         statusFilter === opt.id
                           ? dark
-                            ? 'bg-white text-black font-semibold'
-                            : 'bg-black text-white font-semibold'
-                          : 'opacity-70 hover:opacity-100'
+                            ? 'bg-cyan-300 text-[#031018] font-bold shadow-[0_0_12px_rgba(34,211,238,0.45)]'
+                            : 'bg-sky-700 text-white font-bold'
+                          : dark
+                            ? 'text-slate-100 hover:bg-white/10'
+                            : 'text-slate-800 hover:bg-black/5'
                       }`}
                     >
-                      {opt.dot && <span className="w-2 h-2 rounded-full" style={{ background: opt.dot }} />}
+                      {opt.dot && <span className="w-2.5 h-2.5 rounded-full" style={{ background: opt.dot }} />}
                       <span>{t(opt, lang)}</span>
                     </button>
                   ))}
@@ -963,10 +1076,10 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                 {hasActiveFilters && (
                   <button
                     onClick={clearFilters}
-                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-medium border transition ${
+                    className={`px-3 py-1.5 text-[12px] font-semibold border transition ${
                       dark
-                        ? 'border-white/15 text-zinc-300 hover:bg-white/10'
-                        : 'border-black/15 text-zinc-700 hover:bg-black/5'
+                        ? 'border-cyan-400/40 text-cyan-200 hover:bg-cyan-400/15'
+                        : 'border-sky-700/35 text-sky-800 hover:bg-sky-700/10'
                     }`}
                   >
                     {L(lang, { es: 'Limpiar', en: 'Clear', fr: 'Effacer', pt: 'Limpar', de: 'Zurücksetzen', ar: 'مسح', zh: '重置' })}
@@ -976,8 +1089,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
               {/* FLOATING PET PALETTES: ONLY VISIBLE ON ACTIVE 360° GLOBE */}
               {!suspended && (
-                <div className="flex items-start justify-between gap-3 pointer-events-none">
-                  <div className="flex flex-col gap-2 pointer-events-none">
+                <div className="flex-1 min-h-0 flex items-stretch justify-between gap-3 pointer-events-none">
+                  <div className="flex flex-col gap-2 pointer-events-none overflow-y-auto min-h-0">
                     <TimeTravelPetPalette
                       lang={lang}
                       dark={dark}
@@ -999,26 +1112,53 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                     />
                   </div>
 
-                  <GlobeComparatorPalette
-                    works={WORKS}
-                    slotAId={compareSlotA}
-                    slotBId={compareSlotB}
-                    pickingSlot={pickingCompareSlot}
-                    lang={lang}
-                    dark={dark}
-                    onChangeSlotA={(id) => setCompareSlotA(id)}
-                    onChangeSlotB={(id) => setCompareSlotB(id)}
-                    onArmPickSlot={(slot) => setPickingCompareSlot(slot)}
-                    onSwap={() => {
-                      setCompareSlotA(compareSlotB);
-                      setCompareSlotB(compareSlotA);
-                    }}
-                    onFocusWork={(w) => focusWork(w)}
-                    onOpenComparator={() => {
-                      setPickingCompareSlot(null);
-                      setCompareOpen(true);
-                    }}
-                  />
+                  <div className="flex flex-col items-end gap-2 pointer-events-none min-h-0 max-h-full">
+                    <GlobeComparatorPalette
+                      works={WORKS}
+                      slotAId={compareSlotA}
+                      slotBId={compareSlotB}
+                      pickingSlot={pickingCompareSlot}
+                      lang={lang}
+                      dark={dark}
+                      collapseTrigger={comparatorCollapseTick}
+                      onChangeSlotA={(id) => setCompareSlotA(id)}
+                      onChangeSlotB={(id) => setCompareSlotB(id)}
+                      onArmPickSlot={(slot) => setPickingCompareSlot(slot)}
+                      onSwap={() => {
+                        setCompareSlotA(compareSlotB);
+                        setCompareSlotB(compareSlotA);
+                      }}
+                      onFocusWork={(w) => focusWork(w)}
+                      onOpenComparator={() => {
+                        setPickingCompareSlot(null);
+                        setCompareOpen(true);
+                      }}
+                    />
+
+                    {syncedCityCluster && (
+                      <GlobeCityWorksPalette
+                        city={syncedCityCluster}
+                        lang={lang}
+                        dark={dark}
+                        selectedWorkId={selectedWork?.id ?? null}
+                        onOpenRecord={(w) => {
+                          setSelectedWork(w);
+                          ambientAudio.playSubtleClick();
+                          onOpenRecord(w);
+                        }}
+                        onFocusWork={(w) => focusWork(w)}
+                        onReframeCity={() => {
+                          sceneRef.current?.fitWorksBounds(syncedCityCluster.works, {
+                            maxZoom: 14.3,
+                            pitch: 28,
+                            bearing: -6,
+                          });
+                          ambientAudio.playSubtleClick();
+                        }}
+                        onClose={() => setSelectedCityCluster(null)}
+                      />
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -1026,37 +1166,39 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             {/* BOTTOM-LEFT: ZOOM TIER + LEGEND HUD */}
             <div
               dir={rtl ? 'rtl' : 'ltr'}
-              className={`absolute left-4 bottom-4 z-20 max-w-sm rounded-2xl border backdrop-blur-xl px-4 py-3 space-y-2 pointer-events-none ${
-                dark ? 'bg-black/85 border-white/15 text-zinc-100 shadow-xl' : 'bg-white/95 border-black/12 text-zinc-900 shadow-lg'
+              className={`absolute left-4 bottom-4 z-20 max-w-md border backdrop-blur-2xl px-4 py-3.5 space-y-2 pointer-events-none ${
+                dark
+                  ? 'bg-[#050b16]/95 border-cyan-400/40 text-slate-50 shadow-[0_14px_38px_rgba(0,0,0,0.72)]'
+                  : 'bg-white/95 border-sky-700/35 text-slate-900 shadow-lg'
               }`}
             >
-              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] opacity-65">
-                <Globe2 className="w-3.5 h-3.5" />
+              <div className={`flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.16em] ${dark ? 'text-cyan-300' : 'text-sky-700'}`}>
+                <Globe2 className="w-4 h-4" />
                 <span>{TIER_LABELS[zoomTier][lang]}</span>
               </div>
-              <p className="text-[11px] opacity-80 leading-snug">
+              <p className={`text-[12.5px] leading-snug ${dark ? 'text-slate-200' : 'text-slate-700'}`}>
                 {lang === 'es' ? TIER_LABELS[zoomTier].hintEs : TIER_LABELS[zoomTier].hintEn}
               </p>
-              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-1.5 border-t border-current/10 text-[10.5px]">
-                <span className="inline-flex items-center gap-1.5 font-medium">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.65)]" />
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-current/15 text-[12px]">
+                <span className="inline-flex items-center gap-1.5 font-semibold">
+                  <span className="w-3 h-3 rounded-full bg-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.75)]" />
                   <span>3D 360° ({readyTotal})</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#ef4444] shadow-[0_0_8px_rgba(239,68,68,0.55)]" />
+                <span className="inline-flex items-center gap-1.5 font-semibold">
+                  <span className="w-3 h-3 rounded-full bg-[#ef4444] shadow-[0_0_8px_rgba(239,68,68,0.65)]" />
                   <span>
                     {L(lang, { es: 'Pendiente', en: 'Planned', fr: 'À venir', pt: 'Em preparação', de: 'Geplant', ar: 'قيد الإعداد', zh: '筹备中' })} ({pendingTotal})
                   </span>
                 </span>
                 {modernWondersCount > 0 && (
-                  <span className="inline-flex items-center gap-1.5 font-medium" style={{ color: dark ? '#E8CC6E' : '#85600B' }}>
-                    <ModernWonderIcon className="w-3 h-3" />
+                  <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: dark ? '#67e8f9' : '#0369a1' }}>
+                    <ModernWonderIcon className="w-3.5 h-3.5" />
                     <span>({modernWondersCount})</span>
                   </span>
                 )}
                 {ancientWondersCount > 0 && (
-                  <span className="inline-flex items-center gap-1.5 font-medium" style={{ color: dark ? '#DDD6FE' : '#5B21B6' }}>
-                    <AncientWonderIcon className="w-3 h-3" />
+                  <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: dark ? '#DDD6FE' : '#5B21B6' }}>
+                    <AncientWonderIcon className="w-3.5 h-3.5" />
                     <span>({ancientWondersCount})</span>
                   </span>
                 )}
@@ -1067,14 +1209,14 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end gap-2">
               {showGhostControls && (
                 <div
-                  className={`inline-flex items-center gap-0.5 p-1 rounded-full border border-dashed backdrop-blur-xl text-[10.5px] ${
+                  className={`inline-flex items-center gap-1 p-1.5 border border-dashed backdrop-blur-2xl text-[12px] ${
                     dark
-                      ? 'bg-[#120F1D]/90 border-[#C4B5FD]/50 text-[#E9D5FF] shadow-[0_8px_28px_rgba(124,58,237,0.28)]'
-                      : 'bg-white/96 border-[#7C3AED]/45 text-[#4C1D95] shadow-md'
+                      ? 'bg-[#120F1D]/95 border-[#C4B5FD]/65 text-[#F3E8FF] shadow-[0_10px_30px_rgba(124,58,237,0.3)]'
+                      : 'bg-white/95 border-[#7C3AED]/55 text-[#4C1D95] shadow-md'
                   }`}
                 >
-                  <AncientWonderIcon className="w-3.5 h-3.5 ml-2 mr-1 opacity-85" />
-                  <span className="hidden md:inline font-mono text-[9.5px] uppercase tracking-wider opacity-75 mr-1">
+                  <AncientWonderIcon className="w-4 h-4 ml-2 mr-1" />
+                  <span className="hidden md:inline font-mono text-[11px] uppercase tracking-wider font-bold mr-1">
                     {L(lang, { es: 'Huella', en: 'Shadow', fr: 'Empreinte', pt: 'Silhueta', de: 'Umriss', ar: 'أثر', zh: '轮廓' })}
                   </span>
                   {(
@@ -1087,10 +1229,10 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                     <button
                       key={m.id}
                       onClick={() => setGhostMode(m.id)}
-                      className={`px-2.5 py-1 rounded-full font-medium transition ${
+                      className={`px-3 py-1.5 font-semibold transition ${
                         ghostMode === m.id
-                          ? 'bg-[#C4B5FD] text-[#140E24] font-semibold'
-                          : 'opacity-75 hover:opacity-100'
+                          ? 'bg-[#C4B5FD] text-[#140E24] font-bold'
+                          : 'hover:bg-current/10'
                       }`}
                     >
                       {t(m, lang)}
@@ -1100,13 +1242,13 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               )}
 
               {/* Living 3D Cutout Miniatures vs Classic Pins Switcher + ESRI Basemap Switcher */}
-              <div className="flex flex-wrap items-center justify-end gap-1.5">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 <div
-                  className={`inline-flex items-center gap-0.5 p-1 rounded-full border backdrop-blur-xl text-[10.5px] ${
-                    dark ? 'bg-black/85 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
+                  className={`inline-flex items-center gap-1 p-1 border backdrop-blur-2xl text-[12px] shadow-xl ${
+                    dark ? 'bg-[#050b16]/95 border-cyan-400/40 text-slate-50' : 'bg-white/95 border-sky-700/35 text-slate-900'
                   }`}
                 >
-                  <Box className="w-3.5 h-3.5 ml-2 mr-1 opacity-65" />
+                  <Box className={`w-4 h-4 ml-2 mr-1 ${dark ? 'text-cyan-300' : 'text-sky-700'}`} />
                   {(
                     [
                       {
@@ -1138,12 +1280,14 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                     <button
                       key={m.id}
                       onClick={() => setMarkerMode(m.id)}
-                      className={`px-2.5 py-1 rounded-full font-medium transition ${
+                      className={`px-3 py-1.5 font-semibold transition ${
                         markerMode === m.id
                           ? dark
-                            ? 'bg-white text-black font-semibold'
-                            : 'bg-black text-white font-semibold'
-                          : 'opacity-70 hover:opacity-100'
+                            ? 'bg-cyan-300 text-[#031018] font-bold shadow-[0_0_12px_rgba(34,211,238,0.45)]'
+                            : 'bg-sky-700 text-white font-bold'
+                          : dark
+                            ? 'text-slate-100 hover:bg-white/10'
+                            : 'text-slate-800 hover:bg-black/5'
                       }`}
                     >
                       {m.label}
@@ -1153,11 +1297,11 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
                 {/* ESRI Basemap Mode Switcher */}
                 <div
-                  className={`inline-flex items-center gap-0.5 p-1 rounded-full border backdrop-blur-xl text-[10.5px] ${
-                    dark ? 'bg-black/85 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
+                  className={`inline-flex items-center gap-1 p-1 border backdrop-blur-2xl text-[12px] shadow-xl ${
+                    dark ? 'bg-[#050b16]/95 border-cyan-400/40 text-slate-50' : 'bg-white/95 border-sky-700/35 text-slate-900'
                   }`}
                 >
-                  <Satellite className="w-3.5 h-3.5 ml-2 mr-1 opacity-60" />
+                  <Satellite className={`w-4 h-4 ml-2 mr-1 ${dark ? 'text-cyan-300' : 'text-sky-700'}`} />
                   {(
                     [
                       {
@@ -1195,12 +1339,14 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                     <button
                       key={b.id}
                       onClick={() => setBasemap(b.id)}
-                      className={`px-2.5 py-1 rounded-full font-medium transition ${
+                      className={`px-3 py-1.5 font-semibold transition ${
                         basemap === b.id
                           ? dark
-                            ? 'bg-white text-black font-semibold'
-                            : 'bg-black text-white font-semibold'
-                          : 'opacity-70 hover:opacity-100'
+                            ? 'bg-cyan-300 text-[#031018] font-bold shadow-[0_0_12px_rgba(34,211,238,0.45)]'
+                            : 'bg-sky-700 text-white font-bold'
+                          : dark
+                            ? 'text-slate-100 hover:bg-white/10'
+                            : 'text-slate-800 hover:bg-black/5'
                       }`}
                     >
                       {t(b, lang)}
@@ -1211,24 +1357,26 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
               {/* Quick Region Jump Chips */}
               <div
-                className={`hidden sm:inline-flex items-center p-1 rounded-full border backdrop-blur-xl text-[10.5px] ${
-                  dark ? 'bg-black/85 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
+                className={`hidden sm:inline-flex items-center gap-0.5 p-1 border backdrop-blur-2xl text-[12px] shadow-xl ${
+                  dark ? 'bg-[#050b16]/95 border-cyan-400/40 text-slate-50' : 'bg-white/95 border-sky-700/35 text-slate-900'
                 }`}
               >
                 {[
                   { label: { es: 'Europa', en: 'Europe' }, lat: 46.8, lng: 10.5, z: 4.85, p: 8 },
-                  { label: { es: 'Roma', en: 'Rome' }, lat: 41.894, lng: 12.482, z: 13.8, p: 42 },
+                  { label: { es: 'Roma', en: 'Rome' }, lat: 41.894, lng: 12.482, z: 13.8, p: 42, cityMatch: 'Roma' },
                   { label: { es: 'N. África', en: 'N. Africa' }, lat: 34.8, lng: 6.2, z: 4.65, p: 10 },
-                  { label: { es: 'Atenas', en: 'Athens' }, lat: 37.9718, lng: 23.7266, z: 16.5, p: 45 },
+                  { label: { es: 'Atenas', en: 'Athens' }, lat: 37.9718, lng: 23.7266, z: 16.5, p: 45, cityMatch: 'Atenas' },
                   { label: { es: 'América', en: 'Americas' }, lat: 24.0, lng: -80.0, z: 2.75, p: 0 },
                   { label: { es: 'Asia', en: 'Asia' }, lat: 34.5, lng: 112.0, z: 3.35, p: 0 },
                   { label: { es: 'Oceanía', en: 'Oceania' }, lat: -33.8568, lng: 151.2153, z: 15.8, p: 45 },
                 ].map((r) => (
                   <button
                     key={r.label.es}
-                    onClick={() => sceneRef.current?.flyTo(r.lat, r.lng, r.z, r.p, 0)}
-                    className={`px-2.5 py-1 rounded-full font-medium transition ${
-                      dark ? 'hover:bg-white/12 text-zinc-300 hover:text-white' : 'hover:bg-black/8 text-zinc-700 hover:text-black'
+                    onClick={() => handleQuickRegionJump(r)}
+                    className={`px-3 py-1.5 font-semibold transition ${
+                      dark
+                        ? 'text-slate-100 hover:bg-cyan-400/20 hover:text-cyan-200'
+                        : 'text-slate-800 hover:bg-sky-700/12 hover:text-sky-900'
                     }`}
                   >
                     {t(r.label, lang)}
@@ -1238,43 +1386,56 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
               {/* Zoom + / - / 3D Pitch / Reset */}
               <div
-                className={`inline-flex items-center gap-1 p-1 rounded-full border backdrop-blur-xl ${
-                  dark ? 'bg-black/85 border-white/15 text-zinc-200' : 'bg-white/95 border-black/12 text-zinc-800 shadow-md'
+                className={`inline-flex items-center gap-1 p-1 border backdrop-blur-2xl shadow-2xl ${
+                  dark ? 'bg-[#050b16]/95 border-cyan-400/45 text-slate-50' : 'bg-white/95 border-sky-700/40 text-slate-900'
                 }`}
               >
-                <button className="inline-flex items-center gap-1.5 rounded-full py-1.5 px-3 text-[11px] font-medium hover:bg-current/10"
-                  onClick={openReference}><Crosshair size={14} />{referenceLabel}</button>
+                <button
+                  className={`inline-flex items-center gap-2 py-2 px-3.5 text-[12.5px] font-semibold transition ${
+                    dark ? 'hover:bg-cyan-400/20 hover:text-cyan-200' : 'hover:bg-sky-700/12 hover:text-sky-900'
+                  }`}
+                  onClick={openReference}
+                >
+                  <Crosshair size={16} />
+                  <span>{referenceLabel}</span>
+                </button>
                 <button
                   onClick={() => sceneRef.current?.zoomBy(1.35)}
-                  className="p-2 rounded-full hover:bg-current/10 transition"
+                  className={`p-2.5 transition ${dark ? 'hover:bg-cyan-400/20 hover:text-cyan-200' : 'hover:bg-sky-700/12'}`}
                   title="Zoom +"
+                  aria-label="Zoom +"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-[18px] h-[18px]" />
                 </button>
                 <button
                   onClick={() => sceneRef.current?.zoomBy(-1.35)}
-                  className="p-2 rounded-full hover:bg-current/10 transition"
+                  className={`p-2.5 transition ${dark ? 'hover:bg-cyan-400/20 hover:text-cyan-200' : 'hover:bg-sky-700/12'}`}
                   title="Zoom -"
+                  aria-label="Zoom -"
                 >
-                  <Minus className="w-3.5 h-3.5" />
+                  <Minus className="w-[18px] h-[18px]" />
                 </button>
                 <button
                   onClick={() => sceneRef.current?.togglePitch()}
-                  className="px-2.5 py-1.5 rounded-full hover:bg-current/10 transition text-[10.5px] font-mono font-semibold inline-flex items-center gap-1"
+                  className={`px-3 py-2 transition text-[12.5px] font-mono font-bold inline-flex items-center gap-1.5 ${
+                    dark ? 'hover:bg-cyan-400/20 hover:text-cyan-200' : 'hover:bg-sky-700/12'
+                  }`}
                   title="3D"
                 >
-                  <Compass className="w-3 h-3" />
+                  <Compass className="w-4 h-4" />
                   <span>3D</span>
                 </button>
                 <button
                   onClick={() => {
                     setSelectedWork(null);
+                    setSelectedCityCluster(null);
                     sceneRef.current?.resetGlobalView();
                   }}
-                  className="p-2 rounded-full hover:bg-current/10 transition"
+                  className={`p-2.5 transition ${dark ? 'hover:bg-cyan-400/20 hover:text-cyan-200' : 'hover:bg-sky-700/12'}`}
                   title={t(UI_TEXT.resetView, lang)}
+                  aria-label={t(UI_TEXT.resetView, lang)}
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-[18px] h-[18px]" />
                 </button>
               </div>
             </div>

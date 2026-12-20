@@ -1,4 +1,5 @@
 import { VisitControls } from './VisitControls';
+import { attachGeoreferencedBasePlane } from './shared/georeferencedBasePlane';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
@@ -368,6 +369,7 @@ export class PantheonScene {
     this.buildFloorAndSphere();
     this.buildPorticoAndIntermediateBlock();
     this.buildDetailedPorticoRoof();
+    attachGeoreferencedBasePlane(this.scene, 'panteon');
   }
 
   // ─── 1. CARVED ROTUNDA DRUM, EXTERIOR CORNICES & ANNULAR FOUNDATION ───

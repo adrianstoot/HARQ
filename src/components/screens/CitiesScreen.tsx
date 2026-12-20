@@ -277,13 +277,13 @@ export function CitiesScreen(props: CitiesProps) {
         <div className="hq-co-heading">
           <span className="hq-co-kicker">
             {L(lang, {
-              es: 'ATLAS URBANO EVOLUTIVO · HARQ',
-              en: 'EVOLUTIONARY URBAN ATLAS · HARQ',
-              fr: 'ATLAS URBAIN ÉVOLUTIF · HARQ',
-              pt: 'ATLAS URBANO EVOLUTIVO · HARQ',
-              de: 'HISTORISCHER STADTATLAS · HARQ',
-              ar: 'الأطلس الحضري التطوري · HARQ',
-              zh: 'HARQ 城市演变图谱',
+              es: 'ATLAS URBANO EVOLUTIVO · ARCHITOOL',
+              en: 'EVOLUTIONARY URBAN ATLAS · ARCHITOOL',
+              fr: 'ATLAS URBAIN ÉVOLUTIF · ARCHITOOL',
+              pt: 'ATLAS URBANO EVOLUTIVO · ARCHITOOL',
+              de: 'HISTORISCHER STADTATLAS · ARCHITOOL',
+              ar: 'الأطلس الحضري التطوري · ARCHITOOL',
+              zh: 'ARCHITOOL 城市演变图谱',
             })}
           </span>
           <h1 className="hq-display">

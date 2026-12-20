@@ -173,6 +173,15 @@ export interface GlobeClusterNode {
   work?: WorkItem;
 }
 
+export interface GlobeCitySelection {
+  key: string;
+  label: string;
+  country: string;
+  lat: number;
+  lng: number;
+  works: WorkItem[];
+}
+
 export interface GlobeSceneOptions {
   theme: ThemeMode;
   lang: Language;
@@ -180,11 +189,15 @@ export interface GlobeSceneOptions {
   basemap?: GlobeBasemapStyle;
   markerMode?: GlobeMarkerMode;
   onSelectWork: (work: WorkItem) => void;
+  onSelectCityCluster?: (city: GlobeCitySelection) => void;
+  onClearCitySelection?: () => void;
+  onLoadingChange?: (loading: boolean) => void;
   onCoordinate?: (point: Point, work?: WorkItem) => void;
   onTierChange?: (tier: GlobeZoomTier, zoom: number) => void;
   onSelectHistoricalPower?: (power: ContemporaryPower) => void;
   onSelectHistoricalCity?: (city: HistoricalCityMarker) => void;
   onSelectBattle?: (battle: TacticalBattle) => void;
+  onCameraMove?: (cam: { lng: number; lat: number; zoom: number; bearing: number; pitch: number }) => void;
 }
 
 /** Great-circle angular distance in degrees between two (lat, lng) points */
@@ -271,10 +284,10 @@ function buildMapStyle(
       version: 8,
       projection: { type: 'globe' },
       sky: {
-        'sky-color': dark ? '#0A0B12' : '#D5D0C5',
-        'horizon-color': dark ? '#2A2326' : '#ECE7DC',
-        'fog-color': dark ? '#09090D' : '#E2DDD2',
-        'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.95, 5, 0.78, 8, 0],
+        'sky-color': 'rgba(2, 5, 14, 0)',
+        'horizon-color': dark ? '#5b82b8' : '#7ba6db',
+        'fog-color': dark ? '#080e1c' : '#cbd9eb',
+        'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5.2, 0.9, 8.2, 0],
       } as unknown as maplibregl.SkySpecification,
       sources,
       layers,
@@ -397,10 +410,10 @@ function buildMapStyle(
     version: 8,
     projection: { type: 'globe' },
     sky: {
-      'sky-color': dark ? '#080b12' : '#cfdbe8',
-      'horizon-color': dark ? '#1f2938' : '#e8eff7',
-      'fog-color': dark ? '#06080d' : '#dde6f0',
-      'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.85, 8, 0],
+      'sky-color': 'rgba(2, 5, 14, 0)',
+      'horizon-color': dark ? '#4e96e8' : '#72b8ff',
+      'fog-color': dark ? '#071224' : '#cbe0f5',
+      'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5.4, 0.92, 8.2, 0],
     } as unknown as maplibregl.SkySpecification,
     sources,
     layers,
@@ -447,6 +460,9 @@ export class GlobeScene {
   private currentTier: GlobeZoomTier = 'global';
   private disposed = false;
   private reference?: { point: Point; spacing: number; pin: maplibregl.Marker };
+  private mapLoading = false;
+  private loadShowTimer: number | null = null;
+  private loadSafetyTimer: number | null = null;
 
   constructor(container: HTMLElement, opts: GlobeSceneOptions) {
     this.opts = opts;
@@ -466,9 +482,48 @@ export class GlobeScene {
       pitch: 0,
       bearing: 0,
       attributionControl: false,
+      canvasContextAttributes: {
+        alpha: true,
+        antialias: true,
+      },
     });
 
+    const emitCamera = () => {
+      if (this.disposed || !this.opts.onCameraMove) return;
+      const c = this.map.getCenter();
+      this.opts.onCameraMove({
+        lng: c.lng,
+        lat: c.lat,
+        zoom: this.map.getZoom(),
+        bearing: this.map.getBearing(),
+        pitch: this.map.getPitch(),
+      });
+    };
+    this.map.on('move', emitCamera);
+    emitCamera();
+
     this.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+
+    // Track MapLibre style & tile loading cleanly with debounce + safety timeout
+    this.setLoadingState(true, true);
+    this.map.on('dataloading', (e) => {
+      if (this.disposed) return;
+      if (e.dataType === 'source' || e.dataType === 'style') {
+        this.scheduleLoadingOn();
+      }
+    });
+    this.map.on('styledata', () => {
+      if (this.disposed) return;
+      if (!this.map.isStyleLoaded()) this.scheduleLoadingOn();
+    });
+    this.map.on('idle', () => {
+      if (this.disposed) return;
+      this.setLoadingState(false);
+    });
+    this.map.on('error', () => {
+      if (this.disposed) return;
+      if (this.map.areTilesLoaded()) this.setLoadingState(false);
+    });
 
     this.map.on('style.load', () => {
       if (this.disposed) return;
@@ -505,6 +560,15 @@ export class GlobeScene {
       const nextBand = this.getEditorialZoomBand(z);
       if (nextBand !== this.lastEditorialZoomBand) {
         this.rebuildEditorialMarkers(false);
+      }
+    });
+
+    this.map.on('moveend', () => {
+      if (this.disposed || this.historicalMode || this.reference) return;
+      const z = this.map.getZoom();
+      const nextTier = this.getTierForZoom(z);
+      if (nextTier !== this.currentTier || (this.works.length > 0 && this.markers.length === 0)) {
+        this.rebuildMarkers(true);
       }
     });
 
@@ -967,59 +1031,44 @@ export class GlobeScene {
       }
     }
 
-    // 4. STRATEGY-GAME INTERACTIVE BATTLE MARKERS (Crossed Swords ⚔ — Civ / Crusader Kings feel!)
+    // 4. 2026 GRAND-STRATEGY 3D-DEPTH BATTLE MARKERS (Civ / Crusader Kings × Tactical HUD!)
     const activeBattles = getActiveBattlesForWorldYear(this.historicalWorldId, this.historicalDisplayYear);
     for (const battle of activeBattles) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.style.cursor = 'pointer';
-      btn.className = 'group focus:outline-none select-none';
+      btn.className = 'group focus:outline-none select-none hq-tac-battle';
       btn.setAttribute('data-harq-battle-marker', battle.id);
       btn.title = `${t(battle.name, this.lang)} (${battle.yearLabel})`;
-      const ringColor = battle.kind === 'naval' ? '#38BDF8' : battle.kind === 'siege' ? '#FB923C' : '#F59E0B';
+      const ringColor = battle.kind === 'naval' ? '#22d3ee' : battle.kind === 'siege' ? '#fb7185' : '#38bdf8';
+      const emblemSvg =
+        battle.kind === 'naval'
+          ? `<svg viewBox="0 0 28 28" width="18" height="18" fill="none" stroke="${ringColor}" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21c3 0 3-2 5.5-2S11 21 14 21s3-2 5.5-2 2.5 2 5.5 2"/><path d="M5 17l2.5-4h13L23 17H5z" fill="${ringColor}28"/><path d="M14 13V4l6 5-6 2"/></svg>`
+          : battle.kind === 'siege'
+            ? `<svg viewBox="0 0 28 28" width="18" height="18" fill="none" stroke="${ringColor}" stroke-width="1.8" stroke-linejoin="round"><path d="M5 23V9l3-2v3h3V7h6v3h3V7l3 2v14H5z" fill="${ringColor}22"/><path d="M11 23v-6a3 3 0 0 1 6 0v6"/><line x1="14" y1="7" x2="14" y2="2"/><path d="M14 2l5 2-5 2"/></svg>`
+            : `<svg viewBox="0 0 28 28" width="18" height="18" fill="none" stroke="${ringColor}" stroke-width="2" stroke-linecap="round"><path d="M5 23L20 8l3-3-3 0-3 3L2 23"/><path d="M23 23L8 8 5 5l3 0 3 3 15 15"/><line x1="7" y1="16" x2="12" y2="21"/><line x1="21" y1="16" x2="16" y2="21"/></svg>`;
       btn.innerHTML = `
-        <span style="position:relative;display:inline-flex;align-items:center;gap:5px;">
-          <span style="
-            width:26px;height:26px;border-radius:9999px;
-            background:radial-gradient(circle at 35% 30%, #2a1216, #0d0709);
-            border:1.8px solid ${ringColor};
-            box-shadow:0 0 0 3px ${ringColor}33, 0 0 18px ${ringColor}66, 0 4px 14px rgba(0,0,0,0.72);
-            display:inline-flex;align-items:center;justify-content:center;
-            transition:transform 160ms ease;
-          " class="group-hover:scale-125">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="${ringColor}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
-              <line x1="13" y1="19" x2="19" y2="13"/>
-              <line x1="16" y1="16" x2="20" y2="20"/>
-              <line x1="19" y1="21" x2="21" y2="19"/>
-              <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>
-              <line x1="5" y1="14" x2="9" y2="18"/>
-              <line x1="7" y1="17" x2="4" y2="20"/>
-              <line x1="3" y1="19" x2="5" y2="21"/>
-            </svg>
+        <span class="hq-tac-battle-wrap" style="--bc:${ringColor}">
+          <span class="hq-tac-pulse"></span>
+          <span class="hq-tac-diamond">${emblemSvg}</span>
+          <span class="hq-tac-tag">
+            <b>${t(battle.name, this.lang).split('(')[0].trim()}</b>
+            <small>${battle.yearLabel} · ${battle.kind.toUpperCase()}</small>
           </span>
-          <span style="
-            padding:2px 7px;border-radius:6px;
-            font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-            font-size:9px;font-weight:700;letter-spacing:0.06em;white-space:nowrap;
-            background:rgba(15,8,10,0.9);color:#FDE68A;
-            border:1px solid ${ringColor}88;
-            box-shadow:0 4px 12px rgba(0,0,0,0.55);
-          ">${t(battle.name, this.lang).split('(')[0].trim()} · ${battle.yearLabel}</span>
         </span>
       `;
       btn.onclick = (ev) => {
         ev.stopPropagation();
-        this.map.flyTo({ center: [battle.lng, battle.lat], zoom: Math.max(this.map.getZoom(), 4.5), pitch: 38, duration: 900 });
+        this.map.flyTo({ center: [battle.lng, battle.lat], zoom: Math.max(this.map.getZoom(), 4.8), pitch: 44, duration: 900 });
         this.opts.onSelectBattle?.(battle);
       };
-      const m = new maplibregl.Marker({ element: btn, anchor: 'left', offset: [-13, 0] })
+      const m = new maplibregl.Marker({ element: btn, anchor: 'left', offset: [-18, 0] })
         .setLngLat([battle.lng, battle.lat])
         .addTo(this.map);
       this.markers.push(m);
     }
 
-    // 5. ANIMATED TACTICAL FLEETS (SHIPS) & MARCHING ARMIES (SOLDIERS / LEGIONS)
+    // 5. ANIMATED 3D-DEPTH WARSHIPS / TRIREMES & MARCHING LEGION STANDARDS
     this.rebuildTacticalUnitMarkers();
   }
 
@@ -1037,31 +1086,20 @@ export class GlobeScene {
       const t01 = (this.historicalCampaignProgress * 0.85 + phaseOffset) % 1;
       const pt = sampleRouteAt(route.coords, t01);
       const el = document.createElement('div');
-      el.className = 'pointer-events-none select-none';
+      el.className = 'pointer-events-none select-none hq-tac-unit';
       el.setAttribute('data-harq-tactical-unit', route.kind);
-      const iconSvg =
-        route.kind === 'fleet'
-          ? `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${route.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M4 17l1.5-5h13L20 17"/><path d="M12 12V3l5 4.5-5 1.5"/></svg>`
-          : `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${route.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 7v8"/><path d="M9 11h6"/></svg>`;
+      const isFleet = route.kind === 'fleet';
+      const iconSvg = isFleet
+        ? `<svg viewBox="0 0 36 28" width="24" height="18" fill="none" stroke="${route.color}" stroke-width="1.6" stroke-linejoin="round"><path d="M2 23c3 0 4-2 7-2s4 2 7 2 4-2 7-2 4 2 7 2 3-1 4-1" opacity="0.85"/><path d="M5 18l4-4h18l4 4-3 3H8l-3-3z" fill="${route.color}44"/><path d="M18 14V2"/><path d="M18 3C24 5 26 9 24 13L18 12z" fill="${route.color}66"/><path d="M18 4L10 9l8 2z" fill="${route.color}38"/></svg>`
+        : `<svg viewBox="0 0 28 30" width="20" height="22" fill="none" stroke="${route.color}" stroke-width="1.7" stroke-linejoin="round"><path d="M14 28V6"/><rect x="14" y="4" width="11" height="8" fill="${route.color}44"/><path d="M6 19l8-4 8 4-2 7H8l-2-7z" fill="${route.color}38"/><circle cx="14" cy="12" r="2.6" fill="#edf4fc"/></svg>`;
       el.innerHTML = `
-        <span style="display:inline-flex;align-items:center;gap:4px;">
-          <span style="
-            width:26px;height:26px;border-radius:9999px;
-            background:rgba(9,11,16,0.9);
-            border:1.5px solid ${route.color};
-            box-shadow:0 0 14px ${route.color}66, 0 3px 10px rgba(0,0,0,0.65);
-            display:inline-flex;align-items:center;justify-content:center;
-          ">${iconSvg}</span>
-          <span style="
-            padding:1.5px 6px;border-radius:9999px;
-            background:rgba(9,11,16,0.84);color:${route.color};
-            border:1px solid ${route.color}55;
-            font:600 8.5px ui-monospace,SFMono-Regular,Menlo,monospace;
-            white-space:nowrap;
-          ">${t(route.label, this.lang)}</span>
+        <span class="hq-tac-unit-wrap" style="--uc:${route.color}">
+          <span class="hq-tac-unit-ring"></span>
+          <span class="hq-tac-unit-plate">${iconSvg}</span>
+          <span class="hq-tac-unit-lbl">${t(route.label, this.lang)}</span>
         </span>
       `;
-      const marker = new maplibregl.Marker({ element: el, anchor: 'left', offset: [-13, 0] })
+      const marker = new maplibregl.Marker({ element: el, anchor: 'left', offset: [-18, 0] })
         .setLngLat([pt.lng, pt.lat])
         .addTo(this.map);
       this.tacticalUnitMarkers.push({ route, marker, phaseOffset });
@@ -1460,11 +1498,12 @@ export class GlobeScene {
       }
 
       byCountry.forEach((items, cc) => {
+        // Tight ~31 km metropolitan cluster radius so Segovia/El Escorial never swallow Madrid (or Pisa->Florence, Venice->Vicenza).
         const metroGroups: WorkItem[][] = [];
         for (const item of items) {
           let placed = false;
           for (const g of metroGroups) {
-            if (angularDeg(g[0].lat, g[0].lng, item.lat, item.lng) <= 0.72) {
+            if (angularDeg(g[0].lat, g[0].lng, item.lat, item.lng) <= 0.28) {
               g.push(item);
               placed = true;
               break;
@@ -1493,18 +1532,31 @@ export class GlobeScene {
               work: w,
             });
           } else {
-            const major =
-              group.find((x) =>
-                ['Roma', 'París', 'Atenas', 'Florencia', 'Chicago', 'Nueva York', 'Tokio', 'Madrid', 'Berlín', 'Moscú', 'Brasilia'].includes(
-                  x.city.es,
-                ),
-              ) ?? group[0];
+            // Prefer the city with the most works inside the group, breaking ties by major hubs
+            const cityCounts = new Map<string, { count: number; sample: WorkItem }>();
+            for (const x of group) {
+              const cKey = x.city.es;
+              const prev = cityCounts.get(cKey);
+              if (prev) prev.count += 1;
+              else cityCounts.set(cKey, { count: 1, sample: x });
+            }
+            const hubPriority = new Set([
+              'Roma', 'París', 'Atenas', 'Florencia', 'Chicago', 'Nueva York', 'Tokio',
+              'Madrid', 'Barcelona', 'Valencia', 'Berlín', 'Moscú', 'Brasilia', 'Rabat',
+              'Marrakech', 'Venecia', 'Viena', 'Londres',
+            ]);
+            const bestCity = Array.from(cityCounts.values()).sort((a, b) => {
+              if (b.count !== a.count) return b.count - a.count;
+              const ah = hubPriority.has(a.sample.city.es) ? 1 : 0;
+              const bh = hubPriority.has(b.sample.city.es) ? 1 : 0;
+              return bh - ah;
+            })[0].sample;
             nodes.push({
               key: `c-city-${cc}-${mIdx}`,
               kind: 'city',
               lat: avgLat,
               lng: avgLng,
-              label: t(major.city, this.lang),
+              label: t(bestCity.city, this.lang),
               works: group,
               readyCount: ready,
               pendingCount: pending,
@@ -1536,6 +1588,128 @@ export class GlobeScene {
   private clearMarkers() {
     for (const m of this.markers) m.remove();
     this.markers = [];
+  }
+
+  private scheduleLoadingOn() {
+    if (this.mapLoading || this.loadShowTimer !== null || this.disposed) return;
+    this.loadShowTimer = window.setTimeout(() => {
+      this.loadShowTimer = null;
+      if (this.disposed) return;
+      if (!this.map.areTilesLoaded() || !this.map.isStyleLoaded()) {
+        this.setLoadingState(true);
+      }
+    }, 110);
+  }
+
+  private setLoadingState(next: boolean, immediate = false) {
+    if (this.loadShowTimer !== null && (!next || immediate)) {
+      window.clearTimeout(this.loadShowTimer);
+      this.loadShowTimer = null;
+    }
+    if (this.loadSafetyTimer !== null) {
+      window.clearTimeout(this.loadSafetyTimer);
+      this.loadSafetyTimer = null;
+    }
+    if (next) {
+      // Never leave the loader permanently stuck if an external tile fails or stalls
+      this.loadSafetyTimer = window.setTimeout(() => {
+        this.loadSafetyTimer = null;
+        if (!this.disposed && this.mapLoading) {
+          this.mapLoading = false;
+          this.opts.onLoadingChange?.(false);
+        }
+      }, 6500);
+    }
+    if (this.mapLoading === next) return;
+    this.mapLoading = next;
+    this.opts.onLoadingChange?.(next);
+  }
+
+  private handleClusterClick(node: GlobeClusterNode) {
+    if (node.kind === 'country') {
+      this.opts.onClearCitySelection?.();
+      this.fitWorksBounds(node.works, {
+        maxZoom: 6.4,
+        pitch: 12,
+        bearing: 0,
+        duration: 1150,
+        padding: this.getRegionFitPadding(false),
+      });
+      return;
+    }
+    const sorted = [...node.works].sort((a, b) => {
+      if (a.yearSort !== b.yearSort) return a.yearSort - b.yearSort;
+      return t(a.title, this.lang).localeCompare(t(b.title, this.lang));
+    });
+    const countryLabel = sorted[0] ? t(sorted[0].country, this.lang) : '';
+    this.opts.onSelectCityCluster?.({
+      key: node.key,
+      label: node.label,
+      country: countryLabel,
+      lat: node.lat,
+      lng: node.lng,
+      works: sorted,
+    });
+    this.fitWorksBounds(sorted, {
+      maxZoom: 14.3,
+      pitch: 28,
+      bearing: -6,
+      duration: 1150,
+      padding: this.getRegionFitPadding(true),
+    });
+  }
+
+  private getRegionFitPadding(withCityPalette: boolean): { top: number; bottom: number; left: number; right: number } {
+    const el = this.map.getContainer();
+    const w = Math.max(320, el.clientWidth || window.innerWidth || 1280);
+    const h = Math.max(320, el.clientHeight || window.innerHeight || 720);
+    let top = withCityPalette ? 176 : 120;
+    let bottom = withCityPalette ? 196 : 165;
+    let left = w >= 1220 ? 304 : w >= 920 ? 52 : 28;
+    let right = withCityPalette
+      ? (w >= 980 ? 380 : 34)
+      : (w >= 1180 ? 296 : 34);
+    if (withCityPalette && w < 980) bottom = 280;
+    // Clamp defensively so MapLibre never receives impossible padding
+    if (left + right > w - 140) {
+      const scale = Math.max(0.25, (w - 140) / Math.max(1, left + right));
+      left = Math.round(left * scale);
+      right = Math.round(right * scale);
+    }
+    if (top + bottom > h - 140) {
+      const scale = Math.max(0.25, (h - 140) / Math.max(1, top + bottom));
+      top = Math.round(top * scale);
+      bottom = Math.round(bottom * scale);
+    }
+    return { top, bottom, left, right };
+  }
+
+  private attachCutoutFallback(btn: HTMLButtonElement, accentColor: string, isReady: boolean, fallbackSize: number) {
+    const img = btn.querySelector('img.harq-mini3d-img') as HTMLImageElement | null;
+    if (!img) return;
+    img.addEventListener('error', () => {
+      const body = img.parentElement;
+      if (!body || body.dataset.fallbackApplied === '1') return;
+      body.dataset.fallbackApplied = '1';
+      body.style.display = 'inline-flex';
+      body.style.alignItems = 'center';
+      body.style.justifyContent = 'center';
+      body.innerHTML = `
+        <span style="
+          width:${fallbackSize}px;
+          height:${fallbackSize}px;
+          transform:rotate(45deg);
+          background:${isReady ? 'rgba(16,185,129,0.28)' : 'rgba(6,12,22,0.92)'};
+          border:2px solid ${accentColor};
+          box-shadow:0 0 12px ${accentColor}88, inset 0 0 6px ${accentColor}55;
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+        ">
+          <span style="width:${Math.max(5, Math.round(fallbackSize * 0.34))}px;height:${Math.max(5, Math.round(fallbackSize * 0.34))}px;background:${accentColor};display:block;"></span>
+        </span>
+      `;
+    }, { once: true });
   }
 
   private rebuildMarkers(force = false) {
@@ -1665,6 +1839,8 @@ export class GlobeScene {
             " class="${!showLabelAlways ? 'opacity-0 group-hover:opacity-100' : ''}">${shortLabel}</span>
           `;
 
+          this.attachCutoutFallback(btn, accentColor, isReady, Math.max(14, Math.round(dim * 0.42)));
+
           btn.onclick = (ev) => {
             ev.stopPropagation();
             // Opening a record leaves the camera at the point of departure.
@@ -1750,13 +1926,11 @@ export class GlobeScene {
             " class="${isGlobalCluster ? 'opacity-0 group-hover:opacity-100' : ''}">${node.label}</span>
           `;
 
+          this.attachCutoutFallback(btn, ringAccent, node.readyCount > 0, Math.max(16, Math.round(dim * 0.46)));
+
           btn.onclick = (ev) => {
             ev.stopPropagation();
-            if (node.kind === 'country') {
-              this.flyTo(node.lat, node.lng, 5.75, 22, 0);
-            } else {
-              this.flyTo(node.lat, node.lng, 13.2, 42, -8);
-            }
+            this.handleClusterClick(node);
           };
         }
 
@@ -1966,11 +2140,7 @@ export class GlobeScene {
         `;
         btn.onclick = (ev) => {
           ev.stopPropagation();
-          if (node.kind === 'country') {
-            this.flyTo(node.lat, node.lng, 5.75, 10, 0);
-          } else {
-            this.flyTo(node.lat, node.lng, 13.2, 36, -8);
-          }
+          this.handleClusterClick(node);
         };
       }
 
@@ -2017,6 +2187,7 @@ export class GlobeScene {
     if (modeChanged) {
       this.clearMarkers();
       this.clearEditorialMarkers();
+      this.setLoadingState(true, true);
       this.map.setStyle(buildMapStyle(this.basemap, this.theme, this.historicalMode));
       if (enabled && epoch) {
         this.map.flyTo({
@@ -2160,6 +2331,7 @@ export class GlobeScene {
     if (this.basemap === style) return;
     this.basemap = style;
     if (!this.historicalMode) {
+      this.setLoadingState(true, true);
       this.map.setStyle(buildMapStyle(this.basemap, this.theme, false));
     }
   }
@@ -2190,6 +2362,7 @@ export class GlobeScene {
     if (this.theme === theme) return;
     this.theme = theme;
     if (this.historicalMode || this.basemap === 'canvas' || this.basemap === 'hybrid') {
+      this.setLoadingState(true, true);
       this.map.setStyle(buildMapStyle(this.basemap, this.theme, this.historicalMode));
     } else {
       this.rebuildMarkers(true);
@@ -2273,6 +2446,49 @@ export class GlobeScene {
     }
   }
 
+  public fitWorksBounds(
+    works: WorkItem[],
+    opts?: {
+      maxZoom?: number;
+      pitch?: number;
+      bearing?: number;
+      duration?: number;
+      padding?: { top: number; bottom: number; left: number; right: number };
+    },
+  ) {
+    const valid = works.filter(validPoint);
+    if (valid.length === 0) return;
+    const pitch = opts?.pitch ?? 28;
+    const bearing = opts?.bearing ?? -6;
+    const duration = opts?.duration ?? 1150;
+    const maxZoom = opts?.maxZoom ?? 14.3;
+
+    if (valid.length === 1) {
+      this.flyTo(valid[0].lat, valid[0].lng, Math.min(maxZoom, 15.2), pitch, bearing, duration);
+      return;
+    }
+
+    const bounds = new maplibregl.LngLatBounds();
+    for (const w of valid) bounds.extend([w.lng, w.lat]);
+    const sw = bounds.getSouthWest();
+    const ne = bounds.getNorthEast();
+    const span = angularDeg(sw.lat, sw.lng, ne.lat, ne.lng);
+    if (span < 0.002) {
+      this.flyTo(sw.lat, sw.lng, Math.min(maxZoom, 15.2), pitch, bearing, duration);
+      return;
+    }
+
+    const padding = opts?.padding ?? this.getRegionFitPadding(true);
+    this.map.fitBounds(bounds, {
+      padding,
+      maxZoom,
+      pitch,
+      bearing,
+      duration,
+      essential: true,
+    });
+  }
+
   public flyTo(lat: number, lng: number, zoom = 6.0, pitch = 0, bearing = 0, duration = 1250) {
     this.map.flyTo({
       center: [lng, lat],
@@ -2310,6 +2526,8 @@ export class GlobeScene {
   }
 
   public dispose() {
+    if (this.loadShowTimer !== null) window.clearTimeout(this.loadShowTimer);
+    if (this.loadSafetyTimer !== null) window.clearTimeout(this.loadSafetyTimer);
     this.reference?.pin.remove();
     this.disposed = true;
     this.clearMarkers();

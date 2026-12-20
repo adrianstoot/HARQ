@@ -156,13 +156,13 @@ export const DownloadsScreen: React.FC<DownloadsScreenProps> = ({
         <div className="hq-dl-heading">
           <span className="hq-dl-kicker">
             {L(lang, {
-              es: 'LIBRERÍA ABIERTA 3D · HARQ',
-              en: 'OPEN 3D LIBRARY · HARQ',
-              fr: 'BIBLIOTHÈQUE 3D OUVERTE · HARQ',
-              pt: 'BIBLIOTECA 3D ABERTA · HARQ',
-              de: 'OFFENE 3D-BIBLIOTHEK · HARQ',
-              ar: 'مكتبة النماذج ثلاثية الأبعاد · HARQ',
-              zh: 'HARQ 开源三维建筑模型库',
+              es: 'LIBRERÍA ABIERTA 3D · ARCHITOOL',
+              en: 'OPEN 3D LIBRARY · ARCHITOOL',
+              fr: 'BIBLIOTHÈQUE 3D OUVERTE · ARCHITOOL',
+              pt: 'BIBLIOTECA 3D ABERTA · ARCHITOOL',
+              de: 'OFFENE 3D-BIBLIOTHEK · ARCHITOOL',
+              ar: 'مكتبة النماذج ثلاثية الأبعاد · ARCHITOOL',
+              zh: 'ARCHITOOL 开源三维建筑模型库',
             })}
           </span>
           <h1 className="hq-display">

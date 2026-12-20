@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AppScreen, Work3DId } from '@/types/harq';
 
 export type Visit =
-  | { page: 'start' | 'catalog' | 'downloads' | 'quizz' }
-  | { page: 'codex'; authorId?: string }
+  | { page: 'start' | 'catalog' | 'concrete' | 'alarife' | 'downloads' | 'quizz' }
+  | { page: 'codex'; authorId?: string; chingPlateId?: string }
   | { page: 'record'; workId: string }
   | { page: 'work3d'; workId: Work3DId }
   | { page: 'cities'; workId?: string }
-  | { page: 'globe'; mode?: 'atlas' | 'reference' | 'historical-explore' | 'historical-documentary'; workId?: string; epochId?: string };
+  | { page: 'globe'; mode?: 'atlas' | 'reference' | 'historical-explore' | 'historical-documentary' | 'world-snapshot'; workId?: string; epochId?: string; snapshotId?: string };
 export type Frame = Visit & { key: number };
 const first: Frame[] = [{ page: 'start', key: 0 }];
 

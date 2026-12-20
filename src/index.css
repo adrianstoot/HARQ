@@ -117,8 +117,11 @@ html:not(.dark) .harq-dim-label {
 }
 
 /* MapLibre GL ESRI 3D Globe refinements */
+.maplibregl-map,
+.maplibregl-canvas-container,
 .maplibregl-canvas {
   outline: none !important;
+  background: transparent !important;
 }
 
 .maplibregl-marker {

@@ -46,7 +46,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
           }`}
         >
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-[0.22em] opacity-50">HARQ · STUDIO</p>
+            <p className="text-[10px] font-mono uppercase tracking-[0.22em] opacity-50">ARCHITOOL · STUDIO</p>
             <h2 className="text-base font-semibold tracking-tight">{t(UI_TEXT.settingsTitle, lang)}</h2>
           </div>
           <button

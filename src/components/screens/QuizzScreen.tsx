@@ -85,7 +85,7 @@ interface ArchitectSetDef {
 }
 
 const STORAGE_KEY = 'harq_quizz_collection_v1';
-const QUESTION_DURATION_MS = 5000;
+const QUESTION_DURATION_MS = 10000;
 
 const ERA_TOOL_THUMBS: Partial<Record<EraId, string>> = {
   'antiguedad-oriental': 'assets/codex/tools3d/I1_antiguedad.webp',
@@ -667,11 +667,11 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
       <header className="hq-qz-header">
         <div className="hq-qz-brand">
           <span className="hq-qz-kicker">
-            <Zap size={12} /> HARQ · {es ? 'DESAFÍO ARQUITECTÓNICO & EXAMEN UNI' : 'ARCHITECTURAL QUIZ & EXAM ARENA'}
+            <Zap size={12} /> ARCHITOOL · {es ? 'DESAFÍO ARQUITECTÓNICO & EXAMEN UNI' : 'ARCHITECTURAL QUIZ & EXAM ARENA'}
           </span>
           <h1>
             {view === 'arena'
-              ? (es ? 'Quizz Interactivo 5 s' : '5-Second Interactive Quizz')
+              ? (es ? 'Quizz Interactivo 10 s' : '10-Second Interactive Quizz')
               : (es ? 'Álbum de Cartas y Maestros Dorados' : 'Collectible Card Album & Golden Masters')}
           </h1>
         </div>
@@ -774,7 +774,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
             data-quizz-timer-toggle
           >
             <Clock size={14} />
-            <span>{timed5s ? (es ? 'Contrarreloj 5 s' : '5s Blitz') : (es ? 'Modo Estudio' : 'Study Mode')}</span>
+            <span>{timed5s ? (es ? 'Contrarreloj 10 s' : '10s Blitz') : (es ? 'Modo Estudio' : 'Study Mode')}</span>
           </button>
 
           <button type="button" className="hq-qz-action" onClick={handleRestartMatch} data-quizz-restart>
@@ -914,7 +914,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
                     {pickedId === question.correctId
                       ? (es ? '¡RESPUESTA CORRECTA!' : 'CORRECT ANSWER!')
                       : timedOut
-                        ? (es ? 'TIEMPO AGOTADO (5 s)' : 'TIME UP (5 s)')
+                        ? (es ? 'TIEMPO AGOTADO (10 s)' : 'TIME UP (10 s)')
                         : (es ? 'RESPUESTA INCORRECTA' : 'INCORRECT')}
                   </span>
                   {question.linkedWork && (

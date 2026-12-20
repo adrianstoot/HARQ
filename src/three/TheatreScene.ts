@@ -1,4 +1,5 @@
 import { VisitControls } from './VisitControls';
+import { attachGeoreferencedBasePlane } from './shared/georeferencedBasePlane';
 import { StudioRender } from './StudioRender';
 import * as THREE from 'three';
 import { mergeSafe } from './colosseumGeometry';
@@ -319,6 +320,7 @@ export class TheatreScene {
     this.buildPorticusPostScaenam();
     this.buildGreekTheatreComparison();
     this.buildVitruviusDiagrams();
+    attachGeoreferencedBasePlane(this.scene, 'teatro');
   }
 
   // ─── 1. ROMAN SEMICIRCULAR OUTER FACADE (MARCELLUS 3 ORDERS) & RADIAL VAULTED SUBSTRUCTURE ───

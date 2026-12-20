@@ -451,7 +451,7 @@ export const ComparatorOverlay: React.FC<ComparatorOverlayProps> = ({
       className="hq-comp-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="HARQ Comparador Monumental VFX"
+      aria-label="ARCHITOOL Comparador Monumental VFX"
       style={{ '--accent-a': accentA, '--accent-b': accentB } as React.CSSProperties}
     >
       <div className="hq-comp-vfx-glow-a" />
@@ -461,7 +461,7 @@ export const ComparatorOverlay: React.FC<ComparatorOverlayProps> = ({
       <header className="hq-comp-header">
         <div className="hq-comp-brand">
           <span className="hq-comp-kicker">
-            <Sparkles size={12} /> HARQ · {L(lang, { es: 'COMPARADOR ARQUITECTÓNICO VFX', en: 'VFX ARCHITECTURAL COMPARATOR', fr: 'COMPARATEUR VFX', pt: 'COMPARADOR VFX', de: 'VFX-VERGLEICH', ar: 'المقارن المعماري VFX', zh: 'VFX 建筑对比实验室' })}
+            <Sparkles size={12} /> ARCHITOOL · {L(lang, { es: 'COMPARADOR ARQUITECTÓNICO VFX', en: 'VFX ARCHITECTURAL COMPARATOR', fr: 'COMPARATEUR VFX', pt: 'COMPARADOR VFX', de: 'VFX-VERGLEICH', ar: 'المقارن المعماري VFX', zh: 'VFX 建筑对比实验室' })}
           </span>
           <h2>
             {viewMode === 'duel'

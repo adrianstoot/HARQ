@@ -43,6 +43,31 @@ const DEFAULT_LAYERS: Record<ParthenonLayerKey, boolean> = {
 const MODES: ParthenonMode[] = ['classical', 'polychrome', 'ruin'];
 const PARTHENON_WORK = WORKS.find((w) => w.id === 'partenon') ?? WORKS[0];
 
+type AcropolisLayerId =
+  | 'terrain'
+  | 'walls'
+  | 'erechtheion'
+  | 'propylaea'
+  | 'athenaNike'
+  | 'southSlope'
+  | 'sacredWay'
+  | 'ruins'
+  | 'flora'
+  | 'athensContext';
+
+const ACROPOLIS_IFC_LAYERS: { id: AcropolisLayerId; ifc: string; es: string; en: string }[] = [
+  { id: 'terrain', ifc: 'IfcGeographicElement', es: 'Roca y Laderas Acrópolis', en: 'Acropolis Rock & Slopes' },
+  { id: 'walls', ifc: 'IfcWall', es: 'Murallas Temístocles / Cimón', en: 'Fortification Walls' },
+  { id: 'erechtheion', ifc: 'IfcBuilding', es: 'Erecteión y Cariátides', en: 'Erechtheion & Caryatids' },
+  { id: 'propylaea', ifc: 'IfcBuilding', es: 'Propileos y Pinacoteca', en: 'Propylaea Gateway' },
+  { id: 'athenaNike', ifc: 'IfcBuilding', es: 'Templo Atenea Niké', en: 'Athena Nike Temple' },
+  { id: 'southSlope', ifc: 'IfcBuilding', es: 'Odeón, Stoa y Teatro Dioniso', en: 'Odeon, Stoa & Theatre' },
+  { id: 'sacredWay', ifc: 'IfcCivilElement', es: 'Vía Sacra y Promachos', en: 'Sacred Way & Promachos' },
+  { id: 'ruins', ifc: 'IfcBuildingElementProxy', es: 'Ruinas y Bloques Anastilosis', en: 'Ruins & Blocks' },
+  { id: 'flora', ifc: 'IfcGeographicElement', es: 'Olivos y Cipreses del Ática', en: 'Olives & Cypresses' },
+  { id: 'athensContext', ifc: 'IfcBuilding', es: 'Entorno Urbano Atenas (SRC)', en: 'Athens Urban Context' },
+];
+
 export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({ settings, onSwitchWork }) => {
   const { lang, theme } = settings;
   const dark = theme === 'dark';
@@ -57,6 +82,20 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({ settings, 
   const [mode, setMode] = useState<ParthenonMode>('classical');
   const [maquetteMode, setMaquetteMode] = useState(false);
   const [layers, setLayers] = useState<Record<ParthenonLayerKey, boolean>>(DEFAULT_LAYERS);
+  const [acropolisLayers, setAcropolisLayers] = useState<Record<AcropolisLayerId, boolean>>({
+    terrain: true,
+    walls: true,
+    erechtheion: true,
+    propylaea: true,
+    athenaNike: true,
+    southSlope: true,
+    sacredWay: true,
+    ruins: true,
+    flora: true,
+    athensContext: true,
+  });
+  const [walking, setWalking] = useState(false);
+  const [ifcNotice, setIfcNotice] = useState<string | null>(null);
   const [opticalScale, setOpticalScale] = useState(1.0);
   const [exploded, setExploded] = useState(0);
   const [sectionOn, setSectionOn] = useState(false);
@@ -106,6 +145,38 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({ settings, 
     ambientAudio.playSubtleClick();
   };
 
+  const toggleAcropolisLayer = (id: AcropolisLayerId) => {
+    setAcropolisLayers((prev) => {
+      const nextVal = !prev[id];
+      sceneRef.current?.setAcropolisLayerVisible(id, nextVal);
+      return { ...prev, [id]: nextVal };
+    });
+    ambientAudio.playSubtleClick();
+  };
+
+  const handleToggleWalk = () => {
+    setWalking((prev) => {
+      const next = !prev;
+      if (next && activePreset === 'orbit') {
+        sceneRef.current?.setCameraPreset('sacredWayWalk');
+        setTimeout(() => sceneRef.current?.toggleFreeWalk(true), 80);
+      } else {
+        sceneRef.current?.toggleFreeWalk(next);
+      }
+      return next;
+    });
+    ambientAudio.playSubtleClick();
+  };
+
+  const handleExportIFC = () => {
+    const res = sceneRef.current?.exportAcropolisIFC();
+    if (res) {
+      setIfcNotice(`${res.entities.toLocaleString()} entidades IFC4 · ${res.triangles.toLocaleString()} triángulos`);
+      setTimeout(() => setIfcNotice(null), 5000);
+    }
+    ambientAudio.playSubtleClick();
+  };
+
   const applyMode = (nextMode: ParthenonMode) => {
     setMode(nextMode);
     sceneRef.current?.setMode(nextMode);
@@ -114,6 +185,8 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({ settings, 
 
   const handleCameraPreset = (presetId: string) => {
     const preset = presetId as ParthenonCameraPreset;
+    setWalking(false);
+    sceneRef.current?.toggleFreeWalk(false);
     setActivePreset(preset);
     sceneRef.current?.setCameraPreset(preset);
     if (preset === 'section') {
@@ -213,7 +286,13 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({ settings, 
       hoveredLabel={hoveredElement ? `${hoveredElement.code} · ${t(hoveredElement.name, lang)}` : null}
       openPanelTrigger={panelTrigger}
       cameraPresets={[
-        { id: 'orbit', label: es ? 'Perspectiva' : 'Perspective' },
+        { id: 'orbit', label: es ? 'Partenón + Acrópolis' : 'Parthenon + Acropolis' },
+        { id: 'acropolisAerial', label: es ? 'Acrópolis Aérea SRC' : 'Acropolis Aerial SRC' },
+        { id: 'sacredWayWalk', label: es ? 'Vía Sacra (A pie)' : 'Sacred Way (Walk)' },
+        { id: 'propylaeaView', label: es ? 'Propileos (Oeste)' : 'Propylaea (West)' },
+        { id: 'erechtheionView', label: es ? 'Erecteión y Cariátides' : 'Erechtheion & Caryatids' },
+        { id: 'athenaNikeView', label: es ? 'Atenea Niké (Bastión)' : 'Athena Nike (Bastion)' },
+        { id: 'southSlopeView', label: es ? 'Ladera Sur: Odeón/Teatro' : 'South Slope: Odeon/Theatre' },
         { id: 'eastFront', label: es ? 'Fachada este' : 'East front' },
         { id: 'doricCorner', label: es ? 'Esquina dórica' : 'Doric corner' },
         { id: 'naosInterior', label: es ? 'Naos y Atenea' : 'Naos & Athena' },
@@ -238,8 +317,8 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({ settings, 
       }}
       showHotspots={showHotspots}
       onToggleHotspots={() => setShowHotspots((s) => !s)}
-      walking={activePreset === 'naosInterior'}
-      onToggleWalk={() => handleCameraPreset(activePreset === 'naosInterior' ? 'orbit' : 'naosInterior')}
+      walking={walking}
+      onToggleWalk={handleToggleWalk}
       cutEnabled={sectionOn}
       onToggleCut={() => {
         const next = !sectionOn;
@@ -299,6 +378,36 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({ settings, 
               }}
             />
           </div>
+          <div className="hq-s3d-seg-block" style={{ marginTop: 10 }}>
+            <span className="hq-s3d-seg-label">{es ? 'Acrópolis · Capas IFC4 (SRC)' : 'Acropolis · IFC4 Layers (CRS)'}</span>
+            <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
+              {ACROPOLIS_IFC_LAYERS.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  className="hq-s3d-seg-btn"
+                  data-active={acropolisLayers[l.id]}
+                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 10.5, textAlign: 'left' }}
+                  onClick={() => toggleAcropolisLayer(l.id)}
+                >
+                  <span>{es ? l.es : l.en}</span>
+                  <small style={{ opacity: 0.68, fontFamily: 'IBM Plex Mono, monospace', fontSize: 9 }}>{l.ifc.replace('Ifc', '')}</small>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="hq-s3d-seg-btn"
+              data-active="true"
+              style={{ width: '100%', marginTop: 8, padding: '7px 10px', fontWeight: 700 }}
+              onClick={handleExportIFC}
+            >
+              {es ? 'Exportar Acrópolis + Partenón (.IFC4)' : 'Export Acropolis + Parthenon (.IFC4)'}
+            </button>
+            {ifcNotice && (
+              <div style={{ marginTop: 5, fontSize: 10, opacity: 0.85, fontFamily: 'IBM Plex Mono, monospace' }}>{ifcNotice}</div>
+            )}
+          </div>
         </>
       }
       constructionContent={
@@ -327,7 +436,30 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({ settings, 
       getExportRoot={() => sceneRef.current?.getExportRoot() ?? null}
       onOpenWork3D={(id) => onSwitchWork(id as Work3DId)}
     >
-      <div ref={mountRef} className="w-full h-full" />
+      <div ref={mountRef} className="w-full h-full relative" />
+      {walking && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: 72,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 60,
+            padding: '7px 14px',
+            background: 'rgba(6, 12, 20, 0.82)',
+            border: '1px solid rgba(34, 211, 238, 0.45)',
+            color: '#e0f6ff',
+            fontFamily: 'IBM Plex Mono, monospace',
+            fontSize: 11,
+            letterSpacing: '0.03em',
+            pointerEvents: 'none',
+          }}
+        >
+          {es
+            ? 'RECORRIDO LIBRE · WASD / Flechas · Arrastrar ratón: mirar · Q/E o Espacio/C: subir/bajar · Shift: correr · F: seguir terreno · Esc: salir'
+            : 'FREE WALK · WASD / Arrows · Drag mouse: look · Q/E or Space/C: up/down · Shift: sprint · F: terrain lock · Esc: exit'}
+        </div>
+      )}
     </Studio3DShell>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Box, ChevronRight, List, Maximize2, Search, X } from 'lucide-react';
+import { ArrowUpRight, Box, ChevronRight, Layers, List, Maximize2, Search, X } from 'lucide-react';
 import type { AppSettings, ArchiveVolume, CodexWorkEntry, Language, ArchiveWork } from '@/types/harq';
 import { CODEX_DIRECTORY, LE_CORBUSIER_PROFILE, type CodexDirectoryItem } from '@/data/codex';
 import { ARCHITECT_PRITZKER } from '@/data/distinctions';
@@ -12,6 +12,7 @@ import { archiveUI, folio, useAdvance } from '@/components/ui/archiveUI';
 import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { recordText } from '@/components/ui/recordText';
 import { UI_TEXT } from '@/data/translations';
+import { ChingChronologyPanel } from './ChingChronologyPanel';
 import './codex.css';
 
 interface CodexScreenProps {
@@ -21,7 +22,9 @@ interface CodexScreenProps {
   onAuthor: (id:string) => void;
   onOpenWork: (id: string) => void;
   onOpenWork3D: (id: string) => void;
+  onOpenGlobeCut?: (snapshotId: string, workId?: string) => void;
   initialAuthorId?: string | null;
+  initialChingPlateId?: string | null;
 }
 
 type Zoom = { src: string; title: string };
@@ -945,7 +948,7 @@ const ORDERED_CODEX_DIRECTORY: CodexDirectoryItem[] = [
     .map((a) => ({ ...a, volume: 'VOL2' as ArchiveVolume })),
 ];
 
-function AuthorGallery({settings:{lang},reduced,suspended,onAuthor}:CodexScreenProps) {
+function AuthorGallery({settings:{lang},reduced,suspended,onAuthor,onOpenWork,onOpenGlobeCut,initialChingPlateId}:CodexScreenProps) {
   const ui = archiveUI(lang);
   const text = recordText(lang);
   const [dirQuery, search] = useState('');
@@ -955,6 +958,7 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor}:CodexScreenP
   const [typing, setTyping] = useState(false);
   const [paused, pause] = useState(false);
   const [hover, setHover] = useState(false);
+  const [showChing, setShowChing] = useState(Boolean(initialChingPlateId));
   const dialog = useRef<HTMLDialogElement>(null);
   const filteredDirectory = useMemo(() => {
     const q = searchKey(dirQuery.trim());
@@ -1000,6 +1004,17 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor}:CodexScreenP
   function open() { if (active) {pause(true);onAuthor(active.id);} }
   const projects = active ? worksByAuthor.get(active.id)! : [];
   const background = projects.find(w=>w.hasInteractive3D) ?? projects[0];
+  if (showChing) {
+    return (
+      <ChingChronologyPanel
+        lang={lang}
+        initialPlateId={initialChingPlateId ?? undefined}
+        onClose={() => setShowChing(false)}
+        onOpenWork={(id) => { setShowChing(false); onOpenWork(id); }}
+        onOpenGlobeCut={onOpenGlobeCut ? (snap, workId) => { setShowChing(false); onOpenGlobeCut(snap, workId); } : undefined}
+      />
+    );
+  }
   return <main className="cdx cdx-hall" data-harq-authors dir={lang==='ar'?'rtl':'ltr'}>
     {background && <div className="cdx-wall" key={active.id} style={{backgroundImage:'url("'+background.image+'")'}}/>}
     <div className="hq-catalog-bar">
@@ -1019,6 +1034,14 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor}:CodexScreenP
           showDirectory(true); dialog.current?.showModal();
           dialog.current?.querySelector('[aria-current=true]')?.scrollIntoView({block:'center'});
         }}><List size={17}/><span>{ui('index')}</span></button>
+        <button
+          type="button"
+          onClick={() => { pause(true); setShowChing(true); }}
+          style={{ borderColor: 'rgba(34,211,238,0.55)', color: '#7dd3fc' }}
+          title="Cronología Universal Comparada 3D (Ching Vol. I y II)"
+        >
+          <Layers size={15}/><span>Cronología 3D · Ching</span>
+        </button>
       </div>
     </div>
     {active ? <>

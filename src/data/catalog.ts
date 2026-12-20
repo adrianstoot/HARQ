@@ -13,6 +13,7 @@ import { VALENCIA_WORKS } from './valenciaWorks';
 import { RABAT_TREATISE_WORKS } from './rabatTreatiseWorks';
 import { LE_CORBUSIER_WORKS } from './leCorbusierWorks';
 import { WRIGHT_WORKS } from './wrightWorks';
+import { CHING_LANDMARK_WORKS } from './chingLandmarkWorks';
 import { enrichWorkWithDistinctions } from './distinctions';
 
 /**
@@ -978,7 +979,7 @@ const BASE_WORKS: WorkItem[] = [
     city: { es: 'Poissy', en: 'Poissy' },
     lat: 48.9244,
     lng: 2.0283,
-    hasFull3DStudio: false,
+    hasFull3DStudio: true,
     typology: { es: 'Vivienda de fin de semana', en: 'Weekend house' },
     dimensions: { es: 'Prisma elevado ≈ 21,5 × 19,5 m', en: 'Raised prism ≈ 21.5 × 19.5 m' },
     materials: { es: 'Hormigón armado, revoco blanco, vidrio', en: 'Reinforced concrete, white render, glass' },
@@ -1080,6 +1081,7 @@ const original: WorkItem[] = [
   ...RABAT_TREATISE_WORKS,
   ...LE_CORBUSIER_WORKS,
   ...WRIGHT_WORKS,
+  ...CHING_LANDMARK_WORKS,
 ];
 
 export const WORKS: ArchiveWork[] = integrateStudies(original).map(enrichWorkWithDistinctions)

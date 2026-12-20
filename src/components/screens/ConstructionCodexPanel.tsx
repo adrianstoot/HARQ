@@ -423,7 +423,7 @@ export const ConstructionCodexPanel: React.FC<ConstructionCodexPanelProps> = ({
 
             {linkedWorks.length > 0 && (
               <div className="hq-ts-linked">
-                <h3>{es ? 'Obras en HARQ' : 'HARQ Monuments'}</h3>
+                <h3>{es ? 'Obras en ARCHITOOL' : 'ARCHITOOL Monuments'}</h3>
                 <div className="hq-ts-works">
                   {linkedWorks.slice(0, 5).map((w) => (
                     <button key={w.id} type="button" onClick={() => onOpenWork(w.id)}>

@@ -157,7 +157,14 @@ export const EraStageBackdrop: React.FC<EraStageBackdropProps> = ({ eraId, immer
       )}
 
       {(eraId === 'industrial-vanguardias' || eraId === 'movimiento-moderno' || eraId === 'contemporanea' || eraId === 'maravillas') && (
-        <svg className="hq-eb-svg" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice">
+        <>
+          <div className="hq-eb-epigraph hq-eb-roman">
+            {eraId === 'industrial-vanguardias' && 'FERRO · CRISTAL · 1851–1929'}
+            {eraId === 'movimiento-moderno' && 'MODULOR · HORMIGÓN · 1920–1975'}
+            {eraId === 'contemporanea' && 'PARAMETRIC · BIM · 1980–2026'}
+            {eraId === 'maravillas' && 'VII · MIRABILIA MVNDI'}
+          </div>
+          <svg className="hq-eb-svg" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice">
           {eraId === 'industrial-vanguardias' && (
             <g stroke="currentColor" fill="none" opacity="0.18">
               <path d="M60 760 L210 120 M210 760 L60 120 M1230 760 L1380 120 M1380 760 L1230 120" strokeWidth="0.9" />
@@ -194,7 +201,8 @@ export const EraStageBackdrop: React.FC<EraStageBackdropProps> = ({ eraId, immer
               <ellipse cx="720" cy="410" rx="520" ry="150" transform="rotate(14 720 410)" strokeWidth="0.85" />
             </g>
           )}
-        </svg>
+          </svg>
+        </>
       )}
     </div>
   );

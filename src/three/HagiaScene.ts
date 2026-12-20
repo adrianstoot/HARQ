@@ -1,4 +1,5 @@
 import { VisitControls } from './VisitControls';
+import { attachGeoreferencedBasePlane } from './shared/georeferencedBasePlane';
 import { StudioRender } from './StudioRender';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -326,6 +327,7 @@ export class HagiaScene {
     this.buildOttomanMinaretsAndMedallions();
     hagiaFinish(this.layers, this.textures, this.pbrMat.bind(this), this.tag.bind(this), this.registerMode.bind(this));
     this.buildThrustFlowOverlay();
+    attachGeoreferencedBasePlane(this.scene, 'santa-sofia');
   }
 
   // ─── 1. PROCONNESIAN MARBLE FLOOR, IMPERIAL OMPHALION, 4 MAIN PIERS & 4 COLOSSAL BUTTRESS TOWERS ───

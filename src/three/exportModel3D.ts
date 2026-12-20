@@ -167,8 +167,8 @@ export async function exportObject3D(
  * Uses dynamic imports for the 7 flagship builders so the initial bundle stays lean.
  */
 export async function exportWorkModelById(workId: string, format: ExportFormat3D): Promise<void> {
-  // 1) 18 Atelier procedural models (pure CPU build — zero WebGL context needed!)
-  if (Object.prototype.hasOwnProperty.call(atelierModels, workId)) {
+  // 1) 17 Atelier procedural models (pure CPU build — zero WebGL context needed!)
+  if (workId !== 'villa-savoye' && Object.prototype.hasOwnProperty.call(atelierModels, workId)) {
     const stubStudio = {
       texture: () => new THREE.DataTexture(new Uint8Array([220, 214, 204, 255]), 1, 1),
     } as unknown as StudioRender;
@@ -215,6 +215,9 @@ export async function exportWorkModelById(workId: string, format: ExportFormat3D
     } else if (workId === 'santa-sofia') {
       const { HagiaScene } = await import('./HagiaScene');
       sceneObj = new HagiaScene(host, opts);
+    } else if (workId === 'villa-savoye') {
+      const { VillaSavoyeScene } = await import('./VillaSavoyeScene');
+      sceneObj = new VillaSavoyeScene(host, { theme: 'dark' });
     }
     if (!sceneObj) throw new Error(`No 3D model available for ${workId}`);
     await exportObject3D(sceneObj.getExportRoot(), workId, format);

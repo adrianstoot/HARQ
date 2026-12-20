@@ -1,0 +1,1565 @@
+@import '@fontsource-variable/manrope';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+
+.etsie-lab-root {
+  color-scheme: dark;
+  --bg: #181a1d;
+  --panel: #1b1d20;
+  --cell: #25282c;
+  --fg: #f0f1f3;
+  --dim: #a1a7b0;
+  --muted: #838993;
+  --line: #34373b;
+  --acc: #ff782f;
+  --green: #73d39e;
+  --blue: #8ebeff;
+  --mono: 'IBM Plex Mono', monospace;
+  --tight: 'Barlow Condensed', sans-serif;
+  --pad: clamp(15px, 1.45vw, 24px);
+
+  font: 500 13px 'Manrope Variable', Arial, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+  position: relative;
+  display: grid;
+  grid-template-rows: 46px minmax(0, 1fr) 48px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  text-align: left;
+  line-height: normal;
+}
+
+.etsie-lab-root *,
+.etsie-lab-root *::before,
+.etsie-lab-root *::after {
+  box-sizing: border-box;
+}
+
+.etsie-lab-root h1,
+.etsie-lab-root h2,
+.etsie-lab-root h3,
+.etsie-lab-root p {
+  margin: 0;
+}
+
+.etsie-lab-root button,
+.etsie-lab-root input,
+.etsie-lab-root textarea,
+.etsie-lab-root select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.etsie-lab-root button,
+.etsie-lab-root select,
+.etsie-lab-root input[type='range'],
+.etsie-lab-root summary {
+  cursor: pointer;
+}
+
+.etsie-lab-root button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  min-height: 36px;
+  font-weight: 650;
+  transition: background 0.15s, color 0.15s, border 0.15s;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.etsie-lab-root button:hover,
+.etsie-lab-root summary:hover {
+  background: #ffffff0d;
+  color: white;
+}
+
+.etsie-lab-root button:active {
+  background: #ffffff17;
+}
+
+.etsie-lab-root button:focus-visible,
+.etsie-lab-root summary:focus-visible,
+.etsie-lab-root input:focus-visible,
+.etsie-lab-root select:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px;
+}
+
+.etsie-lab-root button:disabled,
+.etsie-lab-root select:disabled,
+.etsie-lab-root input:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+
+.etsie-lab-root svg {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.etsie-lab-root a {
+  color: var(--blue);
+}
+
+.etsie-lab-root small,
+.etsie-lab-root .muted,
+.etsie-lab-root .note {
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.etsie-lab-root [hidden],
+.etsie-lab-root .mobile,
+.etsie-lab-root .mobiInstruments {
+  display: none !important;
+}
+
+.etsie-lab-root .etsie-header,
+.etsie-lab-root .etsie-footer,
+.etsie-lab-root .brand,
+.etsie-lab-root nav,
+.etsie-lab-root .row,
+.etsie-lab-root .sect,
+.etsie-lab-root .input,
+.etsie-lab-root .tagline,
+.etsie-lab-root .rate,
+.etsie-lab-root .rows > div,
+.etsie-lab-root .chartHead,
+.etsie-lab-root .buttons,
+.etsie-lab-root .status,
+.etsie-lab-root .cameraTop,
+.etsie-lab-root .glass,
+.etsie-lab-root .playback,
+.etsie-lab-root .bar,
+.etsie-lab-root .legend,
+.etsie-lab-root .limits,
+.etsie-lab-root .scale {
+  display: flex;
+  align-items: center;
+}
+
+.etsie-lab-root .etsie-header,
+.etsie-lab-root .etsie-footer {
+  background: #141619;
+  border-bottom: 1px solid var(--line);
+  padding: 0 22px;
+  gap: 5px;
+}
+
+.etsie-lab-root .etsie-header .bare {
+  color: #c3c6cb;
+}
+
+.etsie-lab-root .brand {
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.etsie-lab-root .brand svg {
+  color: var(--acc);
+  width: 28px;
+  height: 30px;
+}
+
+.etsie-lab-root .brand strong {
+  font: 700 26px var(--tight);
+  letter-spacing: 0.6px;
+}
+
+.etsie-lab-root .brand span {
+  color: var(--dim);
+  font: 600 17px var(--tight);
+  padding-top: 5px;
+}
+
+.etsie-lab-root .brandtext {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.etsie-lab-root i {
+  display: block;
+  width: 1px;
+  height: 21px;
+  background: var(--line);
+  margin: 0 12px;
+  flex-shrink: 0;
+}
+
+.etsie-lab-root nav {
+  height: 100%;
+  margin-left: clamp(20px, 4vw, 88px);
+  gap: 8px;
+}
+
+.etsie-lab-root nav button {
+  height: 100%;
+  border-radius: 0;
+  color: var(--dim);
+  font-weight: 600;
+  position: relative;
+  padding: 0 15px;
+}
+
+.etsie-lab-root nav .active {
+  color: var(--acc);
+}
+
+.etsie-lab-root nav .active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  left: 8px;
+  right: 8px;
+  background: var(--acc);
+}
+
+.etsie-lab-root .push {
+  flex: 1;
+}
+
+.etsie-lab-root .drop {
+  justify-content: space-between;
+}
+
+.etsie-lab-root .mode {
+  border: 1px solid #3a3d42;
+  background: #202226;
+  font-size: 12px;
+  padding: 0 13px;
+  height: 34px;
+  min-height: 34px;
+}
+
+.etsie-lab-root .mode svg:last-child {
+  margin-left: 9px;
+  color: var(--dim);
+}
+
+.etsie-lab-root .etsie-main {
+  display: grid;
+  grid-template-columns: clamp(276px, 21.5vw, 355px) minmax(0, 1fr) clamp(296px, 22.8vw, 384px);
+  min-height: 0;
+}
+
+.etsie-lab-root aside {
+  min-height: 0;
+  overflow: auto;
+  background: var(--panel);
+  scrollbar-width: thin;
+  scrollbar-color: #454950 transparent;
+  overscroll-behavior: contain;
+}
+
+.etsie-lab-root .etsie-left {
+  border-right: 1px solid var(--line);
+}
+
+.etsie-lab-root .etsie-right {
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+
+.etsie-lab-root h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+  font-weight: 750;
+}
+
+.etsie-lab-root h2 > svg {
+  color: #c6cbd0;
+}
+
+.etsie-lab-root .pad {
+  padding: 16px var(--pad) 20px;
+}
+
+.etsie-lab-root .test {
+  width: 100%;
+  background: #272a2e;
+  border: 1px solid #41454a;
+  padding: 10px 12px;
+  gap: 12px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.etsie-lab-root .test span {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+
+.etsie-lab-root .test strong {
+  font-size: 15px;
+  font-weight: 740;
+}
+
+.etsie-lab-root .test small {
+  font-size: 11px;
+  font-weight: 570;
+}
+
+.etsie-lab-root .id {
+  font: 600 18px var(--tight);
+  letter-spacing: 0.6px;
+  line-height: 30px;
+  background: #ff72261c;
+  color: var(--acc);
+  border: 1px solid #ff782f4a;
+  padding: 1px 9px;
+  border-radius: 5px;
+}
+
+.etsie-lab-root .sect {
+  font: 600 15px var(--tight);
+  color: #e2e4e6;
+  gap: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin: 18px 0 13px;
+}
+
+.etsie-lab-root .sect svg {
+  color: var(--acc);
+}
+
+.etsie-lab-root .sect::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--line);
+  margin-left: 4px;
+}
+
+.etsie-lab-root .field,
+.etsie-lab-root .tagline,
+.etsie-lab-root .rate {
+  display: block;
+  color: #bbc0c6;
+  font-size: 12px;
+  font-weight: 570;
+  margin-bottom: 12px;
+}
+
+.etsie-lab-root .input {
+  position: relative;
+  margin-top: 6px;
+  background: var(--cell);
+  border-radius: 6px;
+  height: 37px;
+  border: 1px solid #3d4146;
+  color: var(--fg);
+}
+
+.etsie-lab-root .input:hover {
+  border-color: #5a6067;
+}
+
+.etsie-lab-root .input select,
+.etsie-lab-root .input input {
+  border-radius: 5px;
+  height: 100%;
+  width: 100%;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+  padding: 0 30px 0 12px;
+  font-weight: 620;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.etsie-lab-root .input input {
+  font: 500 13px var(--mono);
+  padding-right: 0;
+}
+
+.etsie-lab-root .input input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.etsie-lab-root .input span {
+  color: var(--dim);
+  margin: 0 12px 0 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.etsie-lab-root .input svg {
+  position: absolute;
+  right: 12px;
+  color: #b1b8c2;
+  pointer-events: none;
+}
+
+.etsie-lab-root .texture {
+  position: absolute;
+  left: 11px;
+  width: 23px;
+  height: 23px;
+  background: var(--etsie-tex-concrete) center/190px;
+  filter: grayscale(0.68) brightness(0.8);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #fff3;
+  pointer-events: none;
+}
+
+.etsie-lab-root .texture.metal {
+  background: repeating-linear-gradient(120deg, #414242, #b3b0ae 4px, #333 6px, #bbb 8px);
+}
+
+.etsie-lab-root .texture + select {
+  padding-left: 45px;
+}
+
+.etsie-lab-root option {
+  background: #292c30;
+  color: #eee;
+}
+
+.etsie-lab-root .row {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.etsie-lab-root .row > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.etsie-lab-root .tagline,
+.etsie-lab-root .rate {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.etsie-lab-root .link {
+  min-height: 0;
+  padding: 0;
+  font-size: 11px;
+  color: var(--dim);
+  font-weight: 570;
+}
+
+.etsie-lab-root .link:hover,
+.etsie-lab-root .more:hover {
+  color: var(--acc);
+  background: none;
+}
+
+.etsie-lab-root .shapes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.etsie-lab-root .shape {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
+  height: 84px;
+  border: 1px solid #3a3e43;
+  border-radius: 7px;
+  background: #232529;
+  padding: 8px 0;
+  font-size: 11px;
+  color: #bec2c9;
+  cursor: grab;
+}
+
+.etsie-lab-root .shape.chosen {
+  color: var(--acc);
+  border-color: #f47a37;
+  background: linear-gradient(145deg, #462e21a6, #31251f);
+}
+
+.etsie-lab-root .sample {
+  height: 46px;
+  width: 32px;
+  position: relative;
+  background:
+    linear-gradient(90deg, #ffffff22, #ffffff22 19%, #0001 43%, #0009 96%, #0007),
+    var(--etsie-tex-concrete) center/150px;
+  border-radius: 50%/12%;
+  filter: drop-shadow(1px 5px 3px #0007) saturate(0.35);
+  transform: scale(0.9);
+}
+
+.etsie-lab-root .sample::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 24%;
+  background: var(--etsie-tex-concrete) center/110px;
+  filter: brightness(1.13);
+  left: 0;
+  border-radius: 100%;
+}
+
+.etsie-lab-root .Cubo {
+  height: 44px;
+  width: 47px;
+  clip-path: polygon(0 19%, 47% 0, 100% 17%, 100% 80%, 52% 100%, 0 79%);
+  border-radius: 0;
+  background: var(--etsie-tex-concrete) center/155px;
+}
+
+.etsie-lab-root .Cubo::before {
+  height: 41%;
+  border-radius: 0;
+  clip-path: polygon(0 46%, 47% 0, 100% 41%, 52% 100%);
+}
+
+.etsie-lab-root .Cubo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #0006;
+  clip-path: polygon(52% 41%, 100% 17%, 100% 100%, 52% 100%);
+}
+
+.etsie-lab-root .Testigo {
+  width: 28px;
+  height: 46px;
+  background:
+    linear-gradient(90deg, #0001, #fff2 25%, #0008),
+    var(--etsie-tex-gravel) center/120px;
+}
+
+.etsie-lab-root .Testigo::before {
+  background: var(--etsie-tex-gravel) center/150px;
+}
+
+.etsie-lab-root .Barra,
+.etsie-lab-root .Prisma {
+  width: 140px;
+  height: 18px;
+  border-radius: 2px;
+  transform: rotate(-9deg);
+  margin-bottom: 12px;
+}
+
+.etsie-lab-root .Barra {
+  background:
+    linear-gradient(#333, #f0f0f033, #111),
+    repeating-linear-gradient(78deg, #aeaca7, #424141 5px, #d2c1ab 8px);
+}
+
+.etsie-lab-root .Barra::before {
+  display: none;
+}
+
+.etsie-lab-root .Prisma::before {
+  border-radius: 1px;
+}
+
+.etsie-lab-root .more {
+  padding: 0;
+  min-height: 25px;
+  color: #e4e6e9;
+  font-size: 12px;
+  gap: 7px;
+  margin-bottom: 2px;
+}
+
+.etsie-lab-root .more svg {
+  color: var(--acc);
+}
+
+.etsie-lab-root .rate .field {
+  margin: 0;
+}
+
+.etsie-lab-root .rate .input {
+  margin-top: 0;
+  width: 116px;
+  height: 32px;
+}
+
+.etsie-lab-root .rate .input span {
+  font-size: 11px;
+}
+
+.etsie-lab-root .rate input {
+  text-align: right;
+  font-size: 12px;
+}
+
+.etsie-lab-root input[type='range'] {
+  appearance: none;
+  display: block;
+  padding: 0;
+  border: none;
+  width: 100%;
+  height: 17px;
+  margin: 4px 0 12px;
+  --v: 0%;
+  background: linear-gradient(to right, var(--acc) var(--v), #42464a var(--v)) no-repeat center/100% 4px;
+}
+
+.etsie-lab-root input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 0 2px #201f1e;
+}
+
+.etsie-lab-root input[type='range']::-moz-range-thumb {
+  background: var(--acc);
+  border: none;
+}
+
+.etsie-lab-root .wide {
+  width: 100%;
+  min-height: 39px;
+}
+
+.etsie-lab-root .outline {
+  border: 1px solid #404449;
+  background: #24272b;
+}
+
+.etsie-lab-root .mount {
+  margin-bottom: 3px;
+  justify-content: flex-start;
+  font-size: 12px;
+  gap: 10px;
+  padding: 0 13px;
+}
+
+.etsie-lab-root .mount svg:last-child {
+  margin-left: auto;
+  color: var(--dim);
+}
+
+.etsie-lab-root .warn {
+  font-size: 12px;
+  color: #ffb373;
+  display: flex;
+  gap: 7px;
+  line-height: 1.55;
+  margin: 9px 0;
+}
+
+.etsie-lab-root .etsie-stage {
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(#9b9e9d, #57595c);
+}
+
+.etsie-lab-root .etsie-stage > canvas,
+.etsie-lab-root .etsie-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.etsie-lab-root .etsie-overlay {
+  pointer-events: none;
+  z-index: 2;
+}
+
+.etsie-lab-root .etsie-overlay button,
+.etsie-lab-root .etsie-overlay label,
+.etsie-lab-root .glass {
+  pointer-events: auto;
+}
+
+.etsie-lab-root .cameraTop,
+.etsie-lab-root .floatbar,
+.etsie-lab-root .info3d,
+.etsie-lab-root .gizmo {
+  position: absolute;
+}
+
+.etsie-lab-root .cameraTop {
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  gap: 9px;
+}
+
+.etsie-lab-root .glass {
+  border-radius: 8px;
+  background: rgba(22, 25, 29, 0.88);
+  border: 1px solid #ffffff26;
+  box-shadow:
+    0 2px 6px #0002,
+    inset 0 1px #fff1;
+  backdrop-filter: blur(14px);
+  padding: 2px;
+}
+
+.etsie-lab-root button.glass {
+  min-height: 38px;
+  gap: 10px;
+  font-size: 12px;
+  padding: 0 12px;
+}
+
+.etsie-lab-root .glass i {
+  margin: 0 3px;
+  height: 19px;
+  background: #ffffff30;
+}
+
+.etsie-lab-root .glass button {
+  width: 36px;
+  min-height: 33px;
+  color: #e6e9ed;
+}
+
+.etsie-lab-root .glass button:hover,
+.etsie-lab-root button.glass:hover {
+  background: #32363a;
+}
+
+.etsie-lab-root .floatbar {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 20px;
+  padding: 5px;
+  gap: 3px;
+}
+
+.etsie-lab-root .floatbar button {
+  height: 36px;
+  width: 38px;
+}
+
+.etsie-lab-root .floatbar button.selected {
+  color: var(--acc);
+  background: #ff762921;
+}
+
+.etsie-lab-root .floatbar button.cam {
+  width: 23px;
+  padding: 0;
+  margin-left: -7px;
+}
+
+.etsie-lab-root .gizmo {
+  left: 18px;
+  bottom: 16px;
+  width: 68px;
+  font: 500 12px var(--mono);
+  filter: drop-shadow(0 1px 2px #000);
+}
+
+.etsie-lab-root .info3d {
+  top: 64px;
+  left: 18px;
+}
+
+.etsie-lab-root .glass.small {
+  gap: 10px;
+  padding: 8px 11px;
+  font-size: 11px;
+}
+
+.etsie-lab-root .glass input[type='range'] {
+  margin: 0;
+  width: 98px;
+}
+
+.etsie-lab-root .scale {
+  font: 500 10px var(--mono);
+  gap: 6px;
+}
+
+.etsie-lab-root .scale b {
+  height: 6px;
+  width: 80px;
+  background: linear-gradient(90deg, blue, aqua, lime, yellow, red);
+}
+
+.etsie-lab-root .live {
+  margin-left: auto;
+  color: var(--green);
+  font: 600 11px 'Manrope Variable';
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.etsie-lab-root .live::before {
+  content: '';
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px #67ea9d40;
+}
+
+.etsie-lab-root .live.off {
+  color: var(--dim);
+}
+
+.etsie-lab-root .live.on {
+  color: var(--acc);
+}
+
+.etsie-lab-root .readings {
+  padding: 12px var(--pad) 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.etsie-lab-root .primaryMeter > div:first-child,
+.etsie-lab-root .status {
+  font-size: 11.5px;
+  color: #b3b8c0;
+}
+
+.etsie-lab-root .large {
+  font: 600 46px/0.98 var(--tight);
+  letter-spacing: 0.6px;
+  font-variant-numeric: tabular-nums;
+  color: var(--acc);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 2px 0 8px;
+}
+
+.etsie-lab-root .large em {
+  font: 600 20px var(--tight);
+  font-style: normal;
+  color: #d7dbe0;
+}
+
+.etsie-lab-root .gauge {
+  position: relative;
+  height: 8px;
+  background: #3a3e43;
+  mask: repeating-linear-gradient(90deg, black 0 4px, transparent 4px 6px);
+  -webkit-mask: repeating-linear-gradient(90deg, black 0 4px, transparent 4px 6px);
+}
+
+.etsie-lab-root .gauge b {
+  display: block;
+  height: 100%;
+  background: var(--acc);
+}
+
+.etsie-lab-root .limits {
+  justify-content: space-between;
+  color: var(--muted);
+  font: 500 10px var(--mono);
+  margin-top: 4px;
+}
+
+.etsie-lab-root .rows {
+  margin: 6px 0 8px;
+}
+
+.etsie-lab-root .rows > div {
+  height: clamp(29px, 3.6vh, 40px);
+  gap: 8px;
+  color: #c0c5cd;
+  font-size: 12px;
+  font-weight: 550;
+  border-bottom: 1px solid #303439;
+}
+
+.etsie-lab-root .rows svg {
+  color: #969da7;
+}
+
+.etsie-lab-root .rows b {
+  margin-left: auto;
+  font: 500 15px var(--mono);
+  color: #f3f4f6;
+}
+
+.etsie-lab-root .rows small {
+  width: 27px;
+  font-size: 11px;
+  color: #a8afb7;
+  text-align: right;
+}
+
+.etsie-lab-root .chartHead {
+  justify-content: space-between;
+}
+
+.etsie-lab-root .chartHead button {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 710;
+  min-height: 28px;
+}
+
+.etsie-lab-root .chartHead .bare {
+  width: 28px;
+  color: var(--dim);
+}
+
+.etsie-lab-root .plot {
+  position: relative;
+  flex: 1;
+  min-height: 130px;
+  margin: 8px 0 0;
+}
+
+.etsie-lab-root .plot canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+
+.etsie-lab-root .legend {
+  justify-content: center;
+  gap: 20px;
+  color: var(--dim);
+  font-size: 11px;
+  margin: 5px 0 12px;
+}
+
+.etsie-lab-root .legend span::before {
+  content: '';
+  display: inline-block;
+  width: 17px;
+  border-top: 2px solid var(--acc);
+  margin: 0 7px 3px 0;
+}
+
+.etsie-lab-root .legend span + span::before {
+  border-top: 2px dashed #919aa9;
+}
+
+.etsie-lab-root .actions {
+  position: sticky;
+  bottom: 0;
+  padding: 10px var(--pad) 12px;
+  border-top: 1px solid var(--line);
+  background: #1b1d20;
+}
+
+.etsie-lab-root .status {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.etsie-lab-root .status b {
+  color: #dde1e6;
+  font-weight: 630;
+}
+
+.etsie-lab-root .buttons {
+  gap: 9px;
+}
+
+.etsie-lab-root .cta {
+  background: var(--acc);
+  color: #1c1510;
+  font-weight: 800;
+  min-height: 42px;
+  padding: 0 16px;
+}
+
+.etsie-lab-root .cta:hover {
+  color: #181615;
+  background: #ff935a;
+}
+
+.etsie-lab-root .buttons button {
+  height: 44px;
+}
+
+.etsie-lab-root .buttons .cta {
+  font-size: 14px;
+  flex: 1;
+}
+
+.etsie-lab-root .buttons .outline {
+  width: 44px;
+}
+
+.etsie-lab-root .buttons .cta[data-label*='ensayo'] svg,
+.etsie-lab-root .player svg {
+  fill: currentColor;
+}
+
+.etsie-lab-root .etsie-footer {
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+  gap: 9px;
+}
+
+.etsie-lab-root .playback {
+  gap: 5px;
+}
+
+.etsie-lab-root .etsie-footer button {
+  color: #d7dadf;
+}
+
+.etsie-lab-root .player {
+  background: #2c3035;
+  color: white;
+  width: 38px;
+}
+
+.etsie-lab-root time {
+  font: 500 14px var(--mono);
+}
+
+.etsie-lab-root .scrub {
+  flex: 1;
+  min-width: 25px;
+  margin: 0 14px;
+  height: 26px;
+  position: relative;
+}
+
+.etsie-lab-root .scrub::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, #4c5158 0 1px, transparent 1px 10px);
+  pointer-events: none;
+}
+
+.etsie-lab-root .scrub input[type='range'] {
+  margin: 2px 0 0;
+  background: linear-gradient(90deg, var(--acc) var(--v), #62676c var(--v) var(--end), #383b3f var(--end))
+    center/100% 4px no-repeat;
+}
+
+.etsie-lab-root .speed {
+  font: 500 13px var(--mono);
+  border: 1px solid var(--line);
+  min-width: 70px;
+  background: #202326;
+}
+
+.etsie-lab-root .etsie-footer .report {
+  font-size: 13px;
+}
+
+.etsie-lab-root .etsie-popup,
+.etsie-lab-root .etsie-dialog {
+  background: #212428;
+  color: var(--fg);
+  border: 1px solid #44494f;
+  border-radius: 11px;
+  box-shadow: 0 15px 65px #0009;
+  padding: 7px;
+  max-height: 90dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.etsie-lab-root .etsie-popup {
+  position: fixed;
+  z-index: 95;
+  min-width: 187px;
+  max-width: 95vw;
+}
+
+.etsie-lab-root .etsie-popup button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 39px;
+  font-size: 13px;
+}
+
+.etsie-lab-root .etsie-popup button.mark {
+  background: #ff812114;
+  color: var(--acc);
+}
+
+.etsie-lab-root .etsie-popup small {
+  display: block;
+  font: 600 14px var(--tight);
+  color: #a7aeb7;
+  padding: 12px;
+  letter-spacing: 1.35px;
+  text-transform: uppercase;
+}
+
+.etsie-lab-root .etsie-toast {
+  position: fixed;
+  z-index: 96;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 92px;
+  min-width: 260px;
+  max-width: 90vw;
+  background: #181a1efe;
+  border: 1px solid #45494e;
+  box-shadow: 0 4px 12px #0004;
+  border-radius: 8px;
+  padding: 13px 20px;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.etsie-lab-root .etsie-dialog {
+  padding: 0;
+  width: min(510px, 94vw);
+  max-height: 89dvh;
+  margin: auto;
+}
+
+.etsie-lab-root .etsie-dialog::backdrop {
+  background: #05060999;
+  backdrop-filter: blur(4px);
+}
+
+.etsie-lab-root .etsie-dialog.wider {
+  width: min(1020px, 94vw);
+}
+
+.etsie-lab-root .etsie-dialog h2 {
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: #212428;
+  z-index: 1;
+}
+
+.etsie-lab-root .etsie-dialog .pad {
+  padding: 22px;
+}
+
+.etsie-lab-root .etsie-dialog p,
+.etsie-lab-root .etsie-dialog li,
+.etsie-lab-root .note {
+  line-height: 1.65;
+  color: #bfc6ce;
+  margin: 10px 0;
+}
+
+.etsie-lab-root h3 {
+  font-size: 15px;
+  margin-top: 18px;
+}
+
+.etsie-lab-root .bar {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.etsie-lab-root .bar button {
+  font-size: 12px;
+}
+
+.etsie-lab-root .bar strong {
+  font-weight: 750;
+}
+
+.etsie-lab-root .callout,
+.etsie-lab-root .formula {
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  background: #1a1c20;
+  border-radius: 6px;
+  margin: 15px 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.etsie-lab-root .formula {
+  font: 500 14px/1.6 var(--mono);
+  color: #ff994e;
+}
+
+.etsie-lab-root details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+.etsie-lab-root summary {
+  font-size: 14px;
+  font-weight: 650;
+  padding: 6px;
+}
+
+.etsie-lab-root summary .id {
+  margin-right: 12px;
+}
+
+.etsie-lab-root .check {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  min-height: 52px;
+  font-weight: 620;
+}
+
+.etsie-lab-root .check button {
+  color: var(--acc);
+  gap: 5px;
+}
+
+.etsie-lab-root .check .ok {
+  color: var(--green);
+}
+
+.etsie-lab-root .check span {
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.etsie-lab-root table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 500 12px/1.6 var(--mono);
+  white-space: nowrap;
+}
+
+.etsie-lab-root td,
+.etsie-lab-root th {
+  padding: 7px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+
+.etsie-lab-root th {
+  color: #acb3bc;
+  background: #25292e;
+  position: sticky;
+  top: 0;
+  font: 650 12px 'Manrope Variable';
+}
+
+.etsie-lab-root td:first-child,
+.etsie-lab-root th:first-child {
+  text-align: left;
+}
+
+.etsie-lab-root tr:hover td {
+  background: #2c3035;
+}
+
+.etsie-lab-root .scroller {
+  overflow: auto;
+  max-height: 230px;
+  scrollbar-width: thin;
+}
+
+.etsie-lab-root .monitor {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 23px;
+}
+
+.etsie-lab-root .monitor > * {
+  min-width: 0;
+}
+
+.etsie-lab-root .monitor img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.etsie-lab-root .monitor .plot {
+  height: 250px;
+  margin-top: 16px;
+}
+
+.etsie-lab-root textarea {
+  width: 100%;
+  padding: 12px;
+  background: #191c1f;
+  resize: vertical;
+  min-height: 65px;
+  border-radius: 6px;
+}
+
+.etsie-lab-root .gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 15px;
+}
+
+.etsie-lab-root .card {
+  background: #181b1e;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.etsie-lab-root .card img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.etsie-lab-root .card h3 {
+  margin: 8px 0;
+}
+
+.etsie-lab-root.big aside {
+  display: none !important;
+}
+
+.etsie-lab-root.big .etsie-main {
+  grid-template-columns: 1fr;
+}
+
+.etsie-lab-root .steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 13px 0;
+}
+
+.etsie-lab-root .steps button {
+  border: 1px solid var(--line);
+  font-size: 11px;
+  gap: 5px;
+  padding: 4px 7px;
+  min-height: 30px;
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+}
+
+.etsie-lab-root .steps button span {
+  font: 500 10px var(--mono);
+  color: var(--muted);
+}
+
+.etsie-lab-root .steps svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.etsie-lab-root .steps .current {
+  background: #ff762912;
+  border-color: #ff762954;
+  color: #ff9952;
+}
+
+.etsie-lab-root .steps .passed span {
+  color: var(--green);
+}
+
+.etsie-lab-root .steps .current span {
+  color: var(--acc);
+}
+
+.etsie-lab-root .steps button:nth-child(-n + 6) {
+  font-size: 10px;
+}
+
+.etsie-lab-root .etsie-loading {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 15px;
+  border-radius: 6px;
+  background: #141619dc;
+  color: #f8f8f8;
+  pointer-events: none;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+.etsie-lab-root .etsie-loading::before {
+  content: '';
+  margin-right: 8px;
+  display: inline-block;
+  background: var(--acc);
+  border-radius: 50%;
+  height: 7px;
+  width: 7px;
+}
+
+.etsie-lab-root .unavailable {
+  display: block;
+  max-width: 510px;
+  margin: 12vh auto;
+  padding: 24px;
+  line-height: 1.75;
+  font-size: 15px;
+}
+
+.etsie-lab-root .unavailable h2 {
+  padding: 0;
+  margin-bottom: 16px;
+}
+
+.etsie-lab-root.noWebGL {
+  display: block;
+}
+
+.etsie-lab-root.noWebGL > :not(.unavailable) {
+  display: none !important;
+}
+
+@media (max-width: 1180px) {
+  .etsie-lab-root .etsie-header,
+  .etsie-lab-root .etsie-footer {
+    padding-inline: 14px;
+  }
+  .etsie-lab-root nav {
+    margin-left: 16px;
+    gap: 1px;
+  }
+  .etsie-lab-root nav button {
+    padding: 0 11px;
+  }
+  .etsie-lab-root .brandtext {
+    font-size: 13px;
+  }
+  .etsie-lab-root .etsie-header i {
+    margin: 0 8px;
+  }
+  .etsie-lab-root .brand span {
+    display: none;
+  }
+  .etsie-lab-root .brand strong {
+    font-size: 23px;
+  }
+  .etsie-lab-root .gizmo {
+    bottom: 72px;
+    left: 10px;
+    width: 56px;
+  }
+  .etsie-lab-root .etsie-main {
+    grid-template-columns: 256px minmax(0, 1fr) 278px;
+  }
+  .etsie-lab-root .rows > div {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .etsie-lab-root .rows b {
+    font-size: 14px;
+  }
+  .etsie-lab-root .rows small {
+    width: 25px;
+  }
+  .etsie-lab-root .buttons .cta {
+    font-size: 13px;
+  }
+  .etsie-lab-root .mode {
+    padding-inline: 9px;
+  }
+}
+
+@media (max-width: 1010px) {
+  .etsie-lab-root .brandtext,
+  .etsie-lab-root .brand + i,
+  .etsie-lab-root .etsie-header > .bare,
+  .etsie-lab-root nav,
+  .etsie-lab-root .etsie-header > i {
+    display: none;
+  }
+  .etsie-lab-root .brand span,
+  .etsie-lab-root .mobile {
+    display: inline-flex !important;
+  }
+  .etsie-lab-root .etsie-main {
+    grid-template-columns: minmax(0, 1fr) 284px;
+  }
+  .etsie-lab-root .etsie-left {
+    display: none;
+  }
+  .etsie-lab-root .etsie-main aside.open {
+    display: flex !important;
+    flex-direction: column;
+    position: fixed;
+    z-index: 90;
+    inset: 0 auto 0 0;
+    width: min(350px, 94vw);
+    box-shadow: 0 0 0 100vw #080a0d99;
+  }
+  .etsie-lab-root .etsie-main .etsie-right.open {
+    inset: 0 0 0 auto;
+  }
+  .etsie-lab-root .open h2 {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--panel);
+  }
+  .etsie-lab-root h2 .mobile {
+    margin-left: auto;
+  }
+  .etsie-lab-root .monitor {
+    grid-template-columns: 1fr;
+  }
+  .etsie-lab-root .report,
+  .etsie-lab-root .etsie-footer i {
+    display: none;
+  }
+}
+
+@media (max-width: 730px) {
+  .etsie-lab-root .etsie-main {
+    grid-template-columns: 1fr;
+  }
+  .etsie-lab-root .etsie-right {
+    display: none;
+  }
+  .etsie-lab-root .mobiInstruments {
+    display: flex !important;
+    position: absolute;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    font: 500 13px var(--mono);
+    gap: 17px;
+    white-space: nowrap;
+    background: #131519e6;
+    border-radius: 7px;
+    padding: 10px;
+  }
+  .etsie-lab-root [data-r='mobileF'] {
+    color: var(--acc);
+  }
+  .etsie-lab-root .gizmo {
+    bottom: 138px;
+  }
+}

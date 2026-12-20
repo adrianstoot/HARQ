@@ -98,7 +98,7 @@ export class StudioRender {
       scene.traverse(o => {
         if(!(o instanceof THREE.Mesh) || o===ground) return;
         const m = o.material as THREE.MeshStandardMaterial;
-        if(!m.isMeshStandardMaterial || done.has(m) || m.transparent || m.metalness>.38 || m.emissiveIntensity>.5 && m.emissive.getHex()!==0) return;
+        if(!m.isMeshStandardMaterial || done.has(m) || m.transparent || m.alphaTest > 0 || m.vertexColors || m.metalness>.38 || m.emissiveIntensity>.5 && m.emissive.getHex()!==0) return;
         done.add(m);
         if(m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile){
           const wall=work==='termas'||work==='coliseo';

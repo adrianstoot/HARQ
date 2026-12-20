@@ -15,8 +15,11 @@ import { Theatre3DScreen } from '@/components/screens/Theatre3DScreen';
 import { Parthenon3DScreen } from '@/components/screens/Parthenon3DScreen';
 import { Thermae3DScreen } from '@/components/screens/Thermae3DScreen';
 import { Hagia3DScreen } from '@/components/screens/Hagia3DScreen';
+import { VillaSavoye3DScreen } from '@/components/screens/VillaSavoye3DScreen';
 import { Atelier3DScreen } from '@/components/screens/Atelier3DScreen';
 import { CodexScreen } from '@/components/screens/CodexScreen';
+import { ConcreteSteelScreen } from '@/components/screens/ConcreteSteelScreen';
+import { AlarifeScreen } from '@/components/screens/AlarifeScreen';
 import { DownloadsScreen } from '@/components/screens/DownloadsScreen';
 import { QuizzScreen } from '@/components/screens/QuizzScreen';
 import { models as atelierModels } from '@/three/atelier/AtelierScene';
@@ -39,6 +42,7 @@ const sites = new Map(MAPPED_WORKS.map(work => [work.id, work]));
 const studioScreens = {
   'santa-sofia': Hagia3DScreen, termas: Thermae3DScreen, partenon: Parthenon3DScreen,
   panteon: Work3DScreen, coliseo: Colosseum3DScreen, domus: Domus3DScreen, teatro: Theatre3DScreen,
+  'villa-savoye': VillaSavoye3DScreen,
 };
 
 function PageLayer({active,children}: {active:boolean;children:React.ReactNode}) {
@@ -101,7 +105,7 @@ export const App: React.FC = () => {
     }
   }, [settings]);
 
-  // Sync Ambient Sound Engine
+  // Sync Ambient Sound Engine & route music vs procedural simulation ambience!
   useEffect(() => {
     if (settings.soundEnabled) {
       ambientAudio.start(settings.soundVolume);
@@ -109,6 +113,24 @@ export const App: React.FC = () => {
       ambientAudio.stop();
     }
   }, [settings.soundEnabled, settings.soundVolume]);
+
+  useEffect(() => {
+    if (screen !== 'concrete') {
+      ambientAudio.setScene('menu');
+    }
+  }, [screen]);
+
+  // Global crisp futuristic button click SFX
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button:not(:disabled), [role="tab"]')) {
+        ambientAudio.playSfx('click');
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    return () => window.removeEventListener('pointerdown', onPointerDown, true);
+  }, []);
 
   const updateSettings = (patch: Partial<AppSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -144,7 +166,7 @@ export const App: React.FC = () => {
           })} />;
       case 'globe': {
         const intent: GlobeLaunchIntent | null = frame.mode ? {
-          mode:frame.mode, epochId:frame.epochId, work:sites.get(frame.workId ?? ''), nonce:frame.key
+          mode:frame.mode, epochId:frame.epochId, snapshotId:frame.snapshotId as GlobeLaunchIntent['snapshotId'], work:sites.get(frame.workId ?? ''), nonce:frame.key
         } : null;
         return <GlobeScreen settings={settings} launchIntent={intent} suspended={suspended}
           onOpenRecord={openRecord} onOpenWork3D={openWork3D} />;
@@ -156,11 +178,17 @@ export const App: React.FC = () => {
         return <WorkRecord settings={settings} work={works.get(frame.workId)!} reduced={reduced}
           onAuthor={openAuthor} onStudio={openWork3D}
           onCity={() => push({page:'cities',workId:frame.workId})}
-          onGlobe={mode => push({page:'globe',workId:frame.workId,mode})} />;
+          onGlobe={mode => push({page:'globe',workId:frame.workId,mode})}
+          onOpenChingPlate={plateId => push({page:'codex', chingPlateId: plateId})} />;
       case 'codex':
         return <CodexScreen settings={settings} reduced={reduced} suspended={suspended}
-          initialAuthorId={frame.authorId} onAuthor={openAuthor}
-          onOpenWork={workId => push({page:'record',workId})} onOpenWork3D={openWork3D} />;
+          initialAuthorId={frame.authorId} initialChingPlateId={frame.chingPlateId} onAuthor={openAuthor}
+          onOpenWork={workId => push({page:'record',workId})} onOpenWork3D={openWork3D}
+          onOpenGlobeCut={(snapshotId, workId) => push({page:'globe', mode:'world-snapshot', snapshotId, workId})} />;
+      case 'concrete':
+        return <ConcreteSteelScreen settings={settings} suspended={suspended} />;
+      case 'alarife':
+        return <AlarifeScreen settings={settings} suspended={suspended} />;
       case 'downloads':
         return <DownloadsScreen settings={settings} reduced={reduced} suspended={suspended}
           onOpenWork3D={openWork3D} onOpenRecord={openRecord} />;
@@ -182,21 +210,28 @@ export const App: React.FC = () => {
         settings.theme === 'dark' ? 'bg-[#070709] text-[#F5F5F7]' : 'bg-[#F6F6F8] text-[#09090B]'
       }`}
     >
-      <TitleBar
-        screen={screen}
-        onNavigate={navigate}
-        onBack={trail.length>1 ? back : undefined}
-        settings={settings}
-        onSetLang={(lang) => updateSettings({ lang })}
-        onToggleTheme={() => updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
-        onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
+      {screen !== 'start' && !entering && (
+        <TitleBar
+          screen={screen}
+          onNavigate={navigate}
+          onBack={trail.length > 1 ? back : undefined}
+          settings={settings}
+          onSetLang={(lang) => updateSettings({ lang })}
+          onToggleTheme={() => updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
+          onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
 
       {(screen === 'start' || entering) && (
         <StartScreen
           settings={settings}
-          onStart={() => { setEntering(!reduced); navigate('globe'); }}
+          onStart={() => {
+            ambientAudio.playSfx('boot');
+            setEntering(!reduced);
+            navigate('globe');
+          }}
+          onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
           entering={entering}
           reduced={reduced}
           suspended={settingsOpen}

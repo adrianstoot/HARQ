@@ -7,12 +7,12 @@
   height: 100%;
   padding-top: var(--bar-h, 58px);
   overflow: hidden;
-  background: radial-gradient(circle at 50% 24%, rgba(201, 169, 110, 0.08), transparent 56%), #09090b;
+  background: radial-gradient(circle at 50% 24%, rgba(34, 211, 238, 0.08), transparent 56%), #05080f;
   color: #f4f1ea;
 }
 
 .hq-downloads.is-light {
-  background: radial-gradient(circle at 50% 24%, rgba(164, 126, 62, 0.09), transparent 56%), #f6f4ee;
+  background: radial-gradient(circle at 50% 24%, rgba(2, 132, 199, 0.08), transparent 56%), #f2f6fb;
   color: #161513;
 }
 
@@ -36,8 +36,9 @@
   font-size: 10px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #c9a96e;
-  font-weight: 600;
+  color: #22d3ee;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .hq-dl-heading h1 {
@@ -52,14 +53,14 @@
   align-items: center;
   gap: 4px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: 0px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.22);
 }
 
 .hq-downloads.is-light .hq-dl-filters {
   background: rgba(0, 0, 0, 0.04);
-  border-color: rgba(0, 0, 0, 0.1);
+  border-color: rgba(2, 132, 199, 0.24);
 }
 
 .hq-dl-filters button {
@@ -67,8 +68,8 @@
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  border-radius: 999px;
-  border: none;
+  border-radius: 0px;
+  border: 1px solid transparent;
   background: transparent;
   color: inherit;
   font-size: 12px;
@@ -84,14 +85,16 @@
 }
 
 .hq-dl-filters button[aria-selected='true'] {
-  background: rgba(201, 169, 110, 0.2);
-  color: #e4cc9a;
+  background: rgba(34, 211, 238, 0.18);
+  border-color: rgba(34, 211, 238, 0.55);
+  color: #e0f6ff;
   opacity: 1;
 }
 
 .hq-downloads.is-light .hq-dl-filters button[aria-selected='true'] {
-  background: rgba(154, 116, 52, 0.16);
-  color: #705220;
+  background: rgba(2, 132, 199, 0.14);
+  border-color: rgba(2, 132, 199, 0.45);
+  color: #0c4a6e;
 }
 
 .hq-dl-compare-btn {
@@ -99,23 +102,23 @@
   align-items: center;
   gap: 7px;
   padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(201, 169, 110, 0.32);
-  background: rgba(201, 169, 110, 0.1);
-  color: #e4cc9a;
+  border-radius: 0px;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(34, 211, 238, 0.1);
+  color: #e0f6ff;
   font-size: 12px;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .hq-dl-compare-btn:hover {
-  background: rgba(201, 169, 110, 0.2);
-  border-color: rgba(201, 169, 110, 0.6);
+  background: rgba(34, 211, 238, 0.22);
+  border-color: rgba(34, 211, 238, 0.75);
 }
 
 .hq-downloads.is-light .hq-dl-compare-btn {
   color: #705220;
-  border-color: rgba(154, 116, 52, 0.35);
+  border-color: rgba(2, 132, 199, 0.35);
 }
 
 /* Carousel Region */
@@ -184,12 +187,13 @@
 }
 
 .hq-dl-fmt:hover {
-  border-color: rgba(201, 169, 110, 0.45);
+  border-color: rgba(56, 189, 248, 0.5);
 }
 
 .hq-dl-fmt.is-active {
-  border-color: #c9a96e;
-  background: rgba(201, 169, 110, 0.14);
+  border-color: #22d3ee;
+  background: rgba(34, 211, 238, 0.14);
+  box-shadow: inset 0 -2px 0 #22d3ee;
 }
 
 .hq-dl-fmt-top {
@@ -209,12 +213,12 @@
 .hq-dl-fmt-top em {
   font-style: normal;
   font-size: 10px;
-  color: #c9a96e;
+  color: #22d3ee;
   letter-spacing: 0.04em;
 }
 
 .hq-downloads.is-light .hq-dl-fmt-top em {
-  color: #8c6626;
+  color: #0284c7;
 }
 
 .hq-dl-fmt small {
@@ -236,14 +240,18 @@
   align-items: center;
   gap: 9px;
   padding: 10px 22px;
-  border-radius: 999px;
-  border: 1px solid rgba(201, 169, 110, 0.72);
-  background: linear-gradient(135deg, #c9a96e, #a88648);
-  color: #100e0a;
-  font-size: 13px;
-  font-weight: 600;
+  border-radius: 0px;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  border: 1px solid rgba(224, 246, 255, 0.85);
+  background: linear-gradient(125deg, #e0f6ff 0%, #38bdf8 55%, #06b6d4 100%);
+  color: #031018;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: transform 0.18s ease, filter 0.18s ease;
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.28);
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
 }
 
 .hq-dl-primary:hover:not(:disabled) {
@@ -276,8 +284,8 @@
 }
 
 .hq-dl-secondary:hover {
-  border-color: rgba(201, 169, 110, 0.55);
-  background: rgba(201, 169, 110, 0.14);
+  border-color: rgba(34, 211, 238, 0.65);
+  background: rgba(34, 211, 238, 0.14);
 }
 
 .hq-dl-error {

@@ -1,4 +1,5 @@
 import { VisitControls } from './VisitControls';
+import { attachGeoreferencedBasePlane } from './shared/georeferencedBasePlane';
 import { StudioRender } from './StudioRender';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -349,6 +350,7 @@ export class DomusScene {
     this.buildSecondaryRoofsAndUpperFloor();
     this.buildInteriorFurnishingsAndLife();
     this.buildRomanStreetAndAxis();
+    attachGeoreferencedBasePlane(this.scene, 'domus');
   }
 
   // ─── 1. LOAD-BEARING MASONRY WALLS (OPUS RETICULATUM) & INTERIOR IV-STYLE POMPEIAN FRESCO LININGS ───

@@ -28,8 +28,8 @@ export const ArchitecturalPlanCard: React.FC<{
   const caption = work.planCaption
     ? t(work.planCaption, lang)
     : lang === 'es'
-      ? 'Planta esquemática en grafismo técnico unificado HARQ CAD'
-      : 'Schematic architectural plan in unified HARQ CAD drafting style';
+      ? 'Planta esquemática en grafismo técnico unificado ARCHITOOL CAD'
+      : 'Schematic architectural plan in unified ARCHITOOL CAD drafting style';
 
   return (
     <>
@@ -41,7 +41,7 @@ export const ArchitecturalPlanCard: React.FC<{
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.16em] opacity-65">
             <Compass className="w-3.5 h-3.5" />
-            <span>{lang === 'es' ? 'Planimetría · Grafismo HARQ CAD' : 'Architectural Plan · HARQ CAD'}</span>
+            <span>{lang === 'es' ? 'Planimetría · Grafismo ARCHITOOL CAD' : 'Architectural Plan · ARCHITOOL CAD'}</span>
           </div>
           <button
             type="button"

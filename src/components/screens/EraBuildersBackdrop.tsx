@@ -37,7 +37,7 @@ const ERA_EPIGRAPH: Record<string, string> = {
  */
 export const EraBuildersBackdrop: React.FC<EraBuildersBackdropProps> = ({ eraCode, eraId }) => {
   const photo = ERA_PHOTO[eraCode] ?? 'assets/eras/era-roma.jpg';
-  const epigraph = ERA_EPIGRAPH[eraCode] ?? 'HARQ · INGENIERÍA CONSTRUCTIVA';
+  const epigraph = ERA_EPIGRAPH[eraCode] ?? 'ARCHITOOL · INGENIERÍA CONSTRUCTIVA';
 
   return (
     <div className="hq-builders-bg" data-era={eraId} aria-hidden="true">

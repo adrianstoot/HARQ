@@ -1,0 +1,1788 @@
+{
+  "source": "Francis D. K. Ching, Mark Jarzombek & Vikramaditya Prakash — Una historia universal de la arquitectura (Vol. 1 y Vol. 2)",
+  "totalPagesAnalyzed": 841,
+  "timeCutsCount": 19,
+  "glossaryCount": 406,
+  "cuts": [
+    {
+      "id": "primitivas",
+      "label": "Culturas primitivas",
+      "year": -10000,
+      "volume": "vol1",
+      "pages": 4,
+      "excerpt": "",
+      "entriesCount": 0,
+      "entries": []
+    },
+    {
+      "id": "3500-ac",
+      "label": "3500 a. C.",
+      "year": -3500,
+      "volume": "vol1",
+      "pages": 20,
+      "excerpt": "",
+      "entriesCount": 6,
+      "entries": [
+        {
+          "title": "Primeros Asentamientos Indos",
+          "pdfPage": 26
+        },
+        {
+          "title": "Egipto Predinástico",
+          "pdfPage": 28
+        },
+        {
+          "title": "Mesopotamia",
+          "pdfPage": 30
+        },
+        {
+          "title": "Siria",
+          "pdfPage": 34
+        },
+        {
+          "title": "Tumbas Megalíticas Europeas",
+          "pdfPage": 37
+        },
+        {
+          "title": "Europa",
+          "pdfPage": 37
+        }
+      ]
+    },
+    {
+      "id": "2500-ac",
+      "label": "2500 a. C.",
+      "year": -2500,
+      "volume": "vol1",
+      "pages": 28,
+      "excerpt": "",
+      "entriesCount": 12,
+      "entries": [
+        {
+          "title": "Los Imperios Primitivos",
+          "pdfPage": 47
+        },
+        {
+          "title": "De Mesopotamia",
+          "pdfPage": 47
+        },
+        {
+          "title": "Mesopotamia",
+          "pdfPage": 47
+        },
+        {
+          "title": "Akkad",
+          "pdfPage": 47
+        },
+        {
+          "title": "Súmer",
+          "pdfPage": 47
+        },
+        {
+          "title": "Babilonia",
+          "pdfPage": 47
+        },
+        {
+          "title": "Egipto: El Imperio Antiguo",
+          "pdfPage": 52
+        },
+        {
+          "title": "Templos Megalíticos De Malta",
+          "pdfPage": 60
+        },
+        {
+          "title": "Stonehenge",
+          "pdfPage": 62
+        },
+        {
+          "title": "Primeras Civilizaciones",
+          "pdfPage": 65
+        },
+        {
+          "title": "De Las Américas",
+          "pdfPage": 65
+        },
+        {
+          "title": "Costa Peruana",
+          "pdfPage": 65
+        }
+      ]
+    },
+    {
+      "id": "1500-ac",
+      "label": "1500 a. C.",
+      "year": -1500,
+      "volume": "vol1",
+      "pages": 28,
+      "excerpt": "",
+      "entriesCount": 14,
+      "entries": [
+        {
+          "title": "Egipto: El Imperio Nuevo",
+          "pdfPage": 71
+        },
+        {
+          "title": "El Imperio Hitita",
+          "pdfPage": 79
+        },
+        {
+          "title": "Imperio Hitita",
+          "pdfPage": 79
+        },
+        {
+          "title": "Mitanni",
+          "pdfPage": 79
+        },
+        {
+          "title": "Mesopotamia",
+          "pdfPage": 79
+        },
+        {
+          "title": "Egipto",
+          "pdfPage": 79
+        },
+        {
+          "title": "Siria",
+          "pdfPage": 79
+        },
+        {
+          "title": "La Civilización Minoica",
+          "pdfPage": 82
+        },
+        {
+          "title": "Creta",
+          "pdfPage": 82
+        },
+        {
+          "title": "Faestos",
+          "pdfPage": 82
+        },
+        {
+          "title": "La Civilización Micénica",
+          "pdfPage": 86
+        },
+        {
+          "title": "Civilización De Los Andes Altos",
+          "pdfPage": 90
+        },
+        {
+          "title": "La Dinastía China Shang",
+          "pdfPage": 94
+        },
+        {
+          "title": "China",
+          "pdfPage": 94
+        }
+      ]
+    },
+    {
+      "id": "800-ac",
+      "label": "800 a. C.",
+      "year": -800,
+      "volume": "vol1",
+      "pages": 28,
+      "excerpt": "",
+      "entriesCount": 7,
+      "entries": [
+        {
+          "title": "Los Olmecas",
+          "pdfPage": 99
+        },
+        {
+          "title": "Zapoteca",
+          "pdfPage": 99
+        },
+        {
+          "title": "Benarés: La Conquista Aria",
+          "pdfPage": 108
+        },
+        {
+          "title": "La Civilización Etrusca",
+          "pdfPage": 110
+        },
+        {
+          "title": "Grecia: El Período Geométrico",
+          "pdfPage": 115
+        },
+        {
+          "title": "Templo De Salomón",
+          "pdfPage": 119
+        },
+        {
+          "title": "Reino De Kush",
+          "pdfPage": 120
+        }
+      ]
+    },
+    {
+      "id": "400-ac",
+      "label": "400 a. C.",
+      "year": -400,
+      "volume": "vol1",
+      "pages": 36,
+      "excerpt": "",
+      "entriesCount": 8,
+      "entries": [
+        {
+          "title": "La Dinastía Aqueménide",
+          "pdfPage": 127
+        },
+        {
+          "title": "Grecia Clásica",
+          "pdfPage": 131
+        },
+        {
+          "title": "Período Helenístico Primitivo",
+          "pdfPage": 145
+        },
+        {
+          "title": "El Advenimiento Del Budismo",
+          "pdfPage": 153
+        },
+        {
+          "title": "Bihar",
+          "pdfPage": 153
+        },
+        {
+          "title": "China: El Período De Los Reinos",
+          "pdfPage": 155
+        },
+        {
+          "title": "Combatientes",
+          "pdfPage": 155
+        },
+        {
+          "title": "Centros Olmecas Tardíos",
+          "pdfPage": 158
+        }
+      ]
+    },
+    {
+      "id": "0",
+      "label": "Año 0",
+      "year": 0,
+      "volume": "vol1",
+      "pages": 40,
+      "excerpt": "",
+      "entriesCount": 12,
+      "entries": [
+        {
+          "title": "La Roma Republicana",
+          "pdfPage": 163
+        },
+        {
+          "title": "La Roma De Augusto",
+          "pdfPage": 169
+        },
+        {
+          "title": "La Roma Imperial",
+          "pdfPage": 177
+        },
+        {
+          "title": "Tumbas Excavadas En La Roca",
+          "pdfPage": 179
+        },
+        {
+          "title": "Licia",
+          "pdfPage": 179
+        },
+        {
+          "title": "Cicilia",
+          "pdfPage": 179
+        },
+        {
+          "title": "Siria",
+          "pdfPage": 179
+        },
+        {
+          "title": "Egipto",
+          "pdfPage": 179
+        },
+        {
+          "title": "Desarrollo Del Budismo Mahayana",
+          "pdfPage": 182
+        },
+        {
+          "title": "Taxila: La Cosmópolis De Gandhara",
+          "pdfPage": 188
+        },
+        {
+          "title": "La Dinastía China Qin",
+          "pdfPage": 189
+        },
+        {
+          "title": "Las Tumbas Pozo De Teuchitlán",
+          "pdfPage": 195
+        }
+      ]
+    },
+    {
+      "id": "200",
+      "label": "200 d. C.",
+      "year": 200,
+      "volume": "vol1",
+      "pages": 38,
+      "excerpt": "",
+      "entriesCount": 8,
+      "entries": [
+        {
+          "title": "El Imperio Romano",
+          "pdfPage": 203
+        },
+        {
+          "title": "Los Templos De Fuego Zoroástricos",
+          "pdfPage": 221
+        },
+        {
+          "title": "El Budismo De Los Satavahana",
+          "pdfPage": 224
+        },
+        {
+          "title": "Tíbet",
+          "pdfPage": 224
+        },
+        {
+          "title": "Kushana",
+          "pdfPage": 224
+        },
+        {
+          "title": "Arabia",
+          "pdfPage": 224
+        },
+        {
+          "title": "Mongolia",
+          "pdfPage": 224
+        },
+        {
+          "title": "La Dinastía Kushana",
+          "pdfPage": 226
+        }
+      ]
+    },
+    {
+      "id": "400",
+      "label": "400 d. C.",
+      "year": 400,
+      "volume": "vol1",
+      "pages": 30,
+      "excerpt": "",
+      "entriesCount": 12,
+      "entries": [
+        {
+          "title": "Gupta",
+          "pdfPage": 241
+        },
+        {
+          "title": "Shaka",
+          "pdfPage": 241
+        },
+        {
+          "title": "Vakataka",
+          "pdfPage": 241
+        },
+        {
+          "title": "El Renacimiento Hindú",
+          "pdfPage": 241
+        },
+        {
+          "title": "Los Budas Kushana De Bamiyán",
+          "pdfPage": 247
+        },
+        {
+          "title": "Establecimiento Del Budismo Chino",
+          "pdfPage": 248
+        },
+        {
+          "title": "La Aparición Del Cristianismo",
+          "pdfPage": 252
+        },
+        {
+          "title": "La Era Posconstantiniana",
+          "pdfPage": 258
+        },
+        {
+          "title": "Cilicia",
+          "pdfPage": 258
+        },
+        {
+          "title": "Siria",
+          "pdfPage": 258
+        },
+        {
+          "title": "La Cultura Zapoteca En Oaxaca",
+          "pdfPage": 263
+        },
+        {
+          "title": "El Período Kofun En Japón",
+          "pdfPage": 267
+        }
+      ]
+    },
+    {
+      "id": "600",
+      "label": "600 d. C.",
+      "year": 600,
+      "volume": "vol1",
+      "pages": 30,
+      "excerpt": "",
+      "entriesCount": 15,
+      "entries": [
+        {
+          "title": "La Civilización Maya En Yucatán",
+          "pdfPage": 271
+        },
+        {
+          "title": "Tiahuanaco",
+          "pdfPage": 274
+        },
+        {
+          "title": "La Era De Justiniano",
+          "pdfPage": 275
+        },
+        {
+          "title": "La Arquitectura Armenia",
+          "pdfPage": 283
+        },
+        {
+          "title": "Chalukyas",
+          "pdfPage": 286
+        },
+        {
+          "title": "Pallavas",
+          "pdfPage": 286
+        },
+        {
+          "title": "Cholas",
+          "pdfPage": 286
+        },
+        {
+          "title": "Kalacuris",
+          "pdfPage": 286
+        },
+        {
+          "title": "Pushyabhutis",
+          "pdfPage": 286
+        },
+        {
+          "title": "Sasankas",
+          "pdfPage": 286
+        },
+        {
+          "title": "Pandyas",
+          "pdfPage": 286
+        },
+        {
+          "title": "Moriyas",
+          "pdfPage": 286
+        },
+        {
+          "title": "Pagoda Songyue En Dengfeng",
+          "pdfPage": 290
+        },
+        {
+          "title": "Las Dinastías Sui Y T’Ang",
+          "pdfPage": 291
+        },
+        {
+          "title": "El Período Nara: Japón",
+          "pdfPage": 293
+        }
+      ]
+    },
+    {
+      "id": "800",
+      "label": "800 d. C.",
+      "year": 800,
+      "volume": "vol1",
+      "pages": 40,
+      "excerpt": "",
+      "entriesCount": 19,
+      "entries": [
+        {
+          "title": "Chang’An, El Capitolio T’Ang",
+          "pdfPage": 301
+        },
+        {
+          "title": "El Budismo En Corea",
+          "pdfPage": 305
+        },
+        {
+          "title": "El Indobudismo Surasiático",
+          "pdfPage": 306
+        },
+        {
+          "title": "Indonesia En Una Encrucijada",
+          "pdfPage": 312
+        },
+        {
+          "title": "Reinos Hindúes De Camboya",
+          "pdfPage": 315
+        },
+        {
+          "title": "Nacimiento Del Islam",
+          "pdfPage": 318
+        },
+        {
+          "title": "Persia",
+          "pdfPage": 318
+        },
+        {
+          "title": "Arabia",
+          "pdfPage": 318
+        },
+        {
+          "title": "Libia",
+          "pdfPage": 318
+        },
+        {
+          "title": "Egipto",
+          "pdfPage": 318
+        },
+        {
+          "title": "España",
+          "pdfPage": 318
+        },
+        {
+          "title": "Ifriqiya",
+          "pdfPage": 318
+        },
+        {
+          "title": "Siria",
+          "pdfPage": 318
+        },
+        {
+          "title": "Armenia",
+          "pdfPage": 318
+        },
+        {
+          "title": "El Imperio Carolingio",
+          "pdfPage": 326
+        },
+        {
+          "title": "El Imperio Bizantino",
+          "pdfPage": 330
+        },
+        {
+          "title": "Pueblo Bonito",
+          "pdfPage": 333
+        },
+        {
+          "title": "Las Ciudades Estado Mayas",
+          "pdfPage": 335
+        },
+        {
+          "title": "M A Y A",
+          "pdfPage": 335
+        }
+      ]
+    },
+    {
+      "id": "1000",
+      "label": "1000 d. C.",
+      "year": 1000,
+      "volume": "vol1",
+      "pages": 52,
+      "excerpt": "",
+      "entriesCount": 18,
+      "entries": [
+        {
+          "title": "Nacimiento De Los Reinos Rajputas",
+          "pdfPage": 341
+        },
+        {
+          "title": "La Dinastía China Song",
+          "pdfPage": 355
+        },
+        {
+          "title": "El Budismo De La Tierra Pura",
+          "pdfPage": 359
+        },
+        {
+          "title": "Los Turcos Selyúcidas",
+          "pdfPage": 360
+        },
+        {
+          "title": "Los Fatimíes",
+          "pdfPage": 367
+        },
+        {
+          "title": "La Dinastía Almorávide",
+          "pdfPage": 368
+        },
+        {
+          "title": "La Alemania Otona",
+          "pdfPage": 371
+        },
+        {
+          "title": "Los Normandos",
+          "pdfPage": 374
+        },
+        {
+          "title": "Las Iglesias De Peregrinación",
+          "pdfPage": 379
+        },
+        {
+          "title": "Las Ciudades Estado Italianas",
+          "pdfPage": 381
+        },
+        {
+          "title": "Reino De Sicilia",
+          "pdfPage": 381
+        },
+        {
+          "title": "Lombardía",
+          "pdfPage": 381
+        },
+        {
+          "title": "Estados Papales",
+          "pdfPage": 381
+        },
+        {
+          "title": "La Escandinavia Medieval",
+          "pdfPage": 384
+        },
+        {
+          "title": "La Rusia De Kiev",
+          "pdfPage": 385
+        },
+        {
+          "title": "Zapotecas",
+          "pdfPage": 387
+        },
+        {
+          "title": "La Ciudad Maya De Uxmal",
+          "pdfPage": 387
+        },
+        {
+          "title": "Cahokia",
+          "pdfPage": 389
+        }
+      ]
+    },
+    {
+      "id": "1200",
+      "label": "1200 d. C.",
+      "year": 1200,
+      "volume": "vol1",
+      "pages": 40,
+      "excerpt": "",
+      "entriesCount": 10,
+      "entries": [
+        {
+          "title": "Angkor Wat",
+          "pdfPage": 393
+        },
+        {
+          "title": "El Reino De Pagan",
+          "pdfPage": 397
+        },
+        {
+          "title": "El Período Kamakura En Japón",
+          "pdfPage": 399
+        },
+        {
+          "title": "La Dinastía China Yuan",
+          "pdfPage": 403
+        },
+        {
+          "title": "El Sultanato De Delhi",
+          "pdfPage": 405
+        },
+        {
+          "title": "África",
+          "pdfPage": 410
+        },
+        {
+          "title": "Reinos Africanos",
+          "pdfPage": 410
+        },
+        {
+          "title": "Europa: La Alta Edad Media",
+          "pdfPage": 412
+        },
+        {
+          "title": "La República De Novgorod",
+          "pdfPage": 423
+        },
+        {
+          "title": "El Imperio Tolteca",
+          "pdfPage": 427
+        }
+      ]
+    },
+    {
+      "id": "1400",
+      "label": "1400",
+      "year": 1400,
+      "volume": "vol2",
+      "pages": 48,
+      "excerpt": "",
+      "entriesCount": 42,
+      "entries": [
+        {
+          "culture": "TENOCHTITLÁN",
+          "title": "TENOCHTITLÁN",
+          "pdfPage": 19,
+          "level": 3
+        },
+        {
+          "culture": "La cultura chimú: Chan Chan",
+          "title": "La cultura chimú: Chan Chan",
+          "pdfPage": 21,
+          "level": 3
+        },
+        {
+          "culture": "LOS INCAS",
+          "title": "LOS INCAS",
+          "pdfPage": 22,
+          "level": 3
+        },
+        {
+          "culture": "LOS INCAS",
+          "title": "Machu Picchu",
+          "pdfPage": 23,
+          "level": 4
+        },
+        {
+          "culture": "LOS INVASORES NÓMADAS",
+          "title": "LOS INVASORES NÓMADAS",
+          "pdfPage": 25,
+          "level": 3
+        },
+        {
+          "culture": "LA DINASTÍA CHINA MING",
+          "title": "LA DINASTÍA CHINA MING",
+          "pdfPage": 26,
+          "level": 3
+        },
+        {
+          "culture": "LA DINASTÍA CHINA MING",
+          "title": "Monte Wudang",
+          "pdfPage": 26,
+          "level": 4
+        },
+        {
+          "culture": "LA DINASTÍA CHINA MING",
+          "title": "La Ciudad Prohibida",
+          "pdfPage": 27,
+          "level": 4
+        },
+        {
+          "culture": "LA DINASTÍA CHINA MING",
+          "title": "El Templo del Cielo",
+          "pdfPage": 29,
+          "level": 4
+        },
+        {
+          "culture": "LA DINASTÍA JOSEON",
+          "title": "LA DINASTÍA JOSEON",
+          "pdfPage": 30,
+          "level": 3
+        },
+        {
+          "culture": "EL JAPÓN DEL PERÍODO MUROMACHI",
+          "title": "EL JAPÓN DEL PERÍODO MUROMACHI",
+          "pdfPage": 31,
+          "level": 3
+        },
+        {
+          "culture": "EL JAPÓN DEL PERÍODO MUROMACHI",
+          "title": "Kinkakuji",
+          "pdfPage": 31,
+          "level": 4
+        },
+        {
+          "culture": "EL JAPÓN DEL PERÍODO MUROMACHI",
+          "title": "Ginkakuji",
+          "pdfPage": 32,
+          "level": 4
+        },
+        {
+          "culture": "LA DINASTÍA TIMURÍ",
+          "title": "LA DINASTÍA TIMURÍ",
+          "pdfPage": 33,
+          "level": 3
+        },
+        {
+          "culture": "LOS SULTANATOS DEL DECÁN",
+          "title": "LOS SULTANATOS DEL DECÁN",
+          "pdfPage": 35,
+          "level": 3
+        },
+        {
+          "culture": "LOS SULTANATOS DEL DECÁN",
+          "title": "La mezquita del viernes de Gulbarga",
+          "pdfPage": 35,
+          "level": 4
+        },
+        {
+          "culture": "LOS SULTANATOS DEL DECÁN",
+          "title": "Mandú",
+          "pdfPage": 36,
+          "level": 4
+        },
+        {
+          "culture": "LOS SULTANATOS DEL DECÁN",
+          "title": "Pandua",
+          "pdfPage": 36,
+          "level": 4
+        },
+        {
+          "culture": "LOS SULTANATOS DEL DECÁN",
+          "title": "Jami Masjid en Ahmedabad",
+          "pdfPage": 37,
+          "level": 4
+        },
+        {
+          "culture": "EL IMPERIO OTOMANO",
+          "title": "EL IMPERIO OTOMANO",
+          "pdfPage": 38,
+          "level": 3
+        },
+        {
+          "culture": "EL IMPERIO OTOMANO",
+          "title": "El centro médico Beyazit",
+          "pdfPage": 39,
+          "level": 4
+        },
+        {
+          "culture": "EL IMPERIO OTOMANO",
+          "title": "El palacio Topkapi",
+          "pdfPage": 40,
+          "level": 4
+        },
+        {
+          "culture": "EL SULTANATO DE LOS MAMELUCOS",
+          "title": "EL SULTANATO DE LOS MAMELUCOS",
+          "pdfPage": 42,
+          "level": 3
+        },
+        {
+          "culture": "EL SULTANATO DE LOS MAMELUCOS",
+          "title": "El mausoleo del sultán Qaitbey",
+          "pdfPage": 43,
+          "level": 4
+        },
+        {
+          "culture": "LA REPÚBLICA DE VENECIA",
+          "title": "LA REPÚBLICA DE VENECIA",
+          "pdfPage": 44,
+          "level": 3
+        },
+        {
+          "culture": "LA REPÚBLICA DE VENECIA",
+          "title": "La catedral de Florencia",
+          "pdfPage": 45,
+          "level": 4
+        },
+        {
+          "culture": "LA REPÚBLICA DE VENECIA",
+          "title": "Las logias florentinas",
+          "pdfPage": 47,
+          "level": 4
+        },
+        {
+          "culture": "LA REPÚBLICA DE VENECIA",
+          "title": "El palacio Medici",
+          "pdfPage": 48,
+          "level": 4
+        }
+      ]
+    },
+    {
+      "id": "1600",
+      "label": "1600",
+      "year": 1600,
+      "volume": "vol2",
+      "pages": 72,
+      "excerpt": "",
+      "entriesCount": 48,
+      "entries": [
+        {
+          "culture": "EL SHOGUNATO TOKUGAWA",
+          "title": "EL SHOGUNATO TOKUGAWA",
+          "pdfPage": 67,
+          "level": 3
+        },
+        {
+          "culture": "EL SHOGUNATO TOKUGAWA",
+          "title": "Nijo-jo",
+          "pdfPage": 68,
+          "level": 4
+        },
+        {
+          "culture": "EL SHOGUNATO TOKUGAWA",
+          "title": "Nikko Toshogu",
+          "pdfPage": 70,
+          "level": 4
+        },
+        {
+          "culture": "EL SHOGUNATO TOKUGAWA",
+          "title": "El templo Ryoanji",
+          "pdfPage": 71,
+          "level": 4
+        },
+        {
+          "culture": "EL SHOGUNATO TOKUGAWA",
+          "title": "Los viajes de Zheng He",
+          "pdfPage": 72,
+          "level": 4
+        },
+        {
+          "culture": "LA DINASTÍA DE LOS MOGOLES",
+          "title": "LA DINASTÍA DE LOS MOGOLES",
+          "pdfPage": 73,
+          "level": 3
+        },
+        {
+          "culture": "Mausoleo de Humanyun",
+          "title": "Mausoleo de Humanyun",
+          "pdfPage": 73,
+          "level": 3
+        },
+        {
+          "culture": "Fatehpur Sikri",
+          "title": "Fatehpur Sikri",
+          "pdfPage": 74,
+          "level": 3
+        },
+        {
+          "culture": "Diwan-i-Khas",
+          "title": "Diwan-i-Khas",
+          "pdfPage": 76,
+          "level": 3
+        },
+        {
+          "culture": "Vijayanagar",
+          "title": "Vijayanagar",
+          "pdfPage": 77,
+          "level": 3
+        },
+        {
+          "culture": "Bijapur",
+          "title": "Bijapur",
+          "pdfPage": 78,
+          "level": 3
+        },
+        {
+          "culture": "Ibrahim Rauza",
+          "title": "Ibrahim Rauza",
+          "pdfPage": 79,
+          "level": 3
+        },
+        {
+          "culture": "Mausoleo del jeque Safi al-Din",
+          "title": "Mausoleo del jeque Safi al-Din",
+          "pdfPage": 80,
+          "level": 3
+        },
+        {
+          "culture": "Los chaybánidas de Bujará",
+          "title": "Los chaybánidas de Bujará",
+          "pdfPage": 81,
+          "level": 3
+        },
+        {
+          "culture": "LA CONQUISTA ESPAÑOLA DE AMÉRICA",
+          "title": "LA CONQUISTA ESPAÑOLA DE AMÉRICA",
+          "pdfPage": 82,
+          "level": 3
+        },
+        {
+          "culture": "LA CONQUISTA ESPAÑOLA DE AMÉRICA",
+          "title": "El atrio",
+          "pdfPage": 83,
+          "level": 4
+        },
+        {
+          "culture": "LA CONQUISTA ESPAÑOLA DE AMÉRICA",
+          "title": "El Escorial",
+          "pdfPage": 85,
+          "level": 4
+        },
+        {
+          "culture": "EL ALTO RENACIMIENTO ITALIANO",
+          "title": "EL ALTO RENACIMIENTO ITALIANO",
+          "pdfPage": 86,
+          "level": 3
+        },
+        {
+          "culture": "EL ALTO RENACIMIENTO ITALIANO",
+          "title": "El Capitolio",
+          "pdfPage": 87,
+          "level": 4
+        },
+        {
+          "culture": "EL ALTO RENACIMIENTO ITALIANO",
+          "title": "La iglesia del Gesú",
+          "pdfPage": 88,
+          "level": 4
+        },
+        {
+          "culture": "EL ALTO RENACIMIENTO ITALIANO",
+          "title": "La villa Farnese",
+          "pdfPage": 89,
+          "level": 4
+        },
+        {
+          "culture": "EL ALTO RENACIMIENTO ITALIANO",
+          "title": "La iglesia de Il Redentore",
+          "pdfPage": 91,
+          "level": 4
+        },
+        {
+          "culture": "EL ALTO RENACIMIENTO ITALIANO",
+          "title": "Las villas de Palladio",
+          "pdfPage": 92,
+          "level": 4
+        },
+        {
+          "culture": "EL ALTO RENACIMIENTO ITALIANO",
+          "title": "La villa Rotonda",
+          "pdfPage": 93,
+          "level": 4
+        },
+        {
+          "culture": "EL ALTO RENACIMIENTO ITALIANO",
+          "title": "Los Uffizi",
+          "pdfPage": 94,
+          "level": 4
+        },
+        {
+          "culture": "ÁMSTERDAM",
+          "title": "ÁMSTERDAM",
+          "pdfPage": 95,
+          "level": 3
+        },
+        {
+          "culture": "ÁMSTERDAM",
+          "title": "Ayuntamiento de Ámsterdam",
+          "pdfPage": 96,
+          "level": 4
+        },
+        {
+          "culture": "LA PLACE ROYALE",
+          "title": "LA PLACE ROYALE",
+          "pdfPage": 97,
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "1700",
+      "label": "1700",
+      "year": 1700,
+      "volume": "vol2",
+      "pages": 48,
+      "excerpt": "",
+      "entriesCount": 42,
+      "entries": [
+        {
+          "culture": "COLONIALISMO",
+          "title": "COLONIALISMO",
+          "pdfPage": 139,
+          "level": 3
+        },
+        {
+          "culture": "COLONIALISMO",
+          "title": "Fortalezas coloniales",
+          "pdfPage": 141,
+          "level": 4
+        },
+        {
+          "culture": "COLONIALISMO",
+          "title": "Haciendas",
+          "pdfPage": 142,
+          "level": 4
+        },
+        {
+          "culture": "COLONIALISMO",
+          "title": "Las fazendas brasileñas",
+          "pdfPage": 143,
+          "level": 4
+        },
+        {
+          "culture": "COLONIALISMO",
+          "title": "Masseri",
+          "pdfPage": 143,
+          "level": 4
+        },
+        {
+          "culture": "COLONIALISMO",
+          "title": "Cafés",
+          "pdfPage": 144,
+          "level": 4
+        },
+        {
+          "culture": "LA CULTURA IMPERIAL FRANCESA",
+          "title": "LA CULTURA IMPERIAL FRANCESA",
+          "pdfPage": 145,
+          "level": 3
+        },
+        {
+          "culture": "LA CULTURA IMPERIAL FRANCESA",
+          "title": "Hôtel de Sully",
+          "pdfPage": 147,
+          "level": 4
+        },
+        {
+          "culture": "LA CULTURA IMPERIAL FRANCESA",
+          "title": "Place Vendôme",
+          "pdfPage": 148,
+          "level": 4
+        },
+        {
+          "culture": "LA CULTURA IMPERIAL FRANCESA",
+          "title": "La fachada este del Louvre",
+          "pdfPage": 149,
+          "level": 4
+        },
+        {
+          "culture": "LA CULTURA IMPERIAL FRANCESA",
+          "title": "El palacio de Versalles",
+          "pdfPage": 150,
+          "level": 4
+        },
+        {
+          "culture": "LA CULTURA IMPERIAL FRANCESA",
+          "title": "El Observatorio de París",
+          "pdfPage": 152,
+          "level": 4
+        },
+        {
+          "culture": "LA CULTURA IMPERIAL FRANCESA",
+          "title": "Hôtel des Invalides",
+          "pdfPage": 153,
+          "level": 4
+        },
+        {
+          "culture": "LA CULTURA IMPERIAL FRANCESA",
+          "title": "Basílica de los Inválidos",
+          "pdfPage": 154,
+          "level": 4
+        },
+        {
+          "culture": "INGLATERRA: LA CASA DE LOS ESTUARDO",
+          "title": "INGLATERRA: LA CASA DE LOS ESTUARDO",
+          "pdfPage": 155,
+          "level": 3
+        },
+        {
+          "culture": "INGLATERRA: LA CASA DE LOS ESTUARDO",
+          "title": "Tumba de Charnock",
+          "pdfPage": 156,
+          "level": 4
+        },
+        {
+          "culture": "INGLATERRA: LA CASA DE LOS ESTUARDO",
+          "title": "La catedral de Saint Paul",
+          "pdfPage": 157,
+          "level": 4
+        },
+        {
+          "culture": "INGLATERRA: LA CASA DE LOS ESTUARDO",
+          "title": "Palacio de Blenheim",
+          "pdfPage": 158,
+          "level": 4
+        },
+        {
+          "culture": "INGLATERRA: LA CASA DE LOS ESTUARDO",
+          "title": "Iglesia de Saint Mary Woolnoth",
+          "pdfPage": 159,
+          "level": 4
+        },
+        {
+          "culture": "EXPANSIÓN DEL BARROCO",
+          "title": "EXPANSIÓN DEL BARROCO",
+          "pdfPage": 160,
+          "level": 3
+        },
+        {
+          "culture": "EXPANSIÓN DEL BARROCO",
+          "title": "La Valeta",
+          "pdfPage": 161,
+          "level": 4
+        },
+        {
+          "culture": "EXPANSIÓN DEL BARROCO",
+          "title": "El rococó y el Zwinger de Dresde",
+          "pdfPage": 162,
+          "level": 4
+        },
+        {
+          "culture": "EXPANSIÓN DEL BARROCO",
+          "title": "La fachada de la catedral de Santiago de Compostela",
+          "pdfPage": 163,
+          "level": 4
+        },
+        {
+          "culture": "EXPANSIÓN DEL BARROCO",
+          "title": "El barroco bávaro",
+          "pdfPage": 164,
+          "level": 4
+        },
+        {
+          "culture": "EXPANSIÓN DEL BARROCO",
+          "title": "La iglesia de Neresheim",
+          "pdfPage": 165,
+          "level": 4
+        },
+        {
+          "culture": "EXPANSIÓN DEL BARROCO",
+          "title": "Palacio de Sans Souci",
+          "pdfPage": 166,
+          "level": 4
+        },
+        {
+          "culture": "LA ARQUITECTURA GEORGIANA",
+          "title": "LA ARQUITECTURA GEORGIANA",
+          "pdfPage": 167,
+          "level": 3
+        },
+        {
+          "culture": "LA ARQUITECTURA GEORGIANA",
+          "title": "Chiswick House",
+          "pdfPage": 168,
+          "level": 4
+        }
+      ]
+    },
+    {
+      "id": "1800",
+      "label": "1800",
+      "year": 1800,
+      "volume": "vol2",
+      "pages": 44,
+      "excerpt": "",
+      "entriesCount": 38,
+      "entries": [
+        {
+          "culture": "EL EMPERADOR QIANLONG",
+          "title": "EL EMPERADOR QIANLONG",
+          "pdfPage": 187,
+          "level": 3
+        },
+        {
+          "culture": "EL EMPERADOR QIANLONG",
+          "title": "Chengde",
+          "pdfPage": 188,
+          "level": 4
+        },
+        {
+          "culture": "EL EMPERADOR QIANLONG",
+          "title": "El Pulesi",
+          "pdfPage": 189,
+          "level": 4
+        },
+        {
+          "culture": "EL EMPERADOR QIANLONG",
+          "title": "Putuo Zongcheng",
+          "pdfPage": 189,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO",
+          "title": "EL NEOCLASICISMO",
+          "pdfPage": 190,
+          "level": 3
+        },
+        {
+          "culture": "EL NEOCLASICISMO",
+          "title": "Casa Syon",
+          "pdfPage": 191,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO",
+          "title": "Giambattista Piranesi y el romanticismo",
+          "pdfPage": 192,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO",
+          "title": "Strawberry Hill",
+          "pdfPage": 193,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO",
+          "title": "Marc-Antoine Laugier",
+          "pdfPage": 194,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO",
+          "title": "Sainte Geneviève de París",
+          "pdfPage": 195,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO",
+          "title": "El Petit Trianon",
+          "pdfPage": 196,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO",
+          "title": "Edificios para las salinas de Chaux",
+          "pdfPage": 197,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO",
+          "title": "Biblioteca Nacional de Francia",
+          "pdfPage": 198,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO EN ESTADOS UNIDOS",
+          "title": "EL NEOCLASICISMO EN ESTADOS UNIDOS",
+          "pdfPage": 199,
+          "level": 3
+        },
+        {
+          "culture": "EL NEOCLASICISMO EN ESTADOS UNIDOS",
+          "title": "Cementerios napoleónicos",
+          "pdfPage": 200,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO EN ESTADOS UNIDOS",
+          "title": "El Banco de Inglaterra",
+          "pdfPage": 201,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO EN ESTADOS UNIDOS",
+          "title": "Calcuta y el edificio Writers",
+          "pdfPage": 202,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO EN ESTADOS UNIDOS",
+          "title": "La iglesia de Saint John",
+          "pdfPage": 203,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO EN ESTADOS UNIDOS",
+          "title": "La residencia oficial del gobernador en Calcuta",
+          "pdfPage": 204,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO EN ESTADOS UNIDOS",
+          "title": "El Royal Pavilion de Brighton",
+          "pdfPage": 205,
+          "level": 4
+        },
+        {
+          "culture": "EL NEOCLASICISMO EN ESTADOS UNIDOS",
+          "title": "Las prisiones panópticas",
+          "pdfPage": 206,
+          "level": 4
+        },
+        {
+          "culture": "JAPÓN: EL PERÍODO EDO",
+          "title": "JAPÓN: EL PERÍODO EDO",
+          "pdfPage": 207,
+          "level": 3
+        },
+        {
+          "culture": "JAPÓN: EL PERÍODO EDO",
+          "title": "Kanamaru-za",
+          "pdfPage": 208,
+          "level": 4
+        },
+        {
+          "culture": "EL NACIONALISMO ROMÁNTICO",
+          "title": "EL NACIONALISMO ROMÁNTICO",
+          "pdfPage": 209,
+          "level": 3
+        },
+        {
+          "culture": "EL NACIONALISMO ROMÁNTICO",
+          "title": "El Altes Museum",
+          "pdfPage": 210,
+          "level": 4
+        },
+        {
+          "culture": "EL NACIONALISMO ROMÁNTICO",
+          "title": "San Petersburgo",
+          "pdfPage": 212,
+          "level": 4
+        },
+        {
+          "culture": "EL NACIONALISMO ROMÁNTICO",
+          "title": "Washington",
+          "pdfPage": 212,
+          "level": 4
+        },
+        {
+          "culture": "EL NACIONALISMO ROMÁNTICO",
+          "title": "Los shakers",
+          "pdfPage": 214,
+          "level": 4
+        }
+      ]
+    },
+    {
+      "id": "1900",
+      "label": "1900",
+      "year": 1900,
+      "volume": "vol2",
+      "pages": 60,
+      "excerpt": "",
+      "entriesCount": 54,
+      "entries": [
+        {
+          "culture": "La creación de la Metropolitan Board of Works",
+          "title": "La creación de la Metropolitan Board of Works",
+          "pdfPage": 231,
+          "level": 3
+        },
+        {
+          "culture": "Estaciones de ferrocarril",
+          "title": "Estaciones de ferrocarril",
+          "pdfPage": 232,
+          "level": 3
+        },
+        {
+          "culture": "LAS EXPOSICIONES UNIVERSALES",
+          "title": "LAS EXPOSICIONES UNIVERSALES",
+          "pdfPage": 233,
+          "level": 3
+        },
+        {
+          "culture": "LAS GALERÍAS COMERCIALES",
+          "title": "LAS GALERÍAS COMERCIALES",
+          "pdfPage": 234,
+          "level": 3
+        },
+        {
+          "culture": "El Central Park de Nueva York",
+          "title": "El Central Park de Nueva York",
+          "pdfPage": 235,
+          "level": 3
+        },
+        {
+          "culture": "LOS MUSEOS NACIONALES",
+          "title": "LOS MUSEOS NACIONALES",
+          "pdfPage": 236,
+          "level": 3
+        },
+        {
+          "culture": "LOS MUSEOS NACIONALES",
+          "title": "El Palacio de Justicia de Londres",
+          "pdfPage": 237,
+          "level": 4
+        },
+        {
+          "culture": "LA BOMBAY COLONIAL",
+          "title": "LA BOMBAY COLONIAL",
+          "pdfPage": 238,
+          "level": 3
+        },
+        {
+          "culture": "LA ÉCOLE DES BEAUX-ARTS DE PARÍS",
+          "title": "LA ÉCOLE DES BEAUX-ARTS DE PARÍS",
+          "pdfPage": 239,
+          "level": 3
+        },
+        {
+          "culture": "LA ÉCOLE DES BEAUX-ARTS DE PARÍS",
+          "title": "La Ópera de París",
+          "pdfPage": 240,
+          "level": 4
+        },
+        {
+          "culture": "ARQUITECTURA DOMÉSTICA VICTORIANA",
+          "title": "ARQUITECTURA DOMÉSTICA VICTORIANA",
+          "pdfPage": 241,
+          "level": 3
+        },
+        {
+          "culture": "EL ESTILO REINA ANA",
+          "title": "EL ESTILO REINA ANA",
+          "pdfPage": 242,
+          "level": 3
+        },
+        {
+          "culture": "EL ESTILO REINA ANA",
+          "title": "Henry Hobson Richardson",
+          "pdfPage": 243,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO ARTS AND CRAFTS",
+          "title": "EL MOVIMIENTO ARTS AND CRAFTS",
+          "pdfPage": 245,
+          "level": 3
+        },
+        {
+          "culture": "EL MOVIMIENTO ARTS AND CRAFTS",
+          "title": "William Morris y William R. Lethaby",
+          "pdfPage": 246,
+          "level": 4
+        },
+        {
+          "culture": "EL ESTILO INDOSARRACÉNICO",
+          "title": "EL ESTILO INDOSARRACÉNICO",
+          "pdfPage": 247,
+          "level": 3
+        },
+        {
+          "culture": "LA FUSIÓN ENTRE LA ARQUITECTURA INDONESIA Y HOLANDESA",
+          "title": "LA FUSIÓN ENTRE LA ARQUITECTURA INDONESIA Y HOLANDESA",
+          "pdfPage": 249,
+          "level": 3
+        },
+        {
+          "culture": "LA FUSIÓN ENTRE LA ARQUITECTURA INDONESIA Y HOLANDESA",
+          "title": "La mezquita de al-Rifa’i",
+          "pdfPage": 250,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO ARTS AND CRAFTSEN CALIFORNIA",
+          "title": "EL MOVIMIENTO ARTS AND CRAFTSEN CALIFORNIA",
+          "pdfPage": 251,
+          "level": 3
+        },
+        {
+          "culture": "EL ESTILO SHINGLE",
+          "title": "EL ESTILO SHINGLE",
+          "pdfPage": 252,
+          "level": 3
+        },
+        {
+          "culture": "EL MOVIMIENTO CITY BEAUTIFUL",
+          "title": "EL MOVIMIENTO CITY BEAUTIFUL",
+          "pdfPage": 253,
+          "level": 3
+        },
+        {
+          "culture": "EL NACIMIENTO DEL PROFESIONALISMO EN LA ARQUITECTURA",
+          "title": "EL NACIMIENTO DEL PROFESIONALISMO EN LA ARQUITECTURA",
+          "pdfPage": 254,
+          "level": 3
+        },
+        {
+          "culture": "RASCACIELOS",
+          "title": "RASCACIELOS",
+          "pdfPage": 255,
+          "level": 3
+        },
+        {
+          "culture": "RASCACIELOS",
+          "title": "El edificio Wrigley",
+          "pdfPage": 256,
+          "level": 4
+        },
+        {
+          "culture": "LOS CAMPUS ESTADOUNIDENSES",
+          "title": "LOS CAMPUS ESTADOUNIDENSES",
+          "pdfPage": 257,
+          "level": 3
+        },
+        {
+          "culture": "EL ART NOUVEAU",
+          "title": "EL ART NOUVEAU",
+          "pdfPage": 258,
+          "level": 3
+        },
+        {
+          "culture": "EL ART NOUVEAU",
+          "title": "La casa Tassel",
+          "pdfPage": 259,
+          "level": 4
+        },
+        {
+          "culture": "EL ART NOUVEAU",
+          "title": "La casa Batlló",
+          "pdfPage": 260,
+          "level": 4
+        }
+      ]
+    },
+    {
+      "id": "1950",
+      "label": "1950 – Contemporánea",
+      "year": 1950,
+      "volume": "vol2",
+      "pages": 72,
+      "excerpt": "",
+      "entriesCount": 51,
+      "entries": [
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "EL MOVIMIENTO MODERNO",
+          "pdfPage": 291,
+          "level": 3
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "La Weissenhofsiedlung",
+          "pdfPage": 293,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "La casa Lovell",
+          "pdfPage": 295,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "LOS CIAM",
+          "pdfPage": 296,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "El Pabellón de Alemania en Barcelona",
+          "pdfPage": 297,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "Ankara",
+          "pdfPage": 299,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "El Rockefeller Center",
+          "pdfPage": 300,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "Richard Buckminster Fuller",
+          "pdfPage": 301,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "El Palacio de los Sóviets",
+          "pdfPage": 303,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "Checoslovaquia",
+          "pdfPage": 305,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "El Pabellón de Japón en París",
+          "pdfPage": 306,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "El movimiento moderno brasileño",
+          "pdfPage": 307,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "Villa Mairea",
+          "pdfPage": 309,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "Las casas usonianas",
+          "pdfPage": 310,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "La Casa de la Cascada",
+          "pdfPage": 311,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "Auditorio Kleinhans en Buffalo",
+          "pdfPage": 312,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "Arquitectura moderna en Líbano",
+          "pdfPage": 313,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "El movimiento moderno israelí",
+          "pdfPage": 314,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "La arquitectura nazi",
+          "pdfPage": 315,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "La arquitectura fascista italiana",
+          "pdfPage": 316,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "La Casa del Fascio en Como",
+          "pdfPage": 317,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "El IIT",
+          "pdfPage": 318,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "Casa Farnsworth",
+          "pdfPage": 319,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "La casa Eames",
+          "pdfPage": 320,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "El Guggenheim Museum de Nueva York",
+          "pdfPage": 321,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "La capilla de Notre-Dame-du-Hauten Ronchamp",
+          "pdfPage": 322,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "El Ayuntamiento de Säynätsalo",
+          "pdfPage": 323,
+          "level": 4
+        },
+        {
+          "culture": "EL MOVIMIENTO MODERNO",
+          "title": "Yale University Art Gallery",
+          "pdfPage": 324,
+          "level": 4
+        }
+      ]
+    }
+  ]
+}

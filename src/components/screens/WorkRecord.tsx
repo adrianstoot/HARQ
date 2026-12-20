@@ -29,6 +29,7 @@ import { WorkStage } from '@/components/ui/WorkStage';
 import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
 import { recordText } from '@/components/ui/recordText';
 import { EraMotif, extractMaterialSwatches } from '@/components/ui/EraMotif';
+import { getChingEnrichmentForWork } from '@/data/chingWorkEnrichment';
 import '@/styles/eraThemes.css';
 import './workRecord.css';
 
@@ -40,11 +41,12 @@ interface WorkRecordProps {
   onAuthor: (id: string) => void;
   onCity: () => void;
   onGlobe: (mode: 'atlas' | 'reference') => void;
+  onOpenChingPlate?: (plateId: string) => void;
 }
 
 type PetTab = 'none' | 'history' | 'materials' | 'context' | 'location';
 
-export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity, onGlobe }: WorkRecordProps) {
+export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity, onGlobe, onOpenChingPlate }: WorkRecordProps) {
   const { lang, theme } = settings;
   const dark = theme === 'dark';
   const es = lang === 'es';
@@ -251,6 +253,50 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                     <p>{t(work.dimensions, lang)}</p>
                   </div>
                 )}
+                {(() => {
+                  const ch = getChingEnrichmentForWork(work);
+                  return (
+                    <>
+                      <div className="wrh-spec wrh-wide" style={{ borderColor: 'rgba(34,211,238,0.28)' }}>
+                        <span style={{ color: '#22d3ee' }}>
+                          {es ? `Síntesis Universal Ching · Corte ${ch.cutLabel}` : `Ching Universal Synthesis · Cut ${ch.cutLabel}`}
+                        </span>
+                        <p>{ch.structuralSystem}</p>
+                      </div>
+                      <div className="wrh-spec">
+                        <span>{es ? 'Huella / Tipología' : 'Footprint / Typology'}</span>
+                        <p>{ch.footprintTypology}</p>
+                      </div>
+                      <div className="wrh-spec">
+                        <span>{es ? 'Estrategia climática' : 'Climate strategy'}</span>
+                        <p>{ch.climateStrategy}</p>
+                      </div>
+                      <div className="wrh-spec wrh-wide">
+                        <span>{es ? 'Regla / Proporción (Base IA)' : 'Proportion / Design rule'}</span>
+                        <p>{ch.proportionRule}</p>
+                        {onOpenChingPlate && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenChingPlate(ch.plateId)}
+                            style={{
+                              marginTop: 8,
+                              padding: '7px 12px',
+                              border: '1px solid #22d3ee',
+                              background: 'rgba(34,211,238,0.16)',
+                              color: '#e0f6ff',
+                              font: '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace',
+                              letterSpacing: '0.08em',
+                              textTransform: 'uppercase',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {es ? 'Ver lámina técnica (Rayos-X / Empujes) →' : 'Open technical X-Ray plate →'}
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           )}

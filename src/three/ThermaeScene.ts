@@ -1,4 +1,5 @@
 import { VisitControls } from './VisitControls';
+import { attachGeoreferencedBasePlane } from './shared/georeferencedBasePlane';
 import { StudioRender } from './StudioRender';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -346,6 +347,7 @@ export class ThermaeScene {
     this.buildCaldariumRotunda();
     this.buildNatatioNymphaeumAndPalaestrae();
     this.buildThermalFlowOverlay();
+    attachGeoreferencedBasePlane(this.scene, 'termas');
   }
 
   // ─── 1. SUBTERRANEAN HYPOCAUSTUM, PILAE GRID, VERTICAL TUBULI, PRAEFURNIA FURNACES & SERVICE TUNNELS ───

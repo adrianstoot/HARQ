@@ -1,4 +1,5 @@
 import { VisitControls } from './VisitControls';
+import { attachGeoreferencedBasePlane } from './shared/georeferencedBasePlane';
 import { ashlarCourses, drapedFigure, hypogeumFittings, tribuneDecor } from './romanDetails';
 import { StudioRender } from './StudioRender';
 import * as THREE from 'three';
@@ -411,6 +412,7 @@ export class ColosseumScene {
     this.buildVelarium();
     this.buildConservationButtresses();
     this.buildAnalyticOvalOverlay();
+    attachGeoreferencedBasePlane(this.scene, 'coliseo');
   }
 
   // ─── 1. TRAVERTINE PLAZA, STYLOBATE STEPS, MOORING CIPPI & 12m ANNULAR FOUNDATION ───

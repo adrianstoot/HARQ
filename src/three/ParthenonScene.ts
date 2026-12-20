@@ -1,5 +1,10 @@
 import { VisitControls } from './VisitControls';
+import { attachGeoreferencedBasePlane } from './shared/georeferencedBasePlane';
 import { StudioRender } from './StudioRender';
+import { createAcropolisTextureLibrary, type AcropolisTextureLibrary } from './acropolisTextures';
+import { buildAcropolisTerrain, evalAcropolisHeight } from './acropolisTerrain';
+import { buildAcropolisContext, type AcropolisContextGroups } from './acropolisBuilder';
+import { exportAcropolisToIFC4 } from './acropolisIfcExport';
 import * as THREE from 'three';
 import { mergeSafe } from './colosseumGeometry';
 import { carvedFigure, palmette } from './classicalCarving';
@@ -155,6 +160,10 @@ export class ParthenonScene {
   private disposed = false;
   public readonly visit: VisitControls;
   private studio!: StudioRender;
+  private acropolisTex!: AcropolisTextureLibrary;
+  private acropolisCtx!: AcropolisContextGroups;
+  private acropolisTerrain!: THREE.Mesh;
+  private acropolisHills!: THREE.Mesh;
   private monochrome = false;
   private presetPlan = false;
   private hitTime = 0;
@@ -195,31 +204,36 @@ export class ParthenonScene {
     });
     container.appendChild(this.labelRenderer.domElement);
 
-    this.camera = new THREE.PerspectiveCamera(38, w / h, 0.35, 1200);
-    this.camera.position.set(64, 24, 54);
+    this.camera = new THREE.PerspectiveCamera(40, w / h, 0.35, 4200);
+    this.camera.position.set(78, 28, 66);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.target.set(0, 7.5, 0);
+    this.controls.target.set(-12, 4.5, -10);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.07;
-    this.controls.minDistance = .3;
-    this.controls.maxDistance = 260;
-    this.controls.maxPolarAngle = Math.PI * 0.993;
+    this.controls.minDistance = 0.35;
+    this.controls.maxDistance = 720;
+    this.controls.maxPolarAngle = Math.PI * 0.495;
 
-    // Warm Mediterranean Acropolis Lighting Rig
-    this.hemi = new THREE.HemisphereLight(0xf3f7fc, 0x5c5244, 0.72);
+    // Warm Mediterranean Acropolis Lighting Rig + subtle West sky bounce so Propylaea/Nike stay luminous!
+    this.hemi = new THREE.HemisphereLight(0xf3f7fc, 0x7c705c, 0.92);
     this.scene.add(this.hemi);
 
-    this.sun = new THREE.DirectionalLight(0xfff7e8, 2.75);
+    const westBounce = new THREE.DirectionalLight(0xeef4ff, 0.85);
+    westBounce.position.set(-180, 95, 60);
+    westBounce.castShadow = false;
+    this.scene.add(westBounce);
+
+    this.sun = new THREE.DirectionalLight(0xfff5e4, 2.85);
     this.sun.castShadow = true;
     const sc = this.sun.shadow.camera as THREE.OrthographicCamera;
-    sc.left = -65; sc.right = 65; sc.top = 65; sc.bottom = -65; sc.near = 5; sc.far = 280;
+    sc.left = -210; sc.right = 210; sc.top = 210; sc.bottom = -210; sc.near = 10; sc.far = 560;
     const smSize = opts.quality === 'ultra' ? 4096 : 2048;
     this.sun.shadow.mapSize.set(smSize, smSize);
     this.sun.shadow.bias = -0.00045;
-    this.sun.shadow.normalBias = 0.04;
+    this.sun.shadow.normalBias = 0.06;
     this.scene.add(this.sun, this.sun.target);
-    this.sun.target.position.set(0, 6, 0);
+    this.sun.target.position.set(-30, -8, 0);
 
     // Calibrated Interior Sanctuary Bounce Lights (illuminating Athena Parthenos & Ionic Treasury!)
     this.naosLight = new THREE.PointLight(0xffe8c2, 68, 42, 1.3);
@@ -235,8 +249,9 @@ export class ParthenonScene {
       new THREE.MeshStandardMaterial({ color: 0x24242a, roughness: 0.96, metalness: 0 }),
     );
     this.ground.rotation.x = -Math.PI / 2;
-    this.ground.position.y = -1.78;
-    this.ground.receiveShadow = true;
+    this.ground.position.y = -61.9;
+    this.ground.receiveShadow = false;
+    this.ground.visible = false; // replaced by real stratified Acropolis limestone cliffs & Esri Athens basin!
     this.scene.add(this.ground);
 
     this.grid = this.buildGrid();
@@ -251,7 +266,7 @@ export class ParthenonScene {
     this.buildDimensions();
     this.scene.add(this.dimsGroup);
 
-    this.studio = new StudioRender(this.renderer,this.scene,this.camera,this.sun,this.ground,opts.quality==='ultra','partenon',83);
+    this.studio = new StudioRender(this.renderer,this.scene,this.camera,this.sun,this.ground,opts.quality==='ultra','partenon',240);
     this.controls.addEventListener('change',this.studio.motion);
     this.controls.addEventListener('start',()=>{ this.tween=null; });
     this.setTheme(opts.theme);
@@ -272,6 +287,13 @@ export class ParthenonScene {
     this.resizeObs.observe(container);
 
     this.visit = new VisitControls(this.renderer,this.camera,this.controls,24,()=>this.studio.invalidate());
+    this.visit.configureTerrain({
+      sampler: (x, z) => (Math.abs(x) < 35 && Math.abs(z) < 16 ? 1.56 : evalAcropolisHeight(x, z)),
+      eyeHeight: 1.75,
+      walkSpeed: 9.0,
+      sprintSpeed: 28.0,
+      followTerrain: true,
+    });
     this.fitStudioLens();
     this.renderer.setAnimationLoop(this.loop);
   }
@@ -353,6 +375,17 @@ export class ParthenonScene {
     this.buildCellaNaosTreasuryAndAthena();
     this.buildRuinDebris();
     this.rebuildOpticalOverlay();
+
+    // ─── FULL GEOREFERENCED ACROPOLIS OF ATHENS (TERRAIN, WALLS, ERECHTHEION, PROPYLAEA, NIKE, ODEON, THEATRE, FLORA) ───
+    this.acropolisTex = createAcropolisTextureLibrary(() => this.studio?.invalidate());
+    const { terrain, distantHills } = buildAcropolisTerrain(this.acropolisTex);
+    this.acropolisTerrain = terrain;
+    this.acropolisHills = distantHills;
+    this.scene.add(terrain, distantHills);
+    this.acropolisCtx = buildAcropolisContext(this.acropolisTex, this.textures);
+    this.scene.add(this.acropolisCtx.root);
+
+    attachGeoreferencedBasePlane(this.scene, 'partenon');
   }
 
   // ─── 1. POROS LIMESTONE FOUNDATION & 3-STEP CURVED KREPIS (STEREOBATE + STYLOBATE) ───
@@ -362,10 +395,10 @@ export class ParthenonScene {
     const krepisMat = this.pbrMat('krepisStylobate', this.textures.pentelicFloor, { roughness: 0.56, bumpScale: 0.06 });
     const rockMat = this.pbrMat('krepisStylobate', this.textures.acropolisRock, { color: 0xb6aea0, roughness: 0.94, bumpScale: 0.16 });
 
-    // Acropolis Bedrock Shelf supporting the Poros foundation (gives authentic Acropolis monumentality!)
-    const rockPlinth = new THREE.Mesh(new THREE.CylinderGeometry(52, 60, 0.45, 24), rockMat);
-    rockPlinth.scale.set(1.15, 1, 0.68);
-    rockPlinth.position.y = -1.55;
+    // Tight foundation bedrock collar tucked beneath Poros stereobate (textured Acropolis rock surrounds it seamlessly!)
+    const rockPlinth = new THREE.Mesh(new THREE.CylinderGeometry(36, 40, 0.45, 24), rockMat);
+    rockPlinth.scale.set(1.06, 1, 0.56);
+    rockPlinth.position.y = -1.68;
     this.tag(rockPlinth, 'krepisStylobate', false, true);
     L.add(rockPlinth);
 
@@ -1253,6 +1286,42 @@ export class ParthenonScene {
 
   public getExportRoot(): THREE.Object3D { return this.root; }
 
+  public setAcropolisLayerVisible(
+    key: 'terrain' | 'walls' | 'erechtheion' | 'propylaea' | 'athenaNike' | 'southSlope' | 'sacredWay' | 'ruins' | 'flora' | 'athensContext',
+    visible: boolean,
+  ) {
+    this.studio?.invalidate();
+    if (key === 'terrain') {
+      if (this.acropolisTerrain) this.acropolisTerrain.visible = visible;
+      if (this.acropolisHills) this.acropolisHills.visible = visible;
+      return;
+    }
+    const g = this.acropolisCtx?.[key];
+    if (g) g.visible = visible;
+  }
+
+  public toggleFreeWalk(next: boolean) {
+    this.tween = null;
+    this.visit.setWalking(next);
+    if (next) this.visit.setFollowTerrain(true);
+    this.studio?.invalidate();
+  }
+
+  public exportAcropolisIFC() {
+    const groups: { group: THREE.Object3D; ifcClass: string; label: string }[] = [
+      { group: this.root, ifcClass: 'IfcBuilding', label: 'Parthenon' },
+      { group: this.acropolisTerrain, ifcClass: 'IfcGeographicElement', label: 'AcropolisLimestoneRock' },
+      { group: this.acropolisCtx.walls, ifcClass: 'IfcWall', label: 'FortificationWalls' },
+      { group: this.acropolisCtx.erechtheion, ifcClass: 'IfcBuilding', label: 'Erechtheion' },
+      { group: this.acropolisCtx.propylaea, ifcClass: 'IfcBuilding', label: 'Propylaea' },
+      { group: this.acropolisCtx.athenaNike, ifcClass: 'IfcBuilding', label: 'AthenaNike' },
+      { group: this.acropolisCtx.southSlope, ifcClass: 'IfcBuilding', label: 'SouthSlopeOdeonTheatre' },
+      { group: this.acropolisCtx.sacredWay, ifcClass: 'IfcCivilElement', label: 'SacredWay' },
+      { group: this.acropolisCtx.ruins, ifcClass: 'IfcBuildingElementProxy', label: 'ArchaeologicalRuins' },
+    ];
+    return exportAcropolisToIFC4(groups);
+  }
+
   public setExploded(amount: number) {
     this.studio?.invalidate();
     this.layers.marbleRoof.position.y = amount * 18;
@@ -1329,6 +1398,12 @@ export class ParthenonScene {
     this.presetPlan = preset === 'plan2d';
     this.studio?.invalidate();
     const hideDims =
+      preset === 'acropolisAerial' ||
+      preset === 'sacredWayWalk' ||
+      preset === 'propylaeaView' ||
+      preset === 'erechtheionView' ||
+      preset === 'athenaNikeView' ||
+      preset === 'southSlopeView' ||
       preset === 'doricCorner' ||
       preset === 'naosInterior' ||
       preset === 'opisthodomosIonic' ||
@@ -1338,7 +1413,13 @@ export class ParthenonScene {
     this.dimsGroup.visible = this.userDimsEnabled && !hideDims;
 
     const presets: Record<ParthenonCameraPreset, { pos: [number, number, number]; target: [number, number, number] }> = {
-      orbit: { pos: [64, 24, 54], target: [0, 7.5, 0] },
+      orbit: { pos: [78, 28, 66], target: [-12, 4.5, -10] },
+      acropolisAerial: { pos: [-265, 118, 248], target: [-30, -16, 4] },
+      sacredWayWalk: { pos: [-110, evalAcropolisHeight(-110, -45) + 2.2, -45], target: [-18, 4.5, -12] },
+      propylaeaView: { pos: [-198, evalAcropolisHeight(-198, -48) + 12, -44], target: [-134, -2, -50] },
+      erechtheionView: { pos: [-4, evalAcropolisHeight(-4, -36) + 5.0, -34], target: [-18, 2.5, -66] },
+      athenaNikeView: { pos: [-188, -2, -8], target: [-156, -8, -32] },
+      southSlopeView: { pos: [-68, -6, 268], target: [-45, -24, 24] },
       eastFront: { pos: [66, 2.44, 21], target: [24, 10.1, 0] },           // Heroic East Octastyle Front & Birth of Athena Pediment!
       doricCorner: { pos: [43, 5.35, 23], target: [31, 11.81, 12.5] },     // SE Doric Corner: 20 flutes, echinus, abacus, corner triglyph contraction!
       naosInterior: { pos: [19.8, 3.05, 0.0], target: [2.0, 6.84, 0] },     // Centered between open bronze doors -> full 11.5m Athena + Helmet + 2-tier U-colonnade!
@@ -1490,6 +1571,7 @@ export class ParthenonScene {
     el.removeEventListener('pointerdown', this.onPointerDown);
     el.removeEventListener('pointerup', this.onPointerUp);
     this.controls.dispose();
+    this.acropolisTex?.dispose();
     this.textures.dispose();
     this.envRT.dispose();
     this.scene.traverse((o) => {

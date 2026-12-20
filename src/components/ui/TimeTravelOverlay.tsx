@@ -78,12 +78,12 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
       <div className="pointer-events-auto self-start">
         <button
           onClick={() => setMinimized(false)}
-          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full border backdrop-blur-xl text-xs font-semibold transition shadow-xl ${
+          className={`inline-flex items-center gap-2 px-3.5 py-2 border backdrop-blur-xl text-xs font-semibold transition shadow-xl ${
             dark
-              ? 'bg-[#120B0E]/95 text-[#F8E7EA]'
-              : 'bg-white/95 text-[#221618]'
+              ? 'bg-[#070c14]/90 text-[#e8f1fc]'
+              : 'bg-[#f4f7fb]/95 text-[#0f172a]'
           }`}
-          style={{ borderColor: `${world.accent}88` }}
+          style={{ borderColor: 'rgba(34,211,238,0.62)' }}
         >
           <RomanLaurelIcon className="w-3.5 h-3.5" />
           <span>{t(UI_TEXT.timeTravelTitle, lang)}</span>
@@ -97,17 +97,17 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
     <div
       dir={rtl ? 'rtl' : 'ltr'}
       data-harq-timetravel-palette
-      className={`pointer-events-auto self-start w-[274px] rounded-2xl border backdrop-blur-2xl overflow-hidden transition-all shadow-[0_14px_42px_rgba(0,0,0,0.52)] ${
+      className={`pointer-events-auto self-start w-[278px] border backdrop-blur-2xl overflow-hidden transition-all shadow-[0_18px_52px_rgba(0,0,0,0.62)] ${
         dark
-          ? 'bg-[#0F0B0D]/95 text-[#F6F2F3]'
-          : 'bg-[#FCFBF8]/95 text-[#181214]'
+          ? 'bg-[#070c14]/88 text-[#F1F5F9]'
+          : 'bg-[#f4f7fb]/94 text-[#0f172a]'
       }`}
-      style={{ borderColor: `${world.accent}66` }}
+      style={{ borderColor: 'rgba(56,189,248,0.34)', transform: 'perspective(900px) rotateY(1.5deg)' }}
     >
-      {/* Subtle Double-Hairline Epigraphic Top Rule */}
+      {/* Sharp Tactical Cyan Top Rule */}
       <div
         className="h-[2px] w-full"
-        style={{ background: `linear-gradient(90deg, ${world.accent}, #D4AF37, ${world.accent}66)` }}
+        style={{ background: 'linear-gradient(90deg, #22d3ee, #0284c7, transparent)' }}
       />
 
       <div className="p-3.5 space-y-2.5">

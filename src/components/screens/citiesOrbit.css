@@ -7,11 +7,11 @@
   height: 100%;
   padding-top: var(--bar-h, 58px);
   overflow: hidden;
-  background: radial-gradient(circle at 50% 24%, rgba(201, 169, 110, 0.08), transparent 56%), #09090b;
+  background: radial-gradient(circle at 50% 24%, rgba(34, 211, 238, 0.09), transparent 56%), #05080f;
   color: #f4f1ea;
 }
 .hq-cities-orbit.is-light {
-  background: radial-gradient(circle at 50% 24%, rgba(164, 126, 62, 0.09), transparent 56%), #f6f4ee;
+  background: radial-gradient(circle at 50% 24%, rgba(2, 132, 199, 0.08), transparent 56%), #f2f6fb;
   color: #161513;
 }
 

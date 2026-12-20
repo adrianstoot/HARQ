@@ -1,17 +1,17 @@
-/* Shared shell. Use brass for selection and paper for text, including over photos. */
+/* Shared shell. Precision titanium-ice & electric cyan architectural HUD tokens. */
 .hq-shell {
-  --paper: #26241f; --ash: #655f55; --ink: #edeae2; --line: #39332535;
-  --metal: #805826; --panel: #f9f7f1; --wash: #4a36150e;
+  --paper: #0c1320; --ash: #4f6278; --ink: #eef3f8; --line: rgba(12, 19, 32, 0.16);
+  --metal: #0284c7; --panel: #f4f7fb; --wash: rgba(2, 132, 199, 0.08);
   --gutter: clamp(20px,3vw,70px);
   --roman: "Times New Roman", "Liberation Serif", serif;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --ease: cubic-bezier(.2,.72,.26,1);
-  --bar: clamp(60px,8.2vh,82px);
+  --bar: clamp(54px,7vh,70px);
   height: 100dvh;
 }
 .dark .hq-shell, .hq-hero, .hq-header[data-home=true] {
-  --paper: #f8f4eb; --ash: #c3beb4; --ink: #10100f; --line: #efe6d338;
-  --metal: #e9c890; --panel: #201f1d; --wash: #fbe4bd10;
+  --paper: #edf3fa; --ash: #8ea0b5; --ink: #06090f; --line: rgba(56, 189, 248, 0.22);
+  --metal: #22d3ee; --panel: #0a1019; --wash: rgba(34, 211, 238, 0.09);
 }
 :is(.hq-header,.hq-hero,.hq-catalog,.archive-settings) button {
   -webkit-tap-highlight-color: transparent;
@@ -45,8 +45,8 @@
 .hq-brand:hover svg { transform:rotateY(180deg); }
 .hq-brand span { font-size:20px; letter-spacing:.13em; font-weight:600; }
 .hq-header nav,.hq-tools,.hq-window { display:flex; align-items:center; }
-.hq-header nav { gap:clamp(20px, 2.45vw, 58px); height:100%; }
-.hq-header nav button,.hq-tools button { display:flex; align-items:center; justify-content:center; gap:8px; color:var(--ash); transition:color .25s, background .25s; }
+.hq-header nav { gap:clamp(10px, 1.15vw, 28px); height:100%; }
+.hq-header nav button,.hq-tools button { display:flex; align-items:center; justify-content:center; gap:6px; color:var(--ash); transition:color .25s, background .25s; }
 .hq-header svg:not(.hq-brand svg, .hq-lang-list svg) { stroke-width:1.55; }
 .hq-header nav button { position:relative; height:100%; font-weight:500; white-space:nowrap; letter-spacing:.02em; }
 .hq-header nav button::after {

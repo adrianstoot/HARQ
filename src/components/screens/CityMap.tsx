@@ -143,19 +143,22 @@ function buildBasemapStyle(mode: CityBasemapId, dark: boolean, showModernRef: bo
   };
 }
 
-function smoothRing(ring: [number, number][], iterations = 2): [number, number][] {
-  let pts = ring.slice(0, -1);
-  for (let it = 0; it < iterations; it++) {
-    const next: [number, number][] = [];
-    for (let i = 0; i < pts.length; i++) {
-      const a = pts[i];
-      const b = pts[(i + 1) % pts.length];
-      next.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
-      next.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
-    }
-    pts = next;
+function crispRing(ring: [number, number][]): [number, number][] {
+  if (ring.length < 3) return ring;
+  const f = ring[0];
+  const l = ring[ring.length - 1];
+  return f[0] === l[0] && f[1] === l[1] ? ring : [...ring, f];
+}
+
+let prepackedDistrictsPromise: Promise<Record<string, [number, number][]>> | null = null;
+
+function loadPrepackedDistricts(): Promise<Record<string, [number, number][]>> {
+  if (!prepackedDistrictsPromise) {
+    prepackedDistrictsPromise = fetch('assets/gis/city-districts.json', { headers: { Accept: 'application/json' } })
+      .then((res) => (res.ok ? (res.json() as Promise<Record<string, [number, number][]>>) : {}))
+      .catch(() => ({}));
   }
-  return [...pts, pts[0]];
+  return prepackedDistrictsPromise;
 }
 
 type GisSelection =
@@ -204,6 +207,7 @@ export function CityMap({
     civic: true,
   });
   const [selectedGis, setSelectedGis] = useState<GisSelection>(null);
+  const [osmPolys, setOsmPolys] = useState<Record<string, [number, number][]>>({});
   const [cursorPt, setCursorPt] = useState<{ lat: number; lng: number }>({
     lat: study.centre[1],
     lng: study.centre[0],
@@ -234,6 +238,23 @@ export function CityMap({
     [study.districts, index],
   );
 
+  // Load real pre-packed municipal OSM district boundaries locally (zero HTTP 429 / CORS errors)
+  useEffect(() => {
+    let cancelled = false;
+    loadPrepackedDistricts().then((dict) => {
+      if (cancelled || !dict) return;
+      const hydrated: Record<string, [number, number][]> = {};
+      for (const d of study.districts) {
+        const poly = dict[d.id];
+        if (Array.isArray(poly) && poly.length >= 4) hydrated[d.id] = poly;
+      }
+      if (Object.keys(hydrated).length) {
+        setOsmPolys((prev) => ({ ...prev, ...hydrated }));
+      }
+    });
+    return () => { cancelled = true; };
+  }, [study.id, study.districts]);
+
   useEffect(() => {
     if (!showLayers) return;
     const close = (e: PointerEvent) => {
@@ -245,7 +266,9 @@ export function CityMap({
 
   // Smooth GeoJSON polygons for historical/modern neighborhoods (dimmed when GIS mode is active so GIS zoning stands out cleanly)
   const districtsGeoJSON = useMemo<FeatureCollection<Polygon>>(() => {
-    const features: Feature<Polygon>[] = activeDistricts.map((d) => {
+    const features: Feature<Polygon>[] = activeDistricts
+      .filter((d) => Boolean(osmPolys[d.id] || d.polygon.length > 5))
+      .map((d) => {
       const isNew = comparing ? d.from > before : d.from === index;
       const isSelected = selectedDistrict?.id === d.id;
       const baseOp = isSelected ? 0.36 : isNew ? 0.22 : 0.12;
@@ -258,11 +281,11 @@ export function CityMap({
           fillOpacity: gisRenderActive ? baseOp * 0.25 : baseOp,
           lineWidth: gisRenderActive ? 0.7 : isSelected ? 2.6 : isNew ? 1.8 : 1.0,
         },
-        geometry: { type: 'Polygon', coordinates: [smoothRing(d.polygon, 2)] },
+        geometry: { type: 'Polygon', coordinates: [crispRing(osmPolys[d.id] ?? d.polygon)] },
       };
     });
     return { type: 'FeatureCollection', features };
-  }, [activeDistricts, comparing, before, index, selectedDistrict, gisRenderActive]);
+  }, [activeDistricts, comparing, before, index, selectedDistrict, gisRenderActive, osmPolys]);
 
   const districtLabelsGeoJSON = useMemo<FeatureCollection<Point>>(() => {
     const features: Feature<Point>[] = activeDistricts.map((d) => {
@@ -312,7 +335,7 @@ export function CityMap({
           fillOpacity: selectedGis?.type === 'zone' && selectedGis.zone.id === z.id ? 0.56 : z.kind === 'green' ? 0.36 : 0.28,
           lineWidth: selectedGis?.type === 'zone' && selectedGis.zone.id === z.id ? 3.2 : 2.0,
         },
-        geometry: { type: 'Polygon', coordinates: [smoothRing(z.polygon, 2)] },
+        geometry: { type: 'Polygon', coordinates: [crispRing(z.polygon)] },
       }));
     return { type: 'FeatureCollection', features };
   }, [gisRenderActive, urbanAnalysis, gisLayers, selectedGis]);
@@ -754,7 +777,7 @@ export function CityMap({
     districts: L(lang, { es: 'Polígonos de barrios', en: 'Neighborhood zones', fr: 'Quartiers', pt: 'Bairros', de: 'Stadtviertel', ar: 'الأحياء', zh: '街区范围' }),
     lines: L(lang, { es: 'Murallas y grandes ejes', en: 'Walls & urban axes', fr: 'Remparts et axes', pt: 'Muralhas e eixos', de: 'Mauern & Achsen', ar: 'الأسوار والمحاور', zh: '城墙与轴线' }),
     labels: L(lang, { es: 'Nombres de barrios', en: 'Neighborhood names', fr: 'Noms des quartiers', pt: 'Nomes dos bairros', de: 'Viertelnamen', ar: 'أسماء الأحياء', zh: '街区名称' }),
-    pins: L(lang, { es: 'Monumentos HARQ', en: 'HARQ landmarks', fr: 'Monuments HARQ', pt: 'Monumentos HARQ', de: 'HARQ-Bauwerke', ar: 'المعالم', zh: '地标建筑' }),
+    pins: L(lang, { es: 'Monumentos ARCHITOOL', en: 'ARCHITOOL landmarks', fr: 'Monuments ARCHITOOL', pt: 'Monumentos ARCHITOOL', de: 'ARCHITOOL-Bauwerke', ar: 'المعالم', zh: '地标建筑' }),
   };
 
   const gisLayerMeta: { id: UrbanAnalysisLayerKind; label: string; icon: React.ComponentType<{ size?: number | string }> }[] = [
@@ -776,7 +799,7 @@ export function CityMap({
         <div className="city-basemap-switch" role="group" aria-label={es ? 'Mapa base' : 'Basemap'}>
           {(
             [
-              { id: 'editorial', label: L(lang, { es: 'Editorial HARQ', en: 'Editorial', fr: 'Éditorial', pt: 'Editorial', de: 'Editorial', ar: 'خريطة HARQ', zh: '简约底图' }), icon: Compass },
+              { id: 'editorial', label: L(lang, { es: 'Editorial ARCHITOOL', en: 'Editorial', fr: 'Éditorial', pt: 'Editorial', de: 'Editorial', ar: 'خريطة ARCHITOOL', zh: '简约底图' }), icon: Compass },
               { id: 'modern', label: L(lang, { es: 'Mapa actual', en: 'Modern map', fr: 'Carte actuelle', pt: 'Mapa atual', de: 'Aktuelle Karte', ar: 'الخريطة الحالية', zh: '现代地图' }), icon: MapIcon },
               { id: 'satellite', label: L(lang, { es: 'Satélite', en: 'Satellite', fr: 'Satellite', pt: 'Satélite', de: 'Satellit', ar: 'قمر صناعي', zh: '卫星影像' }), icon: Satellite },
             ] as const
