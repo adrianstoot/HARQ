@@ -24,7 +24,7 @@
   inset: 0;
   background:
     radial-gradient(ellipse 68% 58% at 54% 46%, rgba(226, 181, 90, 0.16) 0%, rgba(12, 13, 18, 0.58) 62%, rgba(7, 8, 12, 0.92) 100%),
-    linear-gradient(125deg, rgba(226, 181, 90, 0.11) 0%, transparent 40%, rgba(34, 211, 238, 0.05) 100%);
+    linear-gradient(125deg, rgba(226, 181, 90, 0.11) 0%, transparent 40%, rgba(228, 197, 135, 0.05) 100%);
 }
 .is-light .hq-bb-beam {
   background:
@@ -480,23 +480,23 @@
   gap: 7px;
   padding: 5px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(34, 211, 238, 0.34);
+  border: 1px solid rgba(228, 197, 135, 0.34);
   background: rgba(10, 22, 30, 0.58);
   backdrop-filter: blur(12px);
   font: 600 9.5px/1 var(--mono, monospace);
   letter-spacing: 0.16em;
-  color: #7dd3fc;
+  color: #ebd199;
 }
 .is-light .hq-ts-live-pill {
   background: rgba(224, 242, 254, 0.85);
-  color: #0369a1;
+  color: #7c5b22;
 }
 .hq-live-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #22d3ee;
-  box-shadow: 0 0 10px #22d3ee;
+  background: #e4c587;
+  box-shadow: 0 0 10px #e4c587;
   animation: hq-pulse-dot 1.8s ease-in-out infinite;
 }
 @keyframes hq-pulse-dot {
@@ -702,7 +702,7 @@
 }
 .hq-lab-phase-progress > div {
   height: 100%;
-  background: linear-gradient(90deg, var(--era-accent, #e2b55a), #22d3ee);
+  background: linear-gradient(90deg, var(--era-accent, #e2b55a), #e4c587);
   transition: width 120ms linear;
 }
 .hq-lab-phase-copy {
@@ -780,12 +780,12 @@
   color: #111;
 }
 .hq-lab-btn.is-active {
-  border-color: #22d3ee;
-  background: rgba(34, 211, 238, 0.16);
-  color: #7dd3fc;
+  border-color: #e4c587;
+  background: rgba(228, 197, 135, 0.16);
+  color: #ebd199;
 }
 .is-light .hq-lab-btn.is-active {
-  color: #0369a1;
+  color: #7c5b22;
 }
 
 /* Right Glass Engineering Dossier */
@@ -874,13 +874,13 @@
   gap: 6px;
   padding: 5px 9px;
   border-radius: 8px;
-  border: 1px solid rgba(34, 211, 238, 0.26);
-  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(228, 197, 135, 0.26);
+  background: rgba(228, 197, 135, 0.08);
   font-size: 11px;
-  color: #7dd3fc;
+  color: #ebd199;
 }
 .is-light .hq-lab-force-note {
-  color: #0369a1;
+  color: #7c5b22;
 }
 
 .hq-lab-steps ol {

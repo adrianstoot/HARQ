@@ -7,12 +7,12 @@
   height: 100%;
   padding-top: var(--bar-h, 58px);
   overflow: hidden;
-  background: radial-gradient(circle at 50% 24%, rgba(34, 211, 238, 0.08), transparent 56%), #05080f;
+  background: radial-gradient(circle at 50% 24%, rgba(228, 197, 135, 0.08), transparent 56%), #0b0e14;
   color: #f4f1ea;
 }
 
 .hq-downloads.is-light {
-  background: radial-gradient(circle at 50% 24%, rgba(2, 132, 199, 0.08), transparent 56%), #f2f6fb;
+  background: radial-gradient(circle at 50% 24%, rgba(164, 126, 58, 0.08), transparent 56%), #f2f6fb;
   color: #161513;
 }
 
@@ -36,7 +36,7 @@
   font-size: 10px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #22d3ee;
+  color: #e4c587;
   font-weight: 700;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -53,14 +53,14 @@
   align-items: center;
   gap: 4px;
   padding: 4px;
-  border-radius: 0px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(220, 188, 126, 0.22);
 }
 
 .hq-downloads.is-light .hq-dl-filters {
   background: rgba(0, 0, 0, 0.04);
-  border-color: rgba(2, 132, 199, 0.24);
+  border-color: rgba(164, 126, 58, 0.24);
 }
 
 .hq-dl-filters button {
@@ -68,7 +68,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  border-radius: 0px;
+  border-radius: 12px;
   border: 1px solid transparent;
   background: transparent;
   color: inherit;
@@ -85,16 +85,16 @@
 }
 
 .hq-dl-filters button[aria-selected='true'] {
-  background: rgba(34, 211, 238, 0.18);
-  border-color: rgba(34, 211, 238, 0.55);
-  color: #e0f6ff;
+  background: rgba(228, 197, 135, 0.18);
+  border-color: rgba(228, 197, 135, 0.55);
+  color: #faf0d7;
   opacity: 1;
 }
 
 .hq-downloads.is-light .hq-dl-filters button[aria-selected='true'] {
-  background: rgba(2, 132, 199, 0.14);
-  border-color: rgba(2, 132, 199, 0.45);
-  color: #0c4a6e;
+  background: rgba(164, 126, 58, 0.14);
+  border-color: rgba(164, 126, 58, 0.45);
+  color: #5b4118;
 }
 
 .hq-dl-compare-btn {
@@ -102,23 +102,23 @@
   align-items: center;
   gap: 7px;
   padding: 8px 14px;
-  border-radius: 0px;
-  border: 1px solid rgba(56, 189, 248, 0.38);
-  background: rgba(34, 211, 238, 0.1);
-  color: #e0f6ff;
+  border-radius: 12px;
+  border: 1px solid rgba(220, 188, 126, 0.38);
+  background: rgba(228, 197, 135, 0.1);
+  color: #faf0d7;
   font-size: 12px;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .hq-dl-compare-btn:hover {
-  background: rgba(34, 211, 238, 0.22);
-  border-color: rgba(34, 211, 238, 0.75);
+  background: rgba(228, 197, 135, 0.22);
+  border-color: rgba(228, 197, 135, 0.75);
 }
 
 .hq-downloads.is-light .hq-dl-compare-btn {
   color: #705220;
-  border-color: rgba(2, 132, 199, 0.35);
+  border-color: rgba(164, 126, 58, 0.35);
 }
 
 /* Carousel Region */
@@ -187,13 +187,13 @@
 }
 
 .hq-dl-fmt:hover {
-  border-color: rgba(56, 189, 248, 0.5);
+  border-color: rgba(220, 188, 126, 0.5);
 }
 
 .hq-dl-fmt.is-active {
-  border-color: #22d3ee;
-  background: rgba(34, 211, 238, 0.14);
-  box-shadow: inset 0 -2px 0 #22d3ee;
+  border-color: #e4c587;
+  background: rgba(228, 197, 135, 0.14);
+  box-shadow: inset 0 -2px 0 #e4c587;
 }
 
 .hq-dl-fmt-top {
@@ -213,12 +213,12 @@
 .hq-dl-fmt-top em {
   font-style: normal;
   font-size: 10px;
-  color: #22d3ee;
+  color: #e4c587;
   letter-spacing: 0.04em;
 }
 
 .hq-downloads.is-light .hq-dl-fmt-top em {
-  color: #0284c7;
+  color: #9a7332;
 }
 
 .hq-dl-fmt small {
@@ -239,18 +239,18 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  padding: 10px 22px;
-  border-radius: 0px;
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-  border: 1px solid rgba(224, 246, 255, 0.85);
-  background: linear-gradient(125deg, #e0f6ff 0%, #38bdf8 55%, #06b6d4 100%);
-  color: #031018;
+  padding: 10px 24px;
+  border-radius: 9999px;
+  clip-path: none;
+  border: 1px solid rgba(255, 238, 198, 0.72);
+  background: linear-gradient(180deg, #ecd39c 0%, #caa360 58%, #b68e4a 100%);
+  color: #181209;
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 0 22px rgba(34, 211, 238, 0.28);
+  box-shadow: 0 0 22px rgba(228, 197, 135, 0.28);
   transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -284,8 +284,8 @@
 }
 
 .hq-dl-secondary:hover {
-  border-color: rgba(34, 211, 238, 0.65);
-  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(228, 197, 135, 0.65);
+  background: rgba(228, 197, 135, 0.14);
 }
 
 .hq-dl-error {

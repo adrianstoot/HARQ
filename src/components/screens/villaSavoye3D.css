@@ -32,23 +32,23 @@
   left: 18px;
   z-index: 12;
   padding: 10px 14px;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  border: 1px solid rgba(220, 188, 126, 0.3);
   background: rgba(6, 11, 20, 0.78);
   backdrop-filter: blur(14px);
   pointer-events: none;
 }
 .vs3d-root.is-light .vs3d-title {
   background: rgba(248, 251, 255, 0.88);
-  border-color: rgba(2, 132, 199, 0.3);
+  border-color: rgba(164, 126, 58, 0.3);
 }
 .vs3d-title small {
   display: block;
   font: 700 9px ui-monospace, SFMono-Regular, Menlo, monospace;
   letter-spacing: 0.16em;
-  color: #22d3ee;
+  color: #e4c587;
   text-transform: uppercase;
 }
-.vs3d-root.is-light .vs3d-title small { color: #0284c7; }
+.vs3d-root.is-light .vs3d-title small { color: #9a7332; }
 .vs3d-title h1 {
   margin: 2px 0 0;
   font: 700 18px/1.1 'Barlow Condensed', 'Manrope', sans-serif;
@@ -87,12 +87,12 @@
   transition: all 0.15s ease;
 }
 .vs3d-root.is-light .vs3d-btn { background: rgba(248, 251, 255, 0.9); }
-.vs3d-btn:hover { border-color: #22d3ee; background: rgba(34, 211, 238, 0.16); }
+.vs3d-btn:hover { border-color: #e4c587; background: rgba(228, 197, 135, 0.16); }
 .vs3d-btn.is-on {
-  border-color: #22d3ee;
-  background: linear-gradient(125deg, #e0f6ff 0%, #38bdf8 55%, #06b6d4 100%);
+  border-color: #e4c587;
+  background: linear-gradient(180deg, #ecd39c 0%, #caa360 58%, #b68e4a 100%);
   color: #031018;
-  box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+  box-shadow: 0 0 18px rgba(228, 197, 135, 0.35);
 }
 
 /* Collapsible Right Tool Drawer */
@@ -105,7 +105,7 @@
   max-height: calc(100% - 140px);
   overflow-y: auto;
   padding: 14px 15px;
-  border: 1px solid rgba(56, 189, 248, 0.32);
+  border: 1px solid rgba(220, 188, 126, 0.32);
   background: rgba(6, 11, 20, 0.88);
   backdrop-filter: blur(18px);
   display: flex;
@@ -114,22 +114,22 @@
 }
 .vs3d-root.is-light .vs3d-drawer {
   background: rgba(248, 251, 255, 0.94);
-  border-color: rgba(2, 132, 199, 0.28);
+  border-color: rgba(164, 126, 58, 0.28);
 }
 .vs3d-drawer-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  border-bottom: 1px solid rgba(220, 188, 126, 0.2);
   padding-bottom: 7px;
 }
 .vs3d-drawer-head b {
   font: 700 10.5px ui-monospace, monospace;
   letter-spacing: 0.12em;
-  color: #22d3ee;
+  color: #e4c587;
   text-transform: uppercase;
 }
-.vs3d-root.is-light .vs3d-drawer-head b { color: #0284c7; }
+.vs3d-root.is-light .vs3d-drawer-head b { color: #9a7332; }
 .vs3d-drawer-head button {
   background: transparent;
   border: none;
@@ -157,13 +157,13 @@
   cursor: pointer;
   text-align: center;
 }
-.vs3d-chip:hover { border-color: #22d3ee; background: rgba(34, 211, 238, 0.12); }
+.vs3d-chip:hover { border-color: #e4c587; background: rgba(228, 197, 135, 0.12); }
 .vs3d-chip.is-on {
-  border-color: #22d3ee;
-  background: rgba(34, 211, 238, 0.22);
-  color: #e0f6ff;
+  border-color: #e4c587;
+  background: rgba(228, 197, 135, 0.22);
+  color: #faf0d7;
 }
-.vs3d-root.is-light .vs3d-chip.is-on { color: #0c4a6e; }
+.vs3d-root.is-light .vs3d-chip.is-on { color: #5b4118; }
 
 .vs3d-slider-row {
   display: flex;
@@ -175,10 +175,10 @@
   display: flex;
   justify-content: space-between;
 }
-.vs3d-slider-row b { color: #22d3ee; }
+.vs3d-slider-row b { color: #e4c587; }
 .vs3d-slider-row input[type='range'] {
   width: 100%;
-  accent-color: #22d3ee;
+  accent-color: #e4c587;
 }
 
 .vs3d-layer-row {
@@ -193,8 +193,8 @@
   font-weight: 600;
   cursor: pointer;
 }
-.vs3d-layer-row.is-on { border-color: rgba(34, 211, 238, 0.45); background: rgba(34, 211, 238, 0.1); }
-.vs3d-layer-row small { font: 700 9.5px ui-monospace, monospace; color: #22d3ee; }
+.vs3d-layer-row.is-on { border-color: rgba(228, 197, 135, 0.45); background: rgba(228, 197, 135, 0.1); }
+.vs3d-layer-row small { font: 700 9.5px ui-monospace, monospace; color: #e4c587; }
 
 /* Selected Element Inspector Card (bottom-left) */
 .vs3d-info-card {
@@ -204,8 +204,8 @@
   z-index: 14;
   width: 290px;
   padding: 12px 14px;
-  border: 1px solid rgba(34, 211, 238, 0.42);
-  border-left: 3px solid #22d3ee;
+  border: 1px solid rgba(228, 197, 135, 0.42);
+  border-left: 3px solid #e4c587;
   background: rgba(6, 11, 20, 0.9);
   backdrop-filter: blur(16px);
 }
@@ -214,7 +214,7 @@
   display: block;
   font: 700 9px ui-monospace, monospace;
   letter-spacing: 0.12em;
-  color: #22d3ee;
+  color: #e4c587;
   text-transform: uppercase;
 }
 .vs3d-info-card h3 { margin: 3px 0 4px; font-size: 14px; font-weight: 700; }
@@ -234,7 +234,7 @@
   z-index: 13;
   width: 268px;
   padding: 11px;
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  border: 1px solid rgba(220, 188, 126, 0.28);
   background: rgba(6, 11, 20, 0.84);
   backdrop-filter: blur(14px);
   display: flex;
@@ -244,11 +244,11 @@
 .vs3d-root.is-light .vs3d-sheet { background: rgba(248, 251, 255, 0.92); }
 .vs3d-sheet-svg {
   width: 100%;
-  border: 1px solid rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(220, 188, 126, 0.22);
   background: rgba(3, 8, 16, 0.85);
   cursor: pointer;
 }
-.vs3d-sheet-svg:hover { border-color: #22d3ee; }
+.vs3d-sheet-svg:hover { border-color: #e4c587; }
 
 /* Bottom floating dock */
 .vs3d-dock {
@@ -261,7 +261,7 @@
   align-items: center;
   gap: 4px;
   padding: 5px;
-  border: 1px solid rgba(56, 189, 248, 0.34);
+  border: 1px solid rgba(220, 188, 126, 0.34);
   background: rgba(6, 11, 20, 0.88);
   backdrop-filter: blur(18px);
   max-width: calc(100% - 28px);
@@ -282,13 +282,13 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.vs3d-dock button:hover { background: rgba(34, 211, 238, 0.14); }
+.vs3d-dock button:hover { background: rgba(228, 197, 135, 0.14); }
 .vs3d-dock button.is-on {
-  border-color: #22d3ee;
-  background: rgba(34, 211, 238, 0.2);
-  color: #e0f6ff;
+  border-color: #e4c587;
+  background: rgba(228, 197, 135, 0.2);
+  color: #faf0d7;
 }
-.vs3d-root.is-light .vs3d-dock button.is-on { color: #0c4a6e; }
+.vs3d-root.is-light .vs3d-dock button.is-on { color: #5b4118; }
 .vs3d-sun-inline {
   display: inline-flex;
   align-items: center;
@@ -297,4 +297,4 @@
   border-left: 1px solid rgba(148, 163, 184, 0.24);
   font: 700 10px ui-monospace, monospace;
 }
-.vs3d-sun-inline input { width: 72px; accent-color: #22d3ee; }
+.vs3d-sun-inline input { width: 72px; accent-color: #e4c587; }

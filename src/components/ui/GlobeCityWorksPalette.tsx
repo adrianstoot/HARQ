@@ -35,13 +35,13 @@ export const GlobeCityWorksPalette: React.FC<GlobeCityWorksPaletteProps> = ({
   onReframeCity,
   onClose,
 }) => {
-  const [minimized, setMinimized] = useState(false);
+  const [minimized, setMinimized] = useState(true);
   const [localQuery, setLocalQuery] = useState('');
   const rtl = isRtlLanguage(lang);
 
-  // Re-open automatically and clear local filter whenever user picks a different city
+  // Stay collapsed by default as a clean floating pill whenever user picks a city
   useEffect(() => {
-    setMinimized(false);
+    setMinimized(true);
     setLocalQuery('');
   }, [city.key]);
 

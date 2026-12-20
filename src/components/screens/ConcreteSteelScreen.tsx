@@ -84,8 +84,8 @@ const HydrationStrengthChart: React.FC<{ activeStep: number }> = ({ activeStep }
       <svg viewBox="0 0 290 112" className="hq-cs-svg-chart">
         <defs>
           <linearGradient id="hydrGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="#e4c587" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#e4c587" stopOpacity="0.02" />
           </linearGradient>
         </defs>
         {[10, 20, 30, 38].map((v) => (
