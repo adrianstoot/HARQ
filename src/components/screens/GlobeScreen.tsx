@@ -1,16 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   ArrowUpRight,
   Box,
+  ChevronDown,
   Compass,
   Crosshair,
-  Filter,
   Globe2,
   Minus,
+  Play,
   Plus,
   RotateCcw,
   Satellite,
   Search,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { AppSettings, ArchCategoryId, DistinctionFilter, EraId, WorkItem } from '@/types/harq';
@@ -22,7 +25,12 @@ import {
   HistoricalCityMarker,
   HistoricalLayerVisibility,
 } from '@/data/historicalWorld';
-import { HISTORICAL_WORLDS, type HistoricalWorldId } from '@/data/moroccoWorld';
+import {
+  HISTORICAL_WORLD_ORDER,
+  HISTORICAL_WORLDS,
+  type HistoricalWorldId,
+} from '@/data/moroccoWorld';
+import { getWorkHeightMeters } from '@/data/architecturalDrawings';
 import type { TacticalBattle } from '@/data/tacticalInvasions';
 import { WORLD_ERA_SNAPSHOTS, type WorldEraSnapshot, type WorldEraSnapshotId } from '@/data/worldChronology';
 import { GlobeComparatorPalette } from '@/components/ui/GlobeComparatorPalette';
@@ -62,6 +70,17 @@ interface GlobeScreenProps {
   onOpenRecord: (work: WorkItem) => void;
   launchIntent?: GlobeLaunchIntent | null;
   onOpenWork3D: (workId: string) => void;
+  onCoordsChange?: (label: string) => void;
+}
+
+function haversineKm(a: WorkItem, b: WorkItem): number {
+  const R = 6371;
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(s)));
 }
 
 const CATEGORY_LABELS: Record<'ALL' | ArchCategoryId, { es: string; en: string }> = {
@@ -115,6 +134,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   suspended,
   onOpenRecord,
   onOpenWork3D,
+  onCoordsChange,
 }) => {
   const { lang, theme } = settings;
   const dark = theme === 'dark';
@@ -148,6 +168,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [basemap, setBasemap] = useState<GlobeBasemapStyle>('hybrid');
   const [markerMode, setMarkerMode] = useState<GlobeMarkerMode>('cutouts');
   const [ghostMode, setGhostMode] = useState<GhostOverlayMode>('3d');
+  const [mapToolsOpen, setMapToolsOpen] = useState(false);
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
   const [reference, setReference] = useState<Location>();
   const [spacing, setSpacing] = useState(0);
@@ -284,6 +305,10 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     distinctionFilter !== 'ALL' ||
     statusFilter !== 'ALL';
 
+  const coordsCbRef = useRef(onCoordsChange);
+  React.useLayoutEffect(() => { coordsCbRef.current = onCoordsChange; }, [onCoordsChange]);
+  const lastCoordsStrRef = useRef('');
+
   // Mount MapLibre 3D Globe
   useEffect(() => {
     if (!mountRef.current) return;
@@ -337,6 +362,11 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       },
       onCameraMove: (cam) => {
         orbitalCameraRef.current = cam;
+        const label = `${Math.abs(cam.lat).toFixed(3)}°${cam.lat < 0 ? 'S' : 'N'} · ${Math.abs(cam.lng).toFixed(3)}°${cam.lng < 0 ? 'W' : 'E'}`;
+        if (label !== lastCoordsStrRef.current) {
+          lastCoordsStrRef.current = label;
+          coordsCbRef.current?.(label);
+        }
       },
     });
     sceneRef.current = instance;
@@ -710,10 +740,21 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       : 'bg-white border-sky-700/35 text-slate-900 hover:border-sky-600 shadow-sm'
   }`;
 
+  const sortedCompWorks = useMemo(
+    () => [...WORKS].sort((a, b) => t(a.title, lang).localeCompare(t(b.title, lang))),
+    [lang],
+  );
+  const compWorkA = useMemo(() => WORKS.find((w) => w.id === compareSlotA) ?? WORKS[0], [compareSlotA]);
+  const compWorkB = useMemo(() => WORKS.find((w) => w.id === compareSlotB) ?? WORKS[1] ?? WORKS[0], [compareSlotB]);
+  const compHA = compWorkA ? getWorkHeightMeters(compWorkA) : 20;
+  const compHB = compWorkB ? getWorkHeightMeters(compWorkB) : 20;
+  const compRatio = (Math.max(compHA, compHB) / Math.max(0.5, Math.min(compHA, compHB))).toFixed(1);
+  const compDistKm = compWorkA && compWorkB ? haversineKm(compWorkA, compWorkB) : 0;
+
   return (
-    <div className="relative flex-1 flex overflow-hidden select-none">
-      {/* ─────────────── LEFT PANE: 360° GLOBE CANVAS + FLOATING HUDs ─────────────── */}
-      <div className="relative flex-1 min-w-0 h-full overflow-hidden bg-[#010205]">
+    <div className="at-globe-ui relative flex-1 flex overflow-hidden select-none">
+      {/* ─────────────── 360° GLOBE CANVAS + FLOATING LUXURY GLASS HUD ─────────────── */}
+      <div className="relative flex-1 min-w-0 h-full overflow-hidden bg-[#03060c]">
         <OrbitalSpaceBackdrop
           cameraRef={orbitalCameraRef}
           dark={dark}
@@ -867,81 +908,69 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             <button type="button" onClick={() => sceneRef.current?.resetGlobalView()} title={t(UI_TEXT.resetView, lang)}><Globe2 size={16}/></button>
           </div>
         ) : (
-          /* ═══════════════ NORMAL 360° ATLAS ACTUAL HUD + TIME-TRAVEL PET PALETTE ═══════════════ */
+          /* ═══════════════ ARCHITOOL v4 LUXURY 360° GLOBE HUD ═══════════════ */
           <>
-            {/* TOP FLOATING SEARCH & FILTER COMMAND BAR + BOUNDED PALETTE LAYER */}
-            <div className="absolute top-3.5 left-4 right-4 bottom-[176px] z-30 pointer-events-none flex flex-col gap-2.5">
-              <div
-                className={`pointer-events-auto mx-auto w-full max-w-[1408px] border backdrop-blur-2xl px-3.5 py-2 flex flex-wrap min-[1400px]:flex-nowrap items-center gap-2 shrink-0 ${
-                  dark
-                    ? 'bg-[#050b16]/95 border-cyan-400/40 text-slate-50 shadow-[0_14px_44px_rgba(0,0,0,0.72),0_0_20px_rgba(34,211,238,0.12)]'
-                    : 'bg-white/95 border-sky-700/35 text-slate-900 shadow-[0_12px_32px_rgba(15,23,42,0.18)]'
-                }`}
-              >
+            {/* FLOATING SEARCH & FILTER CAPSULE (centered right below floating TitleBar) */}
+            <div className="absolute top-[60px] left-4 right-4 z-30 pointer-events-none flex flex-col gap-2.5">
+              <div className="at-globe-filterbar pointer-events-auto">
                 {/* Search Input */}
-                <div className="relative flex-1 min-w-[200px]"
-                  onBlur={event => {
+                <div
+                  className="at-search-wrap"
+                  onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget)) setSearchFocused(false);
                   }}
-                  onKeyDown={event => {
+                  onKeyDown={(event) => {
                     if (event.key === 'Escape') setSearchFocused(false);
-                  }}>
-                  <Search className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${dark ? 'text-cyan-300' : 'text-sky-700'}`} />
+                  }}
+                >
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-300/75 pointer-events-none" />
                   <input
                     type="text"
                     value={query}
                     onFocus={() => setSearchFocused(true)}
-                    onChange={e => { setQuery(e.target.value); setSearchFocused(true); }}
-                    onKeyDown={e => {
+                    onChange={(e) => { setQuery(e.target.value); setSearchFocused(true); }}
+                    onKeyDown={(e) => {
                       if (e.key === 'Enter' && searchFocused && query.trim() && filteredWorks.length) {
                         setSearchFocused(false);
                         onOpenRecord(filteredWorks[0]);
                       }
                     }}
                     placeholder={t(UI_TEXT.searchPlaceholder, lang)}
-                    className={`w-full pl-9 pr-9 py-1.5 text-[12.5px] font-medium border outline-none transition ${
-                      dark
-                        ? 'bg-[#0a1424] border-cyan-400/35 focus:border-cyan-300 placeholder:text-slate-400 text-white'
-                        : 'bg-slate-50 border-sky-700/30 focus:border-sky-600 placeholder:text-slate-500 text-slate-900'
-                    }`}
+                    className="at-search-input"
                   />
                   {query && (
                     <button
+                      type="button"
                       onClick={() => setQuery('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-75 hover:opacity-100"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 opacity-75 hover:opacity-100 text-white"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-3 h-3" />
                     </button>
                   )}
 
                   {searchFocused && query.trim().length > 0 && (
-                    <div
-                      className={`absolute left-0 right-0 top-full mt-2 rounded-2xl border backdrop-blur-xl max-h-64 overflow-y-auto shadow-2xl z-30 p-1.5 space-y-0.5 ${
-                        dark ? 'bg-[#0b0c10]/95 border-white/15' : 'bg-white/98 border-black/15'
-                      }`}
-                    >
+                    <div className="absolute left-0 top-full mt-2 w-[300px] rounded-2xl border border-white/15 bg-[#101620]/94 backdrop-blur-xl max-h-64 overflow-y-auto shadow-2xl z-40 p-1.5 space-y-0.5">
                       {filteredWorks.length === 0 ? (
-                        <div className="px-3 py-4 text-center text-xs opacity-60">
+                        <div className="px-3 py-4 text-center text-xs text-slate-300/70">
                           {L(lang, { es: 'Sin resultados con los filtros actuales.', en: 'No matches for active filters.', fr: 'Aucun résultat.', pt: 'Sem resultados.', de: 'Keine Treffer.', ar: 'لا توجد نتائج مطابقة.', zh: '未找到匹配项。' })}
                         </div>
                       ) : (
                         filteredWorks.slice(0, 8).map((w) => (
                           <button
                             key={w.id}
+                            type="button"
                             onClick={() => { setSearchFocused(false); onOpenRecord(w); }}
-                            className={`w-full px-3 py-2 rounded-xl flex items-center justify-between text-left transition ${
-                              dark ? 'hover:bg-white/10' : 'hover:bg-black/5'
-                            }`}
+                            className="w-full px-3 py-2 rounded-xl flex items-center justify-between text-left transition hover:bg-white/10 text-slate-100"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <span
-                                className="w-2.5 h-2.5 rounded-full shrink-0"
+                                className="w-2 h-2 rounded-full shrink-0"
                                 style={{ background: w.hasFull3DStudio ? '#22c55e' : '#ef4444' }}
                               />
                               <WorkTypologyIcon work={w} className="w-3.5 h-3.5 opacity-70 shrink-0" />
                               <div className="min-w-0">
                                 <div className="text-xs font-semibold truncate">{t(w.title, lang)}</div>
-                                <div className="text-[10.5px] opacity-60 truncate">
+                                <div className="text-[10px] opacity-65 truncate">
                                   {t(w.city, lang)}, {t(w.country, lang)} · {t(w.architect, lang)}
                                 </div>
                               </div>
@@ -954,491 +983,595 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   )}
                 </div>
 
-                <div className="hidden md:flex items-center gap-1 opacity-45 pl-1">
-                  <Filter className="w-3.5 h-3.5" />
-                </div>
+                <span className="at-filter-divider hidden sm:block" aria-hidden="true" />
 
-                {/* Filter: Era */}
-                <select
-                  value={eraFilter}
-                  onChange={(e) => setEraFilter(e.target.value as 'ALL' | EraId)}
-                  className={selectClass}
-                >
-                  <option value="ALL" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                    {L(lang, { es: 'Todas las épocas', en: 'All eras', fr: 'Toutes les époques', pt: 'Todas as épocas', de: 'Alle Epochen', ar: 'جميع العصور', zh: '全部历史时期' })}
-                  </option>
-                  {ERAS.map((era) => (
-                    <option key={era.id} value={era.id} className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                      {era.code} · {t(era.name, lang)}
+                {/* 4 Pill Dropdown Filters */}
+                <span className="at-select-shell">
+                  <select
+                    value={eraFilter}
+                    onChange={(e) => setEraFilter(e.target.value as 'ALL' | EraId)}
+                    className="at-filter-select"
+                    aria-label={L(lang, { es: 'Filtrar por época', en: 'Filter by era', fr: 'Époque', pt: 'Época', de: 'Epoche', ar: 'العصر', zh: '时期' })}
+                  >
+                    <option value="ALL">
+                      {L(lang, { es: 'Todas las épocas', en: 'All eras', fr: 'Toutes les époques', pt: 'Todas as épocas', de: 'Alle Epochen', ar: 'جميع العصور', zh: '全部历史时期' })}
                     </option>
-                  ))}
-                </select>
+                    {ERAS.map((era) => (
+                      <option key={era.id} value={era.id}>
+                        {era.code} · {t(era.name, lang)}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={12} className="at-select-chev" />
+                </span>
 
-                {/* Filter: Typology */}
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value as 'ALL' | ArchCategoryId)}
-                  className={selectClass}
-                >
-                  {(Object.keys(CATEGORY_LABELS) as ('ALL' | ArchCategoryId)[]).map((cat) => (
-                    <option key={cat} value={cat} className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                      {t(CATEGORY_LABELS[cat], lang)}
+                <span className="at-select-shell">
+                  <select
+                    value={categoryFilter}
+                    onChange={(e) => setCategoryFilter(e.target.value as 'ALL' | ArchCategoryId)}
+                    className="at-filter-select"
+                    aria-label={L(lang, { es: 'Filtrar por tipología', en: 'Filter by typology', fr: 'Typologie', pt: 'Tipologia', de: 'Typologie', ar: 'النوع', zh: '类型' })}
+                  >
+                    {(Object.keys(CATEGORY_LABELS) as ('ALL' | ArchCategoryId)[]).map((cat) => (
+                      <option key={cat} value={cat}>
+                        {t(CATEGORY_LABELS[cat], lang)}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={12} className="at-select-chev" />
+                </span>
+
+                <span className="at-select-shell">
+                  <select
+                    value={architectFilter}
+                    onChange={(e) => setArchitectFilter(e.target.value)}
+                    className="at-filter-select max-w-[162px]"
+                    aria-label={L(lang, { es: 'Filtrar por arquitecto', en: 'Filter by architect', fr: 'Architecte', pt: 'Arquiteto', de: 'Architekt', ar: 'المعماري', zh: '建筑师' })}
+                  >
+                    <option value="ALL">
+                      {L(lang, { es: 'Todos los arquitectos', en: 'All architects', fr: 'Tous les architectes', pt: 'Todos os arquitetos', de: 'Alle Architekten', ar: 'جميع المعماريين', zh: '全部建筑师' })}
                     </option>
-                  ))}
-                </select>
+                    {architectOptions.map((a) => (
+                      <option key={a} value={a}>{a}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={12} className="at-select-chev" />
+                </span>
 
-                {/* Filter: Architect */}
-                <select
-                  value={architectFilter}
-                  onChange={(e) => setArchitectFilter(e.target.value)}
-                  className={`${selectClass} w-[186px]`}
-                >
-                  <option value="ALL" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                    {L(lang, { es: 'Todos los arquitectos', en: 'All architects', fr: 'Tous les architectes', pt: 'Todos os arquitetos', de: 'Alle Architekten', ar: 'جميع المعماريين', zh: '全部建筑师' })}
-                  </option>
-                  {architectOptions.map((a) => (
-                    <option key={a} value={a} className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                      {a}
+                <span className="at-select-shell">
+                  <select
+                    value={distinctionFilter}
+                    onChange={(e) => {
+                      const next = e.target.value as DistinctionFilter;
+                      setDistinctionFilter(next);
+                      if (next === 'WONDERS' || next === 'WONDERS_MODERN' || next === 'WONDERS_ANCIENT') {
+                        sceneRef.current?.flyTo(26.0, 22.0, 2.05, 0, 0);
+                      }
+                    }}
+                    className="at-filter-select"
+                    aria-label={L(lang, { es: 'Filtrar por distinción', en: 'Filter by distinction', fr: 'Distinction', pt: 'Distinção', de: 'Auszeichnung', ar: 'التصنيف', zh: '荣誉' })}
+                  >
+                    <option value="ALL">
+                      {L(lang, { es: 'Todas las distinciones', en: 'All distinctions', fr: 'Toutes les distinctions', pt: 'Todas as distinções', de: 'Alle Auszeichnungen', ar: 'جميع التصنيفات', zh: '全部国际荣誉' })}
                     </option>
-                  ))}
-                </select>
+                    <option value="WONDERS">
+                      ★ {L(lang, { es: 'Todas las Maravillas (14)', en: 'All World Wonders (14)', fr: 'Toutes les Merveilles (14)', pt: 'Todas as Maravilhas (14)', de: 'Alle Weltwunder (14)', ar: 'جميع العجائب (١٤)', zh: '全部世界奇迹 (14)' })}
+                    </option>
+                    <option value="WONDERS_MODERN">
+                      ★ {L(lang, { es: 'Maravillas Modernas (7+1)', en: 'Modern Wonders (7+1)', fr: 'Merveilles Modernes (7+1)', pt: 'Maravilhas Modernas (7+1)', de: 'Neue Weltwunder (7+1)', ar: 'العجائب الحديثة (٧+١)', zh: '新七大奇迹 (7+1)' })}
+                    </option>
+                    <option value="WONDERS_ANCIENT">
+                      ◇ {L(lang, { es: 'Maravillas Antiguas (7)', en: 'Ancient Wonders (7)', fr: 'Merveilles Antiques (7)', pt: 'Maravilhas Antigas (7)', de: 'Antike Weltwunder (7)', ar: 'العجائب القديمة (٧)', zh: '古代七大奇迹 (7)' })}
+                    </option>
+                    <option value="UNESCO">UNESCO</option>
+                    <option value="PRITZKER">Pritzker</option>
+                    <option value="DOCOMOMO">DOCOMOMO</option>
+                  </select>
+                  <ChevronDown size={12} className="at-select-chev" />
+                </span>
 
-                {/* Filter: Distinctions */}
-                <select
-                  value={distinctionFilter}
-                  onChange={(e) => {
-                    const next = e.target.value as DistinctionFilter;
-                    setDistinctionFilter(next);
-                    if (next === 'WONDERS' || next === 'WONDERS_MODERN' || next === 'WONDERS_ANCIENT') {
-                      sceneRef.current?.flyTo(26.0, 22.0, 2.05, 0, 0);
-                    }
-                  }}
-                  className={selectClass}
-                >
-                  <option value="ALL" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                    {L(lang, { es: 'Todas las distinciones', en: 'All distinctions', fr: 'Toutes les distinctions', pt: 'Todas as distinções', de: 'Alle Auszeichnungen', ar: 'جميع التصنيفات', zh: '全部国际荣誉' })}
-                  </option>
-                  <option value="WONDERS" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                    ★ {L(lang, { es: 'Todas las Maravillas (14)', en: 'All World Wonders (14)', fr: 'Toutes les Merveilles (14)', pt: 'Todas as Maravilhas (14)', de: 'Alle Weltwunder (14)', ar: 'جميع العجائب (١٤)', zh: '全部世界奇迹 (14)' })}
-                  </option>
-                  <option value="WONDERS_MODERN" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                    ★ {L(lang, { es: 'Maravillas Modernas (7+1)', en: 'Modern Wonders (7+1)', fr: 'Merveilles Modernes (7+1)', pt: 'Maravilhas Modernas (7+1)', de: 'Neue Weltwunder (7+1)', ar: 'العجائب الحديثة (٧+١)', zh: '新七大奇迹 (7+1)' })}
-                  </option>
-                  <option value="WONDERS_ANCIENT" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                    ◇ {L(lang, { es: 'Maravillas Antiguas (7)', en: 'Ancient Wonders (7)', fr: 'Merveilles Antiques (7)', pt: 'Maravilhas Antigas (7)', de: 'Antike Weltwunder (7)', ar: 'العجائب القديمة (٧)', zh: '古代七大奇迹 (7)' })}
-                  </option>
-                  <option value="UNESCO" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                    UNESCO
-                  </option>
-                  <option value="PRITZKER" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                    Pritzker
-                  </option>
-                  <option value="DOCOMOMO" className={dark ? 'bg-[#0c0d12] text-white' : 'bg-white text-black'}>
-                    DOCOMOMO
-                  </option>
-                </select>
+                <span className="at-filter-divider hidden sm:block" aria-hidden="true" />
 
-                {/* Filter: 3D Status + UNI Pill */}
-                <div
-                  className={`inline-flex p-0.5 border text-[11.5px] shrink-0 whitespace-nowrap ${
-                    dark ? 'bg-[#081221] border-cyan-400/35' : 'bg-slate-100 border-sky-700/30'
-                  }`}
-                >
+                {/* 4 Status Filter Pills */}
+                <div className="at-status-group">
                   {(
                     [
                       { id: 'ALL', es: `Todas (${filteredWorks.length})`, en: `All (${filteredWorks.length})`, dot: null, titleEs: 'Mostrar todas las obras', titleEn: 'Show all works' },
                       { id: 'READY', es: '3D 360°', en: '3D 360°', dot: '#22c55e', titleEs: 'Obras con estudio 3D 360° interactivo', titleEn: 'Works with interactive 3D 360° studio' },
                       { id: 'PENDING', es: 'Pendiente', en: 'Pending', dot: '#ef4444', titleEs: 'Obras sin estudio 3D todavía', titleEn: 'Works pending 3D studio' },
-                      { id: 'UNI', es: `UNI (${uniTotal})`, en: `UNI (${uniTotal})`, dot: '#38bdf8', titleEs: 'Obras de obligado reconocimiento', titleEn: 'Mandatory recognition works' },
+                      { id: 'UNI', es: `UNI (${uniTotal})`, en: `UNI (${uniTotal})`, dot: '#a855f7', titleEs: 'Obras de obligado reconocimiento', titleEn: 'Mandatory recognition works' },
                     ] as const
                   ).map((opt) => (
                     <button
                       key={opt.id}
+                      type="button"
                       data-status-filter={opt.id}
                       title={lang === 'es' ? opt.titleEs : opt.titleEn}
                       onClick={() => setStatusFilter(opt.id)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-semibold transition ${
-                        statusFilter === opt.id
-                          ? dark
-                            ? 'bg-cyan-300 text-[#031018] font-bold shadow-[0_0_12px_rgba(34,211,238,0.45)]'
-                            : 'bg-sky-700 text-white font-bold'
-                          : dark
-                            ? 'text-slate-100 hover:bg-white/10'
-                            : 'text-slate-800 hover:bg-black/5'
-                      }`}
+                      className={`at-status-chip ${statusFilter === opt.id ? 'is-active' : ''}`}
                     >
-                      {opt.dot && <span className="w-2.5 h-2.5 rounded-full" style={{ background: opt.dot }} />}
+                      {opt.dot && (
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ background: opt.dot, boxShadow: `0 0 6px ${opt.dot}99` }}
+                        />
+                      )}
                       <span>{t(opt, lang)}</span>
                     </button>
                   ))}
-                </div>
-
-                {hasActiveFilters && (
-                  <button
-                    onClick={clearFilters}
-                    className={`px-3 py-1.5 text-[12px] font-semibold border transition ${
-                      dark
-                        ? 'border-cyan-400/40 text-cyan-200 hover:bg-cyan-400/15'
-                        : 'border-sky-700/35 text-sky-800 hover:bg-sky-700/10'
-                    }`}
-                  >
-                    {L(lang, { es: 'Limpiar', en: 'Clear', fr: 'Effacer', pt: 'Limpar', de: 'Zurücksetzen', ar: 'مسح', zh: '重置' })}
-                  </button>
-                )}
-              </div>
-
-              {/* FLOATING PET PALETTES: ONLY VISIBLE ON ACTIVE 360° GLOBE */}
-              {!suspended && (
-                <div className="flex-1 min-h-0 flex items-stretch justify-between gap-3 pointer-events-none">
-                  <div className="flex flex-col gap-2 pointer-events-none overflow-y-auto min-h-0">
-                    <TimeTravelPetPalette
-                      lang={lang}
-                      dark={dark}
-                      worldId={worldId}
-                      onSelectWorld={(id) => setWorldId(id)}
-                      onEnterExplore={(id) => enterHistoricalExplore(id)}
-                      onEnterDocumentary={(id) => enterHistoricalDocumentary(id)}
-                    />
-                    <WorldChronologyPalette
-                      lang={lang}
-                      dark={dark}
-                      activeEraId={worldEraId}
-                      syncedWorkCount={filteredWorks.length}
-                      totalWorkCount={WORKS.length}
-                      onSelectEra={(snap: WorldEraSnapshot) => {
-                        setWorldEraId(snap.id);
-                        ambientAudio.playSubtleClick();
-                      }}
-                    />
-                  </div>
-
-                  <div className="flex flex-col items-end gap-2 pointer-events-none min-h-0 max-h-full">
-                    <GlobeComparatorPalette
-                      works={WORKS}
-                      slotAId={compareSlotA}
-                      slotBId={compareSlotB}
-                      pickingSlot={pickingCompareSlot}
-                      lang={lang}
-                      dark={dark}
-                      collapseTrigger={comparatorCollapseTick}
-                      onChangeSlotA={(id) => setCompareSlotA(id)}
-                      onChangeSlotB={(id) => setCompareSlotB(id)}
-                      onArmPickSlot={(slot) => setPickingCompareSlot(slot)}
-                      onSwap={() => {
-                        setCompareSlotA(compareSlotB);
-                        setCompareSlotB(compareSlotA);
-                      }}
-                      onFocusWork={(w) => focusWork(w)}
-                      onOpenComparator={() => {
-                        setPickingCompareSlot(null);
-                        setCompareOpen(true);
-                      }}
-                    />
-
-                    {syncedCityCluster && (
-                      <GlobeCityWorksPalette
-                        city={syncedCityCluster}
-                        lang={lang}
-                        dark={dark}
-                        selectedWorkId={selectedWork?.id ?? null}
-                        onOpenRecord={(w) => {
-                          setSelectedWork(w);
-                          ambientAudio.playSubtleClick();
-                          onOpenRecord(w);
-                        }}
-                        onFocusWork={(w) => focusWork(w)}
-                        onReframeCity={() => {
-                          sceneRef.current?.fitWorksBounds(syncedCityCluster.works, {
-                            maxZoom: 14.3,
-                            pitch: 28,
-                            bearing: -6,
-                          });
-                          ambientAudio.playSubtleClick();
-                        }}
-                        onClose={() => setSelectedCityCluster(null)}
-                      />
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* BOTTOM-LEFT: ZOOM TIER + LEGEND HUD */}
-            <div
-              dir={rtl ? 'rtl' : 'ltr'}
-              className={`absolute left-4 bottom-4 z-20 max-w-md border backdrop-blur-2xl px-4 py-3.5 space-y-2 pointer-events-none ${
-                dark
-                  ? 'bg-[#050b16]/95 border-cyan-400/40 text-slate-50 shadow-[0_14px_38px_rgba(0,0,0,0.72)]'
-                  : 'bg-white/95 border-sky-700/35 text-slate-900 shadow-lg'
-              }`}
-            >
-              <div className={`flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.16em] ${dark ? 'text-cyan-300' : 'text-sky-700'}`}>
-                <Globe2 className="w-4 h-4" />
-                <span>{TIER_LABELS[zoomTier][lang]}</span>
-              </div>
-              <p className={`text-[12.5px] leading-snug ${dark ? 'text-slate-200' : 'text-slate-700'}`}>
-                {lang === 'es' ? TIER_LABELS[zoomTier].hintEs : TIER_LABELS[zoomTier].hintEn}
-              </p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-current/15 text-[12px]">
-                <span className="inline-flex items-center gap-1.5 font-semibold">
-                  <span className="w-3 h-3 rounded-full bg-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.75)]" />
-                  <span>3D 360° ({readyTotal})</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 font-semibold">
-                  <span className="w-3 h-3 rounded-full bg-[#ef4444] shadow-[0_0_8px_rgba(239,68,68,0.65)]" />
-                  <span>
-                    {L(lang, { es: 'Pendiente', en: 'Planned', fr: 'À venir', pt: 'Em preparação', de: 'Geplant', ar: 'قيد الإعداد', zh: '筹备中' })} ({pendingTotal})
-                  </span>
-                </span>
-                {modernWondersCount > 0 && (
-                  <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: dark ? '#67e8f9' : '#0369a1' }}>
-                    <ModernWonderIcon className="w-3.5 h-3.5" />
-                    <span>({modernWondersCount})</span>
-                  </span>
-                )}
-                {ancientWondersCount > 0 && (
-                  <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: dark ? '#DDD6FE' : '#5B21B6' }}>
-                    <AncientWonderIcon className="w-3.5 h-3.5" />
-                    <span>({ancientWondersCount})</span>
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* BOTTOM-RIGHT: GHOST FOOTPRINT + ESRI BASEMAP + QUICK REGIONS + 3D TILT & ZOOM */}
-            <div className="absolute bottom-4 right-4 z-20 flex flex-col items-end gap-2">
-              {showGhostControls && (
-                <div
-                  className={`inline-flex items-center gap-1 p-1.5 border border-dashed backdrop-blur-2xl text-[12px] ${
-                    dark
-                      ? 'bg-[#120F1D]/95 border-[#C4B5FD]/65 text-[#F3E8FF] shadow-[0_10px_30px_rgba(124,58,237,0.3)]'
-                      : 'bg-white/95 border-[#7C3AED]/55 text-[#4C1D95] shadow-md'
-                  }`}
-                >
-                  <AncientWonderIcon className="w-4 h-4 ml-2 mr-1" />
-                  <span className="hidden md:inline font-mono text-[11px] uppercase tracking-wider font-bold mr-1">
-                    {L(lang, { es: 'Huella', en: 'Shadow', fr: 'Empreinte', pt: 'Silhueta', de: 'Umriss', ar: 'أثر', zh: '轮廓' })}
-                  </span>
-                  {(
-                    [
-                      { id: '3d', es: 'Silueta 3D', en: '3D Shadow' },
-                      { id: '2d', es: 'Planta 2D', en: '2D Plan' },
-                      { id: 'off', es: 'Ocultar', en: 'Hide' },
-                    ] as { id: GhostOverlayMode; es: string; en: string }[]
-                  ).map((m) => (
+                  {hasActiveFilters && (
                     <button
-                      key={m.id}
-                      onClick={() => setGhostMode(m.id)}
-                      className={`px-3 py-1.5 font-semibold transition ${
-                        ghostMode === m.id
-                          ? 'bg-[#C4B5FD] text-[#140E24] font-bold'
-                          : 'hover:bg-current/10'
-                      }`}
+                      type="button"
+                      onClick={clearFilters}
+                      className="at-status-chip"
+                      title={L(lang, { es: 'Limpiar filtros', en: 'Clear filters', fr: 'Effacer', pt: 'Limpar', de: 'Zurücksetzen', ar: 'مسح', zh: '重置' })}
                     >
-                      {t(m, lang)}
+                      <X className="w-3 h-3" />
                     </button>
-                  ))}
+                  )}
+                </div>
+              </div>
+
+              {/* Active City Cluster floating card (only visible after clicking a city cluster) */}
+              {!suspended && syncedCityCluster && (
+                <div className="self-end mt-1 pointer-events-auto">
+                  <GlobeCityWorksPalette
+                    city={syncedCityCluster}
+                    lang={lang}
+                    dark={dark}
+                    selectedWorkId={selectedWork?.id ?? null}
+                    onOpenRecord={(w) => {
+                      setSelectedWork(w);
+                      ambientAudio.playSubtleClick();
+                      onOpenRecord(w);
+                    }}
+                    onFocusWork={(w) => focusWork(w)}
+                    onReframeCity={() => {
+                      sceneRef.current?.fitWorksBounds(syncedCityCluster.works, {
+                        maxZoom: 14.3,
+                        pitch: 28,
+                        bearing: -6,
+                      });
+                      ambientAudio.playSubtleClick();
+                    }}
+                    onClose={() => setSelectedCityCluster(null)}
+                  />
                 </div>
               )}
+            </div>
 
-              {/* Living 3D Cutout Miniatures vs Classic Pins Switcher + ESRI Basemap Switcher */}
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <div
-                  className={`inline-flex items-center gap-1 p-1 border backdrop-blur-2xl text-[12px] shadow-xl ${
-                    dark ? 'bg-[#050b16]/95 border-cyan-400/40 text-slate-50' : 'bg-white/95 border-sky-700/35 text-slate-900'
-                  }`}
-                >
-                  <Box className={`w-4 h-4 ml-2 mr-1 ${dark ? 'text-cyan-300' : 'text-sky-700'}`} />
+            {/* OPTIONAL MAP TOOLS POPOVER (collapsed by default for clean reference-identical canvas) */}
+            {mapToolsOpen && (
+              <div className="at-map-tools-popover pointer-events-auto">
+                <div className="flex items-center justify-between gap-3 px-1 pb-1 border-b border-white/10">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#e4c587]">
+                    {L(lang, { es: 'Controles del Globo', en: 'Globe Controls', fr: 'Contrôles', pt: 'Controles', de: 'Steuerung', ar: 'أدوات', zh: '地球控制' })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMapToolsOpen(false)}
+                    className="p-1 text-slate-300 hover:text-white"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                  <Box className="w-3.5 h-3.5 mr-1 text-[#e4c587]" />
                   {(
                     [
-                      {
-                        id: 'cutouts' as GlobeMarkerMode,
-                        label: L(lang, {
-                          es: 'Miniaturas 3D',
-                          en: '3D Cutouts',
-                          fr: 'Miniatures 3D',
-                          pt: 'Miniaturas 3D',
-                          de: '3D-Miniaturen',
-                          ar: 'مجسمات ٣D',
-                          zh: '3D 实景微缩',
-                        }),
-                      },
-                      {
-                        id: 'pins' as GlobeMarkerMode,
-                        label: L(lang, {
-                          es: 'Pines',
-                          en: 'Pins',
-                          fr: 'Repères',
-                          pt: 'Pinos',
-                          de: 'Pins',
-                          ar: 'دبابيس',
-                          zh: '标记点',
-                        }),
-                      },
+                      { id: 'cutouts' as GlobeMarkerMode, es: 'Miniaturas 3D', en: '3D Cutouts' },
+                      { id: 'pins' as GlobeMarkerMode, es: 'Pines', en: 'Pins' },
                     ]
                   ).map((m) => (
                     <button
                       key={m.id}
+                      type="button"
                       onClick={() => setMarkerMode(m.id)}
-                      className={`px-3 py-1.5 font-semibold transition ${
-                        markerMode === m.id
-                          ? dark
-                            ? 'bg-cyan-300 text-[#031018] font-bold shadow-[0_0_12px_rgba(34,211,238,0.45)]'
-                            : 'bg-sky-700 text-white font-bold'
-                          : dark
-                            ? 'text-slate-100 hover:bg-white/10'
-                            : 'text-slate-800 hover:bg-black/5'
-                      }`}
+                      className={`at-dock-pill ${markerMode === m.id ? 'is-active' : ''}`}
                     >
-                      {m.label}
+                      {lang === 'es' ? m.es : m.en}
                     </button>
                   ))}
                 </div>
 
-                {/* ESRI Basemap Mode Switcher */}
-                <div
-                  className={`inline-flex items-center gap-1 p-1 border backdrop-blur-2xl text-[12px] shadow-xl ${
-                    dark ? 'bg-[#050b16]/95 border-cyan-400/40 text-slate-50' : 'bg-white/95 border-sky-700/35 text-slate-900'
-                  }`}
-                >
-                  <Satellite className={`w-4 h-4 ml-2 mr-1 ${dark ? 'text-cyan-300' : 'text-sky-700'}`} />
+                <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                  <Satellite className="w-3.5 h-3.5 mr-1 text-[#e4c587]" />
                   {(
                     [
-                      {
-                        id: 'hybrid',
-                        es: 'Editorial',
-                        en: 'Editorial',
-                        fr: 'Éditorial',
-                        pt: 'Editorial',
-                        de: 'Editorial',
-                        ar: 'أطلس مصغّر',
-                        zh: '极简地图',
-                      },
-                      {
-                        id: 'satellite',
-                        es: 'Satélite',
-                        en: 'Satellite',
-                        fr: 'Satellite',
-                        pt: 'Satélite',
-                        de: 'Satellit',
-                        ar: 'قمر صناعي',
-                        zh: '纯净卫星',
-                      },
-                      {
-                        id: 'canvas',
-                        es: 'Mapa',
-                        en: 'Minimal Map',
-                        fr: 'Plan',
-                        pt: 'Mapa',
-                        de: 'Karte',
-                        ar: 'خريطة',
-                        zh: '单色底图',
-                      },
-                    ] as { id: GlobeBasemapStyle; es: string; en: string; fr: string; pt: string; de: string; ar: string; zh: string }[]
+                      { id: 'hybrid' as GlobeBasemapStyle, es: 'Editorial', en: 'Editorial' },
+                      { id: 'satellite' as GlobeBasemapStyle, es: 'Satélite', en: 'Satellite' },
+                      { id: 'canvas' as GlobeBasemapStyle, es: 'Mapa', en: 'Minimal' },
+                    ]
                   ).map((b) => (
                     <button
                       key={b.id}
+                      type="button"
                       onClick={() => setBasemap(b.id)}
-                      className={`px-3 py-1.5 font-semibold transition ${
-                        basemap === b.id
-                          ? dark
-                            ? 'bg-cyan-300 text-[#031018] font-bold shadow-[0_0_12px_rgba(34,211,238,0.45)]'
-                            : 'bg-sky-700 text-white font-bold'
-                          : dark
-                            ? 'text-slate-100 hover:bg-white/10'
-                            : 'text-slate-800 hover:bg-black/5'
-                      }`}
+                      className={`at-dock-pill ${basemap === b.id ? 'is-active' : ''}`}
                     >
-                      {t(b, lang)}
+                      {lang === 'es' ? b.es : b.en}
                     </button>
                   ))}
                 </div>
-              </div>
 
-              {/* Quick Region Jump Chips */}
-              <div
-                className={`hidden sm:inline-flex items-center gap-0.5 p-1 border backdrop-blur-2xl text-[12px] shadow-xl ${
-                  dark ? 'bg-[#050b16]/95 border-cyan-400/40 text-slate-50' : 'bg-white/95 border-sky-700/35 text-slate-900'
-                }`}
-              >
-                {[
-                  { label: { es: 'Europa', en: 'Europe' }, lat: 46.8, lng: 10.5, z: 4.85, p: 8 },
-                  { label: { es: 'Roma', en: 'Rome' }, lat: 41.894, lng: 12.482, z: 13.8, p: 42, cityMatch: 'Roma' },
-                  { label: { es: 'N. África', en: 'N. Africa' }, lat: 34.8, lng: 6.2, z: 4.65, p: 10 },
-                  { label: { es: 'Atenas', en: 'Athens' }, lat: 37.9718, lng: 23.7266, z: 16.5, p: 45, cityMatch: 'Atenas' },
-                  { label: { es: 'América', en: 'Americas' }, lat: 24.0, lng: -80.0, z: 2.75, p: 0 },
-                  { label: { es: 'Asia', en: 'Asia' }, lat: 34.5, lng: 112.0, z: 3.35, p: 0 },
-                  { label: { es: 'Oceanía', en: 'Oceania' }, lat: -33.8568, lng: 151.2153, z: 15.8, p: 45 },
-                ].map((r) => (
-                  <button
-                    key={r.label.es}
-                    onClick={() => handleQuickRegionJump(r)}
-                    className={`px-3 py-1.5 font-semibold transition ${
-                      dark
-                        ? 'text-slate-100 hover:bg-cyan-400/20 hover:text-cyan-200'
-                        : 'text-slate-800 hover:bg-sky-700/12 hover:text-sky-900'
-                    }`}
-                  >
-                    {t(r.label, lang)}
+                {showGhostControls && (
+                  <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                    <AncientWonderIcon className="w-3.5 h-3.5 mr-1 text-[#c4b5fd]" />
+                    {(
+                      [
+                        { id: '3d' as GhostOverlayMode, es: 'Silueta 3D', en: '3D Shadow' },
+                        { id: '2d' as GhostOverlayMode, es: 'Planta 2D', en: '2D Plan' },
+                        { id: 'off' as GhostOverlayMode, es: 'Ocultar', en: 'Hide' },
+                      ]
+                    ).map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setGhostMode(m.id)}
+                        className={`at-dock-pill ${ghostMode === m.id ? 'is-active' : ''}`}
+                      >
+                        {lang === 'es' ? m.es : m.en}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-1">
+                  {[
+                    { label: { es: 'Europa', en: 'Europe' }, lat: 46.8, lng: 10.5, z: 4.85, p: 8 },
+                    { label: { es: 'Roma', en: 'Rome' }, lat: 41.894, lng: 12.482, z: 13.8, p: 42, cityMatch: 'Roma' },
+                    { label: { es: 'N. África', en: 'N. Africa' }, lat: 34.8, lng: 6.2, z: 4.65, p: 10 },
+                    { label: { es: 'Atenas', en: 'Athens' }, lat: 37.9718, lng: 23.7266, z: 16.5, p: 45, cityMatch: 'Atenas' },
+                    { label: { es: 'América', en: 'Americas' }, lat: 24.0, lng: -80.0, z: 2.75, p: 0 },
+                    { label: { es: 'Asia', en: 'Asia' }, lat: 34.5, lng: 112.0, z: 3.35, p: 0 },
+                  ].map((r) => (
+                    <button
+                      key={r.label.es}
+                      type="button"
+                      onClick={() => handleQuickRegionJump(r)}
+                      className="at-dock-pill"
+                    >
+                      {t(r.label, lang)}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1 pt-1 border-t border-white/10">
+                  <button type="button" onClick={() => { setMapToolsOpen(false); openReference(); }} className="at-dock-pill gap-1">
+                    <Crosshair size={12} /> {referenceLabel}
                   </button>
-                ))}
+                  <button type="button" onClick={() => sceneRef.current?.zoomBy(1.35)} className="at-dock-pill" aria-label="Zoom +">
+                    <Plus size={13} />
+                  </button>
+                  <button type="button" onClick={() => sceneRef.current?.zoomBy(-1.35)} className="at-dock-pill" aria-label="Zoom -">
+                    <Minus size={13} />
+                  </button>
+                  <button type="button" onClick={() => sceneRef.current?.togglePitch()} className="at-dock-pill gap-1">
+                    <Compass size={12} /> 3D
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedWork(null);
+                      setSelectedCityCluster(null);
+                      sceneRef.current?.resetGlobalView();
+                    }}
+                    className="at-dock-pill"
+                    aria-label={t(UI_TEXT.resetView, lang)}
+                  >
+                    <RotateCcw size={12} />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* UNIFIED 3-COLUMN BOTTOM FROSTED GLASS DOCK */}
+            <section dir={rtl ? 'rtl' : 'ltr'} className="at-globe-dock pointer-events-auto">
+              {/* COLUMN 1: VIAJE EN EL TIEMPO */}
+              <div className="at-dock-col" data-harq-timetravel-palette>
+                <div>
+                  <div className="at-dock-kicker">{t(UI_TEXT.timeTravelTitle, lang)}</div>
+                  <div className="at-dock-serif-title">{activeWorld.epigraphTitle}</div>
+                  <div className="at-dock-subtitle">{activeWorld.spanLabel}</div>
+                </div>
+
+                <div className="at-pill-row" role="tablist">
+                  {(['roma', 'marruecos', 'espana', 'reino-unido', 'francia'] as HistoricalWorldId[]).map((id) => {
+                    const active = id === worldId;
+                    const shortLabel =
+                      id === 'roma'
+                        ? L(lang, { es: 'Roma', en: 'Rome', fr: 'Rome', pt: 'Roma', de: 'Rom', ar: 'روما', zh: '罗马' })
+                        : id === 'marruecos'
+                          ? L(lang, { es: 'Marruecos', en: 'Morocco', fr: 'Maroc', pt: 'Marrocos', de: 'Marokko', ar: 'المغرب', zh: '摩洛哥' })
+                          : id === 'espana'
+                            ? L(lang, { es: 'España', en: 'Spain', fr: 'Espagne', pt: 'Espanha', de: 'Spanien', ar: 'إسبانيا', zh: '西班牙' })
+                            : id === 'reino-unido'
+                              ? L(lang, { es: 'Británico', en: 'British', fr: 'Britannique', pt: 'Britânico', de: 'Britisch', ar: 'بريطانيا', zh: '大英帝国' })
+                              : L(lang, { es: 'Francés', en: 'French', fr: 'Français', pt: 'Francês', de: 'Frankreich', ar: 'فرنسا', zh: '法兰西' });
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        data-world-tab={id}
+                        onClick={() => setWorldId(id)}
+                        className={`at-dock-pill ${active ? 'is-active' : ''}`}
+                      >
+                        {shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <span className="at-select-shell is-full">
+                  <select
+                    value={worldId}
+                    onChange={(e) => setWorldId(e.target.value as HistoricalWorldId)}
+                    aria-label={L(lang, { es: 'Civilización histórica (9 mundos)', en: 'Historical civilization (9 worlds)', fr: 'Civilisation (9 mondes)', pt: 'Civilização (9 mundos)', de: 'Zivilisation (9 Welten)', ar: 'الحضارة التاريخية', zh: '历史文明' })}
+                    className="at-dock-select"
+                  >
+                    {HISTORICAL_WORLD_ORDER.map((id) => {
+                      const meta = HISTORICAL_WORLDS[id];
+                      return (
+                        <option key={id} value={id}>
+                          {meta.code} · {t(meta.title, lang)} ({meta.epochs.length})
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <ChevronDown size={13} className="at-select-chev" />
+                </span>
+
+                <div className="flex items-center gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => enterHistoricalDocumentary(worldId)}
+                    className="at-gold-cta flex-[1.45] min-w-0"
+                  >
+                    <span className="truncate">{t(UI_TEXT.docSimBtn, lang)}</span>
+                    <Play size={11} className="fill-current shrink-0" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => enterHistoricalExplore(worldId)}
+                    className="at-ghost-cta flex-1 min-w-0"
+                  >
+                    <span className="truncate">{t(UI_TEXT.exploreEpochBtn, lang)}</span>
+                    <ArrowRight size={13} className="shrink-0" />
+                  </button>
+                </div>
+
+                <div className="at-dock-foot">
+                  {activeWorld.code} · {activeWorld.epochs.length}{' '}
+                  {L(lang, { es: 'etapas', en: 'stages', fr: 'étapes', pt: 'etapas', de: 'Phasen', ar: 'مراحل', zh: '阶段' })} | {activeWorld.spanLabel}
+                </div>
               </div>
 
-              {/* Zoom + / - / 3D Pitch / Reset */}
-              <div
-                className={`inline-flex items-center gap-1 p-1 border backdrop-blur-2xl shadow-2xl ${
-                  dark ? 'bg-[#050b16]/95 border-cyan-400/45 text-slate-50' : 'bg-white/95 border-sky-700/40 text-slate-900'
-                }`}
-              >
+              {/* COLUMN 2: ÉPOCAS DEL MUNDO · GLOBO + ESCALA GLOBAL · PAÍSES */}
+              <div className="at-dock-col" data-harq-world-era-palette>
+                <div>
+                  <div className="at-dock-kicker">
+                    {L(lang, {
+                      es: 'ÉPOCAS DEL MUNDO · GLOBO',
+                      en: 'WORLD ERAS · LIVE GLOBE',
+                      fr: 'ÉPOQUES DU MONDE · GLOBE',
+                      pt: 'ÉPOCAS DO MUNDO · GLOBO',
+                      de: 'WELTEPOCHEN · GLOBUS',
+                      ar: 'عصور العالم · الكرة',
+                      zh: '世界历史时期 · 同步地球',
+                    })}
+                  </div>
+                  <div className="at-dock-title truncate">{t(activeWorldEra.title, lang)}</div>
+                </div>
+
+                <div className="at-era-grid" role="tablist">
+                  {WORLD_ERA_SNAPSHOTS.map((snap) => {
+                    const on = snap.id === activeWorldEra.id;
+                    return (
+                      <button
+                        key={snap.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={on}
+                        data-world-era-btn={snap.id}
+                        onClick={() => {
+                          setWorldEraId(snap.id);
+                          ambientAudio.playSubtleClick();
+                        }}
+                        className={`at-dock-pill ${on ? 'is-active' : ''}`}
+                      >
+                        {t(snap.shortLabel, lang)}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="text-[10.5px] text-slate-300/80 pt-0.5">
+                  {activeWorldEra.id !== 'present'
+                    ? L(lang, {
+                        es: `Obras existentes ≤ ${activeWorldEra.maxWorkYear < 0 ? `${Math.abs(activeWorldEra.maxWorkYear)} a.C.` : activeWorldEra.maxWorkYear}: `,
+                        en: `Works built ≤ ${activeWorldEra.maxWorkYear < 0 ? `${Math.abs(activeWorldEra.maxWorkYear)} BC` : activeWorldEra.maxWorkYear}: `,
+                        fr: `Œuvres ≤ ${activeWorldEra.maxWorkYear}: `,
+                        pt: `Obras ≤ ${activeWorldEra.maxWorkYear}: `,
+                        de: `Werke ≤ ${activeWorldEra.maxWorkYear}: `,
+                        ar: 'المعالم القائمة: ',
+                        zh: '同期已建作品：',
+                      })
+                    : L(lang, {
+                        es: 'Catálogo cronológico completo: ',
+                        en: 'Full chronological catalog: ',
+                        fr: 'Catalogue complet : ',
+                        pt: 'Catálogo completo: ',
+                        de: 'Gesamtkatalog: ',
+                        ar: 'الأرشيف الكامل: ',
+                        zh: '全部年代作品：',
+                      })}
+                  <strong className="font-semibold text-[#8ed8cf] tabular-nums">
+                    {filteredWorks.length} / {WORKS.length}
+                  </strong>
+                </div>
+
+                <div className="at-legend-subcard">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="at-dock-kicker" style={{ fontSize: '9.5px', color: 'rgba(232,238,246,0.88)' }}>
+                      {TIER_LABELS[zoomTier][lang]}
+                    </span>
+                    <button
+                      type="button"
+                      className="at-map-tools-fab"
+                      onClick={() => setMapToolsOpen((v) => !v)}
+                      title={L(lang, { es: 'Capas, regiones y zoom', en: 'Layers, regions & zoom', fr: 'Couches et zoom', pt: 'Camadas e zoom', de: 'Ebenen & Zoom', ar: 'الطبقات والتكبير', zh: '图层与缩放' })}
+                    >
+                      <SlidersHorizontal size={11} />
+                    </button>
+                  </div>
+                  <div className="text-[10px] text-slate-300/68 leading-tight">
+                    {lang === 'es'
+                      ? zoomTier === 'global'
+                        ? 'Haz zoom o clic sobre un país'
+                        : TIER_LABELS[zoomTier].hintEs
+                      : TIER_LABELS[zoomTier].hintEn}
+                  </div>
+                  <div className="at-legend-subcard-row">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#22c55e] shadow-[0_0_6px_rgba(34,197,94,0.7)]" />
+                      <span>3D 360° ({readyTotal})</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#ef4444] shadow-[0_0_6px_rgba(239,68,68,0.6)]" />
+                      <span>
+                        {L(lang, { es: 'Pendiente', en: 'Planned', fr: 'À venir', pt: 'Em preparação', de: 'Geplant', ar: 'قيد الإعداد', zh: '筹备中' })} ({pendingTotal})
+                      </span>
+                    </span>
+                    {modernWondersCount > 0 && (
+                      <span className="inline-flex items-center gap-1 text-[#7dd3fc]">
+                        <ModernWonderIcon className="w-3 h-3" />
+                        <span>({modernWondersCount})</span>
+                      </span>
+                    )}
+                    {ancientWondersCount > 0 && (
+                      <span className="inline-flex items-center gap-1 text-slate-300/85">
+                        <AncientWonderIcon className="w-3 h-3" />
+                        <span>({ancientWondersCount})</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* COLUMN 3: ARCHITOOL · COMPARADOR */}
+              <div className="at-dock-col" data-harq-globe-comparator>
+                <div>
+                  <div className="at-dock-kicker">
+                    ARCHITOOL ·{' '}
+                    {L(lang, { es: 'COMPARADOR', en: 'COMPARATOR', fr: 'COMPARATEUR', pt: 'COMPARADOR', de: 'VERGLEICH', ar: 'المقارن', zh: '对比' })}
+                  </div>
+                  <div className="at-dock-title">
+                    {L(lang, {
+                      es: 'Escala en el Globo',
+                      en: 'Scale on the Globe',
+                      fr: 'Échelle sur le Globe',
+                      pt: 'Escala no Globo',
+                      de: 'Maßstab am Globus',
+                      ar: 'المقارنة على الكرة',
+                      zh: '地球仪尺度对比',
+                    })}
+                  </div>
+                </div>
+
+                <div className="at-comp-cards">
+                  {([0, 1] as const).map((slotIdx) => {
+                    const work = slotIdx === 0 ? compWorkA : compWorkB;
+                    const height = slotIdx === 0 ? compHA : compHB;
+                    const isPicking = pickingCompareSlot === slotIdx;
+                    const onChange = slotIdx === 0 ? setCompareSlotA : setCompareSlotB;
+                    return (
+                      <div
+                        key={slotIdx}
+                        className={`at-comp-card ${isPicking ? 'is-picking' : ''}`}
+                        data-compare-slot={slotIdx + 1}
+                      >
+                        <button
+                          type="button"
+                          className="at-comp-thumb"
+                          onClick={() => work && focusWork(work)}
+                          title={work ? t(work.city, lang) : ''}
+                        >
+                          {work && <img src={work.image} alt="" />}
+                        </button>
+                        <div className="at-comp-info">
+                          <span className="at-comp-metric">
+                            #{slotIdx + 1} {height.toFixed(1).replace('.', ',')} m
+                          </span>
+                          <span className="at-comp-name">
+                            {work ? `${t(work.title, lang)} · ${t(work.city, lang)}` : ''}
+                          </span>
+                          <span className="at-comp-date">{work ? t(work.dateLabel, lang) : ''}</span>
+                        </div>
+                        <select
+                          className="at-comp-select-overlay"
+                          value={work?.id ?? ''}
+                          onChange={(e) => onChange(e.target.value)}
+                          aria-label={`Comparador #${slotIdx + 1}`}
+                        >
+                          {sortedCompWorks.map((w) => (
+                            <option key={w.id} value={w.id}>
+                              {t(w.title, lang)} · {t(w.city, lang)}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          className={`at-comp-pick-btn ${isPicking ? 'is-active' : ''}`}
+                          onClick={() => setPickingCompareSlot(isPicking ? null : slotIdx)}
+                          title={L(lang, {
+                            es: 'Elegir haciendo clic en el globo',
+                            en: 'Pick by clicking on the globe',
+                            fr: 'Choisir sur le globe',
+                            pt: 'Escolher no globo',
+                            de: 'Auf Globus wählen',
+                            ar: 'اختيار من الكرة',
+                            zh: '在地球仪上点选',
+                          })}
+                        >
+                          <Globe2 size={12} />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="at-comp-ratio-row mt-auto">
+                  <span>1 : {compRatio}x</span>
+                  <span className="at-comp-ratio-line" aria-hidden="true" />
+                  <span>{compDistKm.toLocaleString(lang === 'en' ? 'en-US' : 'es-ES')} km</span>
+                </div>
+
                 <button
-                  className={`inline-flex items-center gap-2 py-2 px-3.5 text-[12.5px] font-semibold transition ${
-                    dark ? 'hover:bg-cyan-400/20 hover:text-cyan-200' : 'hover:bg-sky-700/12 hover:text-sky-900'
-                  }`}
-                  onClick={openReference}
-                >
-                  <Crosshair size={16} />
-                  <span>{referenceLabel}</span>
-                </button>
-                <button
-                  onClick={() => sceneRef.current?.zoomBy(1.35)}
-                  className={`p-2.5 transition ${dark ? 'hover:bg-cyan-400/20 hover:text-cyan-200' : 'hover:bg-sky-700/12'}`}
-                  title="Zoom +"
-                  aria-label="Zoom +"
-                >
-                  <Plus className="w-[18px] h-[18px]" />
-                </button>
-                <button
-                  onClick={() => sceneRef.current?.zoomBy(-1.35)}
-                  className={`p-2.5 transition ${dark ? 'hover:bg-cyan-400/20 hover:text-cyan-200' : 'hover:bg-sky-700/12'}`}
-                  title="Zoom -"
-                  aria-label="Zoom -"
-                >
-                  <Minus className="w-[18px] h-[18px]" />
-                </button>
-                <button
-                  onClick={() => sceneRef.current?.togglePitch()}
-                  className={`px-3 py-2 transition text-[12.5px] font-mono font-bold inline-flex items-center gap-1.5 ${
-                    dark ? 'hover:bg-cyan-400/20 hover:text-cyan-200' : 'hover:bg-sky-700/12'
-                  }`}
-                  title="3D"
-                >
-                  <Compass className="w-4 h-4" />
-                  <span>3D</span>
-                </button>
-                <button
+                  type="button"
+                  className="at-gold-cta w-full"
                   onClick={() => {
-                    setSelectedWork(null);
-                    setSelectedCityCluster(null);
-                    sceneRef.current?.resetGlobalView();
+                    setPickingCompareSlot(null);
+                    setCompareOpen(true);
                   }}
-                  className={`p-2.5 transition ${dark ? 'hover:bg-cyan-400/20 hover:text-cyan-200' : 'hover:bg-sky-700/12'}`}
-                  title={t(UI_TEXT.resetView, lang)}
-                  aria-label={t(UI_TEXT.resetView, lang)}
                 >
-                  <RotateCcw className="w-[18px] h-[18px]" />
+                  <span>
+                    {L(lang, {
+                      es: 'Abrir Comparador VFX',
+                      en: 'Open VFX Comparator',
+                      fr: 'Ouvrir Comparateur VFX',
+                      pt: 'Abrir Comparador VFX',
+                      de: 'VFX-Vergleich öffnen',
+                      ar: 'فتح المقارن VFX',
+                      zh: '打开 VFX 对比台',
+                    })}
+                  </span>
+                  <ArrowRight size={13} />
                 </button>
               </div>
-            </div>
+            </section>
           </>
         )}
       </div>

@@ -252,21 +252,20 @@ export const OrbitalSpaceBackdrop: React.FC<OrbitalSpaceBackdropProps> = ({
       const cy = height * 0.5;
       const focal = Math.max(width, height) * 0.72;
 
-      // 1. Deep realistic orbital space vacuum background
-      const bg = ctx.createRadialGradient(cx, cy, Math.min(width, height) * 0.12, cx, cy, Math.max(width, height) * 0.85);
+      // 1. Deep realistic orbital space vacuum background (matching rich midnight slate-navy vignette)
+      const bg = ctx.createRadialGradient(cx, cy * 0.92, Math.min(width, height) * 0.1, cx, cy, Math.max(width, height) * 0.88);
       if (historicalMode) {
-        bg.addColorStop(0, dark ? '#090910' : '#101522');
-        bg.addColorStop(0.55, dark ? '#04050a' : '#080c16');
-        bg.addColorStop(1, '#020205');
+        bg.addColorStop(0, dark ? '#10141e' : '#182233');
+        bg.addColorStop(0.55, dark ? '#080c14' : '#0b1220');
+        bg.addColorStop(1, '#03060c');
       } else if (dark) {
-        bg.addColorStop(0, '#060c1a');
-        bg.addColorStop(0.45, '#03060e');
-        bg.addColorStop(1, '#010205');
+        bg.addColorStop(0, '#0f1c2e');
+        bg.addColorStop(0.45, '#070e18');
+        bg.addColorStop(1, '#03060c');
       } else {
-        // Light UI theme still shows realistic astronomical deep twilight space behind Earth
-        bg.addColorStop(0, '#0d1b33');
-        bg.addColorStop(0.52, '#060d1c');
-        bg.addColorStop(1, '#03060e');
+        bg.addColorStop(0, '#142640');
+        bg.addColorStop(0.52, '#0a1424');
+        bg.addColorStop(1, '#040812');
       }
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, width, height);
@@ -368,9 +367,9 @@ export const OrbitalSpaceBackdrop: React.FC<OrbitalSpaceBackdropProps> = ({
       }
       ctx.globalAlpha = 1;
 
-      // 4. Distant Orbital Sun Corona (subtle photographic solar flare in deep space)
+      // 4. Distant Orbital Sun Corona (hidden in serene atlas view to match luxury minimal deep space)
       const sp = project(sunDir.x, sunDir.y, sunDir.z);
-      if (sp.z > 0.1 && spaceVisibility > 0.1) {
+      if (historicalMode && sp.z > 0.1 && spaceVisibility > 0.1) {
         const sx = cx + (sp.x / sp.z) * focal;
         const sy = cy - (sp.y / sp.z) * focal;
         const outerR = Math.min(width, height) * 0.34;
@@ -408,30 +407,72 @@ export const OrbitalSpaceBackdrop: React.FC<OrbitalSpaceBackdropProps> = ({
         ctx.fillRect(sx - streakW, sy - 0.8, streakW * 2, 1.6);
       }
 
-      // 5. Subtle Earth Orbital Ionosphere / Rayleigh Back-Glow behind the planet at orbital zoom
+      // 5. Subtle Earth Orbital Ionosphere / Rayleigh Back-Glow + Golden Architectural Orbital Rings
       if (cam.zoom < 4.6) {
         const limbFactor = Math.max(0, Math.min(1, (4.6 - cam.zoom) / 2.6));
-        const globeApproxR = Math.min(width, height) * (0.27 + Math.max(0, cam.zoom - 1.35) * 0.14);
+        const globeCy = height * 0.44;
+        const globeApproxR = Math.min(width, height) * (0.29 + Math.max(0, cam.zoom - 1.35) * 0.105);
         const rimGrad = ctx.createRadialGradient(
           cx,
-          cy,
+          globeCy,
           globeApproxR * 0.72,
           cx,
-          cy,
+          globeCy,
           globeApproxR * 1.48
         );
         if (historicalMode) {
-          rimGrad.addColorStop(0, `rgba(212, 168, 96, ${(0.18 * limbFactor).toFixed(3)})`);
-          rimGrad.addColorStop(0.5, `rgba(72, 128, 210, ${(0.14 * limbFactor).toFixed(3)})`);
+          rimGrad.addColorStop(0, `rgba(218, 178, 108, ${(0.2 * limbFactor).toFixed(3)})`);
+          rimGrad.addColorStop(0.5, `rgba(72, 128, 210, ${(0.12 * limbFactor).toFixed(3)})`);
           rimGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         } else {
-          rimGrad.addColorStop(0, `rgba(56, 152, 248, ${(0.28 * limbFactor).toFixed(3)})`);
-          rimGrad.addColorStop(0.42, `rgba(38, 110, 218, ${(0.14 * limbFactor).toFixed(3)})`);
-          rimGrad.addColorStop(0.75, `rgba(20, 62, 145, ${(0.045 * limbFactor).toFixed(3)})`);
+          rimGrad.addColorStop(0, `rgba(116, 176, 232, ${(0.28 * limbFactor).toFixed(3)})`);
+          rimGrad.addColorStop(0.42, `rgba(68, 122, 188, ${(0.14 * limbFactor).toFixed(3)})`);
+          rimGrad.addColorStop(0.76, `rgba(24, 54, 104, ${(0.05 * limbFactor).toFixed(3)})`);
           rimGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         }
         ctx.fillStyle = rimGrad;
         ctx.fillRect(0, 0, width, height);
+
+        // Delicate concentric golden architectural astrolabe / orbital ellipses behind Earth
+        if (!historicalMode) {
+          ctx.save();
+          // Straight horizontal equatorial hairline radiating left & right
+          const lineHalf = Math.min(width * 0.48, globeApproxR * 2.15);
+          const hGrad = ctx.createLinearGradient(cx - lineHalf, globeCy, cx + lineHalf, globeCy);
+          hGrad.addColorStop(0, 'rgba(222, 190, 124, 0)');
+          hGrad.addColorStop(0.18, `rgba(222, 190, 124, ${(0.28 * limbFactor).toFixed(3)})`);
+          hGrad.addColorStop(0.5, `rgba(232, 202, 138, ${(0.34 * limbFactor).toFixed(3)})`);
+          hGrad.addColorStop(0.82, `rgba(222, 190, 124, ${(0.28 * limbFactor).toFixed(3)})`);
+          hGrad.addColorStop(1, 'rgba(222, 190, 124, 0)');
+          ctx.strokeStyle = hGrad;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx - lineHalf, globeCy);
+          ctx.lineTo(cx + lineHalf, globeCy);
+          ctx.stroke();
+
+          // Outer golden elliptical orbit ring
+          ctx.strokeStyle = `rgba(226, 194, 128, ${(0.26 * limbFactor).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(cx, globeCy + globeApproxR * 0.04, globeApproxR * 1.48, globeApproxR * 0.44, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Secondary wider gentle golden orbital ellipse
+          ctx.strokeStyle = `rgba(226, 194, 128, ${(0.17 * limbFactor).toFixed(3)})`;
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.ellipse(cx, globeCy + globeApproxR * 0.08, globeApproxR * 1.92, globeApproxR * 0.62, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Delicate outer meridian arc behind globe
+          ctx.strokeStyle = `rgba(226, 194, 128, ${(0.12 * limbFactor).toFixed(3)})`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.arc(cx, globeCy, globeApproxR * 1.12, Math.PI * 1.08, Math.PI * 1.92);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
     };
 

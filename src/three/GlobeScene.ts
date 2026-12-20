@@ -411,8 +411,8 @@ function buildMapStyle(
     projection: { type: 'globe' },
     sky: {
       'sky-color': 'rgba(2, 5, 14, 0)',
-      'horizon-color': dark ? '#4e96e8' : '#72b8ff',
-      'fog-color': dark ? '#071224' : '#cbe0f5',
+      'horizon-color': dark ? '#7cb6ea' : '#8ec4f4',
+      'fog-color': dark ? '#0b1626' : '#cbe0f5',
       'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5.4, 0.92, 8.2, 0],
     } as unknown as maplibregl.SkySpecification,
     sources,
@@ -475,8 +475,8 @@ export class GlobeScene {
     this.map = new maplibregl.Map({
       container,
       style: buildMapStyle(this.basemap, this.theme, false),
-      center: [12.0, 39.0],
-      zoom: 2.35,
+      center: [12.0, 41.0],
+      zoom: 2.02,
       minZoom: 1.35,
       maxZoom: 18.8,
       pitch: 0,
@@ -1205,9 +1205,9 @@ export class GlobeScene {
   // ═══════════════════ EDITORIAL GRAPHIC-DESIGN OVERLAY (GRATICULE + HAIRLINE BORDERS + MINIMALIST TYPE) ═══════════════════
 
   private getEditorialZoomBand(zoom: number): 0 | 1 | 2 {
-    if (zoom >= 6.4) return 0; // Hide country names cleanly when zoomed into cities/rooftops
+    if (zoom >= 6.4 || zoom < 3.0) return 0; // Keep global orbital view serene & clean without cluttered text labels
     if (zoom >= 3.2) return 2; // Tier 1 + Tier 2 countries
-    return 1; // Spacious Tier 1 global composition
+    return 1; // Spacious Tier 1 composition
   }
 
   private installEditorialOverlayLayers() {
@@ -1267,9 +1267,9 @@ export class GlobeScene {
         type: 'line',
         source: 'editorial-borders',
         paint: {
-          'line-color': dark ? '#F4F4F6' : '#0F172A',
-          'line-width': ['interpolate', ['linear'], ['zoom'], 1.5, 0.65, 5.0, 0.95, 8.0, 1.1],
-          'line-opacity': ['interpolate', ['linear'], ['zoom'], 1.5, dark ? 0.27 : 0.28, 6.5, dark ? 0.34 : 0.32, 10.5, 0.1],
+          'line-color': dark ? '#f3e5c5' : '#0F172A',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 1.5, 0.72, 5.0, 1.0, 8.0, 1.15],
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], 1.5, dark ? 0.36 : 0.28, 6.5, dark ? 0.42 : 0.32, 10.5, 0.12],
         },
       });
     }
@@ -1884,27 +1884,14 @@ export class GlobeScene {
                 right:${isGlobalCluster ? -2 : -3}px;
                 bottom:${isGlobalCluster ? -1 : -2}px;
                 z-index:8;
-                padding:1.5px;
-                border-radius:9999px;
-                background:${ringBg};
-                box-shadow:0 2px 8px rgba(0,0,0,0.72);
                 display:inline-flex;
                 align-items:center;
                 justify-content:center;
               ">
-                <span style="
-                  min-width:${badgeH}px;
-                  height:${badgeH}px;
-                  padding:0 ${isGlobalCluster ? 4 : 5}px;
-                  border-radius:9999px;
-                  background:#090a0e;
-                  color:#ffffff;
-                  font-size:${badgeFont}px;
-                  font-weight:700;
-                  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-                  display:inline-flex;
-                  align-items:center;
-                  justify-content:center;
+                <span class="at-cluster-badge" style="
+                  min-width:${badgeH + 1}px;
+                  height:${badgeH + 1}px;
+                  font-size:${badgeFont + 0.5}px;
                 ">${count}</span>
               </span>
             </span>
@@ -2517,7 +2504,7 @@ export class GlobeScene {
       return;
     }
     this.selectedWorkId = null;
-    this.flyTo(39.0, 12.0, 2.35, 0, 0);
+    this.flyTo(41.0, 12.0, 2.02, 0, 0);
     this.rebuildMarkers(true);
   }
 

@@ -4,6 +4,7 @@ import App from './App';
 import './index.css';
 import './components/layout/archive.css';
 import './styles/futuristicHud.css';
+import './styles/architoolLuxury.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

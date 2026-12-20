@@ -63,6 +63,7 @@ export const App: React.FC = () => {
   const screen = top.page === 'record' ? 'catalog' : top.page;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [entering, setEntering] = useState(false);
+  const [globeCoords, setGlobeCoords] = useState('41.359°N · 12.477°E');
   const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
   const [settings, setSettings] = useState<AppSettings>(() => {
     try {
@@ -169,7 +170,7 @@ export const App: React.FC = () => {
           mode:frame.mode, epochId:frame.epochId, snapshotId:frame.snapshotId as GlobeLaunchIntent['snapshotId'], work:sites.get(frame.workId ?? ''), nonce:frame.key
         } : null;
         return <GlobeScreen settings={settings} launchIntent={intent} suspended={suspended}
-          onOpenRecord={openRecord} onOpenWork3D={openWork3D} />;
+          onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords} />;
       }
       case 'cities':
         return <CitiesScreen settings={settings} initialWork={sites.get(frame.workId ?? '')}
@@ -220,6 +221,7 @@ export const App: React.FC = () => {
           onToggleTheme={() => updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
           onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
           onOpenSettings={() => setSettingsOpen(true)}
+          coordsLabel={globeCoords}
         />
       )}
 
