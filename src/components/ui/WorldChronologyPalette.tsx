@@ -40,7 +40,7 @@ export const WorldChronologyPalette: React.FC<WorldChronologyPaletteProps> = ({
           className={`inline-flex items-center gap-2 px-3.5 py-2 border backdrop-blur-xl text-xs font-semibold transition shadow-xl ${
             dark ? 'bg-[#070b12]/90 text-[#E8F1FC]' : 'bg-[#f4f7fb]/95 text-[#0f172a]'
           }`}
-          style={{ borderColor: '#22d3ee88' }}
+          style={{ borderColor: 'rgba(230, 194, 120, 0.55)' }}
         >
           <Clock className="w-3.5 h-3.5" style={{ color: active.accent }} />
           <span>{t(active.shortLabel, lang)}</span>
@@ -58,11 +58,11 @@ export const WorldChronologyPalette: React.FC<WorldChronologyPaletteProps> = ({
       className={`pointer-events-auto self-start w-[278px] border backdrop-blur-2xl overflow-hidden transition-all shadow-[0_18px_52px_rgba(0,0,0,0.62)] ${
         dark ? 'bg-[#070c14]/88 text-[#F1F5F9]' : 'bg-[#f4f7fb]/94 text-[#0f172a]'
       }`}
-      style={{ borderColor: 'rgba(56,189,248,0.34)', transform: 'perspective(900px) rotateY(1.5deg)' }}
+      style={{ borderColor: 'rgba(230, 194, 120, 0.34)', transform: 'perspective(900px) rotateY(1.5deg)' }}
     >
       <div
         className="h-[2px] w-full"
-        style={{ background: 'linear-gradient(90deg, #22d3ee, #0284c7, transparent)' }}
+        style={{ background: 'linear-gradient(90deg, #e4c587, #b8914f, transparent)' }}
       />
       <div className="p-3 space-y-2">
         <div className="flex items-start justify-between gap-2">

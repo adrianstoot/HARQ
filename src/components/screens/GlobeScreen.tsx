@@ -736,12 +736,6 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     ambientAudio.playSubtleClick();
   };
 
-  const selectClass = `px-2.5 py-1.5 text-[12px] font-semibold border outline-none transition cursor-pointer whitespace-nowrap shrink-0 ${
-    dark
-      ? 'bg-[#070f1e] border-cyan-400/40 text-slate-50 hover:border-cyan-300/80 hover:bg-[#0d1c33]'
-      : 'bg-white border-sky-700/35 text-slate-900 hover:border-sky-600 shadow-sm'
-  }`;
-
   const sortedCompWorks = useMemo(
     () => [...WORKS].sort((a, b) => t(a.title, lang).localeCompare(t(b.title, lang))),
     [lang],
@@ -846,39 +840,39 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                     />
                   )}
                   <div
-                    className={`inline-flex flex-col items-center gap-1.5 p-1.5 border backdrop-blur-xl shadow-2xl ${
+                    className={`inline-flex flex-col items-center gap-1 p-1 rounded-full border backdrop-blur-2xl shadow-2xl ${
                       dark
-                        ? 'bg-[#08101c]/95 border-cyan-400/45 text-slate-50'
-                        : 'bg-white/95 border-sky-700/40 text-slate-900'
+                        ? 'bg-[#121720]/82 border-white/15 text-slate-100'
+                        : 'bg-white/90 border-black/12 text-slate-900'
                     }`}
                   >
                     <button
                       onClick={() => sceneRef.current?.zoomBy(1.1)}
-                      className="p-2.5 hover:bg-cyan-400/20 transition"
+                      className="p-2 rounded-full hover:bg-white/10 transition"
                       title="Zoom +"
                     >
-                      <Plus className="w-[18px] h-[18px]" />
+                      <Plus className="w-[16px] h-[16px]" />
                     </button>
                     <button
                       onClick={() => sceneRef.current?.zoomBy(-1.1)}
-                      className="p-2.5 hover:bg-cyan-400/20 transition"
+                      className="p-2 rounded-full hover:bg-white/10 transition"
                       title="Zoom -"
                     >
-                      <Minus className="w-[18px] h-[18px]" />
+                      <Minus className="w-[16px] h-[16px]" />
                     </button>
                     <button
                       onClick={() => sceneRef.current?.togglePitch()}
-                      className="p-2.5 hover:bg-cyan-400/20 transition text-[11px] font-mono font-bold"
+                      className="p-2 rounded-full hover:bg-white/10 transition text-[11px] font-mono font-bold"
                       title="3D"
                     >
-                      <Compass className="w-[18px] h-[18px]" />
+                      <Compass className="w-[16px] h-[16px]" />
                     </button>
                     <button
                       onClick={() => sceneRef.current?.resetGlobalView()}
-                      className="p-2.5 hover:bg-cyan-400/20 transition"
+                      className="p-2 rounded-full hover:bg-white/10 transition"
                       title={t(UI_TEXT.resetView, lang)}
                     >
-                      <RotateCcw className="w-[18px] h-[18px]" />
+                      <RotateCcw className="w-[16px] h-[16px]" />
                     </button>
                   </div>
                 </div>
@@ -925,7 +919,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                     if (event.key === 'Escape') setSearchFocused(false);
                   }}
                 >
-                  <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-300/65 pointer-events-none" />
+                  <Search className="w-2.5 h-2.5 absolute left-2 top-1/2 -translate-y-1/2 text-slate-300/55 pointer-events-none" />
                   <input
                     type="text"
                     value={query}
@@ -1116,7 +1110,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
               {/* Active City Cluster floating card (only visible after clicking a city cluster) */}
               {!suspended && syncedCityCluster && (
-                <div className="self-end mt-1 pointer-events-auto">
+                <div className={`fixed right-4 top-[92px] flex flex-col items-end pointer-events-none z-30 ${dockCollapsed ? 'bottom-[56px]' : 'bottom-[248px]'}`}>
                   <GlobeCityWorksPalette
                     city={syncedCityCluster}
                     lang={lang}
@@ -1435,7 +1429,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                         ar: 'الأرشيف الكامل: ',
                         zh: '全部年代作品：',
                       })}
-                  <strong className="font-semibold text-[#8ed8cf] tabular-nums">
+                  <strong className="font-semibold text-[#e8cf9a] tabular-nums">
                     {filteredWorks.length} / {WORKS.length}
                   </strong>
                 </div>
@@ -1473,7 +1467,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                       </span>
                     </span>
                     {modernWondersCount > 0 && (
-                      <span className="inline-flex items-center gap-1 text-[#7dd3fc]">
+                      <span className="inline-flex items-center gap-1 text-[#d8c49c]">
                         <ModernWonderIcon className="w-3 h-3" />
                         <span>({modernWondersCount})</span>
                       </span>

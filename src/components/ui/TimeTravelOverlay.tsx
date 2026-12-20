@@ -83,7 +83,7 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
               ? 'bg-[#070c14]/90 text-[#e8f1fc]'
               : 'bg-[#f4f7fb]/95 text-[#0f172a]'
           }`}
-          style={{ borderColor: 'rgba(34,211,238,0.62)' }}
+          style={{ borderColor: 'rgba(230, 194, 120, 0.55)' }}
         >
           <RomanLaurelIcon className="w-3.5 h-3.5" />
           <span>{t(UI_TEXT.timeTravelTitle, lang)}</span>
@@ -102,12 +102,12 @@ export const TimeTravelPetPalette: React.FC<TimeTravelPetPaletteProps> = ({
           ? 'bg-[#070c14]/88 text-[#F1F5F9]'
           : 'bg-[#f4f7fb]/94 text-[#0f172a]'
       }`}
-      style={{ borderColor: 'rgba(56,189,248,0.34)', transform: 'perspective(900px) rotateY(1.5deg)' }}
+      style={{ borderColor: 'rgba(230, 194, 120, 0.34)', transform: 'perspective(900px) rotateY(1.5deg)' }}
     >
-      {/* Sharp Tactical Cyan Top Rule */}
+      {/* Subtle Champagne-Gold Top Rule */}
       <div
         className="h-[2px] w-full"
-        style={{ background: 'linear-gradient(90deg, #22d3ee, #0284c7, transparent)' }}
+        style={{ background: 'linear-gradient(90deg, #e4c587, #b8914f, transparent)' }}
       />
 
       <div className="p-3.5 space-y-2.5">

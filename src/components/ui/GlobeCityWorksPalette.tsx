@@ -162,7 +162,7 @@ export const GlobeCityWorksPalette: React.FC<GlobeCityWorksPaletteProps> = ({
               )}
               {uniCount > 0 && (
                 <span className="hq-city-stat">
-                  <span className="hq-city-stat-dot" style={{ background: '#38bdf8' }} />
+                  <span className="hq-city-stat-dot" style={{ background: '#a855f7' }} />
                   UNI {uniCount}
                 </span>
               )}
