@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AppScreen, Work3DId } from '@/types/harq';
 
 export type Visit =
-  | { page: 'start' | 'catalog' | 'concrete' | 'alarife' | 'downloads' | 'quizz' }
+  | { page: 'start' | 'catalog' | 'concrete' | 'alarife' | 'downloads' | 'quizz' | 'ancient-globe' }
   | { page: 'codex'; authorId?: string; chingPlateId?: string }
   | { page: 'record'; workId: string }
   | { page: 'work3d'; workId: Work3DId }

@@ -1,0 +1,552 @@
+/* ============================================================================
+ * ARCHITOOL · GLOBO ANTIGUO (LAS VII MARAVILLAS DEL MUNDO ANTIGUO)
+ * Warm sepia-parchment cartographic 3D globe + brass armillary sphere HUD
+ * ============================================================================ */
+
+.awg-root {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse 75% 70% at 50% 46%, #241910 0%, #110c08 55%, #070504 100%);
+  color: #f6eedc;
+  user-select: none;
+}
+
+/* Engraved brass armillary sphere backdrop behind the 3D globe */
+.awg-armillary {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.awg-armillary svg {
+  width: min(92vw, 960px);
+  height: min(92vw, 960px);
+  opacity: 0.5;
+  filter: drop-shadow(0 0 18px rgba(214, 168, 92, 0.14));
+}
+
+/* MapLibre globe container */
+.awg-map {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+.awg-root .maplibregl-ctrl-bottom-left,
+.awg-root .maplibregl-ctrl-bottom-right {
+  display: none !important;
+}
+
+/* Top bar floating cleanly below main TitleBar with generous gap */
+.awg-topbar {
+  position: absolute;
+  top: 66px;
+  left: 18px;
+  right: 18px;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 12px;
+  pointer-events: none;
+}
+.awg-topbar > * {
+  pointer-events: auto;
+}
+
+.hq-shell button.awg-back-pill {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9999px !important;
+  background: rgba(24, 18, 13, 0.72);
+  border: 1px solid rgba(226, 188, 118, 0.36);
+  backdrop-filter: blur(18px);
+  color: #f4e6c7;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s;
+}
+.hq-shell button.awg-back-pill:hover {
+  background: rgba(214, 174, 102, 0.22);
+  border-color: rgba(235, 198, 126, 0.78);
+}
+
+.awg-epoch-header {
+  text-align: center;
+  padding: 7px 22px 8px;
+  border-radius: 9999px !important;
+  background: rgba(22, 16, 11, 0.7);
+  border: 1px solid rgba(226, 188, 118, 0.32);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.awg-epoch-kicker {
+  display: block;
+  font-family: var(--at-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e4c17a;
+}
+.awg-epoch-title {
+  margin: 1px 0 0;
+  font-family: var(--at-serif);
+  font-size: clamp(14px, 1.35vw, 19px);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: #faf2e2;
+  white-space: nowrap;
+}
+.awg-epoch-sub {
+  display: block;
+  font-size: 10.5px;
+  color: rgba(238, 224, 196, 0.72);
+  white-space: nowrap;
+}
+
+.awg-top-tools {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.hq-shell button.awg-icon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9999px !important;
+  background: rgba(24, 18, 13, 0.72);
+  border: 1px solid rgba(226, 188, 118, 0.28);
+  backdrop-filter: blur(18px);
+  color: #f4e6c7;
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.hq-shell button.awg-icon-pill:hover {
+  background: rgba(214, 174, 102, 0.2);
+  border-color: rgba(235, 198, 126, 0.72);
+}
+.hq-shell button.awg-icon-pill.is-active {
+  background: rgba(214, 174, 102, 0.24);
+  border-color: rgba(235, 198, 126, 0.85);
+  color: #fff2d0;
+}
+
+/* Right Dossier Card (when a wonder is selected) */
+.awg-marker-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px !important;
+  background: radial-gradient(circle at 35% 35%, #fff0c2, #b88a3e);
+  border: 1.5px solid rgba(20, 14, 9, 0.92);
+  box-shadow: 0 0 10px rgba(235, 198, 126, 0.65);
+  cursor: pointer;
+  padding: 0 !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.awg-marker-dot:hover {
+  transform: scale(1.45);
+  box-shadow: 0 0 16px rgba(255, 224, 140, 0.95);
+}
+
+.awg-dossier {
+  position: absolute;
+  top: 132px;
+  right: 18px;
+  bottom: 92px;
+  width: min(332px, calc(100vw - 36px));
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, rgba(28, 20, 14, 0.84) 0%, rgba(16, 12, 8, 0.9) 100%);
+  border: 1px solid rgba(226, 188, 118, 0.34);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 238, 196, 0.14);
+  overflow: hidden;
+}
+.awg-dossier-hero {
+  position: relative;
+  height: 118px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.awg-dossier-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.awg-dossier-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 12, 8, 0.15) 0%, rgba(20, 15, 10, 0.92) 100%);
+}
+.awg-dossier-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: rgba(18, 13, 9, 0.82);
+  border: 1px solid rgba(232, 194, 120, 0.65);
+  color: #f6e0ae;
+  font-family: var(--at-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+}
+.hq-shell button.awg-dossier-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px !important;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 12, 8, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f4ead4;
+  cursor: pointer;
+}
+.awg-dossier-headtext {
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  right: 12px;
+  z-index: 2;
+}
+.awg-dossier-headtext h3 {
+  margin: 0;
+  font-family: var(--at-serif);
+  font-size: 16px;
+  font-weight: 500;
+  color: #fbf3e2;
+  line-height: 1.15;
+}
+.awg-dossier-headtext small {
+  font-size: 10.5px;
+  color: #e6c684;
+}
+
+.awg-dossier-body {
+  padding: 11px 13px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.awg-dossier-summary {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.48;
+  color: rgba(240, 228, 206, 0.86);
+}
+.awg-section-kicker {
+  font-family: var(--at-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e2bf79;
+}
+.awg-polity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.awg-polity-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(255, 245, 222, 0.045);
+  border: 1px solid rgba(226, 188, 118, 0.16);
+}
+.awg-polity-item.is-host {
+  background: rgba(226, 184, 102, 0.14);
+  border-color: rgba(235, 198, 126, 0.56);
+}
+.awg-polity-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 246, 224, 0.72);
+}
+.awg-polity-info {
+  min-width: 0;
+  flex: 1;
+}
+.awg-polity-info strong {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: #f6ebd4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.awg-polity-info small {
+  display: block;
+  font-size: 9px;
+  color: rgba(226, 210, 180, 0.68);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.awg-dossier-foot {
+  padding: 9px 13px 11px;
+  border-top: 1px solid rgba(226, 188, 118, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Bottom Chronological 7-Wonder Ribbon */
+.awg-ribbon-wrap {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 22;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.awg-ribbon {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 5px 7px;
+  border-radius: 9999px !important;
+  background: rgba(22, 16, 11, 0.78);
+  border: 1px solid rgba(226, 188, 118, 0.34);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 238, 196, 0.14);
+}
+.awg-ribbon::-webkit-scrollbar {
+  display: none;
+}
+.hq-shell button.awg-wonder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 12px 0 6px;
+  border-radius: 9999px !important;
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(242, 230, 206, 0.85);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+.hq-shell button.awg-wonder-tab:hover {
+  background: rgba(226, 188, 118, 0.12);
+  color: #fff5de;
+}
+.hq-shell button.awg-wonder-tab.is-active {
+  background: rgba(226, 184, 102, 0.22) !important;
+  border-color: rgba(235, 198, 126, 0.82) !important;
+  color: #fff4d6 !important;
+  box-shadow: 0 0 16px rgba(226, 184, 102, 0.22);
+}
+.hq-shell button.awg-wonder-tab.is-all {
+  padding: 0 14px;
+}
+.awg-tab-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(226, 184, 102, 0.22), rgba(18, 13, 9, 0.9));
+  border: 1px solid rgba(226, 188, 118, 0.45);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.awg-tab-thumb img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.awg-tab-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.15;
+}
+.awg-tab-text strong {
+  font-size: 10.5px;
+  font-weight: 550;
+}
+.awg-tab-text small {
+  font-family: var(--at-mono);
+  font-size: 8.5px;
+  color: rgba(230, 198, 132, 0.78);
+}
+
+/* Custom Antique Globe Markers */
+.awg-marker {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.awg-marker:hover,
+.awg-marker.is-active {
+  transform: scale(1.18) translateY(-4px);
+  z-index: 30;
+}
+.awg-medallion {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, rgba(72, 52, 28, 0.92), rgba(20, 14, 9, 0.96));
+  border: 1.8px solid #e6c278;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72), 0 0 14px rgba(228, 188, 108, 0.32);
+}
+.awg-marker.is-active .awg-medallion {
+  width: 60px;
+  height: 60px;
+  border-width: 2.2px;
+  border-color: #fff0be;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8), 0 0 28px rgba(242, 200, 114, 0.65);
+}
+.awg-medallion::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(235, 198, 126, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+.awg-marker.is-active .awg-medallion::after {
+  opacity: 1;
+  animation: awgPulse 2.4s ease-out infinite;
+}
+@keyframes awgPulse {
+  0% { transform: scale(0.95); opacity: 0.85; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+.awg-medallion img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75));
+}
+.awg-marker-label {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(20, 14, 9, 0.88);
+  border: 1px solid rgba(228, 190, 114, 0.56);
+  color: #f8ecd0;
+  font-size: 9.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.awg-marker-label em {
+  font-style: normal;
+  font-family: var(--at-mono);
+  font-size: 8.5px;
+  color: #e4be73;
+}
+
+/* Historical Empire serif labels painted directly over the globe */
+.awg-polity-label {
+  pointer-events: none !important;
+  font-family: var(--at-serif);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fdf4df;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  opacity: 0.92;
+}
+.awg-polity-label.is-host {
+  font-size: 11px;
+  color: #fff2c4;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95), 0 0 18px rgba(228, 180, 92, 0.7);
+}
+.awg-city-label {
+  pointer-events: none !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 500;
+  color: #f7ead0;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.98);
+  white-space: nowrap;
+}
+.awg-city-label i {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #f5d68c;
+  border: 1px solid #1e150c;
+  display: inline-block;
+}
+.awg-city-label.is-capital i {
+  width: 6.5px;
+  height: 6.5px;
+  background: #fff2c6;
+  box-shadow: 0 0 6px rgba(245, 214, 140, 0.9);
+}
+
+@media (max-width: 960px) {
+  .awg-dossier {
+    top: auto;
+    bottom: 80px;
+    left: 14px;
+    right: 14px;
+    width: auto;
+    max-height: 44vh;
+  }
+  .awg-epoch-sub { display: none; }
+}

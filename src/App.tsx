@@ -6,6 +6,7 @@ import { TitleBar } from '@/components/layout/TitleBar';
 import { SettingsModal } from '@/components/layout/SettingsModal';
 import { StartScreen } from '@/components/screens/StartScreen';
 import { GlobeLaunchIntent, GlobeScreen } from '@/components/screens/GlobeScreen';
+import { AncientWondersGlobe } from '@/components/screens/AncientWondersGlobe';
 import { CatalogScreen } from '@/components/screens/CatalogScreen';
 import { CitiesScreen } from '@/components/screens/CitiesScreen';
 import { Work3DScreen } from '@/components/screens/Work3DScreen';
@@ -172,6 +173,9 @@ export const App: React.FC = () => {
         return <GlobeScreen settings={settings} launchIntent={intent} suspended={suspended}
           onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords} />;
       }
+      case 'ancient-globe':
+        return <AncientWondersGlobe settings={settings} suspended={suspended}
+          onExit={() => navigate('globe')} onOpenRecord={openRecord} />;
       case 'cities':
         return <CitiesScreen settings={settings} initialWork={sites.get(frame.workId ?? '')}
           reduced={reduced} onOpenRecord={openRecord} suspended={suspended}/>;

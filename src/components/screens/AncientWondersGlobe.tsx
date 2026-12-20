@@ -1,0 +1,659 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { ArrowLeft, ArrowRight, Eye, Globe2, RotateCcw, X } from 'lucide-react';
+import type { AppSettings, ArchiveWork } from '@/types/harq';
+import { WORKS } from '@/data/catalog';
+import { buildAncientWondersGhostGeoJSON, VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
+import {
+  ANCIENT_WONDER_EPOCHS,
+  ANCIENT_WONDERS_OVERVIEW_CAMERA,
+  ANCIENT_WONDERS_OVERVIEW_ROUTES,
+  buildAncientCitiesGeoJSON,
+  buildAncientGraticuleGeoJSON,
+  buildAncientPolitiesGeoJSON,
+  buildAncientRoutesGeoJSON,
+  type AncientViewId,
+  type AncientWonderEpoch,
+} from '@/data/ancientWondersAtlas';
+import { isRtlLanguage, L, t } from '@/data/translations';
+import { ambientAudio } from '@/utils/ambientAudio';
+import { AntiqueGlobeIcon } from '@/components/ui/AntiqueGlobeIcon';
+import './ancientWondersGlobe.css';
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
+
+interface AncientWondersGlobeProps {
+  settings: AppSettings;
+  suspended: boolean;
+  onExit: () => void;
+  onOpenRecord: (work: ArchiveWork) => void;
+}
+
+const ArmillaryBackdrop: React.FC = () => (
+  <div className="awg-armillary" aria-hidden="true">
+    <svg viewBox="0 0 800 800" fill="none" stroke="#d8b26e">
+      {/* Outer graduated meridian circle */}
+      <circle cx="400" cy="400" r="365" strokeWidth="1" strokeOpacity="0.45" />
+      <circle cx="400" cy="400" r="348" strokeWidth="0.7" strokeOpacity="0.32" />
+      {Array.from({ length: 72 }, (_, i) => {
+        const major = i % 6 === 0;
+        return (
+          <line
+            key={i}
+            x1="400"
+            y1={major ? 35 : 44}
+            x2="400"
+            y2={major ? 56 : 52}
+            strokeWidth={major ? '1.1' : '0.6'}
+            strokeOpacity={major ? '0.6' : '0.32'}
+            transform={`rotate(${i * 5} 400 400)`}
+          />
+        );
+      })}
+      {/* Tilted ecliptic & equatorial brass ellipses */}
+      <ellipse cx="400" cy="400" rx="392" ry="126" transform="rotate(-14 400 400)" strokeWidth="1.05" strokeOpacity="0.38" />
+      <ellipse cx="400" cy="400" rx="392" ry="102" transform="rotate(14 400 400)" strokeWidth="0.85" strokeOpacity="0.28" strokeDasharray="6 6" />
+      <line x1="20" y1="400" x2="780" y2="400" strokeWidth="0.7" strokeOpacity="0.25" />
+      <line x1="400" y1="20" x2="400" y2="780" strokeWidth="0.7" strokeOpacity="0.25" />
+      {/* Engraved cardinal compass markers */}
+      <text x="400" y="25" textAnchor="middle" fill="#e6c47e" fontSize="13" fontFamily="Cinzel, Georgia, serif" letterSpacing="3">N</text>
+      <text x="400" y="788" textAnchor="middle" fill="#e6c47e" fontSize="13" fontFamily="Cinzel, Georgia, serif" letterSpacing="3">S</text>
+      <text x="784" y="405" textAnchor="middle" fill="#e6c47e" fontSize="13" fontFamily="Cinzel, Georgia, serif">E</text>
+      <text x="14" y="405" textAnchor="middle" fill="#e6c47e" fontSize="13" fontFamily="Cinzel, Georgia, serif">O</text>
+    </svg>
+  </div>
+);
+
+function buildAntiqueStyle(): maplibregl.StyleSpecification {
+  return {
+    version: 8,
+    projection: { type: 'globe' },
+    sky: {
+      'sky-color': 'rgba(10, 7, 5, 0)',
+      'horizon-color': '#cfa462',
+      'fog-color': '#20160f',
+      'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5.2, 0.85, 8.2, 0],
+    } as unknown as maplibregl.SkySpecification,
+    sources: {
+      'antique-physical': {
+        type: 'raster',
+        tiles: [
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}',
+        ],
+        tileSize: 256,
+        maxzoom: 8,
+      },
+      'antique-closeup': {
+        type: 'raster',
+        tiles: [
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        ],
+        tileSize: 256,
+        maxzoom: 19,
+      },
+    },
+    layers: [
+      {
+        id: 'bg-antique',
+        type: 'background',
+        paint: { 'background-color': 'rgba(0, 0, 0, 0)' },
+      },
+      {
+        // Aged sepia-parchment cartographic relief — ZERO modern borders or modern text labels!
+        id: 'antique-physical-layer',
+        type: 'raster',
+        source: 'antique-physical',
+        paint: {
+          'raster-saturation': -0.52,
+          'raster-hue-rotate': -14,
+          'raster-brightness-min': 0.06,
+          'raster-brightness-max': 0.62,
+          'raster-contrast': 0.28,
+        },
+      },
+      {
+        id: 'antique-closeup-layer',
+        type: 'raster',
+        source: 'antique-closeup',
+        minzoom: 7,
+        paint: {
+          'raster-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 9.2, 0.9],
+          'raster-saturation': -0.4,
+          'raster-brightness-max': 0.68,
+          'raster-contrast': 0.16,
+        },
+      },
+    ],
+  };
+}
+
+export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
+  settings,
+  suspended,
+  onExit,
+  onOpenRecord,
+}) => {
+  const { lang } = settings;
+  const rtl = isRtlLanguage(lang);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const wonderMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const labelMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const styleReadyRef = useRef(false);
+
+  const [activeView, setActiveView] = useState<AncientViewId>('all');
+  const [ghostActive, setGhostActive] = useState(false);
+
+  const activeEpoch: AncientWonderEpoch | null = useMemo(
+    () => (activeView === 'all' ? null : ANCIENT_WONDER_EPOCHS.find((e) => e.id === activeView) ?? null),
+    [activeView],
+  );
+
+  const activeWork: ArchiveWork | null = useMemo(
+    () => (activeEpoch ? WORKS.find((w) => w.id === activeEpoch.id) ?? null : null),
+    [activeEpoch],
+  );
+
+  const applyEpochToMap = (map: maplibregl.Map, viewId: AncientViewId, showGhost: boolean) => {
+    const epoch = viewId === 'all' ? null : ANCIENT_WONDER_EPOCHS.find((e) => e.id === viewId) ?? null;
+
+    // 1. Update Historical Empires GeoJSON source
+    const polityData = buildAncientPolitiesGeoJSON(epoch ? epoch.polities : []);
+    const pSrc = map.getSource('awg-polities') as maplibregl.GeoJSONSource | undefined;
+    if (pSrc) pSrc.setData(polityData);
+
+    // 2. Update Maritime & Trade Routes
+    const routeData = buildAncientRoutesGeoJSON(epoch ? epoch.routes : ANCIENT_WONDERS_OVERVIEW_ROUTES);
+    const rSrc = map.getSource('awg-routes') as maplibregl.GeoJSONSource | undefined;
+    if (rSrc) rSrc.setData(routeData);
+
+    // 3. Update Capital/City dots
+    const cityData = buildAncientCitiesGeoJSON(epoch ? epoch.cities : []);
+    const cSrc = map.getSource('awg-cities') as maplibregl.GeoJSONSource | undefined;
+    if (cSrc) cSrc.setData(cityData);
+
+    // 4. Toggle 3D Ghost Silhouette Footprint visibility
+    const ghostVis = showGhost && epoch && VANISHED_WONDER_IDS.has(epoch.id) ? 'visible' : 'none';
+    if (map.getLayer('awg-ghost-extrusion')) {
+      map.setLayoutProperty('awg-ghost-extrusion', 'visibility', ghostVis);
+    }
+
+    // 5. Rebuild Empire & Capital Serif DOM Labels
+    labelMarkersRef.current.forEach((m) => m.remove());
+    labelMarkersRef.current = [];
+
+    if (epoch) {
+      for (const p of epoch.polities) {
+        const el = document.createElement('div');
+        el.className = `awg-polity-label${p.isWonderHost ? ' is-host' : ''}`;
+        el.textContent = t(p.name, lang);
+        labelMarkersRef.current.push(
+          new maplibregl.Marker({ element: el, anchor: 'center' })
+            .setLngLat([p.labelLng, p.labelLat])
+            .addTo(map),
+        );
+      }
+      for (const c of epoch.cities) {
+        const el = document.createElement('div');
+        el.className = `awg-city-label${c.isCapital ? ' is-capital' : ''}`;
+        el.innerHTML = `<i></i><span>${t(c.name, lang)}</span>`;
+        labelMarkersRef.current.push(
+          new maplibregl.Marker({ element: el, anchor: 'left', offset: [5, 0] })
+            .setLngLat([c.lng, c.lat])
+            .addTo(map),
+        );
+      }
+    }
+
+    // Clean radial pixel offsets in "Todas (7)" overview so Aegean & Nile medallions never stack
+    const overviewOffsets: Record<string, [number, number]> = {
+      'estatua-zeus-olimpia': [-48, -14],
+      'templo-artemisa': [-14, -52],
+      'mausoleo-halicarnaso': [44, -14],
+      'coloso-rodas': [26, 36],
+      'faro-alejandria': [-40, -10],
+      'piramide-guiza': [34, 28],
+      'jardines-babilonia': [0, 0],
+    };
+
+    // 6. Rebuild all 7 Ancient Wonder Markers
+    // In overview ("all"): show all 7 ornate medallions spaced cleanly.
+    // In specific epoch view: show the grand active medallion + subtle clickable gold dots for the other 6
+    // so empire borders & serif names stay 100% legible and unobstructed!
+    wonderMarkersRef.current.forEach((m) => m.remove());
+    wonderMarkersRef.current = [];
+
+    for (const w of ANCIENT_WONDER_EPOCHS) {
+      const isSelected = viewId === w.id;
+      const isOverview = viewId === 'all';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.title = `${t(w.fullName, lang)} · ${t(w.yearLabel, lang)}`;
+      btn.setAttribute('data-ancient-wonder', w.id);
+
+      if (!isOverview && !isSelected) {
+        btn.className = 'awg-marker-dot';
+        btn.onclick = (ev) => {
+          ev.stopPropagation();
+          ambientAudio.playSubtleClick();
+          setGhostActive(false);
+          setActiveView(w.id);
+        };
+        wonderMarkersRef.current.push(
+          new maplibregl.Marker({ element: btn, anchor: 'center' })
+            .setLngLat([w.lng, w.lat])
+            .addTo(map),
+        );
+        continue;
+      }
+
+      btn.className = `awg-marker${isSelected ? ' is-active' : ''}`;
+      btn.innerHTML = `
+        <span class="awg-medallion">
+          <img src="${w.miniatureUrl}" alt="" draggable="false" />
+        </span>
+        <span class="awg-marker-label">
+          <span>${t(w.shortName, lang)}</span>
+          <em>${t(w.yearLabel, lang)}</em>
+        </span>
+      `;
+      btn.onclick = (ev) => {
+        ev.stopPropagation();
+        ambientAudio.playSubtleClick();
+        setGhostActive(false);
+        setActiveView(w.id);
+      };
+      const offset: [number, number] = isOverview ? (overviewOffsets[w.id] ?? [0, 14]) : [0, 14];
+      wonderMarkersRef.current.push(
+        new maplibregl.Marker({ element: btn, anchor: 'bottom', offset })
+          .setLngLat([w.lng, w.lat])
+          .addTo(map),
+      );
+    }
+  };
+
+  // Mount MapLibre Antique Globe once
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: buildAntiqueStyle(),
+      center: [ANCIENT_WONDERS_OVERVIEW_CAMERA.lng, ANCIENT_WONDERS_OVERVIEW_CAMERA.lat],
+      zoom: ANCIENT_WONDERS_OVERVIEW_CAMERA.zoom,
+      minZoom: 1.5,
+      maxZoom: 18.2,
+      pitch: ANCIENT_WONDERS_OVERVIEW_CAMERA.pitch,
+      bearing: ANCIENT_WONDERS_OVERVIEW_CAMERA.bearing,
+      attributionControl: false,
+      canvasContextAttributes: { alpha: true, antialias: true },
+    });
+    mapRef.current = map;
+
+    map.on('style.load', () => {
+      try {
+        map.setProjection({ type: 'globe' });
+      } catch {
+        // already globe
+      }
+
+      // Gilded cartographic graticule
+      map.addSource('awg-graticule', { type: 'geojson', data: buildAncientGraticuleGeoJSON() });
+      map.addLayer({
+        id: 'awg-graticule-grid',
+        type: 'line',
+        source: 'awg-graticule',
+        filter: ['==', ['get', 'kind'], 'grid'],
+        paint: {
+          'line-color': '#e7c986',
+          'line-width': 0.55,
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], 1.5, 0.22, 6, 0.08, 8, 0],
+        },
+      });
+      map.addLayer({
+        id: 'awg-graticule-axes',
+        type: 'line',
+        source: 'awg-graticule',
+        filter: ['!=', ['get', 'kind'], 'grid'],
+        paint: {
+          'line-color': '#f1d697',
+          'line-width': 0.9,
+          'line-dasharray': [4, 4],
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], 1.5, 0.34, 6, 0.12, 8, 0],
+        },
+      });
+
+      // Historical Empire Polygons
+      map.addSource('awg-polities', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({
+        id: 'awg-polities-fill',
+        type: 'fill',
+        source: 'awg-polities',
+        paint: {
+          'fill-color': ['get', 'fill'],
+          'fill-opacity': ['case', ['==', ['get', 'isHost'], 1], 0.52, 0.34],
+        },
+      });
+      map.addLayer({
+        id: 'awg-polities-casing',
+        type: 'line',
+        source: 'awg-polities',
+        paint: {
+          'line-color': '#18110b',
+          'line-width': 2.6,
+          'line-opacity': 0.6,
+        },
+      });
+      map.addLayer({
+        id: 'awg-polities-border',
+        type: 'line',
+        source: 'awg-polities',
+        paint: {
+          'line-color': ['get', 'border'],
+          'line-width': ['case', ['==', ['get', 'isHost'], 1], 2.0, 1.25],
+          'line-opacity': 0.92,
+        },
+      });
+
+      // Ancient Maritime & Trade Corridors
+      map.addSource('awg-routes', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({
+        id: 'awg-routes-sea',
+        type: 'line',
+        source: 'awg-routes',
+        filter: ['==', ['get', 'kind'], 'sea'],
+        paint: {
+          'line-color': '#ffe7b3',
+          'line-width': 1.9,
+          'line-dasharray': [3, 3],
+          'line-opacity': 0.9,
+        },
+      });
+      map.addLayer({
+        id: 'awg-routes-land',
+        type: 'line',
+        source: 'awg-routes',
+        filter: ['==', ['get', 'kind'], 'land'],
+        paint: {
+          'line-color': '#f0c472',
+          'line-width': 1.7,
+          'line-opacity': 0.85,
+        },
+      });
+
+      // Capital dots source
+      map.addSource('awg-cities', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+
+      // Existing 3D architectural ghost silhouettes of vanished Ancient Wonders
+      map.addSource('awg-ghost', { type: 'geojson', data: buildAncientWondersGhostGeoJSON() });
+      map.addLayer({
+        id: 'awg-ghost-extrusion',
+        type: 'fill-extrusion',
+        source: 'awg-ghost',
+        layout: { visibility: 'none' },
+        paint: {
+          'fill-extrusion-color': ['get', 'color'],
+          'fill-extrusion-height': ['get', 'height'],
+          'fill-extrusion-base': ['get', 'base'],
+          'fill-extrusion-opacity': 0.72,
+        },
+      });
+
+      styleReadyRef.current = true;
+      applyEpochToMap(map, 'all', false);
+    });
+
+    return () => {
+      styleReadyRef.current = false;
+      wonderMarkersRef.current.forEach((m) => m.remove());
+      labelMarkersRef.current.forEach((m) => m.remove());
+      wonderMarkersRef.current = [];
+      labelMarkersRef.current = [];
+      map.remove();
+      mapRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Re-sync layers, markers & camera when switching wonder era or language
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !styleReadyRef.current) return;
+    applyEpochToMap(map, activeView, ghostActive);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeView, ghostActive, lang]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || suspended) return;
+    if (ghostActive && activeEpoch) {
+      map.flyTo({
+        center: [activeEpoch.lng, activeEpoch.lat],
+        zoom: 16.4,
+        pitch: 56,
+        bearing: -20,
+        duration: 1400,
+      });
+    } else if (activeEpoch) {
+      map.flyTo({
+        center: [activeEpoch.camera.lng, activeEpoch.camera.lat],
+        zoom: activeEpoch.camera.zoom,
+        pitch: activeEpoch.camera.pitch,
+        bearing: activeEpoch.camera.bearing,
+        duration: 1200,
+      });
+    } else {
+      map.flyTo({
+        center: [ANCIENT_WONDERS_OVERVIEW_CAMERA.lng, ANCIENT_WONDERS_OVERVIEW_CAMERA.lat],
+        zoom: ANCIENT_WONDERS_OVERVIEW_CAMERA.zoom,
+        pitch: ANCIENT_WONDERS_OVERVIEW_CAMERA.pitch,
+        bearing: ANCIENT_WONDERS_OVERVIEW_CAMERA.bearing,
+        duration: 1100,
+      });
+    }
+  }, [activeView, ghostActive, activeEpoch, suspended]);
+
+  const selectView = (view: AncientViewId) => {
+    ambientAudio.playSubtleClick();
+    setGhostActive(false);
+    setActiveView(view);
+  };
+
+  return (
+    <div className="awg-root" dir={rtl ? 'rtl' : 'ltr'} data-harq-ancient-globe>
+      <ArmillaryBackdrop />
+      <div ref={containerRef} className="awg-map" />
+
+      {/* Top Floating Antique Header */}
+      <div className="awg-topbar">
+        <button type="button" className="awg-back-pill" onClick={onExit}>
+          <ArrowLeft size={13} />
+          <span>{L(lang, { es: 'Globo Actual', en: 'Modern Globe', fr: 'Globe Actuel', pt: 'Globo Atual', de: 'Heutiger Globus', ar: 'الكرة الحديثة', zh: '现代地球仪' })}</span>
+        </button>
+
+        <div className="awg-epoch-header">
+          <span className="awg-epoch-kicker">
+            {activeEpoch
+              ? `${t(activeEpoch.yearLabel, lang)} · ${L(lang, { es: `MARAVILLA ${activeEpoch.order} DE 7`, en: `WONDER ${activeEpoch.order} OF 7`, fr: `MERVEILLE ${activeEpoch.order} / 7`, pt: `MARAVILHA ${activeEpoch.order} DE 7`, de: `WELTWUNDER ${activeEpoch.order} / 7`, ar: `العجيبة ${activeEpoch.order}`, zh: `古代奇迹 ${activeEpoch.order}/7` })}`
+              : L(lang, { es: 'ORBIS ANTIQVVS · 2560 – 247 a.C.', en: 'ORBIS ANTIQVVS · 2560 – 247 BC', fr: 'ORBIS ANTIQVVS · 2560 – 247 av. J.-C.', pt: 'ORBIS ANTIQVVS · 2560 – 247 a.C.', de: 'ORBIS ANTIQVVS · 2560 – 247 v. Chr.', ar: 'العالم القديم · ٢٥٦٠ – ٢٤٧ ق.م', zh: '古代世界 · 公元前2560–247年' })}
+          </span>
+          <h2 className="awg-epoch-title">
+            {activeEpoch
+              ? t(activeEpoch.fullName, lang)
+              : L(lang, { es: 'Las Siete Maravillas del Mundo Antiguo', en: 'The Seven Wonders of the Ancient World', fr: 'Les Sept Merveilles du Monde Antique', pt: 'As Sete Maravilhas do Mundo Antigo', de: 'Die Sieben Weltwunder der Antike', ar: 'عجائب الدنيا السبع القديمة', zh: '世界七大古代奇迹' })}
+          </h2>
+          <span className="awg-epoch-sub">
+            {activeEpoch
+              ? t(activeEpoch.eraHeadline, lang)
+              : L(lang, { es: 'Pulsa cualquier maravilla para ver los imperios exactos de su época', en: 'Select any wonder to view the exact empires of its era', fr: 'Cliquez sur une merveille pour voir les empires de son époque', pt: 'Selecione uma maravilha para ver os impérios de sua época', de: 'Wähle ein Weltwunder, um die Reiche seiner Epoche zu sehen', ar: 'اختر أي معلم لعرض إمبراطوريات عصره', zh: '点击任一奇迹查看其所处时代的帝国版图' })}
+          </span>
+        </div>
+
+        <div className="awg-top-tools">
+          <button
+            type="button"
+            className="awg-icon-pill"
+            onClick={() => selectView('all')}
+            title={L(lang, { es: 'Vista general de las 7 maravillas', en: 'Overview of all 7 wonders', fr: 'Vue des 7 merveilles', pt: 'Ver todas as 7', de: 'Alle 7 anzeigen', ar: 'عرض الكل', zh: '总览全部7座奇迹' })}
+          >
+            <RotateCcw size={12} />
+            <span>{L(lang, { es: 'Vista 7', en: 'All 7', fr: 'Les 7', pt: 'Todas 7', de: 'Alle 7', ar: 'السبع', zh: '总览' })}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Right Dossier Card (when a specific Ancient Wonder is selected) */}
+      {activeEpoch && (
+        <aside className="awg-dossier">
+          <div className="awg-dossier-hero">
+            <img src={activeEpoch.photoUrl} alt={t(activeEpoch.fullName, lang)} />
+            <span className="awg-dossier-badge">{t(activeEpoch.yearLabel, lang)}</span>
+            <button
+              type="button"
+              className="awg-dossier-close"
+              onClick={() => selectView('all')}
+              aria-label="Close"
+            >
+              <X size={13} />
+            </button>
+            <div className="awg-dossier-headtext">
+              <h3>{t(activeEpoch.fullName, lang)}</h3>
+              <small>{t(activeEpoch.empireHost, lang)}</small>
+            </div>
+          </div>
+
+          <div className="awg-dossier-body">
+            <p className="awg-dossier-summary">{t(activeEpoch.contextSummary, lang)}</p>
+
+            <div>
+              <div className="awg-section-kicker" style={{ marginBottom: 6 }}>
+                {L(lang, {
+                  es: `Imperios y Reinos en ${t(activeEpoch.yearLabel, lang)} (${activeEpoch.polities.length})`,
+                  en: `Empires & Realms in ${t(activeEpoch.yearLabel, lang)} (${activeEpoch.polities.length})`,
+                  fr: `Empires en ${t(activeEpoch.yearLabel, lang)}`,
+                  pt: `Impérios em ${t(activeEpoch.yearLabel, lang)}`,
+                  de: `Reiche um ${t(activeEpoch.yearLabel, lang)}`,
+                  ar: `إمبراطوريات عام ${t(activeEpoch.yearLabel, lang)}`,
+                  zh: `同期帝国与王国（${activeEpoch.polities.length}）`,
+                })}
+              </div>
+              <div className="awg-polity-list">
+                {activeEpoch.polities.map((p) => (
+                  <div key={p.id} className={`awg-polity-item${p.isWonderHost ? ' is-host' : ''}`}>
+                    <span className="awg-polity-swatch" style={{ background: p.fill }} />
+                    <div className="awg-polity-info">
+                      <strong>{t(p.name, lang)}</strong>
+                      <small>
+                        {t(p.rulerOrEra, lang)} · {t(p.capital, lang)}
+                      </small>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="awg-dossier-foot">
+            {VANISHED_WONDER_IDS.has(activeEpoch.id) && (
+              <button
+                type="button"
+                className={`awg-icon-pill${ghostActive ? ' is-active' : ''}`}
+                onClick={() => setGhostActive((v) => !v)}
+                style={{ flex: '1 1 auto', justifyContent: 'center' }}
+              >
+                <Eye size={12} />
+                <span>
+                  {ghostActive
+                    ? L(lang, { es: 'Ver Imperios', en: 'View Empires', fr: 'Voir Empires', pt: 'Ver Impérios', de: 'Reiche zeigen', ar: 'عرض الإمبراطوريات', zh: '查看帝国版图' })
+                    : L(lang, { es: 'Silueta 3D', en: '3D Shadow', fr: 'Ombre 3D', pt: 'Silhueta 3D', de: '3D-Umriss', ar: 'ظل ثلاثي', zh: '3D 轮廓' })}
+                </span>
+              </button>
+            )}
+            {activeWork && (
+              <button
+                type="button"
+                className="at-gold-cta"
+                onClick={() => onOpenRecord(activeWork)}
+                style={{ flex: '1.2 1 auto', height: 32 }}
+              >
+                <span>{L(lang, { es: 'Ficha completa', en: 'Full Record', fr: 'Fiche', pt: 'Ficha', de: 'Details', ar: 'التفاصيل', zh: '完整档案' })}</span>
+                <ArrowRight size={12} />
+              </button>
+            )}
+          </div>
+        </aside>
+      )}
+
+      {/* Bottom Chronological 7-Wonder Selector Ribbon */}
+      <div className="awg-ribbon-wrap">
+        <div className="awg-ribbon" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeView === 'all'}
+            className={`awg-wonder-tab is-all${activeView === 'all' ? ' is-active' : ''}`}
+            onClick={() => selectView('all')}
+          >
+            <AntiqueGlobeIcon size={17} />
+            <span className="awg-tab-text">
+              <strong>{L(lang, { es: 'Todas (7)', en: 'All (7)', fr: 'Toutes (7)', pt: 'Todas (7)', de: 'Alle (7)', ar: 'الكل (7)', zh: '全部(7)' })}</strong>
+              <small>2560–247 a.C.</small>
+            </span>
+          </button>
+
+          {ANCIENT_WONDER_EPOCHS.map((w) => {
+            const on = activeView === w.id;
+            return (
+              <button
+                key={w.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                data-awg-tab={w.id}
+                className={`awg-wonder-tab${on ? ' is-active' : ''}`}
+                onClick={() => selectView(w.id)}
+              >
+                <span className="awg-tab-thumb">
+                  <img src={w.miniatureUrl} alt="" draggable={false} />
+                </span>
+                <span className="awg-tab-text">
+                  <strong>{t(w.shortName, lang)}</strong>
+                  <small>{t(w.yearLabel, lang)}</small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Subtle empty-map helper badge */}
+      {!activeEpoch && (
+        <div
+          className="pointer-events-none"
+          style={{
+            position: 'absolute',
+            left: 18,
+            bottom: 76,
+            zIndex: 12,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '5px 12px',
+            borderRadius: 9999,
+            background: 'rgba(20, 14, 9, 0.7)',
+            border: '1px solid rgba(226, 188, 118, 0.28)',
+            color: 'rgba(244, 226, 190, 0.85)',
+            fontSize: 10,
+            fontFamily: 'var(--at-mono)',
+            letterSpacing: '0.08em',
+          }}
+        >
+          <Globe2 size={12} color="#e4c17a" />
+          <span>{L(lang, { es: 'MAPA FÍSICO ANTIGUO · SIN FRONTERAS MODERNAS', en: 'ANTIQUE PHYSICAL GLOBE · NO MODERN BORDERS', fr: 'GLOBE ANTIQUE · SANS FRONTIÈRES MODERNES', pt: 'GLOBO ANTIGO · SEM FRONTEIRAS MODERNAS', de: 'ANTIKER GLOBUS · OHNE MODERNE GRENZEN', ar: 'كرة قديمة بلا حدود حديثة', zh: '古典无国界地球仪' })}</span>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -24,6 +24,7 @@ import { LANGUAGE_OPTIONS, LanguageFlag } from '@/components/ui/Flags';
 import { recordText } from '@/components/ui/recordText';
 import { archiveUI } from '@/components/ui/archiveUI';
 import { ArchitoolEmblem } from '@/components/ui/ArchitoolEmblem';
+import { AntiqueGlobeIcon } from '@/components/ui/AntiqueGlobeIcon';
 
 interface TitleBarProps {
   screen: AppScreen;
@@ -100,7 +101,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
     onNavigate(s);
   };
 
-  const emblemVariant = screen === 'globe' || theme === 'dark' ? 'gold' : 'dark';
+  const emblemVariant = screen === 'globe' || screen === 'ancient-globe' || theme === 'dark' ? 'gold' : 'dark';
 
   return (
     <header
@@ -243,6 +244,23 @@ export const TitleBar: React.FC<TitleBarProps> = ({
 
       {/* Right floating frosted glass utility capsule */}
       <div className="hq-tools at-tools-pill app-no-drag">
+        <button
+          data-harq-nav="ancient-globe"
+          className="at-antique-globe-btn"
+          aria-pressed={screen === 'ancient-globe'}
+          onClick={() => go(screen === 'ancient-globe' ? 'globe' : 'ancient-globe')}
+          title={L(lang, {
+            es: 'Globo Antiguo · Las 7 Maravillas del Mundo Antiguo',
+            en: 'Antique Globe · The 7 Wonders of the Ancient World',
+            fr: 'Globe Antique · Les 7 Merveilles du Monde Antique',
+            pt: 'Globo Antigo · As 7 Maravilhas do Mundo Antigo',
+            de: 'Antiker Globus · Die 7 Weltwunder der Antike',
+            ar: 'الكرة القديمة · عجائب الدنيا السبع',
+            zh: '古典地球仪 · 世界七大古代奇迹',
+          })}
+        >
+          <AntiqueGlobeIcon size={17} />
+        </button>
         <button
           onClick={onToggleSound}
           aria-pressed={soundEnabled}
