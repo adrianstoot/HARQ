@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Box,
   ChevronDown,
+  ChevronUp,
   Compass,
   Crosshair,
   Globe2,
@@ -169,6 +170,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [markerMode, setMarkerMode] = useState<GlobeMarkerMode>('cutouts');
   const [ghostMode, setGhostMode] = useState<GhostOverlayMode>('3d');
   const [mapToolsOpen, setMapToolsOpen] = useState(false);
+  const [dockCollapsed, setDockCollapsed] = useState(false);
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
   const [reference, setReference] = useState<Location>();
   const [spacing, setSpacing] = useState(0);
@@ -911,7 +913,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
           /* ═══════════════ ARCHITOOL v4 LUXURY 360° GLOBE HUD ═══════════════ */
           <>
             {/* FLOATING SEARCH & FILTER CAPSULE (centered right below floating TitleBar) */}
-            <div className="absolute top-[60px] left-4 right-4 z-30 pointer-events-none flex flex-col gap-2.5">
+            <div className="absolute top-[56px] left-4 right-4 z-30 pointer-events-none flex flex-col gap-2.5">
               <div className="at-globe-filterbar pointer-events-auto">
                 {/* Search Input */}
                 <div
@@ -923,7 +925,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                     if (event.key === 'Escape') setSearchFocused(false);
                   }}
                 >
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-300/75 pointer-events-none" />
+                  <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-300/65 pointer-events-none" />
                   <input
                     type="text"
                     value={query}
@@ -1266,8 +1268,33 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               </div>
             )}
 
-            {/* UNIFIED 3-COLUMN BOTTOM FROSTED GLASS DOCK */}
+            {/* UNIFIED 3-COLUMN BOTTOM FROSTED GLASS DOCK (collapsible via top-center arrow) */}
+            {dockCollapsed ? (
+              <div className="at-dock-restore-wrap pointer-events-none">
+                <button
+                  type="button"
+                  className="at-dock-handle-pill pointer-events-auto"
+                  onClick={() => setDockCollapsed(false)}
+                  aria-expanded={false}
+                  title={L(lang, { es: 'Mostrar panel inferior', en: 'Show bottom dock', fr: 'Afficher le panneau', pt: 'Mostrar painel', de: 'Panel einblenden', ar: 'إظهار اللوحة', zh: '展开底部面板' })}
+                >
+                  <ChevronUp size={15} strokeWidth={1.8} />
+                </button>
+              </div>
+            ) : (
             <section dir={rtl ? 'rtl' : 'ltr'} className="at-globe-dock pointer-events-auto">
+              <button
+                type="button"
+                className="at-dock-collapse-btn"
+                onClick={() => {
+                  setDockCollapsed(true);
+                  setMapToolsOpen(false);
+                }}
+                aria-expanded={true}
+                title={L(lang, { es: 'Ocultar panel inferior', en: 'Hide bottom dock', fr: 'Masquer le panneau', pt: 'Ocultar painel', de: 'Panel ausblenden', ar: 'إخفاء اللوحة', zh: '收起底部面板' })}
+              >
+                <ChevronDown size={14} strokeWidth={1.8} />
+              </button>
               {/* COLUMN 1: VIAJE EN EL TIEMPO */}
               <div className="at-dock-col" data-harq-timetravel-palette>
                 <div>
@@ -1572,6 +1599,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                 </button>
               </div>
             </section>
+            )}
           </>
         )}
       </div>

@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AppScreen, AppSettings, Language } from '@/types/harq';
-import { ERAS, WORKS } from '@/data/catalog';
+import { ERAS } from '@/data/catalog';
 import { L, t, UI_TEXT } from '@/data/translations';
 import { LANGUAGE_OPTIONS, LanguageFlag } from '@/components/ui/Flags';
 import { recordText } from '@/components/ui/recordText';
@@ -120,16 +120,8 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           onClick={() => go('start')}
           title="ARCHITOOL · Architecture & Engineering OS"
         >
-          <ArchitoolEmblem size={38} variant={emblemVariant} className="at-brand-emblem" />
-          <span className="at-brand-meta">
-            <span className="at-brand-title">
-              <b>[</b>ARCHITOOL OS · v4<b>]</b>
-            </span>
-            <span className="at-brand-coords">{coordsLabel}</span>
-            <span className="at-brand-counts">
-              {WORKS.length} {t(UI_TEXT.navWorks, lang).toUpperCase()} · {erasCount} {ui('eras').toUpperCase()}
-            </span>
-          </span>
+          <ArchitoolEmblem size={26} variant={emblemVariant} className="at-brand-emblem" />
+          <span className="at-brand-wordmark">ARCHITOOL</span>
         </button>
       )}
 
