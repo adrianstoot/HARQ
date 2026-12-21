@@ -5,6 +5,8 @@ import { t, UI_TEXT } from '@/data/translations';
 import { archiveUI, folio } from './archiveUI';
 import { cycle } from './orbit';
 import { recordText } from './recordText';
+import architecturePhotos from '@/data/architecturePhotos.json';
+import { PhotoCredit } from './PhotoCredit';
 import './workStage.css';
 
 interface WorkStageProps {
@@ -33,7 +35,7 @@ interface Slide {
 function slidesOf(work: ArchiveWork, lang: Language): Slide[] {
   // Early studies store scanned plans in the numbered gallery. Keep its original order.
   const plates: Slide[] = [work.image, ...(work.secondaryImages ?? [])].map(src => ({
-    src, plan: src.includes('-plan-'),
+    src, plan: /(?:\.svg(?:$|\?)|[-_/](?:plan|plano|map|mapa|section|elevation|drawing|sketch|plate)(?:[-_.\/]|$))/i.test(src),
   }));
   if (work.planImage) plates.push({
     src: work.planImage,
@@ -41,8 +43,11 @@ function slidesOf(work: ArchiveWork, lang: Language): Slide[] {
     caption: work.planCaption ? t(work.planCaption, lang) : labels[lang][6],
   });
   const study = work.study;
-  if (!study) return plates;
-  if (study.diagram) plates[0].caption = recordText(lang)('diagram');
+  if (!study) return plates.sort((a,b) => Number(a.plan) - Number(b.plan));
+  if (study.diagram) {
+    plates[0].plan = true;
+    plates[0].caption = recordText(lang)('diagram');
+  }
   for (const {src, plan, label} of study.plates) {
     const sheet = {src, plan, caption: label};
     const existing = plates.findIndex(p => p.src === src);
@@ -132,22 +137,9 @@ function Magnifier({ slide, lang, title, step, count }: {
 }
 
 function Frame({ slide, title }: { slide:Slide; title:string }) {
-  const [fitMode, setFitMode] = useState<'cover' | 'framed'>('framed');
-  const [nat, setNat] = useState<{ w: number; h: number } | null>(null);
-  const plate = slide.plan || slide.src.includes('-plate.') || slide.src.startsWith('assets/studies/');
-  const framed = !plate && fitMode === 'framed';
-  return <span className="ws-frame" data-sheet={plate} data-upright={framed}>
-    {framed && <img className="ws-matte" src={slide.src} draggable={false} alt=""/>}
-    <img className="ws-art" src={slide.src} alt={title} draggable={false}
-      style={framed && nat ? { maxWidth: `min(88vw, ${Math.round(nat.w * 1.12)}px)`, maxHeight: `min(74vh, ${Math.round(nat.h * 1.12)}px)` } : undefined}
-      onLoad={e => {
-        const w = e.currentTarget.naturalWidth;
-        const h = e.currentTarget.naturalHeight;
-        const aspect = w / Math.max(1, h);
-        setNat({ w, h });
-        // Only fill edge-to-edge on crisp HD landscape shots; frame all portrait, panoramic, or mid-res photos cleanly without distortion or pixel zoom
-        setFitMode(w >= 1200 && h >= 720 && aspect >= 1.25 && aspect <= 2.05 ? 'cover' : 'framed');
-      }} />
+  const plate = slide.plan || slide.src.includes('-plate.');
+  return <span className="ws-frame" data-sheet={plate} style={{'--ws-photo': `url("${slide.src}")`} as React.CSSProperties}>
+    <img className="ws-art" src={slide.src} alt={title} draggable={false} />
   </span>;
 }
 
@@ -155,6 +147,7 @@ function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProp
   const ui = archiveUI(lang);
   const [gallery, plans, expand] = labels[lang];
   const [index, setIndex] = useState(0);
+  const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [lastPhoto, setLastPhoto] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -162,15 +155,19 @@ function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProp
   const swiped = useRef(false);
   const title = t(work.title, lang);
   const slides = slidesOf(work,lang);
+  const hasPhoto = slides.some(s => !s.plan);
   const count = slides.length;
   const slide = slides[index];
+  const photo = (architecturePhotos as Record<string, { image: string; source: string; author: string; license: string }>)[work.id];
+  const credit = photo && photo.image === slide.src ? photo : undefined;
   const firstPlan = slides.findIndex(s=>s.plan);
   useEffect(() => {
-    if (planTrigger && firstPlan >= 0) setIndex(firstPlan);
+    if (planTrigger && firstPlan >= 0) { setIndex(firstPlan); setSelected(true); }
   }, [planTrigger, firstPlan]);
   const alt = title + ' · ' + (slide.caption || (slide.plan ? plans : gallery)) + ' · ' + folio(index+1);
   function select(n:number) {
     setIndex(n);
+    setSelected(true);
     if (!slides[n].plan) setLastPhoto(n);
   }
   function step(n:number) { select(cycle(index+n,count)); }
@@ -186,7 +183,7 @@ function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProp
     <button data-harq-media-next title={ui('next')} onClick={() => step(1)}><ChevronRight /></button>
   </div>;
 
-  return <section className="ws-stage" data-harq-media data-still={reduced} data-sheet={slide.plan || slide.src.includes('-plate.')}
+  return <section className="ws-stage" data-harq-media data-still={reduced} data-sheet={(hasPhoto || selected) && (slide.plan || slide.src.includes('-plate.'))}
     dir={lang === 'ar' ? 'rtl' : 'ltr'} aria-label={gallery}
     onKeyDown={e => {
       if (e.ctrlKey || e.metaKey || e.altKey || count<2 || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
@@ -216,9 +213,10 @@ function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProp
       }}
       onLostPointerCapture={() => { start.current = undefined; }}
       onClick={e => { if (!e.detail || !swiped.current) setExpanded(true); }}>
-      <Frame key={slide.src} slide={slide} title={alt}/>
+      {(!hasPhoto && !selected) ? <span className="ws-photo-pending">{lang === 'es' ? 'Fotografía pendiente · consulta los planos' : 'Photograph pending · view plans'}</span> : <Frame key={slide.src} slide={slide} title={alt}/>}
     </button>
-    {(slide.caption || count>1) && <div className="ws-base">
+    {(slide.caption || count>1 || credit) && <div className="ws-base">
+      {credit && <div className="ws-credit"><PhotoCredit workId={work.id} src={slide.src}/></div>}
       {slide.caption && <p className="ws-caption">{slide.caption}</p>}
       {count>1 && <div className="ws-reel" dir="ltr">
         <div className="ws-thumbs">
@@ -234,6 +232,7 @@ function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProp
       onClose={() => setExpanded(false)}>
       <div className="ws-heading">
         <strong>{title}</strong>
+        {credit && <div className="ws-credit"><PhotoCredit workId={work.id} src={slide.src}/></div>}
         <button title={t(UI_TEXT.closeLabel,lang)} onClick={() => dialog.current?.close()}><X /></button>
       </div>
       <Magnifier key={slide.src} slide={slide} lang={lang} title={alt} step={step} count={count}/>

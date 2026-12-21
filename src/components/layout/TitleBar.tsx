@@ -4,8 +4,6 @@ import {
   BookOpen,
   Building2,
   Check,
-  Compass,
-  Layers,
   LayoutGrid,
   Maximize2,
   Minus,
@@ -38,7 +36,7 @@ interface TitleBarProps {
   coordsLabel?: string;
 }
 
-type DropdownId = 'none' | 'globe' | 'arch';
+type DropdownId = 'none' | 'globe';
 const erasCount = ERAS.filter((e) => e.id !== 'maravillas').length;
 
 export const TitleBar: React.FC<TitleBarProps> = ({
@@ -94,7 +92,6 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   }, [langOpen]);
 
   const globeChildActive = ['globe', 'catalog', 'cities', 'codex', 'quizz'].includes(screen);
-  const archChildActive = ['alarife', 'concrete'].includes(screen);
 
   const go = (s: AppScreen) => {
     setHoverMenu('none');
@@ -211,49 +208,6 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                 <Trophy size={14} />
                 <span>{t(UI_TEXT.navQuizz, lang)}</span>
                 <em>04</em>
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Arquitectura with hover submenu (Alarife · Hormigón y Acero) */}
-        <div className="hq-nav-drop" onMouseEnter={() => openMenu('arch')} onMouseLeave={scheduleClose}>
-          <button
-            aria-current={archChildActive ? 'page' : undefined}
-            aria-expanded={hoverMenu === 'arch'}
-            onClick={() => go('alarife')}
-          >
-            <span>
-              {L(lang, {
-                es: 'Arquitectura',
-                en: 'Architecture',
-                fr: 'Architecture',
-                pt: 'Arquitetura',
-                de: 'Architektur',
-                ar: 'العمارة',
-                zh: '建筑工程',
-              })}
-            </span>
-          </button>
-          {hoverMenu === 'arch' && (
-            <div className="hq-nav-menu hq-popover" role="menu">
-              <button
-                data-harq-nav="alarife"
-                aria-current={screen === 'alarife' ? 'page' : undefined}
-                onClick={() => go('alarife')}
-              >
-                <Compass size={14} />
-                <span>{t(UI_TEXT.navAlarife, lang)}</span>
-                <em>BIM/GIS</em>
-              </button>
-              <button
-                data-harq-nav="concrete"
-                aria-current={screen === 'concrete' ? 'page' : undefined}
-                onClick={() => go('concrete')}
-              >
-                <Layers size={14} />
-                <span>{t(UI_TEXT.navConcrete, lang)}</span>
-                <em>LAB 3D</em>
               </button>
             </div>
           )}

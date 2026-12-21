@@ -7,6 +7,7 @@ import { isRtlLanguage, L, t } from '@/data/translations';
 import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { useAdvance } from '@/components/ui/archiveUI';
 import { MapCredit } from '@/components/ui/MapCredit';
+import { PhotoCredit } from '@/components/ui/PhotoCredit';
 import { CityMap } from './CityMap';
 import './cities.css';
 import './citiesOrbit.css';
@@ -472,6 +473,7 @@ function CityChapter({
         <div className="city-story" key={index}>
           <div className="city-cover">
             {cover && <img src={cover.image} alt={t(cover.title, lang)} />}
+            {cover && <div className="city-cover-credit"><PhotoCredit workId={cover.id} src={cover.image}/></div>}
             <button type="button" className="hq-co-back-btn" onClick={onBackToCarousel}>
               <ArrowLeft size={14} />
               <span>{es ? 'Ciudades' : 'Cities'}</span>

@@ -1,0 +1,626 @@
+{
+  "villa-savoye": {
+    "image": "assets/photographs/villa-savoye.webp",
+    "source": "https://de.wikipedia.org/wiki/Datei:Villa_Savoye_2015.jpg",
+    "author": "LStrike",
+    "license": "CC BY-SA 3.0 DE"
+  },
+  "pabellon-brighton": {
+    "image": "assets/photographs/pabellon-brighton.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Brighton_royal_pavilion_Qmin.jpg",
+    "author": "Qmin",
+    "license": "CC BY-SA 3.0"
+  },
+  "parlamento-canada": {
+    "image": "assets/photographs/parlamento-canada.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_Stadtansicht.jpg",
+    "author": "Wladyslaw",
+    "license": "CC BY-SA 3.0"
+  },
+  "casa-vicens": {
+    "image": "assets/photographs/casa-vicens.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Gaud%C3%AD_-_Casa_Vicens.JPG",
+    "author": "Canaan",
+    "license": "CC BY-SA 4.0"
+  },
+  "auditorio-chicago": {
+    "image": "assets/photographs/auditorio-chicago.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Auditorium_Building_Chicago_June_30,_2012-92.jpg",
+    "author": "Victorgrigas",
+    "license": "CC BY-SA 3.0"
+  },
+  "palacio-neuschwanstein": {
+    "image": "assets/photographs/palacio-neuschwanstein.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_(45_mm).jpg",
+    "author": "AuHaidhausen",
+    "license": "CC BY 4.0"
+  },
+  "palacio-guell": {
+    "image": "assets/photographs/palacio-guell.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Palau_G%C3%BCell,_Antoni_Gaudi,_Barcelona_2.jpg",
+    "author": "Thomas Ledl",
+    "license": "CC BY-SA 4.0"
+  },
+  "palacio-episcopal-astorga": {
+    "image": "assets/photographs/palacio-episcopal-astorga.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Palacio_Episcopal_Astorga_2021_-_exterior.jpg",
+    "author": "Fernando",
+    "license": "CC BY-SA 4.0"
+  },
+  "casa-botines-gaudi": {
+    "image": "assets/photographs/casa-botines-gaudi.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Casa_Botines_2021_noche.jpg",
+    "author": "Fernando",
+    "license": "CC BY-SA 4.0"
+  },
+  "chateau-frontenac": {
+    "image": "assets/photographs/chateau-frontenac.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_02.jpg",
+    "author": "Bernard Gagnon",
+    "license": "CC BY-SA 4.0"
+  },
+  "palacio-bahia": {
+    "image": "assets/photographs/palacio-bahia.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Bahia_Palace_large_court.jpg",
+    "author": "Val Traveler",
+    "license": "CC BY-SA 4.0"
+  },
+  "park-guell": {
+    "image": "assets/photographs/park-guell.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Parc_guell_-_panoramio.jpg",
+    "author": "essetefano",
+    "license": "CC BY 3.0"
+  },
+  "casa-batllo": {
+    "image": "assets/photographs/casa-batllo.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Casa_Batllo_Overview_Barcelona_Spain_cut.jpg",
+    "author": "ChristianSchd",
+    "license": "CC BY-SA 3.0"
+  },
+  "teatro-colon": {
+    "image": "assets/photographs/teatro-colon.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Fachada_del_Teatro_Col%C3%B3n_en_Buenos_Aires,_Argentina.jpg",
+    "author": "EEJCC",
+    "license": "CC0"
+  },
+  "ayuntamiento-estocolmo": {
+    "image": "assets/photographs/ayuntamiento-estocolmo.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Stockholms_stadshus_February_2026_02.jpg",
+    "author": "ArildV",
+    "license": "CC BY-SA 4.0"
+  },
+  "casa-schroder": {
+    "image": "assets/photographs/casa-schroder.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Rietveld_Schr%C3%B6derhuis_HayKranen-20.JPG",
+    "author": "User:Husky",
+    "license": "CC BY 3.0"
+  },
+  "narkomfin": {
+    "image": "assets/photographs/narkomfin.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Moscow,_Narkomfin_building_in_May_2021_03.jpg",
+    "author": "Retired electrician",
+    "license": "CC0"
+  },
+  "fabrica-van-nelle": {
+    "image": "assets/photographs/fabrica-van-nelle.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Rotterdam_van_nelle_fabriek.jpg",
+    "author": "F.Eveleens",
+    "license": "CC BY 3.0"
+  },
+  "unity-temple-flw": {
+    "image": "assets/photographs/unity-temple-flw.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Oak_Park_Il_Unity_Temple8.jpg",
+    "author": "IvoShandor",
+    "license": "CC BY 2.5"
+  },
+  "casa-robie": {
+    "image": "assets/photographs/casa-robie.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Frederick_C._Robie_House.JPG",
+    "author": "Teemu08",
+    "license": "CC BY-SA 3.0"
+  },
+  "biblioteca-estocolmo": {
+    "image": "assets/photographs/biblioteca-estocolmo.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:AsplundGunnarBibliotheque.jpg",
+    "author": "En Dum En",
+    "license": "CC BY-SA 2.0"
+  },
+  "pabellon-barcelona": {
+    "image": "assets/photographs/pabellon-barcelona.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Barcelona_Pavilion,_Barcelona,_2010.jpg",
+    "author": "Ashley Pomeroy at English Wikipedia",
+    "license": "CC BY 3.0"
+  },
+  "villa-tugendhat": {
+    "image": "assets/photographs/villa-tugendhat.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Vila_Tugendhat_exterior_Dvorak2.JPG",
+    "author": "Petr1987",
+    "license": "CC BY-SA 4.0"
+  },
+  "puente-golden-gate": {
+    "image": "assets/photographs/puente-golden-gate.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Battery_East.jpg",
+    "author": "Frank Schulenburg",
+    "license": "CC BY-SA 4.0"
+  },
+  "villa-mairea": {
+    "image": "assets/photographs/villa-mairea.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:4Y1A7841_Alvar_Aalto,_Finland_(26710745140).jpg",
+    "author": "Ninara from Helsinki, Finland",
+    "license": "CC BY 2.0"
+  },
+  "casa-winkler-goetsch": {
+    "image": "assets/photographs/casa-winkler-goetsch.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Goetsch_Winckler_House,_2009.jpg",
+    "author": "en:User:Jaydec",
+    "license": "CC BY-SA 3.0"
+  },
+  "iglesia-pampulha": {
+    "image": "assets/photographs/iglesia-pampulha.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Igreja_de_S%C3%A3o_Francisco_de_Assis_Jani_Pereira_(6).jpg",
+    "author": "Jani Pereira",
+    "license": "CC BY-SA 4.0"
+  },
+  "casa-farnsworth": {
+    "image": "assets/photographs/casa-farnsworth.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_exterior-8.jpg",
+    "author": "Victor Grigas",
+    "license": "CC BY-SA 3.0"
+  },
+  "ayuntamiento-saynatsalo": {
+    "image": "assets/photographs/ayuntamiento-saynatsalo.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:SaynatsaloTownHall4.jpg",
+    "author": "Zache",
+    "license": "CC BY 3.0"
+  },
+  "torre-latinoamericana": {
+    "image": "assets/photographs/torre-latinoamericana.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Mexico_df_-_Torre_Latinoamerica.jpg",
+    "author": "Thomas Ledl",
+    "license": "CC BY-SA 4.0"
+  },
+  "seagram-building": {
+    "image": "assets/photographs/seagram-building.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Seagram_Building_(35098307116).jpg",
+    "author": "Ken OHYAMA from FUNABASHI, Japan",
+    "license": "CC BY-SA 2.0"
+  },
+  "atomium": {
+    "image": "assets/photographs/atomium.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Atomium_during_civil_twilight_(DSCF1135).jpg",
+    "author": "Trougnouf (Benoit Brummer)",
+    "license": "CC BY 4.0"
+  },
+  "catedral-brasilia": {
+    "image": "assets/photographs/catedral-brasilia.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Brasilia.jpg",
+    "author": "Tissiana de A. de Souza",
+    "license": "CC BY-SA 4.0"
+  },
+  "pabellones-yoyogi": {
+    "image": "assets/photographs/pabellones-yoyogi.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Kokuritsu_Yoyogi_Ky%C5%8Dgij%C5%8D_1.jpg",
+    "author": "Arne Müseler",
+    "license": "CC BY-SA 3.0 de"
+  },
+  "habitat-67": {
+    "image": "assets/photographs/habitat-67.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Habitat_67_2019_dllu_01.jpg",
+    "author": "Dllu",
+    "license": "CC BY-SA 4.0"
+  },
+  "opera-sidney": {
+    "image": "assets/photographs/opera-sidney.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_opera_house_side_view.jpg",
+    "author": "Mfield, Matthew Field, http://www.photography.mattfield.com",
+    "license": "CC BY-SA 3.0"
+  },
+  "iglesia-bagsvaerd": {
+    "image": "assets/photographs/iglesia-bagsvaerd.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Bagsv%C3%A6rd_Kirke_2009.jpg",
+    "author": "Erik Christensen",
+    "license": "CC BY-SA 3.0"
+  },
+  "mausoleo-mohammed-v": {
+    "image": "assets/photographs/mausoleo-mohammed-v.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Morocco_-_Mausoleum_of_Mohammed_V.jpg",
+    "author": "P. Hughes",
+    "license": "CC BY 4.0"
+  },
+  "nakagin-capsule": {
+    "image": "assets/photographs/nakagin-capsule.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Nakagin.jpg",
+    "author": "Jordy Meow",
+    "license": "CC BY-SA 3.0"
+  },
+  "hundertwasserhaus": {
+    "image": "assets/photographs/hundertwasserhaus.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Wien_-_Hundertwasserhaus_(03).JPG",
+    "author": "C.Stadler/Bwag",
+    "license": "CC BY-SA 4.0"
+  },
+  "museo-civilizacion": {
+    "image": "assets/photographs/museo-civilizacion.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Canadian_Museum_of_History_in_2026.jpg",
+    "author": "Hayden Soloviev",
+    "license": "CC BY 4.0"
+  },
+  "catedral-sal": {
+    "image": "assets/photographs/catedral-sal.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:The_creation_of_man_-_Zipaquira.JPG",
+    "author": "Novoaparra",
+    "license": "CC BY-SA 3.0"
+  },
+  "guggenheim-bilbao": {
+    "image": "assets/photographs/guggenheim-bilbao.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Museo_Guggenheim,_Bilbao_(31273245344).jpg",
+    "author": "Naotake Murayama",
+    "license": "CC BY 2.0"
+  },
+  "museo-ningbo": {
+    "image": "assets/photographs/museo-ningbo.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:South_Gate_of_Ningbo_Museum.jpg",
+    "author": "Siyuwj",
+    "license": "CC BY-SA 3.0"
+  },
+  "museo-soumaya": {
+    "image": "assets/photographs/museo-soumaya.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Museo_Soumaya,_Ciudad_de_M%C3%A9xico,_M%C3%A9xico,_2015-07-18,_DD_12.JPG",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0"
+  },
+  "taj-mahal": {
+    "image": "assets/photographs/taj-mahal.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_(Edited).jpeg",
+    "author": "Yann; edited by Jim Carter",
+    "license": "CC BY-SA 4.0"
+  },
+  "catalhoyuk": {
+    "image": "assets/photographs/catalhoyuk.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:%C3%87atalh%C3%B6y%C3%BCk,_7400_BC,_Konya,_Turkey_-_UNESCO_World_Heritage_Site,_08.jpg",
+    "author": "Murat Özsoy 1958",
+    "license": "CC BY-SA 4.0"
+  },
+  "caral-supe": {
+    "image": "assets/photographs/caral-supe.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Caral-15.jpg",
+    "author": "AlisonRuthHughes",
+    "license": "CC BY-SA 4.0"
+  },
+  "mohenjo-daro": {
+    "image": "assets/photographs/mohenjo-daro.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Mohenjo-daro.jpg",
+    "author": "Saqib Qayyum",
+    "license": "CC BY-SA 3.0"
+  },
+  "pasargada": {
+    "image": "assets/photographs/pasargada.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Pasargadae,_Ir%C3%A1n,_2016-09-24,_DD_06.jpg",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0"
+  },
+  "persepolis": {
+    "image": "assets/photographs/persepolis.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis,_Ir%C3%A1n,_2016-09-24,_DD_10.jpg",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0"
+  },
+  "teotihuacan": {
+    "image": "assets/photographs/teotihuacan.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:ZA77_Teotihuac%C3%A1n_edo_de_mex_Herberto_de_la_rosa.jpg",
+    "author": "Hdlrosa",
+    "license": "CC BY-SA 4.0"
+  },
+  "palacio-cnosos": {
+    "image": "assets/photographs/palacio-cnosos.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Armon_Knossos_P1060086.JPG",
+    "author": "Deror_avi",
+    "license": "CC BY-SA 3.0"
+  },
+  "atenea-nike": {
+    "image": "assets/photographs/atenea-nike.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Temple_of_Athena_Nik%C3%A8_from_Propylaea,_Acropolis,_Athens,_Greece.jpg",
+    "author": "Jebulon",
+    "license": "CC0"
+  },
+  "erecteion": {
+    "image": "assets/photographs/erecteion.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Erechtheion_Acropolis_Athens.jpg",
+    "author": "Chepry 💬 (Andrzej Barabasz) 📷 🇵🇱",
+    "license": "CC BY-SA 4.0"
+  },
+  "teatro-epidauro": {
+    "image": "assets/photographs/teatro-epidauro.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Theatre_of_Epidaurus_OLC.jpg",
+    "author": "Olecorre",
+    "license": "CC BY-SA 3.0"
+  },
+  "lixus": {
+    "image": "assets/photographs/lixus.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Lixus_in_Morocco.jpg",
+    "author": "Maxim Massalitin / Maxim Massalitin",
+    "license": "CC BY-SA 2.0"
+  },
+  "coliseo": {
+    "image": "assets/photographs/coliseo.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Europe_Day_2024_-_53718129954.jpg",
+    "author": "European Parliament",
+    "license": "CC BY 2.0"
+  },
+  "acueducto-segovia": {
+    "image": "assets/photographs/acueducto-segovia.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Aqueduct_of_Segovia_02.jpg",
+    "author": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0"
+  },
+  "panteon": {
+    "image": "assets/photographs/panteon.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Pantheon_Rom_1_cropped.jpg",
+    "author": "Rabax63",
+    "license": "CC BY-SA 4.0"
+  },
+  "cartago-antonino": {
+    "image": "assets/photographs/cartago-antonino.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Tunisie_Carthage_Ruines_08.JPG",
+    "author": "Calips",
+    "license": "CC BY 2.5"
+  },
+  "leptis-magna": {
+    "image": "assets/photographs/leptis-magna.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Leptis_Magna_Arch_of_Septimius_Severus.jpg",
+    "author": "Daviegunn",
+    "license": "Public domain"
+  },
+  "djemila": {
+    "image": "assets/photographs/djemila.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Roman_Ruins_of_Djemila_in_S%C3%A9tif,_Algeria.jpg",
+    "author": "Alioueche Mokhtar",
+    "license": "CC BY-SA 4.0"
+  },
+  "volubilis": {
+    "image": "assets/photographs/volubilis.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Volubilis_Longshot_II.jpg",
+    "author": "Subhros",
+    "license": "CC BY-SA 3.0"
+  },
+  "el-djem": {
+    "image": "assets/photographs/el-djem.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Anfiteatro,_El_Jem,_T%C3%BAnez,_2016-09-04,_DD_55-66_HDR_PAN.jpg",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0"
+  },
+  "majencio": {
+    "image": "assets/photographs/majencio.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:RomaBasilicaMassenzioDaPalatino.JPG",
+    "author": "",
+    "license": "Public domain"
+  },
+  "hipona": {
+    "image": "assets/photographs/hipona.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Hippo_Regius_Algeria.jpg",
+    "author": "Dan Sloan",
+    "license": "CC BY-SA 2.0"
+  },
+  "santa-constanza": {
+    "image": "assets/photographs/santa-constanza.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Mausoleo_di_Santa_Costanza_-_esterno.jpg",
+    "author": "Grosseto2",
+    "license": "CC BY 4.0"
+  },
+  "santa-maria-mayor": {
+    "image": "assets/photographs/santa-maria-mayor.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Rome_-_Basilique_Sainte-Marie_Majeure.jpg",
+    "author": "Jean-Pol GRANDMONT",
+    "license": "CC BY-SA 4.0"
+  },
+  "san-vital-ravena": {
+    "image": "assets/photographs/san-vital-ravena.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Basilica_of_San_Vitale.jpg",
+    "author": "Commonists",
+    "license": "CC BY-SA 4.0"
+  },
+  "santa-sofia": {
+    "image": "assets/photographs/santa-sofia.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg",
+    "author": "Arild Vågen",
+    "license": "CC BY-SA 3.0"
+  },
+  "taq-kasra": {
+    "image": "assets/photographs/taq-kasra.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:001125-TaqKasra-Iraq-IMG_7914-2.jpg",
+    "author": "Safa.daneshvar",
+    "license": "CC BY-SA 4.0"
+  },
+  "tikal": {
+    "image": "assets/photographs/tikal.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Tikal_3.jpg",
+    "author": "Mundo Maya",
+    "license": "CC BY-SA 4.0"
+  },
+  "todai-ji": {
+    "image": "assets/photographs/todai-ji.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Daibutsu-den_in_Todaiji_Nara01bs3200.jpg",
+    "author": "663highland",
+    "license": "CC BY 2.5"
+  },
+  "mezquita-cordoba": {
+    "image": "assets/photographs/mezquita-cordoba.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Mosque_Cordoba_edited.jpg",
+    "author": "Timor Espallargas",
+    "license": "CC BY-SA 2.5"
+  },
+  "cahokia-monks-mound": {
+    "image": "assets/photographs/cahokia-monks-mound.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Monks_Mound_in_July.JPG",
+    "author": "Skubasteve834",
+    "license": "CC BY-SA 3.0"
+  },
+  "san-martin-fromista": {
+    "image": "assets/photographs/san-martin-fromista.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:San_Mart%C3%ADn_de_Tours_2020_-_west.jpg",
+    "author": "Fernando",
+    "license": "CC BY-SA 4.0"
+  },
+  "santiago-compostela": {
+    "image": "assets/photographs/santiago-compostela.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Santiago_cathedral_2021.jpg",
+    "author": "Fernando",
+    "license": "CC BY-SA 4.0"
+  },
+  "mezquita-viernes-isfahan": {
+    "image": "assets/photographs/mezquita-viernes-isfahan.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:20180301124354_IMG_4179And6more_Interior_3.jpg",
+    "author": "Hamidespanani",
+    "license": "CC BY-SA 4.0"
+  },
+  "tinmel": {
+    "image": "assets/photographs/tinmel.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%A3%D8%B9%D8%B8%D9%85_%D8%AA%D9%8A%D9%86%D9%85%D9%84_18_(cropped).jpg",
+    "author": "Sambasoccer27",
+    "license": "CC BY-SA 4.0"
+  },
+  "menara": {
+    "image": "assets/photographs/menara.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:MD.BOUALAM_Sunset_El_Menara.jpg",
+    "author": "محمد بوعلام عصامي",
+    "license": "CC BY 3.0"
+  },
+  "notre-dame": {
+    "image": "assets/photographs/notre-dame.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris_2013-07-24.jpg",
+    "author": "P e z i",
+    "license": "CC BY-SA 3.0"
+  },
+  "krak-caballeros": {
+    "image": "assets/photographs/krak-caballeros.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Krak_des_Chevaliers_landscape_(cropped).jpg",
+    "author": "Krak_des_Chevaliers_landscape.jpg: (Ergo)\nderivative work: Nev1 (talk)",
+    "license": "CC BY 2.0"
+  },
+  "bab-rouah-rabat": {
+    "image": "assets/photographs/bab-rouah-rabat.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:%D8%A8%D8%A7%D8%A8_%D8%A7%D9%84%D8%B1%D9%88%D8%A7%D8%AD.jpg",
+    "author": "Dortiti عبد الله فكري",
+    "license": "CC BY-SA 4.0"
+  },
+  "catedral-amiens": {
+    "image": "assets/photographs/catedral-amiens.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:0_Amiens_-_Cath%C3%A9drale_Notre-Dame_(1).JPG",
+    "author": "Jean-Pol GRANDMONT",
+    "license": "CC BY 3.0"
+  },
+  "catedral-chartres": {
+    "image": "assets/photographs/catedral-chartres.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Westfassade_Chartres.jpg",
+    "author": "BT",
+    "license": "Public domain"
+  },
+  "alhambra": {
+    "image": "assets/photographs/alhambra.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Granada_-_View_from_Mirador_de_San_Nicol%C3%A1s_-_02.jpg",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0"
+  },
+  "chellah-merini": {
+    "image": "assets/photographs/chellah-merini.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Rabat,_Chellah_necropolis_entrance.jpg",
+    "author": "Davide Cesare Veniani",
+    "license": "CC BY-SA 3.0"
+  },
+  "torres-serranos-valencia": {
+    "image": "assets/photographs/torres-serranos-valencia.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Puerta_de_los_Serranos,_Valencia,_Espa%C3%B1a,_2014-06-30,_DD_86.JPG",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0"
+  },
+  "kinkaku-ji": {
+    "image": "assets/photographs/kinkaku-ji.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Kinkaku3402CBcropped.jpg",
+    "author": "Fg2",
+    "license": "Public domain"
+  },
+  "templo-del-cielo": {
+    "image": "assets/photographs/templo-del-cielo.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Temple_of_Heaven_-_Courtyard.jpg",
+    "author": "Saad Akhtar from New Delhi, India",
+    "license": "CC BY 2.0"
+  },
+  "san-pedro-vaticano": {
+    "image": "assets/photographs/san-pedro-vaticano.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Saint_Peter%27s_Basilica_facade,_Rome,_Italy.jpg",
+    "author": "Jebulon",
+    "license": "CC0"
+  },
+  "capitolio": {
+    "image": "assets/photographs/capitolio.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:0_Cordonata_-_Dioscuri_-_Palazzo_Senatorio_(2).JPG",
+    "author": "Jean-Pol GRANDMONT",
+    "license": "CC BY-SA 3.0"
+  },
+  "mezquita-suleymaniye": {
+    "image": "assets/photographs/mezquita-suleymaniye.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:S%C3%BCleymaniye_Mosque_in_2025_(54490714777)_(cropped).jpg",
+    "author": "Jorge Franganillo",
+    "license": "CC BY 2.0"
+  },
+  "catedral-san-basilio": {
+    "image": "assets/photographs/catedral-san-basilio.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:00_0568_Saint_Basil%27s_Cathedral_-_Moscow.jpg",
+    "author": "W. Bulach",
+    "license": "CC BY-SA 4.0"
+  },
+  "ben-youssef": {
+    "image": "assets/photographs/ben-youssef.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Coranic_School_(106589859).jpeg",
+    "author": "Wolfgang B",
+    "license": "CC BY-SA 3.0"
+  },
+  "villa-rotonda": {
+    "image": "assets/photographs/villa-rotonda.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:07-Villa-Rotonda-Palladio.jpg",
+    "author": "Quinok",
+    "license": "CC BY-SA 4.0"
+  },
+  "el-escorial": {
+    "image": "assets/photographs/el-escorial.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Monasterio_de_El_Escorial_en_Madrid.jpg",
+    "author": "Zvonimir Stamenov",
+    "license": "CC BY-SA 4.0"
+  },
+  "castillo-kronborg": {
+    "image": "assets/photographs/castillo-kronborg.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Kronborg_Elsinore.jpg",
+    "author": "Elgaard",
+    "license": "CC BY-SA 3.0"
+  },
+  "tumbas-saadies": {
+    "image": "assets/photographs/tumbas-saadies.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Saadian_Tombs_1044-HDR.jpg",
+    "author": "C messier",
+    "license": "CC BY-SA 4.0"
+  },
+  "castillo-himeji": {
+    "image": "assets/photographs/castillo-himeji.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Himeji_Castle_The_Keep_Towers.jpg",
+    "author": "by ja:User:Reggaeman",
+    "license": "Public domain"
+  },
+  "mezquita-azul": {
+    "image": "assets/photographs/mezquita-azul.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Exterior_of_Sultan_Ahmed_I_Mosque_in_Istanbul,_Turkey_002.jpg",
+    "author": "Moonik",
+    "license": "CC BY-SA 3.0"
+  },
+  "san-carlo": {
+    "image": "assets/photographs/san-carlo.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:San_Carlo_alle_Quattro_Fontane_-_Front.jpg",
+    "author": "Architas",
+    "license": "CC BY-SA 4.0"
+  },
+  "palacio-potala": {
+    "image": "assets/photographs/palacio-potala.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Potala_palace24.jpg",
+    "author": "Antoine Taveneaux",
+    "license": "CC BY-SA 3.0"
+  }
+}

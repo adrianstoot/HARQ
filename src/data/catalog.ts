@@ -15,6 +15,8 @@ import { LE_CORBUSIER_WORKS } from './leCorbusierWorks';
 import { WRIGHT_WORKS } from './wrightWorks';
 import { CHING_LANDMARK_WORKS } from './chingLandmarkWorks';
 import { enrichWorkWithDistinctions } from './distinctions';
+import architecturePhotos from './architecturePhotos.json';
+import localPhotoCovers from './localPhotoCovers.json';
 
 /**
  * Eras ordered chronologically across Archive Volumes I (Antiquity -> Baroque) and II (Industrial -> Contemporary).
@@ -1084,7 +1086,22 @@ const original: WorkItem[] = [
   ...CHING_LANDMARK_WORKS,
 ];
 
+const photoIndex: Record<string, { image: string; source: string; author: string; license: string }> = architecturePhotos;
+const localCovers: Record<string, string> = localPhotoCovers;
+
 export const WORKS: ArchiveWork[] = integrateStudies(original).map(enrichWorkWithDistinctions)
+  .map(work => {
+    const photo = photoIndex[work.id];
+    const cover = photo?.image ?? localCovers[work.id];
+    if (!cover) return work;
+    return {
+      ...work,
+      image: cover,
+      study: work.study ? { ...work.study, diagram: false } : undefined,
+      secondaryImages: [...new Set([...(work.secondaryImages ?? [])].filter(src => src !== cover))],
+      sources: photo ? [...work.sources, `${photo.author || 'Wikimedia'} · ${photo.license} · ${photo.source}`] : work.sources,
+    };
+  })
   .sort((a, b) => {
     const ea = ERA_ORDER[a.eraId] ?? 99;
     const eb = ERA_ORDER[b.eraId] ?? 99;
