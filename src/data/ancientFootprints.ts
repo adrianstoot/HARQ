@@ -1,5 +1,7 @@
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
 
+import { RHODES_ANCHOR } from '@/geo/rhodes';
+
 export type GhostOverlayMode = '3d' | '2d' | 'off';
 
 /**
@@ -121,9 +123,9 @@ export function buildAncientWondersGhostGeoJSON(): FeatureCollection<Polygon> {
     makeTier('estatua-zeus-olimpia', 'Cella & Enthroned Zeus Core', rectPoly(37.6379, 21.63, 44, 15.5, -4), 2.5, 21, '#DDD6FE'),
 
     // 5. Colossus of Rhodes (Mandraki Harbor Mole, 36.4511, 28.2278) — Marble harbor pedestal + 33 m bronze Helios
-    makeTier('coloso-rodas', 'Harbor Sanctuary Terrace', regularPoly(36.4511, 28.2278, 18, 8, 22.5), 0, 3, '#7C3AED', true),
-    makeTier('coloso-rodas', 'White Marble Pedestal (15 m)', regularPoly(36.4511, 28.2278, 8.8, 16, 0), 3, 18, '#A78BFA'),
-    makeTier('coloso-rodas', 'Bronze Helios Silhouette (33 m)', regularPoly(36.4511, 28.2278, 4.1, 16, 0), 18, 51, '#E9D5FF'),
+    makeTier('coloso-rodas', 'Harbor Sanctuary Terrace', regularPoly(RHODES_ANCHOR.lat, RHODES_ANCHOR.lng, 18, 8, 22.5), 0, 3, '#7C3AED', true),
+    makeTier('coloso-rodas', 'White Marble Pedestal (15 m)', regularPoly(RHODES_ANCHOR.lat, RHODES_ANCHOR.lng, 8.8, 16, 0), 3, 18, '#A78BFA'),
+    makeTier('coloso-rodas', 'Bronze Helios Silhouette (33 m)', regularPoly(RHODES_ANCHOR.lat, RHODES_ANCHOR.lng, 4.1, 16, 0), 18, 51, '#E9D5FF'),
 
     // 6. Hanging Gardens of Babylon (Southern Palace sector, 32.5432, 44.4210) — 120x120 m stepped vaulted mountain
     makeTier('jardines-babilonia', 'Terrace Level I (120 × 120 m)', rectPoly(32.5432, 44.421, 120, 120, 8), 0, 5, '#6D28D9', true),

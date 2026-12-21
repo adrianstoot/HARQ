@@ -33,7 +33,8 @@ const FLAGSHIP_ORDER: Work3DId[] = [
   'domus',
 ];
 
-const MODEL_WORKS: ArchiveWork[] = WORKS.filter((w) => w.hasInteractive3D).sort((a, b) => {
+// The Rhodes city tour runs in its own viewer and has no studio file exporter.
+const MODEL_WORKS: ArchiveWork[] = WORKS.filter((w) => w.hasInteractive3D && w.id !== 'coloso-rodas').sort((a, b) => {
   const ai = FLAGSHIP_ORDER.indexOf(a.id as Work3DId);
   const bi = FLAGSHIP_ORDER.indexOf(b.id as Work3DId);
   if (ai !== -1 && bi !== -1) return ai - bi;

@@ -21,7 +21,11 @@ import {
 } from '@/data/ancientWondersAtlas';
 import { isRtlLanguage, L, t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
+import { ancientPhysical } from './ancientPhysical';
 import { AntiqueGlobeIcon } from '@/components/ui/AntiqueGlobeIcon';
+import { RHODES_CENTRE, RHODES_STOPS } from '@/geo/rhodes';
+import { epsg, toUTM } from '@/geo/coordinates';
+import { focusRhodes, RhodesAtlas, RhodesCard } from './RhodesAtlas';
 import './ancientWondersGlobe.css';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
@@ -29,6 +33,7 @@ maplibregl.setWorkerUrl(maplibreWorkerUrl);
 interface AncientWondersGlobeProps {
   settings: AppSettings;
   suspended: boolean;
+  rhodes?: 'city' | 'tour';
   onExit: () => void;
   onOpenRecord: (work: ArchiveWork) => void;
 }
@@ -78,62 +83,14 @@ function buildAntiqueStyle(): maplibregl.StyleSpecification {
       'fog-color': '#20160f',
       'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5.2, 0.85, 8.2, 0],
     } as unknown as maplibregl.SkySpecification,
-    sources: {
-      'antique-physical': {
-        type: 'raster',
-        tiles: [
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}',
-        ],
-        tileSize: 256,
-        maxzoom: 8,
-      },
-      'antique-closeup': {
-        type: 'raster',
-        tiles: [
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        ],
-        tileSize: 256,
-        maxzoom: 19,
-      },
-    },
-    layers: [
-      {
-        id: 'bg-antique',
-        type: 'background',
-        paint: { 'background-color': 'rgba(0, 0, 0, 0)' },
-      },
-      {
-        // Aged sepia-parchment cartographic relief — ZERO modern borders or modern text labels!
-        id: 'antique-physical-layer',
-        type: 'raster',
-        source: 'antique-physical',
-        paint: {
-          'raster-saturation': -0.52,
-          'raster-hue-rotate': -14,
-          'raster-brightness-min': 0.06,
-          'raster-brightness-max': 0.62,
-          'raster-contrast': 0.28,
-        },
-      },
-      {
-        id: 'antique-closeup-layer',
-        type: 'raster',
-        source: 'antique-closeup',
-        minzoom: 7,
-        paint: {
-          'raster-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0, 9.2, 0.9],
-          'raster-saturation': -0.4,
-          'raster-brightness-max': 0.68,
-          'raster-contrast': 0.16,
-        },
-      },
-    ],
+    ...ancientPhysical(import.meta.env.BASE_URL),
   };
 }
 
 export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
   settings,
   suspended,
+  rhodes,
   onExit,
   onOpenRecord,
 }) => {
@@ -145,12 +102,18 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
   const wonderMarkersRef = useRef<maplibregl.Marker[]>([]);
   const labelMarkersRef = useRef<maplibregl.Marker[]>([]);
   const exactGeoRef = useRef<ExactPolityGeoMap>(new Map());
-  const styleReadyRef = useRef(false);
 
-  const [activeView, setActiveView] = useState<AncientViewId>('all');
+  const [globe, setGlobe] = useState<maplibregl.Map | null>(null);
+  const [activeView, setActiveView] = useState<AncientViewId>(rhodes ? 'coloso-rodas' : 'all');
+  const [islandVisible, setIslandVisible] = useState(false);
+  const [nearRhodes, setNearRhodes] = useState(false);
+  const [tour, setTour] = useState<number | null>(rhodes === 'tour' ? 3 : null);
+  const isRhodes = activeView === 'coloso-rodas';
+  const showCity = nearRhodes && (activeView === 'all' || isRhodes);
+  const cityPopup = useRef<maplibregl.Popup | null>(null);
   const [ghostActive, setGhostActive] = useState(false);
   const [geoVersion, setGeoVersion] = useState(0);
-  const [dossierOpen, setDossierOpen] = useState(false);
+  const [dossierOpen, setDossierOpen] = useState(rhodes === 'city');
   const [ribbonOpen, setRibbonOpen] = useState(false);
 
   const activeEpoch: AncientWonderEpoch | null = useMemo(
@@ -209,9 +172,27 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         );
       }
       for (const c of epoch.cities) {
-        const el = document.createElement('div');
+        // The city medallion and the harbour use one anchor, never duplicate it.
+        if (c.name.es === 'Rodas') continue;
+        const el = document.createElement('button');
+        el.type = 'button';
         el.className = `awg-city-label${c.isCapital ? ' is-capital' : ''}`;
         el.innerHTML = `<i></i><span>${t(c.name, lang)}</span>`;
+        el.onclick = (event) => {
+          event.stopPropagation();
+          const grid = toUTM(c);
+          const content = document.createElement('div');
+          const title = document.createElement('strong');
+          title.textContent = t(c.name, lang) + ' · ' + t(epoch.yearLabel, lang);
+          const coords = document.createElement('small');
+          coords.textContent = 'WGS 84 · ' + c.lat + '°, ' + c.lng + '°';
+          const utm = document.createElement('small');
+          if (grid) utm.textContent = epsg(grid) + ' · ' + Math.round(grid.east) + ' E · ' + Math.round(grid.north) + ' N';
+          content.append(title, coords, utm);
+          cityPopup.current?.remove();
+          cityPopup.current = new maplibregl.Popup({className: 'awg-city-popup', offset: 10})
+            .setLngLat(c).setDOMContent(content).addTo(map);
+        };
         labelMarkersRef.current.push(
           new maplibregl.Marker({ element: el, anchor: 'left', offset: [5, 0] })
             .setLngLat([c.lng, c.lat])
@@ -250,9 +231,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         btn.className = 'awg-marker-dot';
         btn.onclick = (ev) => {
           ev.stopPropagation();
-          ambientAudio.playSubtleClick();
-          setGhostActive(false);
-          setActiveView(w.id);
+          selectView(w.id);
         };
         wonderMarkersRef.current.push(
           new maplibregl.Marker({ element: btn, anchor: 'center' })
@@ -274,13 +253,12 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
       `;
       btn.onclick = (ev) => {
         ev.stopPropagation();
-        ambientAudio.playSubtleClick();
-        setGhostActive(false);
-        setActiveView(w.id);
+        selectView(w.id);
       };
       const offset: [number, number] = isOverview ? (overviewOffsets[w.id] ?? [0, 14]) : [0, 0];
+      if (isOverview) btn.dataset.overviewOffset = offset.join(',');
       wonderMarkersRef.current.push(
-        new maplibregl.Marker({ element: btn, anchor: isOverview ? 'bottom' : 'center', offset })
+        new maplibregl.Marker({ element: btn, anchor: isOverview ? 'bottom' : 'center', offset: map.getZoom() < 7 ? offset : [0,0] })
           .setLngLat([w.lng, w.lat])
           .addTo(map),
       );
@@ -323,13 +301,42 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
       center: [ANCIENT_WONDERS_OVERVIEW_CAMERA.lng, ANCIENT_WONDERS_OVERVIEW_CAMERA.lat],
       zoom: ANCIENT_WONDERS_OVERVIEW_CAMERA.zoom,
       minZoom: 1.5,
-      maxZoom: 18.2,
+      maxZoom: 19.1,
       pitch: ANCIENT_WONDERS_OVERVIEW_CAMERA.pitch,
       bearing: ANCIENT_WONDERS_OVERVIEW_CAMERA.bearing,
       attributionControl: false,
       canvasContextAttributes: { alpha: true, antialias: true },
     });
     mapRef.current = map;
+    let close = false;
+    let island = false;
+    let overviewOffset = true;
+    map.on('move', () => {
+      const useOffset = map.getZoom() < 7;
+      if (overviewOffset !== useOffset) {
+        overviewOffset = useOffset;
+        for (const marker of wonderMarkersRef.current) {
+          const offset = marker.getElement().dataset.overviewOffset;
+          if (!offset) continue;
+          const [x,y] = offset.split(',').map(Number);
+          marker.setOffset(useOffset ? [x,y] : [0,0]);
+        }
+      }
+      // Keep the landscape mounted across the edge of town and while the
+      // visitor zooms back out. Pins and controls only appear at city scale.
+      const bounds = map.getZoom() >= 12 ? map.getBounds() : null;
+      const visible = !!bounds && bounds.intersects([
+        [RHODES_CENTRE.lng - .024, RHODES_CENTRE.lat - .020],
+        [RHODES_CENTRE.lng + .024, RHODES_CENTRE.lat + .020],
+      ]);
+      if (visible !== island) { island = visible; setIslandVisible(visible); }
+      const near = !!bounds && map.getZoom() >= 13.35 && bounds.intersects([
+        [RHODES_CENTRE.lng - .004, RHODES_CENTRE.lat - .0035],
+        [RHODES_CENTRE.lng + .004, RHODES_CENTRE.lat + .0035],
+      ]);
+      if (near !== close) { close = near; setNearRhodes(near); }
+      map.getContainer().classList.toggle('rh-detailed', map.getZoom() > 16.8);
+    });
 
     map.on('style.load', () => {
       try {
@@ -369,7 +376,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
       map.addLayer({
         id: 'awg-polities-fill',
         type: 'fill',
-        source: 'awg-polities',
+        source: 'awg-polities', maxzoom: 11,
         paint: {
           'fill-color': ['get', 'fill'],
           'fill-opacity': ['case', ['==', ['get', 'isHost'], 1], 0.44, 0.30],
@@ -378,7 +385,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
       map.addLayer({
         id: 'awg-polities-casing',
         type: 'line',
-        source: 'awg-polities',
+        source: 'awg-polities', maxzoom: 11,
         paint: {
           'line-color': '#18110b',
           'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.9, 5, 1.5],
@@ -388,7 +395,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
       map.addLayer({
         id: 'awg-polities-border',
         type: 'line',
-        source: 'awg-polities',
+        source: 'awg-polities', maxzoom: 11,
         paint: {
           'line-color': ['get', 'border'],
           'line-width': ['case', ['==', ['get', 'isHost'], 1], 1.55, 0.95],
@@ -407,7 +414,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
           'line-color': '#ffe7b3',
           'line-width': 1.9,
           'line-dasharray': [3, 3],
-          'line-opacity': 0.9,
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.9, 14, 0],
         },
       });
       map.addLayer({
@@ -418,7 +425,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         paint: {
           'line-color': '#f0c472',
           'line-width': 1.7,
-          'line-opacity': 0.85,
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.85, 14, 0],
         },
       });
 
@@ -440,12 +447,11 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         },
       });
 
-      styleReadyRef.current = true;
-      applyEpochToMap(map, 'all', false);
+      setGlobe(map);
     });
 
     return () => {
-      styleReadyRef.current = false;
+      cityPopup.current?.remove();
       wonderMarkersRef.current.forEach((m) => m.remove());
       labelMarkersRef.current.forEach((m) => m.remove());
       wonderMarkersRef.current = [];
@@ -456,18 +462,19 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Re-sync layers, markers & camera when switching wonder era, GeoJSON load or language
+  // Data and language updates must not reset the visitor’s camera.
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !styleReadyRef.current) return;
-    applyEpochToMap(map, activeView, ghostActive);
+    if (globe) applyEpochToMap(globe, activeView, ghostActive);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeView, ghostActive, lang, geoVersion]);
+  }, [activeView, ghostActive, lang, geoVersion, globe]);
 
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || suspended) return;
-    if (ghostActive && activeEpoch) {
+    const map = globe;
+    if (!map) return;
+    cityPopup.current?.remove();
+    if (isRhodes) {
+      focusRhodes(map, dossierOpen, settings.reduceMotion || rhodes === 'tour');
+    } else if (ghostActive && activeEpoch) {
       map.flyTo({
         center: [activeEpoch.lng, activeEpoch.lat],
         zoom: 16.4,
@@ -492,17 +499,42 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         duration: 1100,
       });
     }
-  }, [activeView, ghostActive, activeEpoch, suspended]);
+  }, [activeView, ghostActive, activeEpoch, globe]);
 
   const selectView = (view: AncientViewId) => {
     ambientAudio.playSubtleClick();
     setGhostActive(false);
+    setDossierOpen(view === 'coloso-rodas');
+    setRibbonOpen(false);
+    if (view === 'coloso-rodas' && isRhodes && mapRef.current) focusRhodes(mapRef.current, true, settings.reduceMotion);
+    if (view === 'all' && activeView === 'all') {
+      const {lat,lng,zoom,pitch,bearing} = ANCIENT_WONDERS_OVERVIEW_CAMERA;
+      mapRef.current?.flyTo({center:[lng,lat],zoom,pitch,bearing,duration:settings.reduceMotion ? 0 : 1100});
+    }
     setActiveView(view);
   };
 
+  const visit = (vista: number | null) => {
+    if (vista !== null) {
+      setDossierOpen(false);
+      const stop = RHODES_STOPS.find(s => s.vista === vista);
+      if (stop && globe && !settings.reduceMotion) {
+        globe.easeTo({ center: stop.point, zoom: 18.1, pitch: 60, duration: 720 });
+      }
+    }
+    setTour(vista);
+  };
+
+  const showMap = () => {
+    setDossierOpen(false);
+    if (globe) focusRhodes(globe, false, settings.reduceMotion);
+  };
+
   return (
-    <div className="awg-root" dir={rtl ? 'rtl' : 'ltr'} data-harq-ancient-globe>
+    <div className={`awg-root${showCity ? ' is-rhodes' : ''}`} dir={rtl ? 'rtl' : 'ltr'} data-harq-ancient-globe>
       <ArmillaryBackdrop />
+      <a className="awg-terrain-credit" href={import.meta.env.BASE_URL + 'assets/geo/terrain-credits.txt'}
+        target="_blank" rel="noopener noreferrer">{lang === 'es' ? 'Relieve' : 'Terrain'} · Mapzen</a>
       <div ref={containerRef} className="awg-map" />
 
       {/* Top Floating Antique Header */}
@@ -514,12 +546,12 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
 
         <div className="awg-epoch-header">
           <span className="awg-epoch-kicker">
-            {activeEpoch
+            {showCity ? (lang === 'es' ? '280 a. C.  ·  Egeo' : '280 BC  ·  Aegean') : activeEpoch
               ? `${t(activeEpoch.yearLabel, lang)} · ${L(lang, { es: `MARAVILLA ${activeEpoch.order} DE 7`, en: `WONDER ${activeEpoch.order} OF 7`, fr: `MERVEILLE ${activeEpoch.order} / 7`, pt: `MARAVILHA ${activeEpoch.order} DE 7`, de: `WELTWUNDER ${activeEpoch.order} / 7`, ar: `العجيبة ${activeEpoch.order}`, zh: `古代奇迹 ${activeEpoch.order}/7` })}`
               : L(lang, { es: 'ORBIS ANTIQVVS · 2560 – 247 a.C.', en: 'ORBIS ANTIQVVS · 2560 – 247 BC', fr: 'ORBIS ANTIQVVS · 2560 – 247 av. J.-C.', pt: 'ORBIS ANTIQVVS · 2560 – 247 a.C.', de: 'ORBIS ANTIQVVS · 2560 – 247 v. Chr.', ar: 'العالم القديم · ٢٥٦٠ – ٢٤٧ ق.م', zh: '古代世界 · 公元前2560–247年' })}
           </span>
           <h2 className="awg-epoch-title">
-            {activeEpoch
+            {showCity ? (lang === 'es' ? 'Rodas' : 'Rhodes') : activeEpoch
               ? t(activeEpoch.fullName, lang)
               : L(lang, { es: 'Siete Maravillas del Mundo Antiguo', en: 'Seven Wonders of the Ancient World', fr: 'Sept Merveilles du Monde Antique', pt: 'Sete Maravilhas do Mundo Antigo', de: 'Sieben Weltwunder der Antike', ar: 'عجائب الدنيا السبع القديمة', zh: '世界七大古代奇迹' })}
           </h2>
@@ -539,7 +571,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
       </div>
 
       {/* Right Dossier Card (hidden by default; toggled via sleek arrow on the right edge) */}
-      {activeEpoch && !dossierOpen && (
+      {activeEpoch && !dossierOpen && !showCity && (
         <button
           type="button"
           className="awg-dossier-handle"
@@ -551,15 +583,12 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         </button>
       )}
       {activeEpoch && dossierOpen && (
-        <aside className="awg-dossier">
-          <div className="awg-dossier-hero">
-            <img src={activeEpoch.photoUrl} alt={t(activeEpoch.fullName, lang)} />
-            <span className="awg-dossier-badge">{t(activeEpoch.yearLabel, lang)}</span>
+        <aside key={activeEpoch.id} className={`awg-dossier${isRhodes ? ' rh-dossier' : ''}`}>
             <div className="awg-dossier-actions">
               <button
                 type="button"
                 className="awg-dossier-close"
-                onClick={() => setDossierOpen(false)}
+                onClick={isRhodes ? showMap : () => setDossierOpen(false)}
                 aria-label="Collapse dossier"
                 title={L(lang, { es: 'Ocultar panel', en: 'Hide panel', fr: 'Masquer', pt: 'Ocultar', de: 'Ausblenden', ar: 'إخفاء', zh: '收起' })}
               >
@@ -578,13 +607,17 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
                 <X size={13} />
               </button>
             </div>
+          {!isRhodes && <div className="awg-dossier-hero">
+            <img src={activeEpoch.photoUrl} alt={t(activeEpoch.fullName, lang)} />
+            <span className="awg-dossier-badge">{t(activeEpoch.yearLabel, lang)}</span>
             <div className="awg-dossier-headtext">
               <h3>{t(activeEpoch.fullName, lang)}</h3>
               <small>{t(activeEpoch.empireHost, lang)}</small>
             </div>
-          </div>
+          </div>}
 
           <div className="awg-dossier-body">
+            {isRhodes && <RhodesCard es={lang === 'es'} onMap={showMap} visit={visit}/>}
             <p className="awg-dossier-summary">{t(activeEpoch.contextSummary, lang)}</p>
 
             <div>
@@ -616,7 +649,12 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
           </div>
 
           <div className="awg-dossier-foot">
-            {VANISHED_WONDER_IDS.has(activeEpoch.id) && (
+            {isRhodes && <button type="button" className="awg-icon-pill" onClick={() => {
+              const {lat,lng,zoom,pitch,bearing} = activeEpoch.camera;
+              setDossierOpen(false);
+              globe?.flyTo({center:[lng,lat], zoom, pitch, bearing, duration:settings.reduceMotion ? 0 : 1350});
+            }}><Eye size={12}/>{lang === 'es' ? 'Ver imperios' : 'Empires'}</button>}
+            {VANISHED_WONDER_IDS.has(activeEpoch.id) && !isRhodes && (
               <button
                 type="button"
                 className={`awg-icon-pill${ghostActive ? ' is-active' : ''}`}
@@ -646,6 +684,10 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         </aside>
       )}
 
+      {!suspended && <RhodesAtlas map={globe} settings={settings} closeUp={showCity}
+        drawIsland={islandVisible && (activeView === 'all' || isRhodes)}
+        showControls={!dossierOpen && !ribbonOpen} onInfo={() => selectView('coloso-rodas')} onChoose={() => {setDossierOpen(false); setRibbonOpen(false);}}
+        tour={tour} setTour={visit}/>}
       {/* Bottom Chronological 7-Wonder Selector Ribbon (hidden by default; toggled via arrow pill) */}
       {!ribbonOpen ? (
         <div className="awg-ribbon-wrap">

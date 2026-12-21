@@ -5,6 +5,9 @@
   "description": "HARQ — Interactive Architecture Archive (Education & Research)",
   "main": "electron/main.cjs",
   "scripts": {
+    "predev": "node scripts/prepare-rodas.mjs",
+    "predev:vite": "node scripts/prepare-rodas.mjs",
+    "prebuild": "node scripts/prepare-rodas.mjs",
     "dev:vite": "vite --port 5179 --strictPort",
     "dev": "vite --port 5179",
     "build": "tsc -b && vite build",

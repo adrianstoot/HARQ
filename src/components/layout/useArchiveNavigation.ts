@@ -2,14 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AppScreen, Work3DId } from '@/types/harq';
 
 export type Visit =
-  | { page: 'start' | 'catalog' | 'concrete' | 'alarife' | 'downloads' | 'quizz' | 'ancient-globe' }
+  | { page: 'start' | 'catalog' | 'concrete' | 'alarife' | 'downloads' | 'quizz' }
+  | { page: 'ancient-globe'; rhodes?: 'city' | 'tour' }
   | { page: 'codex'; authorId?: string; chingPlateId?: string }
   | { page: 'record'; workId: string }
   | { page: 'work3d'; workId: Work3DId }
   | { page: 'cities'; workId?: string }
   | { page: 'globe'; mode?: 'atlas' | 'reference' | 'historical-explore' | 'historical-documentary' | 'world-snapshot'; workId?: string; epochId?: string; snapshotId?: string };
 export type Frame = Visit & { key: number };
-const first: Frame[] = [{ page: 'start', key: 0 }];
+const first: Frame[] = new URLSearchParams(location.search).get('ciudad') === 'rodas'
+  ? [{page:'ancient-globe', rhodes:'city', key:0}]
+  : [{page:'start', key:0}];
 
 // Store just route identifiers in history. Live frames retain their own selection,
 // camera and scroll position while a record or study is on top.

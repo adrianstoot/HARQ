@@ -1,6 +1,9 @@
 import type { Feature, FeatureCollection, LineString, MultiPolygon, Point, Polygon } from 'geojson';
 import type { BilingualText } from '@/types/harq';
 
+import { RHODES_ANCHOR } from '@/geo/rhodes';
+const mandraki: [number, number] = [RHODES_ANCHOR.lng, RHODES_ANCHOR.lat];
+
 export type ExactPolityGeoMap = Map<string, Polygon | MultiPolygon>;
 
 export type AncientWonderId =
@@ -79,7 +82,7 @@ export const ANCIENT_WONDERS_OVERVIEW_ROUTES: AncientRoute[] = [
       [23.72, 37.55],
       [27.36, 37.95], // Ephesus
       [27.42, 37.04], // Halicarnassus
-      [28.23, 36.45], // Rhodes
+      mandraki, // Rhodes
       [29.89, 31.21], // Alexandria
       [31.13, 29.98], // Giza
     ],
@@ -717,7 +720,7 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
     ],
     routes: [
       { name: bt('Ruta Caria–Sardes', 'Caria–Sardis Road'), kind: 'land', coords: [[27.42, 37.04], [27.36, 37.95], [28.04, 38.49]] },
-      { name: bt('Corredor del Egeo', 'Aegean Maritime Lane'), kind: 'sea', coords: [[23.72, 37.98], [26.2, 37.4], [27.42, 37.04], [28.23, 36.45]] },
+      { name: bt('Corredor del Egeo', 'Aegean Maritime Lane'), kind: 'sea', coords: [[23.72, 37.98], [26.2, 37.4], [27.42, 37.04], mandraki] },
     ],
   },
 
@@ -735,8 +738,7 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
       'Tras la muerte de Alejandro Magno, su imperio se divide entre Seléucidas (Asia), Ptolomeos (Egipto) y Antigónidas (Macedonia). En el centro del Egeo, la república marítima de Rodas celebra su libertad levantando el Coloso de bronce a Helios.',
       'Following Alexander the Great’s death, his realm divides between the Seleucids (Asia), Ptolemies (Egypt) and Antigonids (Macedon). Between them, independent Rhodes raises the bronze Colossus of Helios.',
     ),
-    lat: 36.451,
-    lng: 28.2278,
+    ...RHODES_ANCHOR,
     camera: { lat: 35.8, lng: 30.8, zoom: 3.15, pitch: 22, bearing: 0 },
     miniatureUrl: 'assets/miniatures3d/coloso-rodas.webp',
     photoUrl: 'assets/works/coloso-rodas.jpg',
@@ -849,7 +851,7 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
       },
     ],
     cities: [
-      { name: bt('Rodas', 'Rhodes'), lat: 36.45, lng: 28.23, isCapital: true },
+      { name: bt('Rodas', 'Rhodes'), ...RHODES_ANCHOR, isCapital: true },
       { name: bt('Alejandría', 'Alexandria'), lat: 31.21, lng: 29.89, isCapital: true },
       { name: bt('Antioquía', 'Antioch'), lat: 36.2, lng: 36.16, isCapital: true },
       { name: bt('Pérgamo', 'Pergamon'), lat: 39.13, lng: 27.18, isCapital: true },
@@ -857,8 +859,8 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
       { name: bt('Roma', 'Rome'), lat: 41.9, lng: 12.49, isCapital: true },
     ],
     routes: [
-      { name: bt('Ruta Marítima Rodas–Alejandría', 'Rhodes–Alexandria Sea Lane'), kind: 'sea', coords: [[28.23, 36.45], [28.9, 34.0], [29.89, 31.21]] },
-      { name: bt('Ruta Comercial del Egeo', 'Aegean Maritime Network'), kind: 'sea', coords: [[23.72, 37.98], [26.3, 37.2], [28.23, 36.45], [33.2, 35.1], [36.16, 36.2]] },
+      { name: bt('Ruta Marítima Rodas–Alejandría', 'Rhodes–Alexandria Sea Lane'), kind: 'sea', coords: [mandraki, [28.9, 34.0], [29.89, 31.21]] },
+      { name: bt('Ruta Comercial del Egeo', 'Aegean Maritime Network'), kind: 'sea', coords: [[23.72, 37.98], [26.3, 37.2], mandraki, [33.2, 35.1], [36.16, 36.2]] },
     ],
   },
 
@@ -978,7 +980,7 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
     ],
     cities: [
       { name: bt('Alejandría', 'Alexandria'), lat: 31.21, lng: 29.89, isCapital: true },
-      { name: bt('Rodas', 'Rhodes'), lat: 36.45, lng: 28.23 },
+      { name: bt('Rodas', 'Rhodes'), ...RHODES_ANCHOR },
       { name: bt('Antioquía', 'Antioch'), lat: 36.2, lng: 36.16, isCapital: true },
       { name: bt('Cirene', 'Cyrene'), lat: 32.82, lng: 21.86 },
       { name: bt('Roma', 'Rome'), lat: 41.9, lng: 12.49, isCapital: true },
@@ -986,7 +988,7 @@ export const ANCIENT_WONDER_EPOCHS: AncientWonderEpoch[] = [
     ],
     routes: [
       { name: bt('Ruta de Trigo Alejandría–Roma', 'Alexandria–Rome Grain Route'), kind: 'sea', coords: [[29.89, 31.21], [23.8, 34.4], [16.5, 36.8], [12.49, 41.9]] },
-      { name: bt('Ruta Alejandría–Rodas–Éfeso', 'Alexandria–Rhodes Sea Corridor'), kind: 'sea', coords: [[29.89, 31.21], [28.23, 36.45], [27.36, 37.95]] },
+      { name: bt('Ruta Alejandría–Rodas–Éfeso', 'Alexandria–Rhodes Sea Corridor'), kind: 'sea', coords: [[29.89, 31.21], mandraki, [27.36, 37.95]] },
     ],
   },
 ];

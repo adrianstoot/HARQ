@@ -48,7 +48,9 @@ export function WorkDrawer({
                 className="w-1.5 h-1.5 rounded-full"
                 style={{ background: inspectedWork.hasFull3DStudio ? '#22c55e' : '#ef4444' }}
               />
-              {inspectedWork.hasFull3DStudio
+              {inspectedWork.id === 'coloso-rodas'
+                ? (lang === 'es' ? 'Recorrer Rodas en 3D' : 'Walk through Rhodes in 3D')
+                : inspectedWork.hasFull3DStudio
                 ? lang === 'es'
                   ? 'Estudio 3D 360° Activo'
                   : 'Full 3D 360° Studio'

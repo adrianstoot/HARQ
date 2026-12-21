@@ -11,3 +11,5 @@ Thumbs.db
 # Private local reports generated from source packages
 /auditoria-harq/
 /tmp/
+# Pinned web distribution, prepared once by scripts/prepare-rodas.mjs
+/public/rodas/

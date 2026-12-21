@@ -27,3 +27,15 @@ npm run dev      # Web local en http://localhost:5179
 npm run build    # Compilación de producción (dist/)
 npm run desktop  # Aplicación de escritorio Electron
 ```
+
+### Rodas en Mundo Antiguo
+
+Abre [Rodas en el servidor de desarrollo](http://localhost:5179/?ciudad=rodas) o selecciona **Mundo Antiguo → Rodas**. Desde la ficha puedes entrar por mar o a pie. En el mapa, elige un punto y pulsa **Recorrer 3D**. El minimapa y la tecla M permiten cambiar de destino dentro del recorrido.
+
+La primera ejecución de `npm run dev` o `npm run build` necesita Git y conexión para obtener la [distribución de Rodas](https://github.com/adrianstoot/rodas/tree/e27dddf0d6290f79d36af8daf22a664bb6101881) de unos 173 MB. El script `scripts/prepare-rodas.mjs` conserva la revisión en `tmp/rodas-source` y copia sus archivos y créditos a `public/rodas`. Al servir ambos documentos desde el mismo origen, ArchiTool puede leer la posición de salida. El recorrido necesita WebGL 2 y se descarga en el navegador solo al entrar.
+
+El atlas carga primero `ciudad.glb` e `isla.glb` y después las naves, la arboleda, las rocas y los detalles. Los GLB de `public/assets/rodas` usan Meshopt. Contienen la geometría estática de la escena, con vegetación separada y una transición al relieve de la isla. El alfa identifica el material en pasos de 24. Los canales RGB guardan el color base, salvo en el bronce del Coloso, donde codifican la normal suavizada de la superficie. `bahia.bin` es un campo de distancias de 512 × 512 muestras de dos metros que da color a las aguas someras. La iluminación del atlas se calcula por separado del recorrido.
+
+Las imágenes proceden de las cámaras 2, 3, 7 y 9. La película silenciada `llegada.mp4` se renderizó con el motor de Rodas. Se reproduce durante la carga hasta que el lienzo 3D está listo. El ahorro de datos y la preferencia de movimiento reducido la sustituyen por una foto. La opción **Llegada en barco** permite hacer la travesía interactiva. El itinerario usa las vistas 3 a 10 y la vista 2 es aérea. Al cambiar de revisión, comprueba las rutas de precarga, los destinos, el acceso a `window.rodas` y la alineación del modelo.
+
+`src/geo/rhodes.ts` vincula el Coloso local (−103, 58 en X/Z) al punto de catálogo de Mandraki y orienta la salida del puerto hacia el noreste. Las distancias locales se transforman en metros sobre WGS 84 / UTM 35N (EPSG:32635). La orientación y el [emplazamiento del Coloso](https://www.worldhistory.org/Colossus_of_Rhodes/) son hipotéticos. Mundo Antiguo usa [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) para el relieve, sin capas de fotografías, tráfico o cartografía urbana. El terreno del puerto se adapta a la reconstrucción y enlaza con las cotas del entorno. No representa una restitución arqueológica de la costa. Consulta los [créditos del relieve](public/assets/geo/terrain-credits.txt) y los créditos del recorrido en `public/rodas/CREDITOS.txt`.

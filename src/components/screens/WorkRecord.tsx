@@ -422,7 +422,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
               onClick={() => onStudio(work.id)}
             >
               <Box size={14} />
-              <span>{work.hasFull3DStudio ? '3D 360°' : '3D'}</span>
+              <span>{work.id === 'coloso-rodas' ? (es ? 'Recorrer Rodas 3D' : 'Tour Rhodes in 3D') : work.hasFull3DStudio ? '3D 360°' : '3D'}</span>
             </button>
           ) : (
             <button

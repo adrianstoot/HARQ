@@ -141,6 +141,10 @@ export const App: React.FC = () => {
   const openRecord = React.useCallback((work: ArchiveWork) => push({page:'record',workId:work.id}), [push]);
   const openAuthor = (authorId: string) => push({page:'codex',authorId});
   const openWork3D = (id: string) => {
+    if (id === 'coloso-rodas') {
+      push({page:'ancient-globe', rhodes:'tour'});
+      return;
+    }
     if (Object.hasOwnProperty.call(studioScreens,id) || Object.hasOwnProperty.call(atelierModels,id)) {
       push({page:'work3d', workId:id as Work3DId});
     }
@@ -174,7 +178,7 @@ export const App: React.FC = () => {
           onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords} />;
       }
       case 'ancient-globe':
-        return <AncientWondersGlobe settings={settings} suspended={suspended}
+        return <AncientWondersGlobe settings={settings} suspended={suspended} rhodes={frame.rhodes}
           onExit={() => navigate('globe')} onOpenRecord={openRecord} />;
       case 'cities':
         return <CitiesScreen settings={settings} initialWork={sites.get(frame.workId ?? '')}

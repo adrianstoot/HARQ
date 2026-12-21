@@ -1,4 +1,5 @@
 import { WorkItem } from '@/types/harq';
+import { RHODES_ANCHOR } from '@/geo/rhodes';
 
 const A = 'assets/works/';
 
@@ -435,14 +436,13 @@ export const WONDERS_WORKS: WorkItem[] = [
     country: { es: 'Grecia', en: 'Greece' },
     countryCode: 'GR',
     city: { es: 'Rodas', en: 'Rhodes' },
-    lat: 36.4510,
-    lng: 28.2278,
+    ...RHODES_ANCHOR,
     coordinates: '36.4510° N, 28.2278° E',
     typology: { es: 'Estatua colosal hueca de placas de bronce sobre estructura interna de hierro y piedra', en: 'Hollow bronze-skin colossus over internal iron armature and stone ballast' },
     dimensions: { es: 'H estatua ≈ 33 m (escala equivalente a la Estatua de la Libertad) sobre pedestal de mármol H ≈ 15 m', en: 'Statue H ≈ 33 m (matching the Statue of Liberty) atop ≈ 15 m marble pedestal' },
     materials: { es: '≈ 13 t de placas de bronce fundido, armazón interior de barras de hierro forjado y lastre de sillares calizos', en: '≈ 13 tons of cast bronze plates, wrought-iron internal skeleton and limestone block ballast' },
     image: A + 'coloso-rodas.jpg',
-    hasInteractive3D: false,
+    hasInteractive3D: true,
     hasFull3DStudio: false,
     wonderKind: 'ancient',
     unescoYear: 1988,
