@@ -302,5 +302,21 @@ html:not(.dark) .maplibregl-ctrl-attrib {
   animation: harqBeaconPulse 2.8s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
 }
 
+.maplibregl-popup:has(.harq-capital-popup) .maplibregl-popup-content {
+  background: #18212a;
+  color: #f7e9c9;
+  border: 1px solid #736143;
+  border-radius: 9px;
+  padding: 10px 24px 10px 12px;
+  box-shadow: 0 4px 18px #0006;
+}
+.maplibregl-popup:has(.harq-capital-popup) .maplibregl-popup-tip {
+  border-top-color: #18212a;
+  border-bottom-color: #18212a;
+}
+.harq-capital-popup strong { font-size: 14px; }
+.harq-capital-popup div { margin-top: 3px; font-size: 11px; color: #d3c4a4; }
+.maplibregl-popup:has(.harq-capital-popup) .maplibregl-popup-close-button { color: #f7e9c9; }
+
 
 

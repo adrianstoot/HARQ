@@ -41,6 +41,10 @@ import {
   type WorldEraSnapshot,
 } from '@/data/worldChronology';
 import { isRtlLanguage, t } from '@/data/translations';
+import {
+  CAPITAL_DOTS, CAPITAL_LABELS, capitalDescription, installCapitalLayers,
+  removeCapitalLayers, setCapitalVisibility,
+} from '@/three/worldCapitalsLayer';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -457,6 +461,8 @@ export class GlobeScene {
   private tacticalUnitMarkers: { route: TacticalUnitRoute; marker: maplibregl.Marker; phaseOffset: number }[] = [];
   private worldEraSnapshot: WorldEraSnapshot | null = null;
   private worldEraMarkers: maplibregl.Marker[] = [];
+  private capitalsVisible = true;
+  private capitalPopup?: maplibregl.Popup;
 
   private currentTier: GlobeZoomTier = 'global';
   private disposed = false;
@@ -543,6 +549,7 @@ export class GlobeScene {
         this.installEditorialOverlayLayers();
         this.installWorldEraLayers();
         this.installAncientGhostLayers();
+        installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
         this.rebuildEditorialMarkers(true);
         this.rebuildWorldEraMarkers();
         this.rebuildMarkers(true);
@@ -587,6 +594,7 @@ export class GlobeScene {
         this.installEditorialOverlayLayers();
         this.installWorldEraLayers();
         this.installAncientGhostLayers();
+        installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
         this.rebuildEditorialMarkers(true);
         this.rebuildWorldEraMarkers();
         this.rebuildMarkers(true);
@@ -604,6 +612,23 @@ export class GlobeScene {
         const { lat, lng } = work ?? e.lngLat.wrap();
         if (validPoint({ lat, lng })) this.opts.onCoordinate?.({ lat, lng }, work ?? undefined);
         return;
+      }
+      if (this.shouldShowCapitals() && this.map.getLayer(CAPITAL_DOTS)) {
+        const hit = this.map.queryRenderedFeatures(e.point, { layers: [CAPITAL_DOTS, CAPITAL_LABELS] })[0];
+        const info = hit && capitalDescription(Number(hit.properties.index), this.lang);
+        if (info) {
+          this.capitalPopup?.remove();
+          const content = document.createElement('div');
+          content.className = 'harq-capital-popup';
+          const title = document.createElement('strong');
+          title.textContent = info.name;
+          const detail = document.createElement('div');
+          detail.textContent = `${info.country} · ${info.role}`;
+          content.append(title, detail);
+          this.capitalPopup = new maplibregl.Popup({ offset: 10 })
+            .setLngLat([info.lng, info.lat]).setDOMContent(content).addTo(this.map);
+          return;
+        }
       }
       if (this.disposed || !this.historicalMode || !this.historicalLayers.contemporaries) return;
       if (!this.map.getLayer('hist-contemp-fill')) return;
@@ -1197,12 +1222,30 @@ export class GlobeScene {
 
   public setWorldEraSnapshot(snapshot: WorldEraSnapshot | null) {
     this.worldEraSnapshot = snapshot;
+    this.syncCapitalVisibility();
     if (this.disposed || this.historicalMode) return;
     if (this.map.isStyleLoaded()) {
       this.installWorldEraLayers();
       this.rebuildWorldEraMarkers();
       this.rebuildEditorialMarkers(true);
     }
+  }
+
+  private shouldShowCapitals() {
+    return this.capitalsVisible && !this.historicalMode &&
+      (!this.worldEraSnapshot || this.worldEraSnapshot.id === 'present');
+  }
+
+  private syncCapitalVisibility() {
+    if (this.disposed) return;
+    const visible = this.shouldShowCapitals();
+    setCapitalVisibility(this.map, visible);
+    if (!visible) this.capitalPopup?.remove();
+  }
+
+  public setCapitalsVisible(visible: boolean) {
+    this.capitalsVisible = visible;
+    this.syncCapitalVisibility();
   }
 
   // ═══════════════════ EDITORIAL GRAPHIC-DESIGN OVERLAY (GRATICULE + HAIRLINE BORDERS + MINIMALIST TYPE) ═══════════════════
@@ -2198,6 +2241,7 @@ export class GlobeScene {
   ) {
     const modeChanged = this.historicalMode !== enabled;
     this.historicalMode = enabled;
+    this.syncCapitalVisibility();
     if (worldId) this.historicalWorldId = worldId;
     if (epoch) this.historicalEpoch = epoch;
     if (layers) this.historicalLayers = { ...layers };
@@ -2398,7 +2442,13 @@ export class GlobeScene {
 
   public setLang(lang: Language) {
     if (this.lang === lang) return;
+    const previousLang = this.lang;
     this.lang = lang;
+    this.capitalPopup?.remove();
+    if (!this.historicalMode && this.map.getSource('harq-world-capitals')) {
+      removeCapitalLayers(this.map, previousLang);
+      installCapitalLayers(this.map, lang, this.shouldShowCapitals());
+    }
     if (this.historicalMode) {
       this.rebuildHistoricalMarkers();
     } else {
@@ -2556,6 +2606,7 @@ export class GlobeScene {
     if (this.loadShowTimer !== null) window.clearTimeout(this.loadShowTimer);
     if (this.loadSafetyTimer !== null) window.clearTimeout(this.loadSafetyTimer);
     this.reference?.pin.remove();
+    this.capitalPopup?.remove();
     this.disposed = true;
     this.clearMarkers();
     this.clearTacticalUnitMarkers();

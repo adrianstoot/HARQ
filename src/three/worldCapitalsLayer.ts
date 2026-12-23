@@ -1,0 +1,151 @@
+import type { Map as LibreMap } from 'maplibre-gl';
+import type { FeatureCollection, Point } from 'geojson';
+import type { Language } from '@/types/harq';
+import capitalData from '@/data/worldCapitals.json';
+
+type CapitalRole = 'capital' | 'government' | 'legislative' | 'judicial' | 'claimed';
+export interface WorldCapital {
+  code: string;
+  lat: number;
+  lng: number;
+  role: CapitalRole;
+  name: Record<Language, string>;
+  priority: number;
+}
+
+export const WORLD_CAPITALS = capitalData as WorldCapital[];
+export const CAPITAL_SOURCE = 'harq-world-capitals';
+export const CAPITAL_DOTS = 'harq-capital-dots';
+export const CAPITAL_LABELS = 'harq-capital-labels';
+
+// DisplayNames is supported by modern browsers and Electron. Keep a fallback
+// for environments without ICU country names.
+type RegionNames = { of: (code: string) => string | undefined };
+type DisplayNamesCtor = new (locales: string[], options: { type: 'region' }) => RegionNames;
+const regionNames = new Map<Language, RegionNames>();
+export function capitalCountryName(code: string, lang: Language): string {
+  try {
+    let names = regionNames.get(lang);
+    if (!names) {
+      const DisplayNames = (Intl as unknown as { DisplayNames: DisplayNamesCtor }).DisplayNames;
+      names = new DisplayNames([lang], { type: 'region' });
+      regionNames.set(lang, names);
+    }
+    return names.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+const roleLabels: Record<CapitalRole, Record<Language, string>> = {
+  capital: { es: 'Capital', en: 'Capital', fr: 'Capitale', pt: 'Capital', de: 'Hauptstadt', ar: 'العاصمة', zh: '首都' },
+  government: { es: 'Sede del gobierno', en: 'Government seat', fr: 'Siège du gouvernement', pt: 'Sede do governo', de: 'Regierungssitz', ar: 'مقر الحكومة', zh: '政府所在地' },
+  legislative: { es: 'Sede legislativa', en: 'Legislative seat', fr: 'Siège législatif', pt: 'Sede legislativa', de: 'Legislativsitz', ar: 'المقر التشريعي', zh: '立法机关所在地' },
+  judicial: { es: 'Sede judicial', en: 'Judicial seat', fr: 'Siège judiciaire', pt: 'Sede judicial', de: 'Gerichtssitz', ar: 'المقر القضائي', zh: '司法机关所在地' },
+  claimed: { es: 'Capital reclamada', en: 'Claimed capital', fr: 'Capitale revendiquée', pt: 'Capital reivindicada', de: 'Beanspruchte Hauptstadt', ar: 'عاصمة مُعلنة', zh: '主张的首都' },
+};
+
+export function capitalDescription(index: number, lang: Language) {
+  const c = WORLD_CAPITALS[index];
+  return c ? { name: c.name[lang] || c.name.en, country: capitalCountryName(c.code, lang), role: roleLabels[c.role][lang], lat: c.lat, lng: c.lng } : null;
+}
+
+// Text is rendered at 2x resolution and placed by MapLibre's symbol engine.
+// This gives globe-aware occlusion and collision handling without a remote glyph service.
+function makeLabel(name: string, country: string, rtl: boolean): ImageData {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d')!;
+  const titleFont = '600 13px "Segoe UI", Arial, sans-serif';
+  const countryFont = '500 10px "Segoe UI", Arial, sans-serif';
+  ctx.font = titleFont;
+  const titleWidth = ctx.measureText(name).width;
+  ctx.font = countryFont;
+  const width = Math.ceil(Math.max(titleWidth, ctx.measureText(country).width)) + 6;
+  const height = 32;
+  canvas.width = width * 2;
+  canvas.height = height * 2;
+  ctx.scale(2, 2);
+  ctx.direction = rtl ? 'rtl' : 'ltr';
+  ctx.textAlign = rtl ? 'right' : 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(15, 20, 25, 0.92)';
+  const x = rtl ? width - 3 : 3;
+  ctx.font = titleFont;
+  ctx.strokeText(name, x, 14);
+  ctx.fillStyle = '#fff3d7';
+  ctx.fillText(name, x, 14);
+  ctx.font = countryFont;
+  ctx.strokeText(country, x, 27);
+  ctx.fillStyle = '#e0cfac';
+  ctx.fillText(country, x, 27);
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
+}
+
+export function installCapitalLayers(map: LibreMap, lang: Language, visible: boolean) {
+  if (map.getSource(CAPITAL_SOURCE)) {
+    setCapitalVisibility(map, visible);
+    return;
+  }
+  const features: FeatureCollection<Point> = {
+    type: 'FeatureCollection',
+    features: WORLD_CAPITALS.map((c, index) => {
+      const id = `harq-capital-${lang}-${index}`;
+      if (!map.hasImage(id)) {
+        map.addImage(id, makeLabel(c.name[lang] || c.name.en, capitalCountryName(c.code, lang), lang === 'ar'), { pixelRatio: 2 });
+      }
+      return {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [c.lng, c.lat] },
+        properties: { index, icon: id, order: -Math.max(0, c.priority) },
+      };
+    }),
+  };
+  map.addSource(CAPITAL_SOURCE, {
+    type: 'geojson', data: features,
+    attribution: '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>',
+  });
+  const visibility = visible ? 'visible' : 'none';
+  map.addLayer({
+    id: CAPITAL_DOTS, type: 'circle', source: CAPITAL_SOURCE,
+    layout: { visibility },
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 1.35, 2.4, 5, 3.2, 10, 4],
+      'circle-color': '#f3d599',
+      'circle-stroke-color': '#30271c',
+      'circle-stroke-width': 1.2,
+      'circle-pitch-alignment': 'viewport',
+    },
+  });
+  map.addLayer({
+    id: CAPITAL_LABELS, type: 'symbol', source: CAPITAL_SOURCE,
+    layout: {
+      visibility,
+      'icon-image': ['get', 'icon'],
+      'icon-anchor': 'left',
+      'icon-offset': [6, 0],
+      'icon-allow-overlap': false,
+      'icon-ignore-placement': false,
+      'icon-padding': 2,
+      'icon-rotation-alignment': 'viewport',
+      'icon-pitch-alignment': 'viewport',
+      'symbol-sort-key': ['get', 'order'],
+    },
+  });
+}
+
+export function setCapitalVisibility(map: LibreMap, visible: boolean) {
+  for (const id of [CAPITAL_DOTS, CAPITAL_LABELS]) {
+    if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+  }
+}
+
+export function removeCapitalLayers(map: LibreMap, lang: Language) {
+  for (const id of [CAPITAL_LABELS, CAPITAL_DOTS]) if (map.getLayer(id)) map.removeLayer(id);
+  if (map.getSource(CAPITAL_SOURCE)) map.removeSource(CAPITAL_SOURCE);
+  for (let i = 0; i < WORLD_CAPITALS.length; i++) {
+    const id = `harq-capital-${lang}-${i}`;
+    if (map.hasImage(id)) map.removeImage(id);
+  }
+}

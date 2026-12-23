@@ -8,6 +8,7 @@ import {
   Compass,
   Crosshair,
   Globe2,
+  MapPin,
   Minus,
   Play,
   Plus,
@@ -53,6 +54,7 @@ import {
 } from '@/components/ui/TimeTravelOverlay';
 import { isRtlLanguage, L, t, UI_TEXT } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
+import { WORLD_CAPITALS, capitalCountryName } from '@/three/worldCapitalsLayer';
 import { GeoPanel } from '@/components/ui/GeoPanel';
 import { OrbitalSpaceBackdrop, type OrbitalCameraState } from '@/components/ui/OrbitalSpaceBackdrop';
 import type { Location } from '@/geo/coordinates';
@@ -170,6 +172,15 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [markerMode, setMarkerMode] = useState<GlobeMarkerMode>('cutouts');
   const [ghostMode, setGhostMode] = useState<GhostOverlayMode>('3d');
   const [mapToolsOpen, setMapToolsOpen] = useState(false);
+  const [showCapitals, setShowCapitals] = useState(true);
+  const [capitalQuery, setCapitalQuery] = useState('');
+  const capitalsLabel = L(lang, { es: 'Capitales', en: 'Capitals', fr: 'Capitales', pt: 'Capitais', de: 'Hauptstädte', ar: 'العواصم', zh: '首都' });
+  const matchingCapitals = useMemo(() => {
+    const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const q = normalize(capitalQuery);
+    if (!q) return [];
+    return WORLD_CAPITALS.filter(c => normalize(`${c.name[lang]} ${c.name.en} ${capitalCountryName(c.code, lang)}`).includes(q)).slice(0, 8);
+  }, [capitalQuery, lang]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(true);
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
@@ -495,6 +506,10 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   useEffect(() => {
     sceneRef.current?.setMarkerMode(markerMode);
   }, [markerMode]);
+
+  useEffect(() => {
+    sceneRef.current?.setCapitalsVisible(showCapitals);
+  }, [showCapitals]);
 
   useEffect(() => {
     sceneRef.current?.setGhostMode(ghostMode);
@@ -1219,6 +1234,29 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   ))}
                 </div>
 
+                {worldEraId === 'present' && (
+                  <div className="space-y-2 border-t border-white/10 pt-2">
+                    <button type="button" className={`at-dock-pill gap-1 ${showCapitals ? 'is-active' : ''}`}
+                      aria-pressed={showCapitals} onClick={() => setShowCapitals(v => !v)}>
+                      <MapPin size={12} /> {capitalsLabel}
+                    </button>
+                    <input value={capitalQuery} onChange={e => setCapitalQuery(e.target.value)}
+                      placeholder={L(lang, { es: 'Buscar capital o país', en: 'Find capital or country', fr: 'Chercher une capitale ou un pays', pt: 'Buscar capital ou país', de: 'Hauptstadt oder Land suchen', ar: 'ابحث عن عاصمة أو دولة', zh: '搜索首都或国家' })}
+                      className="w-full rounded-md border border-white/15 bg-black/25 px-2 py-1.5 text-xs text-white" />
+                    {capitalQuery.trim() && matchingCapitals.map(c => (
+                      <button key={`${c.code}-${c.role}`} type="button" className="block w-full text-start text-xs text-slate-200 hover:text-[#e4c587]"
+                        onClick={() => {
+                          setShowCapitals(true);
+                          sceneRef.current?.flyTo(c.lat, c.lng, 7, 0, 0, 1300);
+                          setCapitalQuery('');
+                          setMapToolsOpen(false);
+                        }}>
+                        {c.name[lang]} · {capitalCountryName(c.code, lang)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 {showGhostControls && (
                   <div className="flex flex-wrap items-center gap-1 text-[11px]">
                     <AncientWonderIcon className="w-3.5 h-3.5 mr-1 text-[#c4b5fd]" />
@@ -1484,6 +1522,12 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                       : TIER_LABELS[zoomTier].hintEn}
                   </div>
                   <div className="at-legend-subcard-row">
+                    {worldEraId === 'present' && (
+                      <button type="button" aria-pressed={showCapitals} onClick={() => setShowCapitals(v => !v)}
+                        className={`inline-flex items-center gap-1.5 ${showCapitals ? 'text-[#e8cf9a]' : 'text-slate-400'}`}>
+                        <MapPin size={12} /> {capitalsLabel}
+                      </button>
+                    )}
                     <span className="inline-flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-[#22c55e] shadow-[0_0_6px_rgba(34,197,94,0.7)]" />
                       <span>3D 360° ({readyTotal})</span>
