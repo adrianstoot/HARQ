@@ -33,6 +33,12 @@ export default defineConfig({
           }
           if (id.includes('/src/data/grandHeritage') || id.includes('/src/data/sacred')) return 'data-heritage';
           if (id.includes('/src/data/leCorbusierWorks') || id.includes('/src/data/wrightWorks') || id.includes('/src/data/chingLandmarkWorks')) return 'data-masters';
+          if (id.includes('/src/data/catalogExtraVol2')) return 'data-catalog-extra';
+          if (id.includes('/src/data/emblematicWorks')) return 'data-emblematic';
+          if (id.includes('/src/data/empiresCatalog') || id.includes('/src/data/historicalWorld')) return 'data-history';
+          if (id.includes('/src/data/asiaWorks') || id.includes('/src/data/romanNorthAfrica')) return 'data-regional';
+          if (id.includes('/src/data/codex.ts') || id.includes('/src/data/cities.ts')) return 'data-codex-cities';
+          if (id.includes('/src/data/constructionSimulations') || id.includes('/src/data/spainWorld')) return 'data-sim-spain';
         },
       },
     },

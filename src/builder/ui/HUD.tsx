@@ -61,6 +61,8 @@ interface HUDProps {
   onToggleXRay: () => void;
   scaleVisible: boolean;
   onToggleScale: () => void;
+  crewVisible: boolean;
+  onToggleCrew: () => void;
   secBoxOpen: boolean;
   secBoxFull: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
   secBoxState: { enabled: boolean; inverted: boolean; minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
@@ -167,6 +169,9 @@ export const HUD: React.FC<HUDProps> = (props) => {
           </button>
           <button type="button" className="cb-chip-btn" data-active={props.scaleVisible} onClick={props.onToggleScale} title="Silueta humana de escala universal (1,75 m)">
             1,75 m
+          </button>
+          <button type="button" className="cb-chip-btn" data-active={props.crewVisible} onClick={props.onToggleCrew} title="Mostrar u ocultar cuadrilla y carros de suministro">
+            {props.crewVisible ? 'Obra viva' : 'Solo Panteón'}
           </button>
           <button type="button" className="cb-chip-btn" onClick={() => props.onTestAcoustics('pantheon')} title="Escuchar reverberación de la rotonda (Web Audio API)">
             Acústica

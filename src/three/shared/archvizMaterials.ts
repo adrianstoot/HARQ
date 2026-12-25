@@ -326,39 +326,95 @@ export function pbrTimber(color = '#7c5c3e', repeatX = 2, repeatY = 2, seed = 89
 
 export type SkyPreset = 'berlin-morning' | 'dutch-twilight' | 'viennese-gold' | 'mediterranean-dusk' | 'modern-overcast';
 
+/** Soft radial-alpha horizon disc so architectural podiums dissolve seamlessly into sky haze (zero sharp edge). */
+export function createHorizonApron(colorHex: number, y = -0.32, radius = 210): THREE.Mesh {
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uColor: { value: new THREE.Color(colorHex) } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `
+      uniform vec3 uColor;
+      varying vec2 vUv;
+      void main(){
+        float r = length(vUv - 0.5) * 2.0;
+        float a = smoothstep(1.0, 0.22, r) * 0.42;
+        if (a < 0.01) discard;
+        gl_FragColor = vec4(uColor, a);
+      }
+    `,
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(radius * 2, radius * 2), mat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = y;
+  return m;
+}
+
 export function buildSkyDome(preset: SkyPreset): THREE.Mesh {
-  const palettes: Record<SkyPreset, { low: [number, number, number]; high: [number, number, number] }> = {
-    'berlin-morning': { low: [0.36, 0.44, 0.56], high: [0.09, 0.16, 0.28] },
-    'dutch-twilight': { low: [0.38, 0.36, 0.46], high: [0.07, 0.11, 0.22] },
-    'viennese-gold': { low: [0.46, 0.40, 0.36], high: [0.09, 0.14, 0.25] },
-    'mediterranean-dusk': { low: [0.22, 0.28, 0.40], high: [0.05, 0.09, 0.18] },
-    'modern-overcast': { low: [0.34, 0.37, 0.42], high: [0.14, 0.18, 0.24] },
+  const palettes: Record<SkyPreset, { low: [number, number, number]; high: [number, number, number]; sun: [number, number, number]; cloud: [number, number, number] }> = {
+    'berlin-morning': { low: [0.56, 0.64, 0.74], high: [0.10, 0.22, 0.44], sun: [1.0, 0.88, 0.70], cloud: [0.90, 0.91, 0.94] },
+    'dutch-twilight': { low: [0.54, 0.46, 0.52], high: [0.08, 0.14, 0.30], sun: [1.0, 0.76, 0.56], cloud: [0.84, 0.76, 0.74] },
+    'viennese-gold': { low: [0.64, 0.54, 0.44], high: [0.12, 0.22, 0.42], sun: [1.0, 0.84, 0.58], cloud: [0.94, 0.88, 0.80] },
+    'mediterranean-dusk': { low: [0.46, 0.52, 0.62], high: [0.07, 0.14, 0.30], sun: [1.0, 0.80, 0.58], cloud: [0.86, 0.84, 0.88] },
+    'modern-overcast': { low: [0.52, 0.55, 0.60], high: [0.22, 0.27, 0.34], sun: [0.92, 0.90, 0.88], cloud: [0.78, 0.80, 0.84] },
   };
   const p = palettes[preset];
   return new THREE.Mesh(
-    new THREE.SphereGeometry(180, 32, 20),
+    new THREE.SphereGeometry(220, 40, 24),
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
       uniforms: {
         uLow: { value: new THREE.Vector3(...p.low) },
         uHigh: { value: new THREE.Vector3(...p.high) },
+        uSunCol: { value: new THREE.Vector3(...p.sun) },
+        uCloud: { value: new THREE.Vector3(...p.cloud) },
       },
       vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
       fragmentShader: `
         uniform vec3 uLow;
         uniform vec3 uHigh;
+        uniform vec3 uSunCol;
+        uniform vec3 uCloud;
         varying vec3 vP;
+        float hash21(vec2 p){
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+        float vnoise(vec2 p){
+          vec2 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }
+        float fbm(vec2 p){
+          float v = 0.0, a = 0.5;
+          for (int i = 0; i < 4; i++) { v += a * vnoise(p); p *= 2.04; a *= 0.5; }
+          return v;
+        }
         void main(){
           vec3 dir = normalize(vP);
           float h = clamp(dir.y, 0.0, 1.0);
-          vec3 col = mix(uLow, uHigh, pow(h, 0.48));
-          // Subtle Mie horizon scattering haze + soft solar aureole
-          vec3 sunDir = normalize(vec3(0.58, 0.34, 0.48));
-          float sunGlow = pow(max(dot(dir, sunDir), 0.0), 14.0);
-          col += vec3(0.28, 0.20, 0.12) * sunGlow * (1.0 - h * 0.6);
-          float haze = exp(-abs(dir.y) * 9.0);
-          col = mix(col, uLow * vec3(1.12, 1.06, 0.98), haze * 0.32);
+          vec3 col = mix(uLow, uHigh, pow(h, 0.52));
+          // Subtle warm Rayleigh horizon belt & solar Mie aureole
+          vec3 sunDir = normalize(vec3(0.58, 0.32, 0.48));
+          float sunDot = max(dot(dir, sunDir), 0.0);
+          col += uSunCol * (pow(sunDot, 10.0) * 0.22 + pow(sunDot, 96.0) * 0.55) * (1.0 - h * 0.35);
+          // Delicate high-altitude cirrus/cumulus wisps (never cartoony blobs)
+          if (dir.y > 0.02) {
+            vec2 cuv = dir.xz / (dir.y + 0.18) * 1.45;
+            float n = fbm(cuv + vec2(2.4, -1.7));
+            float mask = smoothstep(0.46, 0.78, n) * smoothstep(0.02, 0.22, dir.y) * smoothstep(0.95, 0.35, dir.y);
+            vec3 litCloud = mix(uCloud * 0.88, uCloud + uSunCol * 0.18, pow(sunDot, 3.0));
+            col = mix(col, litCloud, mask * 0.46);
+          }
+          // Soft horizon mist so distant ground aprons dissolve naturally
+          float haze = exp(-abs(dir.y) * 11.5);
+          col = mix(col, uLow * 1.04, haze * 0.55);
           gl_FragColor = vec4(col, 1.0);
         }
       `,
@@ -511,18 +567,18 @@ export function createTree(x: number, z: number, height = 7.5, seed = 7, foliage
     g.add(br);
   }
 
-  const canopyY = trunkH * 0.92;
-  for (let i = 0; i < 14; i++) {
-    const r = height * (0.095 + rnd() * 0.075);
+  const canopyY = trunkH * 0.9;
+  for (let i = 0; i < 20; i++) {
+    const r = height * (0.075 + rnd() * 0.065);
     const ang = rnd() * Math.PI * 2;
-    const rad = height * (0.06 + rnd() * 0.14);
+    const rad = height * (0.05 + rnd() * 0.16);
     const ox = Math.cos(ang) * rad;
-    const oy = canopyY + rnd() * height * 0.34;
+    const oy = canopyY + rnd() * height * 0.36;
     const oz = Math.sin(ang) * rad;
     const lobe = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), i % 2 === 0 ? leafMat : leafMat2);
     lobe.position.set(ox, oy, oz);
     lobe.rotation.set(rnd() * 2, rnd() * 2, rnd() * 2);
-    lobe.scale.set(1.12, 0.72 + rnd() * 0.26, 0.98);
+    lobe.scale.set(1.18, 0.64 + rnd() * 0.24, 1.02);
     lobe.castShadow = true;
     lobe.receiveShadow = true;
     g.add(lobe);

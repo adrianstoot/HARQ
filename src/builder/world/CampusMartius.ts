@@ -499,43 +499,58 @@ export class CampusMartius {
     });
     this.group.add(cypCards);
 
-    // GLSL wind-displaced dry Mediterranean grass tufts around earth margins
-    const grassGeo = new THREE.PlaneGeometry(0.45, 0.55, 1, 3);
-    grassGeo.translate(0, 0.275, 0);
+    // GLSL wind-displaced dry Mediterranean grass tufts (strictly on earthen margins, NEVER on stone cobbles!)
+    const grassGeo = new THREE.PlaneGeometry(0.46, 0.52, 1, 3);
+    grassGeo.translate(0, 0.26, 0);
     const grassMat = new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
+      transparent: true,
+      depthWrite: false,
       uniforms: this.grassUniforms,
       vertexShader: /* glsl */ `
         uniform float uTime;
-        varying float vH;
+        varying vec2 vUv;
         void main() {
-          vH = uv.y;
+          vUv = uv;
           vec3 p = position;
-          float sway = sin(uTime * 1.9 + instanceMatrix[3][0] * 0.4 + instanceMatrix[3][2] * 0.3) * 0.14;
-          p.x += sway * vH * vH;
+          float sway = sin(uTime * 1.9 + instanceMatrix[3][0] * 0.4 + instanceMatrix[3][2] * 0.3) * 0.11;
+          p.x += sway * uv.y * uv.y;
           gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0);
         }
       `,
       fragmentShader: /* glsl */ `
-        varying float vH;
+        varying vec2 vUv;
         void main() {
-          vec3 col = mix(vec3(0.32, 0.27, 0.16), vec3(0.58, 0.51, 0.30), vH);
-          gl_FragColor = vec4(col, 1.0);
+          // Shape quad into 3 natural tapered blades (zero square paper chips!)
+          float b1 = step(abs(vUv.x - 0.22), mix(0.11, 0.01, vUv.y));
+          float b2 = step(abs(vUv.x - 0.50), mix(0.13, 0.01, pow(vUv.y, 0.85)));
+          float b3 = step(abs(vUv.x - 0.78), mix(0.10, 0.01, vUv.y * 1.12));
+          float blade = max(max(b1, b2), b3);
+          if (blade < 0.5) discard;
+          vec3 col = mix(vec3(0.20, 0.19, 0.10), vec3(0.42, 0.39, 0.22), vUv.y);
+          gl_FragColor = vec4(col, 0.92);
         }
       `,
     });
-    const grassCount = 460;
-    const grass = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
-    for (let i = 0; i < grassCount; i++) {
+    const grassSpots: Array<[number, number, number]> = [];
+    for (let i = 0; i < 650 && grassSpots.length < 280; i++) {
       const a = rand() * Math.PI * 2;
-      const r = 30 + rand() * 54;
-      dummy.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+      const r = 34 + rand() * 52;
+      const gx = Math.cos(a) * r;
+      const gz = Math.sin(a) * r;
+      // Exclude paved northern plaza & Via Lata approach road
+      if (Math.abs(gx) < 30 && gz > 18 && gz < 88) continue;
+      if (Math.abs(gx) < 12 && gz > -20) continue;
+      grassSpots.push([gx, gz, 0.65 + rand() * 0.75]);
+    }
+    const grass = new THREE.InstancedMesh(grassGeo, grassMat, grassSpots.length);
+    grassSpots.forEach(([gx, gz, gs], i) => {
+      dummy.position.set(gx, 0, gz);
       dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-      const gs = 0.65 + rand() * 0.85;
       dummy.scale.set(gs, gs, gs);
       dummy.updateMatrix();
       grass.setMatrixAt(i, dummy.matrix);
-    }
+    });
     this.group.add(grass);
   }
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { loadSharedHdr } from '@/core/EnvironmentSetup';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -329,18 +329,13 @@ export class SceneManager {
 
   private async loadHDRI() {
     try {
-      const loader = new RGBELoader();
-      const hdr = await loader.loadAsync(`${import.meta.env.BASE_URL}assets/pantheon/kloofendal_48d_partly_cloudy_puresky.hdr`);
-      if (this.disposed) {
-        hdr.dispose();
-        return;
-      }
+      const hdr = await loadSharedHdr(`${import.meta.env.BASE_URL}assets/pantheon/kloofendal_48d_partly_cloudy_puresky.hdr`);
+      if (this.disposed) return;
       hdr.mapping = THREE.EquirectangularReflectionMapping;
       const rt = this.pmrem.fromEquirectangular(hdr);
       this.envRT = rt;
       this.scene.environment = rt.texture;
       this.scene.environmentIntensity = 0.72;
-      hdr.dispose();
     } catch {
       // Procedural sky lights remain active if HDRI is unavailable
     }

@@ -123,6 +123,7 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
   const [tabulaeOpen, setTabulaeOpen] = useState(false);
   const [xrayActive, setXrayActive] = useState(false);
   const [scaleVisible, setScaleVisible] = useState(false);
+  const [crewVisible, setCrewVisible] = useState(false);
   const [secBoxOpen, setSecBoxOpen] = useState(false);
   const [secBoxFull, setSecBoxFull] = useState<SectionBoxBounds>({ minX: -30, maxX: 30, minY: -2, maxY: 46, minZ: -30, maxZ: 30 });
   const [secBoxState, setSecBoxState] = useState<SectionBoxState>({
@@ -845,6 +846,13 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
           setScaleVisible(next);
           engineRef.current?.builder.setScaleFigureVisible(next);
           pushToast(next ? 'Escala humana universal activa (1,75 m + regla métrica)' : 'Escala humana oculta');
+        }}
+        crewVisible={crewVisible}
+        onToggleCrew={() => {
+          const next = !crewVisible;
+          setCrewVisible(next);
+          engineRef.current?.campus.setCrewAndCartsVisible(next);
+          pushToast(next ? 'Obra viva: cuadrilla y carros de suministro visibles' : 'Solo Panteón: entorno arquitectónico limpio');
         }}
         secBoxOpen={secBoxOpen}
         secBoxFull={secBoxFull}

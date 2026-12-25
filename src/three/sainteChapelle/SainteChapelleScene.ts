@@ -7,6 +7,7 @@ import { createArchitecturalScanMaterial } from '@/shaders/ScanMaterial';
 import { disposeObject } from '@/utils/disposeScene';
 import {
   buildSkyDome,
+  createHorizonApron,
   createHumanScaleFigure,
   pbrGildedGold,
   pbrGranite,
@@ -175,8 +176,8 @@ export class SainteChapelleScene implements ArchvizSceneController {
     this.container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#0c1322');
-    this.scene.fog = new THREE.FogExp2('#121c30', 0.0052);
+    this.scene.background = new THREE.Color('#2a3b58');
+    this.scene.fog = new THREE.FogExp2('#4b5870', 0.0038);
 
     this.camera = new THREE.PerspectiveCamera(42, w / h, 0.3, 420);
     this.camera.position.set(58, 26, 72);
@@ -223,14 +224,38 @@ export class SainteChapelleScene implements ArchvizSceneController {
       m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; grp.add(m); return m;
     };
 
-    // 1. Cour du Palais cobblestone forecourt
+    // 1. Cour du Palais cobblestone forecourt + soft atmospheric horizon apron
     addBox(this.layerGroups.plaza, 110, 0.5, 110, 0, -0.25, 0, plaza);
+    this.layerGroups.plaza.add(createHorizonApron(0x636e82, -0.32, 200));
+    // Four Parisian Cour du Palais wrought-iron pedestal lanterns framing approach axis
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x1c2026, metalness: 0.78, roughness: 0.38 });
+    const lampGlass = new THREE.MeshStandardMaterial({ color: 0xffe4ad, emissive: 0xffc468, emissiveIntensity: 0.65, roughness: 0.25 });
+    for (const [lx, lz] of [[-9.5, 22], [9.5, 22], [-9.5, 32], [9.5, 32]]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 3.6, 8), ironMat);
+      post.position.set(lx, 1.8, lz); post.castShadow = true;
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.16, 0.55, 6), lampGlass);
+      head.position.set(lx, 3.85, lz);
+      const capL = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.32, 6), ironMat);
+      capL.position.set(lx, 4.25, lz);
+      this.layerGroups.plaza.add(post, head, capL);
+    }
 
     // 2. Lower vaulted limestone chapel base (Chapelle Basse: 13.5 m wide × 28 m nave + polygonal apse)
     const naveW = 13.2;
     const naveL = 28.0;
     const lowerH = 6.6;
     addBox(this.layerGroups.lower, naveW, lowerH, naveL, 0, lowerH / 2, 0, limeDark);
+    // Lower-chapel recessed trefoil dark-leaded window bays between the flank buttresses
+    const lowerPaneMat = new THREE.MeshStandardMaterial({ color: 0x1c2638, metalness: 0.35, roughness: 0.28 });
+    for (const sx of [-1, 1]) {
+      for (const bz of [-8.6, -2.8, 3.0, 8.8]) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.2, 2.3), lime);
+        frame.position.set(sx * (naveW / 2 + 0.08), 3.45, bz);
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(0.38, 2.65, 1.75), lowerPaneMat);
+        pane.position.set(sx * (naveW / 2 + 0.09), 3.4, bz);
+        this.layerGroups.lower.add(frame, pane);
+      }
+    }
     const apseLower = new THREE.Mesh(new THREE.CylinderGeometry(naveW / 2, naveW / 2, lowerH, 7), limeDark);
     apseLower.position.set(0, lowerH / 2, -naveL / 2); apseLower.castShadow = true;
     this.layerGroups.lower.add(apseLower);
@@ -341,17 +366,23 @@ export class SainteChapelleScene implements ArchvizSceneController {
 
     // 5. West Entrance Porch Facade: twin octagonal spire turrets + triangular gable + Flamboyant Rose Window
     addBox(this.layerGroups.west_front, naveW + 0.8, 22.8, 2.2, 0, 11.4, naveL / 2 + 0.8, lime);
-    // Double-tier recessed entrance porch portal
+    // Double-tier recessed entrance porch portal with pointed archivolt & gilded tympanum
     addBox(this.layerGroups.west_front, 5.2, 5.6, 1.4, 0, 2.8, naveL / 2 + 2.0, limeDark);
     addBox(this.layerGroups.west_front, 3.2, 4.4, 0.35, 0, 2.2, naveL / 2 + 2.75, darkDoor);
+    const tymp = new THREE.Mesh(new THREE.CircleGeometry(1.65, 20, 0, Math.PI), gold);
+    tymp.position.set(0, 4.35, naveL / 2 + 2.78);
+    const archRing = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.22, 8, 24, Math.PI), lime);
+    archRing.position.set(0, 4.35, naveL / 2 + 2.78);
+    this.layerGroups.west_front.add(tymp, archRing);
     // Glowing West Flamboyant Rose Window (Ø 7.8 m!)
     const rose = new THREE.Mesh(new THREE.CircleGeometry(3.85, 32), roseMat);
     rose.position.set(0, 15.2, naveL / 2 + 1.98);
     this.layerGroups.west_front.add(rose);
-    // West facade sharp triangular stone gable
+    // West facade sharp triangular stone gable (world-meter UV scale matching ashlar courses!)
+    const limeGable = pbrSandstone({ base: '#d2c7b1', repeatX: 0.22, repeatY: 0.22, seed: 1201 });
     const wGable = new THREE.Shape();
     wGable.moveTo(-naveW / 2 - 0.5, 0); wGable.lineTo(naveW / 2 + 0.5, 0); wGable.lineTo(0, 9.2); wGable.closePath();
-    const gMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(wGable, { depth: 1.4, bevelEnabled: false }), lime);
+    const gMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(wGable, { depth: 1.4, bevelEnabled: false }), limeGable);
     gMesh.position.set(0, 22.8, naveL / 2 + 0.1);
     this.layerGroups.west_front.add(gMesh);
     // Twin octagonal spire turrets flanking West facade

@@ -18,9 +18,9 @@ export interface EnvironmentHandle {
   dispose: () => void;
 }
 
-// Module-level cached HDR image decode promise so switching studios never re-downloads 5.2 MB
+// Module-level cached HDR image decode promise so switching studios or Constructor never re-downloads 5.2 MB
 let cachedHdrPromise: Promise<THREE.DataTexture> | null = null;
-function loadSharedHdr(url: string): Promise<THREE.DataTexture> {
+export function loadSharedHdr(url: string): Promise<THREE.DataTexture> {
   if (!cachedHdrPromise) {
     cachedHdrPromise = new RGBELoader().loadAsync(url).catch((err) => {
       cachedHdrPromise = null;

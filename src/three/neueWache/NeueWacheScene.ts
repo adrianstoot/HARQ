@@ -8,6 +8,7 @@ import { disposeObject } from '@/utils/disposeScene';
 import {
   buildSkyDome,
   createDoricColumn,
+  createHorizonApron,
   createHumanScaleFigure,
   createRecessedWindow,
   createTree,
@@ -153,11 +154,12 @@ export class NeueWacheScene implements ArchvizSceneController {
 
     for (const def of NEUE_WACHE_LAYERS) this.layerGroups[def.key] = new THREE.Group();
 
-    // 1. Plaza, crepidoma steps, lawn borders, bollards & Unter den Linden trees
+    // 1. Plaza, atmospheric horizon apron, crepidoma steps, lawn borders, bollards & Unter den Linden trees
     const ground = new THREE.Mesh(new THREE.BoxGeometry(68, 0.6, 60), plazaMat);
     ground.position.set(0, -0.3, 0);
     ground.receiveShadow = true;
     this.layerGroups.plaza.add(ground);
+    this.layerGroups.plaza.add(createHorizonApron(0x7c8696, -0.34, 200));
 
     for (const sx of [-19, 19]) {
       const lawn = new THREE.Mesh(new THREE.BoxGeometry(14, 0.14, 34), grass);
