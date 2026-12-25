@@ -29,6 +29,7 @@ const AthenaNike3DScreen = lazy(() => import('@/components/screens/AthenaNike3DS
 const NeueWache3DScreen = lazy(() => import('@/components/screens/NeueWache3DScreen').then((m) => ({ default: m.NeueWache3DScreen })));
 const CasaSchroder3DScreen = lazy(() => import('@/components/screens/CasaSchroder3DScreen').then((m) => ({ default: m.CasaSchroder3DScreen })));
 const Sezession3DScreen = lazy(() => import('@/components/screens/Sezession3DScreen').then((m) => ({ default: m.Sezession3DScreen })));
+const Bauakademie3DScreen = lazy(() => import('@/components/screens/Bauakademie3DScreen').then((m) => ({ default: m.Bauakademie3DScreen })));
 const AncientWondersGlobe = lazy(() => import('@/components/screens/AncientWondersGlobe').then((m) => ({ default: m.AncientWondersGlobe })));
 const DownloadsScreen = lazy(() => import('@/components/screens/DownloadsScreen').then((m) => ({ default: m.DownloadsScreen })));
 const Work3DScreen = lazy(() => import('@/components/screens/Work3DScreen').then((m) => ({ default: m.Work3DScreen })));
@@ -83,6 +84,7 @@ const studioScreens = {
   'neue-wache': NeueWache3DScreen,
   'casa-schroder': CasaSchroder3DScreen,
   'sezession-viena': Sezession3DScreen,
+  'bauakademie': Bauakademie3DScreen,
   panteon: Work3DScreen, coliseo: Colosseum3DScreen, domus: Domus3DScreen, teatro: Theatre3DScreen,
   'villa-savoye': VillaSavoye3DScreen,
   'cabanon-roquebrune-cap-martin': LeCorbusier3DScreen,

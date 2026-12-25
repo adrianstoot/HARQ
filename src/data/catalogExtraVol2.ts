@@ -308,6 +308,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: '46 × 46 m · 8 × 8 módulos iguales · 4 plantas', en: '46 × 46 m · uniform 8 × 8 structural bays · 4 storeys' },
     materials: { es: 'Ladrillo rojo prensado visto, relieves de terracota, bóvedas prusianas y vigas de hierro', en: 'Exposed pressed red brick, terracotta reliefs, Prussian jack-arch vaults and iron beams' },
     img: 'bauakademie.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Tras su viaje a las fábricas industriales de Manchester (1826), Schinkel abandona el clasicismo de columnas y diseña un cubo puro de ladrillo rojo estructurado por pilares continuos y grandes ventanas tripartitas. Reconocida como la primera obra moderna de la arquitectura europea.',
       en: 'Following his 1826 study trip to Manchester’s industrial mills, Schinkel abandoned classical colonnades for a pure red-brick cube articulated by continuous structural piers and wide tripartite windows—celebrated as the first modern building in Europe.',
