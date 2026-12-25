@@ -56,9 +56,9 @@ export class PantheonBuilder {
   private foundationMortarPlane!: THREE.Mesh;
   private xrayActive = false;
   private xrayOrigMats = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
-  private xrayCompressionMat = createArchitecturalScanMaterial('#c48a5a', 0.65, 0, 44);
-  private xrayTensionMat = createArchitecturalScanMaterial('#8eb8c8', 0.65, 0, 44);
-  private xrayHoopMat = createArchitecturalScanMaterial('#ebe4d6', 0.65, 0, 44);
+  private xrayCompressionMat = createArchitecturalScanMaterial('#c48a5a', 0.65, 0, 44, THREE.FrontSide);
+  private xrayTensionMat = createArchitecturalScanMaterial('#8eb8c8', 0.65, 0, 44, THREE.DoubleSide);
+  private xrayHoopMat = createArchitecturalScanMaterial('#ebe4d6', 0.65, 0, 44, THREE.FrontSide);
   private scaleFigure = new THREE.Group();
 
   // Work world anchor coordinates for VFX bursts

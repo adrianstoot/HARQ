@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "1.0",
+  "licensePolicy": "Solo referencias bibliográficas y enlaces a ediciones históricas de dominio público o repositorios institucionales legales (Gallica BnF, Archive.org, Wikimedia Commons).",
+  "entries": [
+    {
+      "id": "vitruvio-de-architectura",
+      "author": "Marco Vitruvio Polión",
+      "title": "De architectura libri decem (Los diez libros de arquitectura)",
+      "year": -15,
+      "editionNote": "Tratado romano conservado en manuscritos carolingios; traducción clásica de Joseph Ortiz y Sanz (Madrid, 1787).",
+      "topics": ["ordenes", "opus-caementicium", "proporcion", "acustica", "replanteo"],
+      "keyCitation": "Libro I, cap. 3: firmitas, utilitas, venustas (solidez, utilidad y belleza).",
+      "legalUrl": "https://archive.org/details/losdiezlibrosdea00vitr",
+      "sourceLabel": "Internet Archive (Dominio público)"
+    },
+    {
+      "id": "alberti-de-re-aedificatoria",
+      "author": "Leon Battista Alberti",
+      "title": "De re aedificatoria",
+      "year": 1485,
+      "editionNote": "Editio princeps latina, Florencia (1485); primer gran tratado teórico del Renacimiento.",
+      "topics": ["planta-central", "perspectiva", "proporcion", "concinnitas"],
+      "keyCitation": "Libro VI, cap. 2: la belleza como armonía razonada de todas las partes (concinnitas).",
+      "legalUrl": "https://archive.org/details/dereædificatori00albe",
+      "sourceLabel": "Internet Archive (Dominio público)"
+    },
+    {
+      "id": "palladio-quattro-libri",
+      "author": "Andrea Palladio",
+      "title": "I quattro libri dell'architettura",
+      "year": 1570,
+      "editionNote": "Edición original de Venecia (Dominico de' Franceschi, 1570).",
+      "topics": ["ordenes", "villas", "panteon", "templos-romanos"],
+      "keyCitation": "Libro IV, cap. 20: levantamiento medido en planta, alzado y sección del Panteón de Roma.",
+      "legalUrl": "https://archive.org/details/iquattrolibridel00pall",
+      "sourceLabel": "Internet Archive (Dominio público)"
+    },
+    {
+      "id": "vignola-regola-cinque-ordini",
+      "author": "Jacopo Barozzi da Vignola",
+      "title": "Regola delli cinque ordini d'architettura",
+      "year": 1562,
+      "editionNote": "Codificación modular de los cinco órdenes clásicos (toscano, dórico, jónico, corintio, compuesto).",
+      "topics": ["ordenes", "modulo", "entablamento"],
+      "keyCitation": "Método proporcional unificado mediante módulo radial del fuste.",
+      "legalUrl": "https://gallica.bnf.fr/",
+      "sourceLabel": "Gallica · Bibliothèque nationale de France"
+    },
+    {
+      "id": "piranesi-antichita-romane",
+      "author": "Giovanni Battista Piranesi",
+      "title": "Le Antichità Romane",
+      "year": 1756,
+      "editionNote": "Grabados calcográficos de cimentaciones, acueductos y fábricas abovedadas de Roma.",
+      "topics": ["cimentacion", "roma", "ruinas", "ingenieria-romana"],
+      "keyCitation": "Tomo I–IV: documentación gráfica de subestructuras y fábricas de opus caementicium.",
+      "legalUrl": "https://archive.org/details/leantichitroman01pira",
+      "sourceLabel": "Internet Archive (Dominio público)"
+    },
+    {
+      "id": "viollet-le-duc-dictionnaire",
+      "author": "Eugène Viollet-le-Duc",
+      "title": "Dictionnaire raisonné de l'architecture française du XIe au XVIe siècle",
+      "year": 1854,
+      "editionNote": "10 volúmenes (París, 1854–1868); fuente capital sobre estereotomía gótica y debate de restauración.",
+      "topics": ["gotico", "boveda-cruceria", "restauracion-estilistica", "carcassonne"],
+      "keyCitation": "Artículo «Restauration»: criterio histórico y debate con la conservación ruskiniana.",
+      "legalUrl": "https://gallica.bnf.fr/ark:/12148/bpt6k6211641m",
+      "sourceLabel": "Gallica · BnF (Dominio público)"
+    },
+    {
+      "id": "choisy-art-de-batir-romains",
+      "author": "Auguste Choisy",
+      "title": "L'art de bâtir chez les Romains",
+      "year": 1873,
+      "editionNote": "París (1873); célebres axonometrías constructivas de cúpulas, arcos de ladrillo y encofrados romanos.",
+      "topics": ["panteon", "bovedas", "cimbras", "opus-testaceum", "axonometria"],
+      "keyCitation": "Planchas sobre costillas de ladrillo embebidas en el hormigón romano para limitar cimbras.",
+      "legalUrl": "https://gallica.bnf.fr/ark:/12148/bpt6k85721n",
+      "sourceLabel": "Gallica · BnF (Dominio público)"
+    }
+  ]
+}

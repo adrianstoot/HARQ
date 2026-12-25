@@ -246,6 +246,7 @@ export class SceneManager {
     this.renderer.toneMappingExposure = 1.04;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.localClippingEnabled = true;
 
     this.scene = new THREE.Scene();
     this.fog = new THREE.FogExp2(0xd9bfa0, 0.0024);
@@ -461,6 +462,7 @@ export class SceneManager {
     this.envRT?.dispose();
     this.pmrem.dispose();
     this.composer.dispose();
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();
   }
 }

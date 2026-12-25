@@ -18,11 +18,12 @@ export function createArchitecturalScanMaterial(
   scanSpeed = 0.65,
   minY = 0.0,
   maxY = 45.0,
+  side: THREE.Side = THREE.FrontSide,
 ): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    side,
     blending: THREE.AdditiveBlending,
     uniforms: {
       uTime: { value: 0 },

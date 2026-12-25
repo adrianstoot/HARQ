@@ -61,6 +61,13 @@ interface HUDProps {
   onToggleXRay: () => void;
   scaleVisible: boolean;
   onToggleScale: () => void;
+  secBoxOpen: boolean;
+  secBoxFull: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
+  secBoxState: { enabled: boolean; inverted: boolean; minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
+  onToggleSecBox: () => void;
+  onChangeSecBox: (patch: Partial<{ minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }>) => void;
+  onInvertSecBox: () => void;
+  onResetSecBox: () => void;
   onTestAcoustics: (preset: 'pantheon' | 'basilica' | 'plaza') => void;
 }
 
@@ -152,8 +159,11 @@ export const HUD: React.FC<HUDProps> = (props) => {
           <button type="button" className="cb-chip-btn" onClick={props.onTogglePause} aria-label="Pausa y ajustes">
             {snap.paused ? <Play size={11} /> : <Pause size={11} />}
           </button>
-          <button type="button" className="cb-chip-btn" data-active={props.xrayActive} onClick={props.onToggleXRay} title="Rayos X de compresión / tracción">
+          <button type="button" className="cb-chip-btn" data-active={props.xrayActive} onClick={props.onToggleXRay} title="Escáner GLSL de compresión / tracción">
             Rayos X
+          </button>
+          <button type="button" className="cb-chip-btn" data-active={props.secBoxOpen} onClick={props.onToggleSecBox} title="Caja de sección libre (6 planos ±X/±Y/±Z)">
+            Caja
           </button>
           <button type="button" className="cb-chip-btn" data-active={props.scaleVisible} onClick={props.onToggleScale} title="Silueta humana de escala universal (1,75 m)">
             1,75 m
@@ -245,6 +255,45 @@ export const HUD: React.FC<HUDProps> = (props) => {
             </div>
           ))}
         </div>
+      )}
+
+      {/* ── Free 6-Plane CAD Section Box Panel (+X/-X/+Y/-Y/+Z/-Z) ── */}
+      {!snap.cinematic && props.secBoxOpen && (
+        <aside className="hq-cad-frame hq-secbox-panel" data-section-box-panel aria-label="Caja de sección de 6 planos">
+          <div className="hq-secbox-head">
+            <span>+ Caja de sección (6 planos)</span>
+            <button type="button" className="cb-chip-btn" onClick={props.onToggleSecBox} style={{ padding: '1px 5px' }}>×</button>
+          </div>
+          {([
+            ['+X', 'maxX', props.secBoxFull.minX, props.secBoxFull.maxX, props.secBoxState.maxX],
+            ['−X', 'minX', props.secBoxFull.minX, props.secBoxFull.maxX, props.secBoxState.minX],
+            ['+Y', 'maxY', props.secBoxFull.minY, props.secBoxFull.maxY, props.secBoxState.maxY],
+            ['−Y', 'minY', props.secBoxFull.minY, props.secBoxFull.maxY, props.secBoxState.minY],
+            ['+Z', 'maxZ', props.secBoxFull.minZ, props.secBoxFull.maxZ, props.secBoxState.maxZ],
+            ['−Z', 'minZ', props.secBoxFull.minZ, props.secBoxFull.maxZ, props.secBoxState.minZ],
+          ] as const).map(([lbl, key, minV, maxV, val]) => (
+            <label key={key} className="hq-secbox-row">
+              <span>{lbl}</span>
+              <input
+                type="range"
+                min={minV}
+                max={maxV}
+                step={0.5}
+                value={val}
+                onChange={(e) => props.onChangeSecBox({ [key]: Number(e.target.value) })}
+              />
+              <strong>{val.toFixed(1)}m</strong>
+            </label>
+          ))}
+          <div className="hq-secbox-actions">
+            <button type="button" className="hq-secbox-btn" data-active={props.secBoxState.inverted} onClick={props.onInvertSecBox}>
+              {props.secBoxState.inverted ? 'Invertida' : 'Invertir'}
+            </button>
+            <button type="button" className="hq-secbox-btn" onClick={props.onResetSecBox}>
+              Resetear
+            </button>
+          </div>
+        </aside>
       )}
 
       {/* ── 6. Imperial Inspection Event Card ── */}

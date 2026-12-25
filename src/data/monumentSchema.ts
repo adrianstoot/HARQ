@@ -37,6 +37,7 @@ export interface UnifiedMonumentRecord {
     typology: string;
     materials: string[];
     category: WorkItem['category'];
+    track: 'UNI' | 'GLOBAL';
     isMandatoryRecognition: boolean;
   };
   dimensionsLabel: string;
@@ -131,6 +132,7 @@ export function toUnifiedMonumentRecord(w: WorkItem): UnifiedMonumentRecord {
       typology: w.typology.es,
       materials,
       category: w.category,
+      track: w.isMandatoryRecognition ? 'UNI' : 'GLOBAL',
       isMandatoryRecognition: Boolean(w.isMandatoryRecognition),
     },
     dimensionsLabel: w.dimensions?.es ?? '',

@@ -1,0 +1,202 @@
+/* ============================================================================
+ * HARQ INDUSTRIAL CAD / EDITORIAL DESIGN TOKENS (ANTI-AI-SLOP)
+ * Strict palette: Volcanic graphite, bone/parchment hairlines, single bronze-
+ * terracotta active accent, zero neon purple/cyan washes, dry bezier motion.
+ * Loaded last in src/main.tsx to harmonize all planes seamlessly.
+ * ============================================================================ */
+
+:root {
+  /* Core Surfaces & Hairlines */
+  --hq-bg-base: #090a0c;
+  --hq-surface-2: rgba(14, 16, 19, 0.88);
+  --hq-surface-blur: 8px;
+  --hq-hairline: rgba(235, 228, 214, 0.16);
+  --hq-hairline-strong: rgba(235, 228, 214, 0.28);
+
+  /* Ink & Single Active Accent */
+  --hq-ink: #eae3d2;
+  --hq-ink-sec: #8c887e;
+  --hq-accent: #c48a5a;
+  --hq-critical: #c44d3a;
+  --hq-optimal: #6b9e78;
+
+  /* Dual Typography */
+  --hq-font-serif: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  --hq-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Precision Motion (< 180ms immediate response) */
+  --hq-ease-cad: cubic-bezier(0.16, 1, 0.3, 1);
+  --hq-dur-cad: 165ms;
+
+  /* Align legacy Taste System aliases cleanly */
+  --harq-void: var(--hq-bg-base);
+  --harq-obsidian: #0c0e11;
+  --harq-elevated: #111317;
+  --harq-glass: var(--hq-surface-2);
+  --harq-hairline: var(--hq-hairline);
+  --harq-hairline-strong: var(--hq-hairline-strong);
+  --harq-hairline-gold: rgba(196, 138, 90, 0.56);
+  --harq-gold: var(--hq-accent);
+  --harq-gold-bright: #e0b084;
+  --harq-ink: var(--hq-ink);
+  --harq-ink-2: rgba(234, 227, 210, 0.82);
+  --harq-ink-3: var(--hq-ink-sec);
+  --harq-ease-out: var(--hq-ease-cad);
+  --harq-dur-fast: 140ms;
+  --harq-dur-base: 180ms;
+}
+
+/* ── Global Baseline Harmonization ── */
+html.dark body {
+  background-color: var(--hq-bg-base);
+  color: var(--hq-ink);
+}
+
+/* Technical datum & tabular alignment across every screen */
+.hq-cad-mono,
+[data-harq-live-coords],
+.cb-mono,
+.hq-s3d-tl-year {
+  font-family: var(--hq-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Diegetic CAD Registration Marks (+ / └ / ┐) for panels & HUD sheets */
+.hq-cad-frame {
+  position: relative;
+  background: var(--hq-surface-2);
+  border: 1px solid var(--hq-hairline);
+  backdrop-filter: blur(var(--hq-surface-blur));
+  -webkit-backdrop-filter: blur(var(--hq-surface-blur));
+  border-radius: 2px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.46);
+}
+
+.hq-cad-frame::before,
+.hq-cad-frame::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  border-color: var(--hq-accent);
+  opacity: 0.72;
+}
+
+.hq-cad-frame::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--hq-accent);
+  border-left: 1px solid var(--hq-accent);
+}
+
+.hq-cad-frame::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid var(--hq-accent);
+  border-right: 1px solid var(--hq-accent);
+}
+
+/* Subtle CAD panel surface alignment inside 3D Studio Shell & Globe */
+.hq-s3d-dock,
+.hq-s3d-drawer,
+.hq-s3d-chip,
+.hq-s3d-pill {
+  border-color: var(--hq-hairline);
+  transition-timing-function: var(--hq-ease-cad);
+  transition-duration: var(--hq-dur-cad);
+}
+
+.hq-s3d-chip[data-active='true'],
+.hq-s3d-dock button[data-active='true'] {
+  border-color: var(--hq-accent);
+  color: var(--hq-ink);
+}
+
+/* Section Box Floating Panel (Constructor 6-Plane Free Cut) */
+.hq-secbox-panel {
+  position: absolute;
+  top: 146px;
+  right: 14px;
+  width: 244px;
+  padding: 10px 12px;
+  z-index: 28;
+  color: var(--hq-ink);
+}
+
+.hq-secbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--hq-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hq-accent);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hq-hairline);
+  margin-bottom: 8px;
+}
+
+.hq-secbox-row {
+  display: grid;
+  grid-template-columns: 34px 1fr 42px;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+  font-family: var(--hq-font-mono);
+  font-size: 9.5px;
+  color: var(--hq-ink-sec);
+}
+
+.hq-secbox-row strong {
+  color: var(--hq-ink);
+  text-align: right;
+  font-weight: 500;
+}
+
+.hq-secbox-row input[type='range'] {
+  width: 100%;
+  accent-color: var(--hq-accent);
+  height: 3px;
+  cursor: pointer;
+}
+
+.hq-secbox-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hq-hairline);
+}
+
+.hq-secbox-btn {
+  border: 1px solid var(--hq-hairline);
+  background: rgba(9, 10, 12, 0.72);
+  color: var(--hq-ink);
+  font-family: var(--hq-font-mono);
+  font-size: 9.5px;
+  padding: 5px 7px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color var(--hq-dur-cad) var(--hq-ease-cad), background var(--hq-dur-cad) var(--hq-ease-cad);
+}
+
+.hq-secbox-btn:hover {
+  border-color: var(--hq-accent);
+}
+
+.hq-secbox-btn[data-active='true'] {
+  border-color: var(--hq-accent);
+  background: rgba(196, 138, 90, 0.22);
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  .hq-cad-frame,
+  .hq-secbox-btn,
+  .hq-s3d-chip {
+    transition-duration: 0.01ms !important;
+  }
+}

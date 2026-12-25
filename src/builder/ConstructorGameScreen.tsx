@@ -16,6 +16,7 @@ import { WeatherSystem } from './gameplay/WeatherSystem';
 import { EconomyManager } from './gameplay/EconomyManager';
 import { WorkforceManager } from './gameplay/WorkforceManager';
 import { CampaignManager } from './gameplay/CampaignManager';
+import { SectionBox, type SectionBoxBounds, type SectionBoxState } from '@/modules/monument/SectionBox';
 import { HUD } from './ui/HUD';
 import {
   BUILDER_PHASES,
@@ -122,6 +123,11 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
   const [tabulaeOpen, setTabulaeOpen] = useState(false);
   const [xrayActive, setXrayActive] = useState(false);
   const [scaleVisible, setScaleVisible] = useState(false);
+  const [secBoxOpen, setSecBoxOpen] = useState(false);
+  const [secBoxFull, setSecBoxFull] = useState<SectionBoxBounds>({ minX: -30, maxX: 30, minY: -2, maxY: 46, minZ: -30, maxZ: 30 });
+  const [secBoxState, setSecBoxState] = useState<SectionBoxState>({
+    enabled: false, inverted: false, minX: -30, maxX: 30, minY: -2, maxY: 46, minZ: -30, maxZ: 30,
+  });
 
   // Imperative simulation refs (zero React re-renders per WebGL frame!)
   const stateRef = useRef({
@@ -155,6 +161,7 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
     economy: EconomyManager;
     workforce: WorkforceManager;
     campaign: CampaignManager;
+    sectionBox: SectionBox;
   } | null>(null);
 
   const pushToast = useCallback((msg: string) => {
@@ -378,9 +385,14 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
 
     player.placePose(BUILDER_PHASES[0].spawnPos, BUILDER_PHASES[0].lookAt);
 
+    const sectionBox = new SectionBox(builder.surveyed.root, sceneMgr.renderer);
+    sceneMgr.scene.add(sectionBox.helperMesh);
+    setSecBoxFull({ ...sectionBox.fullBounds });
+    setSecBoxState(sectionBox.getState());
+
     engineRef.current = {
       sceneMgr, bridge, campus, builder, player, vfx, audio, cine,
-      physics, time, weather, economy, workforce, campaign,
+      physics, time, weather, economy, workforce, campaign, sectionBox,
     };
 
     // Progressive async material upgrade from HARQ's real photo library!
@@ -679,6 +691,7 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
       player.dispose();
       audio.dispose();
       vfx.dispose();
+      sectionBox.dispose();
       campus.dispose();
       builder.dispose();
       bridge.dispose();
@@ -788,6 +801,7 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
           const next = !xrayActive;
           setXrayActive(next);
           engineRef.current?.builder.setStructuralXRay(next);
+          engineRef.current?.sectionBox.reapplyToCurrentMaterials();
           pushToast(next ? 'Escáner GLSL activo: terracota=compresión · pizarra=cúpula · hueso=anillos (rejilla 2 m)' : 'Vista PBR restaurada');
         }}
         scaleVisible={scaleVisible}
@@ -796,6 +810,36 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
           setScaleVisible(next);
           engineRef.current?.builder.setScaleFigureVisible(next);
           pushToast(next ? 'Escala humana universal activa (1,75 m + regla métrica)' : 'Escala humana oculta');
+        }}
+        secBoxOpen={secBoxOpen}
+        secBoxFull={secBoxFull}
+        secBoxState={secBoxState}
+        onToggleSecBox={() => {
+          const sb = engineRef.current?.sectionBox;
+          const next = !secBoxOpen;
+          setSecBoxOpen(next);
+          if (sb) {
+            sb.setEnabled(next);
+            setSecBoxState(sb.getState());
+          }
+        }}
+        onChangeSecBox={(patch) => {
+          const sb = engineRef.current?.sectionBox;
+          if (!sb) return;
+          sb.setBounds(patch);
+          setSecBoxState(sb.getState());
+        }}
+        onInvertSecBox={() => {
+          const sb = engineRef.current?.sectionBox;
+          if (!sb) return;
+          sb.setInverted(!sb.getState().inverted);
+          setSecBoxState(sb.getState());
+        }}
+        onResetSecBox={() => {
+          const sb = engineRef.current?.sectionBox;
+          if (!sb) return;
+          sb.reset();
+          setSecBoxState(sb.getState());
         }}
         onTestAcoustics={(preset) => {
           playAcousticClapTest(preset);
