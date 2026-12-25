@@ -77,7 +77,7 @@ function newWork(row: StudyRow, number: number): ArchiveWork {
     lat: geo?.lat ?? null, lng: geo?.lng ?? null, coordinates: geo?.coordinates ?? null,
     typology: row.typology, materials: row.materials, dimensions: row.dimensions,
     image: hdCover ?? cover?.src ?? 'assets/studies/' + row.id + '.svg',
-    summary: row.summary, highlights: [], sources: [],
+    summary: row.summary, highlights: [], sources: row.sources?.length ? row.sources : ['Archivo HARQ · Vanguardias y Siglo XX'],
     hasInteractive3D: false, isMandatoryRecognition: true,
     study: { kind: row.kind, plates: images, diagram: !hdCover && !cover },
   };

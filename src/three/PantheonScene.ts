@@ -1026,6 +1026,7 @@ export class PantheonScene {
       if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
       else if (mat) mat.dispose();
     });
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();
     el.remove();
     this.labelRenderer.domElement.remove();

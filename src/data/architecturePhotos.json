@@ -1,7 +1,7 @@
 {
   "villa-savoye": {
     "image": "assets/photographs/villa-savoye.webp",
-    "source": "https://de.wikipedia.org/wiki/Datei:Villa_Savoye_2015.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Villa_Savoye_2015.jpg",
     "author": "LStrike",
     "license": "CC BY-SA 3.0 DE"
   },
@@ -128,7 +128,7 @@
   "pabellon-barcelona": {
     "image": "assets/photographs/pabellon-barcelona.webp",
     "source": "https://commons.wikimedia.org/wiki/File:The_Barcelona_Pavilion,_Barcelona,_2010.jpg",
-    "author": "Ashley Pomeroy at English Wikipedia",
+    "author": "Ashley Pomeroy (Wikimedia Commons)",
     "license": "CC BY 3.0"
   },
   "villa-tugendhat": {

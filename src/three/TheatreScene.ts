@@ -1537,6 +1537,7 @@ export class TheatreScene {
         else mat?.dispose();
       }
     });
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();
     el.remove();
     this.labelRenderer.domElement.remove();

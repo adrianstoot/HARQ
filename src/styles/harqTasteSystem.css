@@ -253,9 +253,12 @@ html .hq-shell .hi-screen .hi-slide-caption {
   z-index: 25 !important;
 }
 
-/* ── Mobile 375px Precision Layout Fix for Globo 360° ── */
+/* ── Mobile 375px Precision Layout Fix for ALL Screens (Header, Obras & Globo 360°) ── */
 @media (max-width: 640px) {
-  .hq-header.at-header.is-globe-hud {
+  .hq-header.at-header {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
     height: 48px !important;
     max-height: 48px !important;
     min-height: 48px !important;
@@ -270,51 +273,94 @@ html .hq-shell .hi-screen .hi-slide-caption {
     backdrop-filter: blur(18px) !important;
   }
 
-  .hq-header.at-header.is-globe-hud .at-brand-text-col {
+  .hq-header.at-header .at-brand-stack,
+  .hq-header.at-header .at-brand-row {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+  }
+
+  .hq-header.at-header .at-brand-text-col {
     display: none !important;
   }
 
-  .hq-header.at-header.is-globe-hud nav.at-nav-pill {
+  .hq-header.at-header nav.at-nav-pill {
     display: flex !important;
-    flex: 1 1 auto !important;
+    flex: 1 1 0% !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
     white-space: nowrap !important;
     scrollbar-width: none !important;
     justify-content: flex-start !important;
     align-items: center !important;
     gap: 2px !important;
-    padding: 0 !important;
+    padding: 0 4px !important;
     min-width: 0 !important;
+    max-width: 100% !important;
     position: static !important;
     transform: none !important;
+    left: auto !important;
+    right: auto !important;
   }
 
-  .hq-header.at-header.is-globe-hud nav.at-nav-pill::-webkit-scrollbar {
+  .hq-header.at-header nav.at-nav-pill::-webkit-scrollbar {
     display: none;
   }
 
-  .hq-header.at-header.is-globe-hud nav.at-nav-pill > button,
-  .hq-header.at-header.is-globe-hud .at-harq-trigger-group,
-  .hq-header.at-header.is-globe-hud .at-harq-trigger-group > button {
+  .hq-header.at-header nav.at-nav-pill > button,
+  .hq-header.at-header nav.at-nav-pill > .hq-nav-drop,
+  .hq-header.at-header .at-harq-trigger-group,
+  .hq-header.at-header .at-harq-trigger-group > button {
     flex: 0 0 auto !important;
     white-space: nowrap !important;
     font-size: 9px !important;
-    padding: 5px 6px !important;
-    letter-spacing: 0.05em !important;
-    min-height: 32px !important;
+    padding: 4px 5px !important;
+    letter-spacing: 0.03em !important;
+    min-height: 30px !important;
   }
 
-  .hq-header.at-header.is-globe-hud .hq-tools.at-tools-pill {
+  .hq-header.at-header .at-harq-caret {
+    padding: 2px 3px !important;
+    min-width: 18px !important;
+  }
+
+  .hq-header.at-header .hq-tools.at-tools-pill {
     flex: 0 0 auto !important;
     display: flex !important;
     flex-wrap: nowrap !important;
     gap: 1px !important;
   }
-  .hq-header.at-header.is-globe-hud .hq-tools.at-tools-pill button {
-    min-width: 30px !important;
-    min-height: 30px !important;
-    padding: 4px !important;
+  .hq-header.at-header .hq-tools.at-tools-pill button {
+    min-width: 26px !important;
+    min-height: 26px !important;
+    padding: 2px !important;
+  }
+
+  /* Scrollable Obras tab bar so "Maravillas 14" never clips at 375px */
+  .hq-catalog-bar,
+  .hq-catalog-top,
+  .ao-topbar,
+  .hq-orbit-tabs,
+  .hq-cat-tabs,
+  [role='tablist'] {
+    width: auto !important;
+    max-width: calc(100vw - 12px) !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .hq-catalog-bar::-webkit-scrollbar,
+  .hq-catalog-top::-webkit-scrollbar,
+  [role='tablist']::-webkit-scrollbar {
+    display: none;
+  }
+  .hq-catalog-bar > *,
+  .hq-catalog-top > *,
+  [role='tablist'] > * {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
   }
 
   /* Filter strip sits cleanly below fixed 48px header — zero overlap! */

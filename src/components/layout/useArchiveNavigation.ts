@@ -156,6 +156,7 @@ export function parseHashToVisit(rawHash: string): Visit | null {
       return { page: 'admin' };
     case 'descargas':
       return { page: 'downloads' };
+    case 'quiz':
     case 'quizz':
       return { page: 'quizz' };
     case 'hormigon':

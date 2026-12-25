@@ -20,5 +20,21 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    chunkSizeWarningLimit: 1800,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('maplibre-gl')) return 'vendor-maplibre';
+            if (id.includes('three')) return 'vendor-three';
+            if (id.includes('jspdf') || id.includes('html2canvas') || id.includes('dompurify')) return 'vendor-pdf';
+            if (id.includes('react-dom') || id.includes('node_modules/react/')) return 'vendor-react';
+            if (id.includes('lucide-react')) return 'vendor-icons';
+          }
+          if (id.includes('/src/data/grandHeritage') || id.includes('/src/data/sacred')) return 'data-heritage';
+          if (id.includes('/src/data/leCorbusierWorks') || id.includes('/src/data/wrightWorks') || id.includes('/src/data/chingLandmarkWorks')) return 'data-masters';
+        },
+      },
+    },
   },
 });

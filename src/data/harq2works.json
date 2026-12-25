@@ -9,15 +9,41 @@
     "countryCode": "CH",
     "architectId": "loos",
     "architect": "Adolf Loos",
-    "title": {"es":"Villa Karma","en":"Villa Karma"},
-    "dateLabel": {"es":"1903–1906","en":"1903–1906"},
-    "city": {"es":"Clarens, Montreux","en":"Clarens, Montreux"},
-    "country": {"es":"Suiza","en":"Switzerland"},
-    "typology": {"es":"Vivienda unifamiliar","en":"Single-family house"},
-    "materials": {"es":"Muros de carga, Raumplan incipiente, interior de maderas nobles","en":"Load-bearing walls, early Raumplan, fine timber interiors"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"En su primera gran villa, Loos combinó un exterior austero con interiores de maderas nobles y una organización espacial que anticipaba el Raumplan.","en":"In his first major villa, Loos paired a restrained exterior with fine timber interiors and a spatial arrangement that anticipated his Raumplan."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Villa Karma",
+      "en": "Villa Karma"
+    },
+    "dateLabel": {
+      "es": "1903–1906",
+      "en": "1903–1906"
+    },
+    "city": {
+      "es": "Clarens, Montreux",
+      "en": "Clarens, Montreux"
+    },
+    "country": {
+      "es": "Suiza",
+      "en": "Switzerland"
+    },
+    "typology": {
+      "es": "Vivienda unifamiliar",
+      "en": "Single-family house"
+    },
+    "materials": {
+      "es": "Muros de carga, Raumplan incipiente, interior de maderas nobles",
+      "en": "Load-bearing walls, early Raumplan, fine timber interiors"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "En su primera gran villa, Loos combinó un exterior austero con interiores de maderas nobles y una organización espacial que anticipaba el Raumplan.",
+      "en": "In his first major villa, Loos paired a restrained exterior with fine timber interiors and a spatial arrangement that anticipated his Raumplan."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "casa-robie",
@@ -29,15 +55,41 @@
     "countryCode": "US",
     "architectId": "wright",
     "architect": "Frank Lloyd Wright",
-    "title": {"es":"Casa Robie","en":"Frederick C. Robie House"},
-    "dateLabel": {"es":"1908–1910","en":"1908–1910"},
-    "city": {"es":"Chicago","en":"Chicago"},
-    "country": {"es":"Estados Unidos","en":"United States"},
-    "typology": {"es":"Vivienda unifamiliar Prairie","en":"Prairie house"},
-    "materials": {"es":"Ladrillo romano, estructura de acero y madera, cubiertas en voladizo","en":"Roman brick, steel and timber frame, cantilevered roofs"},
-    "dimensions": {"es":"Aprox. 47 × 18 m y 842 m²","en":"Approx. 47 × 18 m and 842 m²"},
-    "summary": {"es":"La chimenea organiza la planta abierta de esta casa Prairie. Dos volúmenes alargados y grandes aleros acentúan la horizontalidad del conjunto.","en":"The fireplace organizes the open plan of this Prairie house. Two elongated volumes and deep eaves emphasize its horizontal lines."},
-    "sources": ["https://npgallery.nps.gov/GetAsset/620ea545-086b-48b8-b3cb-02011c292dcd"]
+    "title": {
+      "es": "Casa Robie",
+      "en": "Frederick C. Robie House"
+    },
+    "dateLabel": {
+      "es": "1908–1910",
+      "en": "1908–1910"
+    },
+    "city": {
+      "es": "Chicago",
+      "en": "Chicago"
+    },
+    "country": {
+      "es": "Estados Unidos",
+      "en": "United States"
+    },
+    "typology": {
+      "es": "Vivienda unifamiliar Prairie",
+      "en": "Prairie house"
+    },
+    "materials": {
+      "es": "Ladrillo romano, estructura de acero y madera, cubiertas en voladizo",
+      "en": "Roman brick, steel and timber frame, cantilevered roofs"
+    },
+    "dimensions": {
+      "es": "Aprox. 47 × 18 m y 842 m²",
+      "en": "Approx. 47 × 18 m and 842 m²"
+    },
+    "summary": {
+      "es": "La chimenea organiza la planta abierta de esta casa Prairie. Dos volúmenes alargados y grandes aleros acentúan la horizontalidad del conjunto.",
+      "en": "The fireplace organizes the open plan of this Prairie house. Two elongated volumes and deep eaves emphasize its horizontal lines."
+    },
+    "sources": [
+      "https://npgallery.nps.gov/GetAsset/620ea545-086b-48b8-b3cb-02011c292dcd"
+    ]
   },
   {
     "id": "looshaus",
@@ -49,15 +101,41 @@
     "countryCode": "AT",
     "architectId": "loos",
     "architect": "Adolf Loos",
-    "title": {"es":"Looshaus","en":"Looshaus (Michaelerplatz)"},
-    "dateLabel": {"es":"1909–1911","en":"1909–1911"},
-    "city": {"es":"Viena","en":"Vienna"},
-    "country": {"es":"Austria","en":"Austria"},
-    "typology": {"es":"Edificio comercial y de viviendas","en":"Commercial and residential building"},
-    "materials": {"es":"Pórtico de columnas de mármol, pisos superiores lisos sin ornamento","en":"Marble colonnade, smooth unornamented upper storeys"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"Frente al Hofburg, Loos dispuso un pórtico de mármol bajo varios pisos lisos. La ausencia de ornamentos sobre las ventanas dio al edificio el apodo de «casa sin cejas».","en":"Opposite the Hofburg, Loos set plain upper storeys over a marble colonnade. The lack of ornament above the windows gave the building its nickname, the “house without eyebrows”."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Looshaus",
+      "en": "Looshaus (Michaelerplatz)"
+    },
+    "dateLabel": {
+      "es": "1909–1911",
+      "en": "1909–1911"
+    },
+    "city": {
+      "es": "Viena",
+      "en": "Vienna"
+    },
+    "country": {
+      "es": "Austria",
+      "en": "Austria"
+    },
+    "typology": {
+      "es": "Edificio comercial y de viviendas",
+      "en": "Commercial and residential building"
+    },
+    "materials": {
+      "es": "Pórtico de columnas de mármol, pisos superiores lisos sin ornamento",
+      "en": "Marble colonnade, smooth unornamented upper storeys"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "Frente al Hofburg, Loos dispuso un pórtico de mármol bajo varios pisos lisos. La ausencia de ornamentos sobre las ventanas dio al edificio el apodo de «casa sin cejas».",
+      "en": "Opposite the Hofburg, Loos set plain upper storeys over a marble colonnade. The lack of ornament above the windows gave the building its nickname, the “house without eyebrows”."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "casa-steiner",
@@ -69,15 +147,41 @@
     "countryCode": "AT",
     "architectId": "loos",
     "architect": "Adolf Loos",
-    "title": {"es":"Casa Steiner","en":"Steiner House"},
-    "dateLabel": {"es":"1910","en":"1910"},
-    "city": {"es":"Viena","en":"Vienna"},
-    "country": {"es":"Austria","en":"Austria"},
-    "typology": {"es":"Vivienda unifamiliar","en":"Single-family house"},
-    "materials": {"es":"Fachada lisa con cubierta de cañón, Raumplan","en":"Smooth façade, barrel roof, Raumplan"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"La fachada casi ciega hacia la calle y la cubierta curva causaron polémica en Viena y marcaron el desarrollo de la vivienda moderna de Loos.","en":"The nearly blank street façade and curved roof stirred controversy in Vienna and marked a turning point in Loos’s modern house designs."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Casa Steiner",
+      "en": "Steiner House"
+    },
+    "dateLabel": {
+      "es": "1910",
+      "en": "1910"
+    },
+    "city": {
+      "es": "Viena",
+      "en": "Vienna"
+    },
+    "country": {
+      "es": "Austria",
+      "en": "Austria"
+    },
+    "typology": {
+      "es": "Vivienda unifamiliar",
+      "en": "Single-family house"
+    },
+    "materials": {
+      "es": "Fachada lisa con cubierta de cañón, Raumplan",
+      "en": "Smooth façade, barrel roof, Raumplan"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "La fachada casi ciega hacia la calle y la cubierta curva causaron polémica en Viena y marcaron el desarrollo de la vivienda moderna de Loos.",
+      "en": "The nearly blank street façade and curved roof stirred controversy in Vienna and marked a turning point in Loos’s modern house designs."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "citta-nuova",
@@ -89,15 +193,41 @@
     "countryCode": "IT",
     "architectId": null,
     "architect": "Antonio Sant'Elia",
-    "title": {"es":"La Città Nuova","en":"La Città Nuova"},
-    "dateLabel": {"es":"1914 (proyecto)","en":"1914 (proposal)"},
-    "city": {"es":"Milán (exposición)","en":"Milan (exhibition)"},
-    "country": {"es":"Italia","en":"Italy"},
-    "typology": {"es":"Ciudad futurista proyectada","en":"Futurist city proposal"},
-    "materials": {"es":"Hormigón armado, acero y vidrio previstos, con niveles de circulación separados","en":"Envisioned in reinforced concrete, steel and glass, with separate traffic levels"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"En sus dibujos de una metrópoli mecanizada, Sant’Elia escalona los edificios, adosa ascensores a las fachadas y distribuye el tráfico en varios niveles.","en":"In his drawings of a mechanized metropolis, Sant’Elia steps back buildings, places lifts on their façades and distributes traffic across several levels."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-241/assignments/S2_Exam Review Midterm Study Guide S16.pdf"]
+    "title": {
+      "es": "La Città Nuova",
+      "en": "La Città Nuova"
+    },
+    "dateLabel": {
+      "es": "1914 (proyecto)",
+      "en": "1914 (proposal)"
+    },
+    "city": {
+      "es": "Milán (exposición)",
+      "en": "Milan (exhibition)"
+    },
+    "country": {
+      "es": "Italia",
+      "en": "Italy"
+    },
+    "typology": {
+      "es": "Ciudad futurista proyectada",
+      "en": "Futurist city proposal"
+    },
+    "materials": {
+      "es": "Hormigón armado, acero y vidrio previstos, con niveles de circulación separados",
+      "en": "Envisioned in reinforced concrete, steel and glass, with separate traffic levels"
+    },
+    "dimensions": {
+      "es": "Proyecto urbano teórico no construido (láminas de perspectiva, 1914)",
+      "en": "Unbuilt theoretical urban project (perspective plates, 1914)"
+    },
+    "summary": {
+      "es": "En sus dibujos de una metrópoli mecanizada, Sant’Elia escalona los edificios, adosa ascensores a las fachadas y distribuye el tráfico en varios niveles.",
+      "en": "In his drawings of a mechanized metropolis, Sant’Elia steps back buildings, places lifts on their façades and distributes traffic across several levels."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-241/assignments/S2_Exam Review Midterm Study Guide S16.pdf"
+    ]
   },
   {
     "id": "pabellon-vidrio",
@@ -109,15 +239,41 @@
     "countryCode": "DE",
     "architectId": "taut",
     "architect": "Bruno Taut",
-    "title": {"es":"Pabellón de Vidrio Werkbund","en":"Glass Pavilion"},
-    "dateLabel": {"es":"1914","en":"1914"},
-    "city": {"es":"Colonia","en":"Cologne"},
-    "country": {"es":"Alemania","en":"Germany"},
-    "typology": {"es":"Pabellón de exposición","en":"Exhibition pavilion"},
-    "materials": {"es":"Cúpula prismática de vidrio y acero, bloques de vidrio","en":"Prismatic glass and steel dome, glass blocks"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"En la exposición del Werkbund, una cúpula facetada y luminosa sobre una base de bloques de vidrio dio forma a las ideas de Scheerbart.","en":"At the Werkbund exhibition, a luminous faceted dome on a base of glass blocks gave form to Scheerbart’s ideas about glass architecture."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Pabellón de Vidrio Werkbund",
+      "en": "Glass Pavilion"
+    },
+    "dateLabel": {
+      "es": "1914",
+      "en": "1914"
+    },
+    "city": {
+      "es": "Colonia",
+      "en": "Cologne"
+    },
+    "country": {
+      "es": "Alemania",
+      "en": "Germany"
+    },
+    "typology": {
+      "es": "Pabellón de exposición",
+      "en": "Exhibition pavilion"
+    },
+    "materials": {
+      "es": "Cúpula prismática de vidrio y acero, bloques de vidrio",
+      "en": "Prismatic glass and steel dome, glass blocks"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "En la exposición del Werkbund, una cúpula facetada y luminosa sobre una base de bloques de vidrio dio forma a las ideas de Scheerbart.",
+      "en": "At the Werkbund exhibition, a luminous faceted dome on a base of glass blocks gave form to Scheerbart’s ideas about glass architecture."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "monumento-tatlin",
@@ -129,15 +285,41 @@
     "countryCode": "RU",
     "architectId": null,
     "architect": "Vladimir Tatlin",
-    "title": {"es":"Monumento a la III Internacional","en":"Monument to the Third International (Tatlin's Tower)"},
-    "dateLabel": {"es":"1919–1920 (proyecto)","en":"1919–1920 (proposal)"},
-    "city": {"es":"Petrogrado (proyecto)","en":"Petrograd (proposal)"},
-    "country": {"es":"Rusia","en":"Russia"},
-    "typology": {"es":"Monumento-sede proyectado","en":"Proposed monument and headquarters"},
-    "materials": {"es":"Doble hélice de acero con volúmenes de vidrio suspendidos y giratorios","en":"Steel double helix with suspended, rotating glass volumes"},
-    "dimensions": {"es":"Altura proyectada de 400 m","en":"Proposed height of 400 m"},
-    "summary": {"es":"La torre inclinada alojaría un cubo, una pirámide, un cilindro y una semiesfera. Darían una vuelta cada año, mes, día y hora, respectivamente.","en":"The tilted tower would house a cube, a pyramid, a cylinder and a hemisphere. Each would turn once a year, month, day and hour, respectively."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-241/assignments/S2_Exam Review Midterm Study Guide S16.pdf"]
+    "title": {
+      "es": "Monumento a la III Internacional",
+      "en": "Monument to the Third International (Tatlin's Tower)"
+    },
+    "dateLabel": {
+      "es": "1919–1920 (proyecto)",
+      "en": "1919–1920 (proposal)"
+    },
+    "city": {
+      "es": "Petrogrado (proyecto)",
+      "en": "Petrograd (proposal)"
+    },
+    "country": {
+      "es": "Rusia",
+      "en": "Russia"
+    },
+    "typology": {
+      "es": "Monumento-sede proyectado",
+      "en": "Proposed monument and headquarters"
+    },
+    "materials": {
+      "es": "Doble hélice de acero con volúmenes de vidrio suspendidos y giratorios",
+      "en": "Steel double helix with suspended, rotating glass volumes"
+    },
+    "dimensions": {
+      "es": "Altura proyectada de 400 m",
+      "en": "Proposed height of 400 m"
+    },
+    "summary": {
+      "es": "La torre inclinada alojaría un cubo, una pirámide, un cilindro y una semiesfera. Darían una vuelta cada año, mes, día y hora, respectivamente.",
+      "en": "The tilted tower would house a cube, a pyramid, a cylinder and a hemisphere. Each would turn once a year, month, day and hour, respectively."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-241/assignments/S2_Exam Review Midterm Study Guide S16.pdf"
+    ]
   },
   {
     "id": "torre-einstein",
@@ -149,15 +331,41 @@
     "countryCode": "DE",
     "architectId": "mendelsohn",
     "architect": "Erich Mendelsohn",
-    "title": {"es":"Torre Einstein","en":"Einstein Tower"},
-    "dateLabel": {"es":"1919–1921 (en uso desde 1924)","en":"1919–1921 (in use since 1924)"},
-    "city": {"es":"Potsdam","en":"Potsdam"},
-    "country": {"es":"Alemania","en":"Germany"},
-    "typology": {"es":"Observatorio solar","en":"Solar observatory"},
-    "materials": {"es":"Ladrillo revocado y hormigón en algunas partes, con una forma escultórica continua","en":"Rendered brickwork with some concrete, shaped as a continuous sculptural form"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"La luz del telescopio desciende por el fuste hasta el laboratorio subterráneo. La torre expresionista se concibió para poner a prueba la teoría de la relatividad.","en":"Light from the telescope travels down the shaft to the underground laboratory. The Expressionist tower was designed to test the theory of relativity."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Torre Einstein",
+      "en": "Einstein Tower"
+    },
+    "dateLabel": {
+      "es": "1919–1921 (en uso desde 1924)",
+      "en": "1919–1921 (in use since 1924)"
+    },
+    "city": {
+      "es": "Potsdam",
+      "en": "Potsdam"
+    },
+    "country": {
+      "es": "Alemania",
+      "en": "Germany"
+    },
+    "typology": {
+      "es": "Observatorio solar",
+      "en": "Solar observatory"
+    },
+    "materials": {
+      "es": "Ladrillo revocado y hormigón en algunas partes, con una forma escultórica continua",
+      "en": "Rendered brickwork with some concrete, shaped as a continuous sculptural form"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "La luz del telescopio desciende por el fuste hasta el laboratorio subterráneo. La torre expresionista se concibió para poner a prueba la teoría de la relatividad.",
+      "en": "Light from the telescope travels down the shaft to the underground laboratory. The Expressionist tower was designed to test the theory of relativity."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "tribuna-lenin",
@@ -169,15 +377,41 @@
     "countryCode": "RU",
     "architectId": null,
     "architect": "El Lissitzky",
-    "title": {"es":"Tribuna para Lenin","en":"Lenin Tribune"},
-    "dateLabel": {"es":"1920–1924 (proyecto)","en":"1920–1924 (proposal)"},
-    "city": {"es":"Moscú (proyecto)","en":"Moscow (proposal)"},
-    "country": {"es":"Rusia","en":"Russia"},
-    "typology": {"es":"Tribuna-monumento proyectada","en":"Proposed speaker’s platform and monument"},
-    "materials": {"es":"Estructura metálica inclinada con plataforma y pantalla","en":"Inclined metal structure with platform and screen"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"Un mástil inclinado elevaría al orador junto a una pantalla. La tipografía y la estructura formarían parte del mismo dispositivo de propaganda.","en":"A tilted mast would raise the speaker alongside a screen. Lettering and structure would work together to convey the propaganda message."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-241/assignments/S2_Exam Review Midterm Study Guide S16.pdf"]
+    "title": {
+      "es": "Tribuna para Lenin",
+      "en": "Lenin Tribune"
+    },
+    "dateLabel": {
+      "es": "1920–1924 (proyecto)",
+      "en": "1920–1924 (proposal)"
+    },
+    "city": {
+      "es": "Moscú (proyecto)",
+      "en": "Moscow (proposal)"
+    },
+    "country": {
+      "es": "Rusia",
+      "en": "Russia"
+    },
+    "typology": {
+      "es": "Tribuna-monumento proyectada",
+      "en": "Proposed speaker’s platform and monument"
+    },
+    "materials": {
+      "es": "Estructura metálica inclinada con plataforma y pantalla",
+      "en": "Inclined metal structure with platform and screen"
+    },
+    "dimensions": {
+      "es": "Proyecto constructivista en voladizo no construido (dibujo axonométrico, 1920)",
+      "en": "Unbuilt constructivist cantilever project (axonometric drawing, 1920)"
+    },
+    "summary": {
+      "es": "Un mástil inclinado elevaría al orador junto a una pantalla. La tipografía y la estructura formarían parte del mismo dispositivo de propaganda.",
+      "en": "A tilted mast would raise the speaker alongside a screen. Lettering and structure would work together to convey the propaganda message."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-241/assignments/S2_Exam Review Midterm Study Guide S16.pdf"
+    ]
   },
   {
     "id": "hangares-orly",
@@ -189,15 +423,41 @@
     "countryCode": "FR",
     "architectId": null,
     "architect": "Eugène Freyssinet",
-    "title": {"es":"Hangares de Orly","en":"Orly airship hangars"},
-    "dateLabel": {"es":"1921–1923","en":"1921–1923"},
-    "city": {"es":"Orly, París","en":"Orly, Paris"},
-    "country": {"es":"Francia","en":"France"},
-    "typology": {"es":"Hangares para dirigibles","en":"Airship hangars"},
-    "materials": {"es":"Bóvedas parabólicas corrugadas de hormigón armado","en":"Corrugated parabolic vaults in reinforced concrete"},
-    "dimensions": {"es":"Luz de 80–90 m y espesor de unos 9 cm (sin confirmar)","en":"Span of 80–90 m and thickness of about 9 cm (unconfirmed)"},
-    "summary": {"es":"Las bóvedas parabólicas de dos grandes hangares salvaron luces excepcionales mediante una lámina corrugada de hormigón armado antes del desarrollo del pretensado.","en":"Corrugated reinforced concrete shells gave the two hangars exceptionally long parabolic spans before the development of prestressed concrete."},
-    "sources": ["https://repository.uobaghdad.edu.iq/user/115375689741251273740/d5505b6c-798b-45dd-b48c-bb6cb24b76c2.pdf"]
+    "title": {
+      "es": "Hangares de Orly",
+      "en": "Orly airship hangars"
+    },
+    "dateLabel": {
+      "es": "1921–1923",
+      "en": "1921–1923"
+    },
+    "city": {
+      "es": "Orly, París",
+      "en": "Orly, Paris"
+    },
+    "country": {
+      "es": "Francia",
+      "en": "France"
+    },
+    "typology": {
+      "es": "Hangares para dirigibles",
+      "en": "Airship hangars"
+    },
+    "materials": {
+      "es": "Bóvedas parabólicas corrugadas de hormigón armado",
+      "en": "Corrugated parabolic vaults in reinforced concrete"
+    },
+    "dimensions": {
+      "es": "Luz de 80–90 m y espesor de unos 9 cm (sin confirmar)",
+      "en": "Span of 80–90 m and thickness of about 9 cm (unconfirmed)"
+    },
+    "summary": {
+      "es": "Las bóvedas parabólicas de dos grandes hangares salvaron luces excepcionales mediante una lámina corrugada de hormigón armado antes del desarrollo del pretensado.",
+      "en": "Corrugated reinforced concrete shells gave the two hangars exceptionally long parabolic spans before the development of prestressed concrete."
+    },
+    "sources": [
+      "https://repository.uobaghdad.edu.iq/user/115375689741251273740/d5505b6c-798b-45dd-b48c-bb6cb24b76c2.pdf"
+    ]
   },
   {
     "id": "casa-ennis",
@@ -209,15 +469,41 @@
     "countryCode": "US",
     "architectId": "wright",
     "architect": "Frank Lloyd Wright",
-    "title": {"es":"Casa Ennis","en":"Ennis House"},
-    "dateLabel": {"es":"1923–1925","en":"1923–1925"},
-    "city": {"es":"Los Ángeles","en":"Los Angeles"},
-    "country": {"es":"Estados Unidos","en":"United States"},
-    "typology": {"es":"Vivienda unifamiliar","en":"Single-family house"},
-    "materials": {"es":"Bloques textiles de hormigón prefabricados con motivos mayas","en":"Precast concrete textile blocks with Maya motifs"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"La mayor de las casas de bloques textiles de Wright se alza sobre una colina. Los bloques perforados de los muros filtran la luz.","en":"The largest of Wright’s textile-block houses stands on a hill. Perforated blocks in the walls filter daylight."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Casa Ennis",
+      "en": "Ennis House"
+    },
+    "dateLabel": {
+      "es": "1923–1925",
+      "en": "1923–1925"
+    },
+    "city": {
+      "es": "Los Ángeles",
+      "en": "Los Angeles"
+    },
+    "country": {
+      "es": "Estados Unidos",
+      "en": "United States"
+    },
+    "typology": {
+      "es": "Vivienda unifamiliar",
+      "en": "Single-family house"
+    },
+    "materials": {
+      "es": "Bloques textiles de hormigón prefabricados con motivos mayas",
+      "en": "Precast concrete textile blocks with Maya motifs"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "La mayor de las casas de bloques textiles de Wright se alza sobre una colina. Los bloques perforados de los muros filtran la luz.",
+      "en": "The largest of Wright’s textile-block houses stands on a hill. Perforated blocks in the walls filter daylight."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "sede-pravda",
@@ -229,15 +515,41 @@
     "countryCode": "RU",
     "architectId": null,
     "architect": "Hermanos Vesnin (Aleksandr, Víktor y Leonid)",
-    "title": {"es":"Sede del diario Pravda","en":"Pravda Newspaper Building project"},
-    "dateLabel": {"es":"1924 (proyecto de concurso)","en":"1924 (competition entry)"},
-    "city": {"es":"Moscú","en":"Moscow"},
-    "country": {"es":"Rusia","en":"Russia"},
-    "typology": {"es":"Edificio de prensa proyectado","en":"Proposed newspaper headquarters"},
-    "materials": {"es":"Esqueleto de hormigón, fachada acristalada, ascensores y pantallas de información","en":"Concrete frame, glazed façade, lifts and information screens"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"Los hermanos Vesnin proyectaron una torre constructivista transparente. Los letreros, altavoces y recorridos a la vista mostrarían la actividad del diario en la calle.","en":"The Vesnin brothers designed a transparent Constructivist tower. Signs, loudspeakers and exposed circulation routes would bring the newspaper’s activity into the street."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-241/assignments/S2_Exam Review Midterm Study Guide S16.pdf"]
+    "title": {
+      "es": "Sede del diario Pravda",
+      "en": "Pravda Newspaper Building project"
+    },
+    "dateLabel": {
+      "es": "1924 (proyecto de concurso)",
+      "en": "1924 (competition entry)"
+    },
+    "city": {
+      "es": "Moscú",
+      "en": "Moscow"
+    },
+    "country": {
+      "es": "Rusia",
+      "en": "Russia"
+    },
+    "typology": {
+      "es": "Edificio de prensa proyectado",
+      "en": "Proposed newspaper headquarters"
+    },
+    "materials": {
+      "es": "Esqueleto de hormigón, fachada acristalada, ascensores y pantallas de información",
+      "en": "Concrete frame, glazed façade, lifts and information screens"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "Los hermanos Vesnin proyectaron una torre constructivista transparente. Los letreros, altavoces y recorridos a la vista mostrarían la actividad del diario en la calle.",
+      "en": "The Vesnin brothers designed a transparent Constructivist tower. Signs, loudspeakers and exposed circulation routes would bring the newspaper’s activity into the street."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-241/assignments/S2_Exam Review Midterm Study Guide S16.pdf"
+    ]
   },
   {
     "id": "estribanubes",
@@ -249,15 +561,41 @@
     "countryCode": "RU",
     "architectId": null,
     "architect": "El Lissitzky",
-    "title": {"es":"Estribanubes (Wolkenbügel)","en":"Cloud Iron (Wolkenbügel)"},
-    "dateLabel": {"es":"1924–1925 (proyecto)","en":"1924–1925 (proposal)"},
-    "city": {"es":"Moscú (proyecto)","en":"Moscow (proposal)"},
-    "country": {"es":"Rusia","en":"Russia"},
-    "typology": {"es":"Rascacielos horizontal proyectado","en":"Proposed horizontal skyscraper"},
-    "materials": {"es":"Estructura metálica con un bloque horizontal sobre tres pilares","en":"Metal frame with a horizontal block on three piers"},
-    "dimensions": {"es":"Bloque a unos 50 m sobre la calle","en":"Block about 50 m above street level"},
-    "summary": {"es":"El Lissitzky proyectó ocho bloques horizontales de oficinas elevados sobre cruces de Moscú. Cada uno marcaría una intersección.","en":"El Lissitzky proposed eight horizontal office blocks above Moscow’s streets. Each would mark a road junction."},
-    "sources": ["https://www.academia.edu/101236477/El_Lissitzky_s_Other_Wolkenb%C3%BCgel_Reconstructing_an_Abandoned_Architectural_Project"]
+    "title": {
+      "es": "Estribanubes (Wolkenbügel)",
+      "en": "Cloud Iron (Wolkenbügel)"
+    },
+    "dateLabel": {
+      "es": "1924–1925 (proyecto)",
+      "en": "1924–1925 (proposal)"
+    },
+    "city": {
+      "es": "Moscú (proyecto)",
+      "en": "Moscow (proposal)"
+    },
+    "country": {
+      "es": "Rusia",
+      "en": "Russia"
+    },
+    "typology": {
+      "es": "Rascacielos horizontal proyectado",
+      "en": "Proposed horizontal skyscraper"
+    },
+    "materials": {
+      "es": "Estructura metálica con un bloque horizontal sobre tres pilares",
+      "en": "Metal frame with a horizontal block on three piers"
+    },
+    "dimensions": {
+      "es": "Bloque a unos 50 m sobre la calle",
+      "en": "Block about 50 m above street level"
+    },
+    "summary": {
+      "es": "El Lissitzky proyectó ocho bloques horizontales de oficinas elevados sobre cruces de Moscú. Cada uno marcaría una intersección.",
+      "en": "El Lissitzky proposed eight horizontal office blocks above Moscow’s streets. Each would mark a road junction."
+    },
+    "sources": [
+      "https://www.academia.edu/101236477/El_Lissitzky_s_Other_Wolkenb%C3%BCgel_Reconstructing_an_Abandoned_Architectural_Project"
+    ]
   },
   {
     "id": "planetario-jena",
@@ -269,15 +607,41 @@
     "countryCode": "DE",
     "architectId": null,
     "architect": "Walther Bauersfeld y Franz Dischinger (Dyckerhoff & Widmann)",
-    "title": {"es":"Planetario de Jena","en":"Zeiss Planetarium Jena"},
-    "dateLabel": {"es":"1924–1926","en":"1924–1926"},
-    "city": {"es":"Jena","en":"Jena"},
-    "country": {"es":"Alemania","en":"Germany"},
-    "typology": {"es":"Planetario","en":"Planetarium"},
-    "materials": {"es":"Cúpula laminar de hormigón armado sobre malla de barras (sistema Zeiss-Dywidag)","en":"Reinforced concrete shell dome on a steel lattice (Zeiss-Dywidag system)"},
-    "dimensions": {"es":"Cúpula de unos 25 m de diámetro (sin confirmar)","en":"Dome about 25 m in diameter (unconfirmed)"},
-    "summary": {"es":"En la cúpula del planetario, la malla de acero sirvió a la vez de encofrado y de armadura para la fina lámina de hormigón.","en":"In the planetarium dome, the steel lattice served as both formwork and reinforcement for the thin concrete shell."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Planetario de Jena",
+      "en": "Zeiss Planetarium Jena"
+    },
+    "dateLabel": {
+      "es": "1924–1926",
+      "en": "1924–1926"
+    },
+    "city": {
+      "es": "Jena",
+      "en": "Jena"
+    },
+    "country": {
+      "es": "Alemania",
+      "en": "Germany"
+    },
+    "typology": {
+      "es": "Planetario",
+      "en": "Planetarium"
+    },
+    "materials": {
+      "es": "Cúpula laminar de hormigón armado sobre malla de barras (sistema Zeiss-Dywidag)",
+      "en": "Reinforced concrete shell dome on a steel lattice (Zeiss-Dywidag system)"
+    },
+    "dimensions": {
+      "es": "Cúpula de unos 25 m de diámetro (sin confirmar)",
+      "en": "Dome about 25 m in diameter (unconfirmed)"
+    },
+    "summary": {
+      "es": "En la cúpula del planetario, la malla de acero sirvió a la vez de encofrado y de armadura para la fina lámina de hormigón.",
+      "en": "In the planetarium dome, the steel lattice served as both formwork and reinforcement for the thin concrete shell."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "pabellon-sovietico-1925",
@@ -289,15 +653,41 @@
     "countryCode": "FR",
     "architectId": "melnikov",
     "architect": "Konstantin Melnikov",
-    "title": {"es":"Pabellón Soviético, París 1925","en":"USSR Pavilion, Paris 1925"},
-    "dateLabel": {"es":"1925","en":"1925"},
-    "city": {"es":"París","en":"Paris"},
-    "country": {"es":"Francia","en":"France"},
-    "typology": {"es":"Pabellón de exposición","en":"Exhibition pavilion"},
-    "materials": {"es":"Madera y vidrio, escalera diagonal abierta, torre transparente","en":"Timber and glass, open diagonal stair, transparent tower"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"Una escalera abierta cruzaba en diagonal el pabellón bajo una serie de planos inclinados. Su geometría destacaba entre las propuestas art déco de la exposición.","en":"An open stair crossed the pavilion diagonally beneath a series of inclined planes. Its geometry stood out among the exhibition’s Art Deco designs."},
-    "sources": ["https://architecture-history.org/architects/architects/MELNIKOV/biography.html"]
+    "title": {
+      "es": "Pabellón Soviético, París 1925",
+      "en": "USSR Pavilion, Paris 1925"
+    },
+    "dateLabel": {
+      "es": "1925",
+      "en": "1925"
+    },
+    "city": {
+      "es": "París",
+      "en": "Paris"
+    },
+    "country": {
+      "es": "Francia",
+      "en": "France"
+    },
+    "typology": {
+      "es": "Pabellón de exposición",
+      "en": "Exhibition pavilion"
+    },
+    "materials": {
+      "es": "Madera y vidrio, escalera diagonal abierta, torre transparente",
+      "en": "Timber and glass, open diagonal stair, transparent tower"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "Una escalera abierta cruzaba en diagonal el pabellón bajo una serie de planos inclinados. Su geometría destacaba entre las propuestas art déco de la exposición.",
+      "en": "An open stair crossed the pavilion diagonally beneath a series of inclined planes. Its geometry stood out among the exhibition’s Art Deco designs."
+    },
+    "sources": [
+      "https://architecture-history.org/architects/architects/MELNIKOV/biography.html"
+    ]
   },
   {
     "id": "esprit-nouveau",
@@ -309,15 +699,41 @@
     "countryCode": "FR",
     "architectId": "le-corbusier",
     "architect": "Le Corbusier y Pierre Jeanneret",
-    "title": {"es":"Pabellón de l'Esprit Nouveau","en":"Pavillon de l'Esprit Nouveau"},
-    "dateLabel": {"es":"1925","en":"1925"},
-    "city": {"es":"París","en":"Paris"},
-    "country": {"es":"Francia","en":"France"},
-    "typology": {"es":"Pabellón-vivienda prototipo","en":"Prototype housing pavilion"},
-    "materials": {"es":"Célula de hormigón tipo Citrohan, mobiliario industrial","en":"Citrohan-type concrete unit, mass-produced furniture"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"El prototipo de vivienda en serie se expuso junto al Plan Voisin en 1925. Combinaba un espacio de doble altura, una terraza ajardinada y equipamiento estándar.","en":"This prototype for mass-produced housing was exhibited alongside the Plan Voisin in 1925. It combined a double-height space, a roof garden and standard fittings."},
-    "sources": ["https://www.modernamuseet.se/en/stockholm/exhibitions/moment-le-corbusier/biography/"]
+    "title": {
+      "es": "Pabellón de l'Esprit Nouveau",
+      "en": "Pavillon de l'Esprit Nouveau"
+    },
+    "dateLabel": {
+      "es": "1925",
+      "en": "1925"
+    },
+    "city": {
+      "es": "París",
+      "en": "Paris"
+    },
+    "country": {
+      "es": "Francia",
+      "en": "France"
+    },
+    "typology": {
+      "es": "Pabellón-vivienda prototipo",
+      "en": "Prototype housing pavilion"
+    },
+    "materials": {
+      "es": "Célula de hormigón tipo Citrohan, mobiliario industrial",
+      "en": "Citrohan-type concrete unit, mass-produced furniture"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "El prototipo de vivienda en serie se expuso junto al Plan Voisin en 1925. Combinaba un espacio de doble altura, una terraza ajardinada y equipamiento estándar.",
+      "en": "This prototype for mass-produced housing was exhibited alongside the Plan Voisin in 1925. It combined a double-height space, a roof garden and standard fittings."
+    },
+    "sources": [
+      "https://www.modernamuseet.se/en/stockholm/exhibitions/moment-le-corbusier/biography/"
+    ]
   },
   {
     "id": "fabrica-van-nelle",
@@ -329,15 +745,41 @@
     "countryCode": "NL",
     "architectId": "brinkman-vlugt",
     "architect": "Brinkman & Van der Vlugt (con Mart Stam)",
-    "title": {"es":"Fábrica Van Nelle","en":"Van Nelle Factory"},
-    "dateLabel": {"es":"1925–1931","en":"1925–1931"},
-    "city": {"es":"Róterdam","en":"Rotterdam"},
-    "country": {"es":"Países Bajos","en":"Netherlands"},
-    "typology": {"es":"Fábrica","en":"Factory"},
-    "materials": {"es":"Estructura de hormigón con capiteles fungiformes y muro cortina de acero y vidrio","en":"Concrete frame with mushroom capitals, steel and glass curtain wall"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"Las plantas diáfanas y luminosas y los puentes acristalados que transportaban productos entre naves ilustran los principios del Nieuwe Bouwen.","en":"Bright open floors and glazed conveyor bridges linking the factory buildings illustrate the principles of Nieuwe Bouwen."},
-    "sources": ["https://whc.unesco.org/en/list/1441"]
+    "title": {
+      "es": "Fábrica Van Nelle",
+      "en": "Van Nelle Factory"
+    },
+    "dateLabel": {
+      "es": "1925–1931",
+      "en": "1925–1931"
+    },
+    "city": {
+      "es": "Róterdam",
+      "en": "Rotterdam"
+    },
+    "country": {
+      "es": "Países Bajos",
+      "en": "Netherlands"
+    },
+    "typology": {
+      "es": "Fábrica",
+      "en": "Factory"
+    },
+    "materials": {
+      "es": "Estructura de hormigón con capiteles fungiformes y muro cortina de acero y vidrio",
+      "en": "Concrete frame with mushroom capitals, steel and glass curtain wall"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "Las plantas diáfanas y luminosas y los puentes acristalados que transportaban productos entre naves ilustran los principios del Nieuwe Bouwen.",
+      "en": "Bright open floors and glazed conveyor bridges linking the factory buildings illustrate the principles of Nieuwe Bouwen."
+    },
+    "sources": [
+      "https://whc.unesco.org/en/list/1441"
+    ]
   },
   {
     "id": "almacenes-schocken",
@@ -349,15 +791,41 @@
     "countryCode": "DE",
     "architectId": "mendelsohn",
     "architect": "Erich Mendelsohn",
-    "title": {"es":"Almacenes Schocken, Stuttgart","en":"Schocken Department Store, Stuttgart"},
-    "dateLabel": {"es":"1926–1928","en":"1926–1928"},
-    "city": {"es":"Stuttgart","en":"Stuttgart"},
-    "country": {"es":"Alemania","en":"Germany"},
-    "typology": {"es":"Grandes almacenes","en":"Department store"},
-    "materials": {"es":"Estructura de acero y hormigón, esquina curva acristalada y bandas horizontales","en":"Steel and concrete frame, curved glazed corner, horizontal bands"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"La esquina redondeada y las franjas luminosas convertían la fachada de los almacenes en reclamo comercial. El edificio se demolió después de la guerra.","en":"The department store’s rounded corner and luminous bands turned the façade into an advertisement. The building was demolished after the war."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Almacenes Schocken, Stuttgart",
+      "en": "Schocken Department Store, Stuttgart"
+    },
+    "dateLabel": {
+      "es": "1926–1928",
+      "en": "1926–1928"
+    },
+    "city": {
+      "es": "Stuttgart",
+      "en": "Stuttgart"
+    },
+    "country": {
+      "es": "Alemania",
+      "en": "Germany"
+    },
+    "typology": {
+      "es": "Grandes almacenes",
+      "en": "Department store"
+    },
+    "materials": {
+      "es": "Estructura de acero y hormigón, esquina curva acristalada y bandas horizontales",
+      "en": "Steel and concrete frame, curved glazed corner, horizontal bands"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "La esquina redondeada y las franjas luminosas convertían la fachada de los almacenes en reclamo comercial. El edificio se demolió después de la guerra.",
+      "en": "The department store’s rounded corner and luminous bands turned the façade into an advertisement. The building was demolished after the war."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "club-russakov",
@@ -369,15 +837,42 @@
     "countryCode": "RU",
     "architectId": "melnikov",
     "architect": "Konstantin Melnikov",
-    "title": {"es":"Club Russakov","en":"Rusakov Workers' Club"},
-    "dateLabel": {"es":"1927–1929","en":"1927–1929"},
-    "city": {"es":"Moscú","en":"Moscow"},
-    "country": {"es":"Rusia","en":"Russia"},
-    "typology": {"es":"Club obrero","en":"Workers’ club"},
-    "materials": {"es":"Hormigón armado, tres graderíos en voladizo, tabiques móviles","en":"Reinforced concrete, three cantilevered seating sections, movable partitions"},
-    "dimensions": {"es":"Auditorio para unas 1.200 personas","en":"Auditorium for about 1,200 people"},
-    "summary": {"es":"Tres graderíos en forma de cuña sobresalen hacia la calle. Los tabiques móviles permiten dividir el auditorio.","en":"Three wedge-shaped seating sections project over the street. Movable partitions allow the auditorium to be divided."},
-    "sources": ["https://www.britannica.com/list/8-notable-buildings-in-moscow","https://www.mos.ru/en/news/item/125308073/"]
+    "title": {
+      "es": "Club Russakov",
+      "en": "Rusakov Workers' Club"
+    },
+    "dateLabel": {
+      "es": "1927–1929",
+      "en": "1927–1929"
+    },
+    "city": {
+      "es": "Moscú",
+      "en": "Moscow"
+    },
+    "country": {
+      "es": "Rusia",
+      "en": "Russia"
+    },
+    "typology": {
+      "es": "Club obrero",
+      "en": "Workers’ club"
+    },
+    "materials": {
+      "es": "Hormigón armado, tres graderíos en voladizo, tabiques móviles",
+      "en": "Reinforced concrete, three cantilevered seating sections, movable partitions"
+    },
+    "dimensions": {
+      "es": "Auditorio para unas 1.200 personas",
+      "en": "Auditorium for about 1,200 people"
+    },
+    "summary": {
+      "es": "Tres graderíos en forma de cuña sobresalen hacia la calle. Los tabiques móviles permiten dividir el auditorio.",
+      "en": "Three wedge-shaped seating sections project over the street. Movable partitions allow the auditorium to be divided."
+    },
+    "sources": [
+      "https://www.britannica.com/list/8-notable-buildings-in-moscow",
+      "https://www.mos.ru/en/news/item/125308073/"
+    ]
   },
   {
     "id": "narkomfin",
@@ -389,15 +884,42 @@
     "countryCode": "RU",
     "architectId": "ginzburg",
     "architect": "Moisei Ginzburg e Ignaty Milinis",
-    "title": {"es":"Edificio Narkomfin","en":"Narkomfin Building"},
-    "dateLabel": {"es":"1928–1930","en":"1928–1930"},
-    "city": {"es":"Moscú","en":"Moscow"},
-    "country": {"es":"Rusia","en":"Russia"},
-    "typology": {"es":"Vivienda comunal experimental","en":"Experimental communal housing"},
-    "materials": {"es":"Estructura de hormigón sobre pilotis, viviendas dúplex de tipo F y K y bloque comunal","en":"Concrete frame on pilotis, type F and K duplex units, communal block"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"El edificio para empleados de Finanzas combinaba viviendas mínimas y servicios comunes. Esta organización anticipó la Unité d’habitation.","en":"Designed for finance employees, the building paired compact dwellings with shared services. This arrangement anticipated the Unité d’habitation."},
-    "sources": ["https://www.britannica.com/list/8-notable-buildings-in-moscow","https://www.icomos.org/public/risk/2002/russia2002.htm"]
+    "title": {
+      "es": "Edificio Narkomfin",
+      "en": "Narkomfin Building"
+    },
+    "dateLabel": {
+      "es": "1928–1930",
+      "en": "1928–1930"
+    },
+    "city": {
+      "es": "Moscú",
+      "en": "Moscow"
+    },
+    "country": {
+      "es": "Rusia",
+      "en": "Russia"
+    },
+    "typology": {
+      "es": "Vivienda comunal experimental",
+      "en": "Experimental communal housing"
+    },
+    "materials": {
+      "es": "Estructura de hormigón sobre pilotis, viviendas dúplex de tipo F y K y bloque comunal",
+      "en": "Concrete frame on pilotis, type F and K duplex units, communal block"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "El edificio para empleados de Finanzas combinaba viviendas mínimas y servicios comunes. Esta organización anticipó la Unité d’habitation.",
+      "en": "Designed for finance employees, the building paired compact dwellings with shared services. This arrangement anticipated the Unité d’habitation."
+    },
+    "sources": [
+      "https://www.britannica.com/list/8-notable-buildings-in-moscow",
+      "https://www.icomos.org/public/risk/2002/russia2002.htm"
+    ]
   },
   {
     "id": "pabellon-suizo",
@@ -409,15 +931,41 @@
     "countryCode": "FR",
     "architectId": "le-corbusier",
     "architect": "Le Corbusier y Pierre Jeanneret",
-    "title": {"es":"Pabellón Suizo, París","en":"Pavillon Suisse"},
-    "dateLabel": {"es":"1930–1933","en":"1930–1933"},
-    "city": {"es":"París","en":"Paris"},
-    "country": {"es":"Francia","en":"France"},
-    "typology": {"es":"Residencia de estudiantes","en":"Student residence"},
-    "materials": {"es":"Bloque sobre pilotis, muro cortina sur, mampostería de piedra en planta baja","en":"Slab block on pilotis, south curtain wall, ground-floor stone masonry"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"Un bloque acristalado sobre pilotis y un volumen de piedra de forma libre para los servicios ilustran los cinco puntos de Le Corbusier.","en":"A glazed slab on pilotis and a free-form stone service wing illustrate Le Corbusier’s Five Points of Architecture."},
-    "sources": ["https://www.modernamuseet.se/en/stockholm/exhibitions/moment-le-corbusier/biography/"]
+    "title": {
+      "es": "Pabellón Suizo, París",
+      "en": "Pavillon Suisse"
+    },
+    "dateLabel": {
+      "es": "1930–1933",
+      "en": "1930–1933"
+    },
+    "city": {
+      "es": "París",
+      "en": "Paris"
+    },
+    "country": {
+      "es": "Francia",
+      "en": "France"
+    },
+    "typology": {
+      "es": "Residencia de estudiantes",
+      "en": "Student residence"
+    },
+    "materials": {
+      "es": "Bloque sobre pilotis, muro cortina sur, mampostería de piedra en planta baja",
+      "en": "Slab block on pilotis, south curtain wall, ground-floor stone masonry"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "Un bloque acristalado sobre pilotis y un volumen de piedra de forma libre para los servicios ilustran los cinco puntos de Le Corbusier.",
+      "en": "A glazed slab on pilotis and a free-form stone service wing illustrate Le Corbusier’s Five Points of Architecture."
+    },
+    "sources": [
+      "https://www.modernamuseet.se/en/stockholm/exhibitions/moment-le-corbusier/biography/"
+    ]
   },
   {
     "id": "plan-argel",
@@ -429,15 +977,41 @@
     "countryCode": "DZ",
     "architectId": "le-corbusier",
     "architect": "Le Corbusier",
-    "title": {"es":"Plan urbanístico de Argel (Plan Obus)","en":"Algiers Plan (Plan Obus)"},
-    "dateLabel": {"es":"1930–1942 (proyectos sucesivos)","en":"1930–1942 (successive proposals)"},
-    "city": {"es":"Argel","en":"Algiers"},
-    "country": {"es":"Argelia","en":"Algeria"},
-    "typology": {"es":"Plan urbano proyectado","en":"Urban planning proposal"},
-    "materials": {"es":"Megabloque curvo con autopista en cubierta sobre la bahía","en":"Curved megastructure with a rooftop motorway overlooking the bay"},
-    "dimensions": {"es":"Versión de 1933 de unos 15 km para 180.000 habitantes","en":"1933 version about 15 km long for 180,000 residents"},
-    "summary": {"es":"El Plan Obus seguía la curva de la bahía de Argel. Situaba las viviendas bajo una autopista elevada y el centro de negocios junto a la Casba.","en":"The Plan Obus followed the curve of the Bay of Algiers. It placed housing beneath an elevated motorway and a business district beside the Casbah."},
-    "sources": ["https://www.modernamuseet.se/en/stockholm/exhibitions/moment-le-corbusier/biography/"]
+    "title": {
+      "es": "Plan urbanístico de Argel (Plan Obus)",
+      "en": "Algiers Plan (Plan Obus)"
+    },
+    "dateLabel": {
+      "es": "1930–1942 (proyectos sucesivos)",
+      "en": "1930–1942 (successive proposals)"
+    },
+    "city": {
+      "es": "Argel",
+      "en": "Algiers"
+    },
+    "country": {
+      "es": "Argelia",
+      "en": "Algeria"
+    },
+    "typology": {
+      "es": "Plan urbano proyectado",
+      "en": "Urban planning proposal"
+    },
+    "materials": {
+      "es": "Megabloque curvo con autopista en cubierta sobre la bahía",
+      "en": "Curved megastructure with a rooftop motorway overlooking the bay"
+    },
+    "dimensions": {
+      "es": "Versión de 1933 de unos 15 km para 180.000 habitantes",
+      "en": "1933 version about 15 km long for 180,000 residents"
+    },
+    "summary": {
+      "es": "El Plan Obus seguía la curva de la bahía de Argel. Situaba las viviendas bajo una autopista elevada y el centro de negocios junto a la Casba.",
+      "en": "The Plan Obus followed the curve of the Bay of Algiers. It placed housing beneath an elevated motorway and a business district beside the Casbah."
+    },
+    "sources": [
+      "https://www.modernamuseet.se/en/stockholm/exhibitions/moment-le-corbusier/biography/"
+    ]
   },
   {
     "id": "palacio-soviets",
@@ -449,15 +1023,41 @@
     "countryCode": "RU",
     "architectId": "le-corbusier",
     "architect": "Le Corbusier y Pierre Jeanneret",
-    "title": {"es":"Palacio de los Soviets (proyecto Le Corbusier)","en":"Palace of the Soviets project"},
-    "dateLabel": {"es":"1931–1932 (concurso)","en":"1931–1932 (competition)"},
-    "city": {"es":"Moscú","en":"Moscow"},
-    "country": {"es":"Rusia","en":"Russia"},
-    "typology": {"es":"Palacio de congresos proyectado","en":"Proposed congress hall"},
-    "materials": {"es":"Grandes salas suspendidas de arcos parabólicos, diseño acústico y circulación mecanizada","en":"Large halls suspended from parabolic arches, acoustic design and mechanized circulation"},
-    "dimensions": {"es":"Sala principal para unas 15.000 personas (sin confirmar)","en":"Main hall for about 15,000 people (unconfirmed)"},
-    "summary": {"es":"La propuesta de concurso, que no fue seleccionada, reunía dos salas bajo cubiertas suspendidas de grandes arcos. Las rampas exteriores organizaban el acceso.","en":"The unsuccessful competition entry grouped two halls beneath roofs suspended from large arches. External ramps provided access."},
-    "sources": ["https://www.modernamuseet.se/en/stockholm/exhibitions/moment-le-corbusier/biography/"]
+    "title": {
+      "es": "Palacio de los Soviets (proyecto Le Corbusier)",
+      "en": "Palace of the Soviets project"
+    },
+    "dateLabel": {
+      "es": "1931–1932 (concurso)",
+      "en": "1931–1932 (competition)"
+    },
+    "city": {
+      "es": "Moscú",
+      "en": "Moscow"
+    },
+    "country": {
+      "es": "Rusia",
+      "en": "Russia"
+    },
+    "typology": {
+      "es": "Palacio de congresos proyectado",
+      "en": "Proposed congress hall"
+    },
+    "materials": {
+      "es": "Grandes salas suspendidas de arcos parabólicos, diseño acústico y circulación mecanizada",
+      "en": "Large halls suspended from parabolic arches, acoustic design and mechanized circulation"
+    },
+    "dimensions": {
+      "es": "Sala principal para unas 15.000 personas (sin confirmar)",
+      "en": "Main hall for about 15,000 people (unconfirmed)"
+    },
+    "summary": {
+      "es": "La propuesta de concurso, que no fue seleccionada, reunía dos salas bajo cubiertas suspendidas de grandes arcos. Las rampas exteriores organizaban el acceso.",
+      "en": "The unsuccessful competition entry grouped two halls beneath roofs suspended from large arches. External ramps provided access."
+    },
+    "sources": [
+      "https://www.modernamuseet.se/en/stockholm/exhibitions/moment-le-corbusier/biography/"
+    ]
   },
   {
     "id": "broadacre-city",
@@ -469,15 +1069,41 @@
     "countryCode": "US",
     "architectId": "wright",
     "architect": "Frank Lloyd Wright",
-    "title": {"es":"Broadacre City","en":"Broadacre City"},
-    "dateLabel": {"es":"1932–1935 (proyecto)","en":"1932–1935 (proposal)"},
-    "city": {"es":"Estados Unidos (modelo territorial)","en":"United States (regional model)"},
-    "country": {"es":"Estados Unidos","en":"United States"},
-    "typology": {"es":"Ciudad territorial proyectada","en":"Regional planning proposal"},
-    "materials": {"es":"Red viaria, urbanización dispersa basada en el automóvil y parcelas de un acre por familia","en":"Road network, dispersed development based on car travel, one acre per family"},
-    "dimensions": {"es":"Maqueta de 1935 de unos 12 × 12 pies (sin confirmar)","en":"1935 model measuring about 12 × 12 ft (unconfirmed)"},
-    "summary": {"es":"Wright propuso descentralizar la metrópoli mediante parcelas familiares de un acre. El modelo combinaba casas usonianas, agricultura urbana y desplazamientos en automóvil.","en":"Wright proposed decentralizing the metropolis through one-acre family plots. The model combined Usonian houses, urban farming and car travel."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Broadacre City",
+      "en": "Broadacre City"
+    },
+    "dateLabel": {
+      "es": "1932–1935 (proyecto)",
+      "en": "1932–1935 (proposal)"
+    },
+    "city": {
+      "es": "Estados Unidos (modelo territorial)",
+      "en": "United States (regional model)"
+    },
+    "country": {
+      "es": "Estados Unidos",
+      "en": "United States"
+    },
+    "typology": {
+      "es": "Ciudad territorial proyectada",
+      "en": "Regional planning proposal"
+    },
+    "materials": {
+      "es": "Red viaria, urbanización dispersa basada en el automóvil y parcelas de un acre por familia",
+      "en": "Road network, dispersed development based on car travel, one acre per family"
+    },
+    "dimensions": {
+      "es": "Maqueta de 1935 de unos 12 × 12 pies (sin confirmar)",
+      "en": "1935 model measuring about 12 × 12 ft (unconfirmed)"
+    },
+    "summary": {
+      "es": "Wright propuso descentralizar la metrópoli mediante parcelas familiares de un acre. El modelo combinaba casas usonianas, agricultura urbana y desplazamientos en automóvil.",
+      "en": "Wright proposed decentralizing the metropolis through one-acre family plots. The model combined Usonian houses, urban farming and car travel."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "mercado-algeciras",
@@ -489,15 +1115,41 @@
     "countryCode": "ES",
     "architectId": "torroja",
     "architect": "Manuel Sánchez Arcas y Eduardo Torroja",
-    "title": {"es":"Mercado de Abastos de Algeciras","en":"Algeciras Market Hall"},
-    "dateLabel": {"es":"1933–1935","en":"1933–1935"},
-    "city": {"es":"Algeciras","en":"Algeciras"},
-    "country": {"es":"España","en":"Spain"},
-    "typology": {"es":"Mercado","en":"Market hall"},
-    "materials": {"es":"Casquete esférico laminar de hormigón armado sobre 8 apoyos","en":"Reinforced concrete spherical shell on eight supports"},
-    "dimensions": {"es":"Luz de 47,62 m, espesor de 9 cm y óculo de 10 m","en":"47.62 m span, 9 cm thickness and 10 m oculus"},
-    "summary": {"es":"La cúpula laminar se apoya en ocho puntos. Entre ellos, unas bóvedas cilíndricas dispuestas radialmente dejan entrar luz al mercado.","en":"The thin dome rests on eight supports. Radial barrel vaults between them admit daylight into the market."},
-    "sources": ["https://www.fundacioneduardotorroja.org/index.php/es/eduardo-torroja/biografia.html?showall=&start=1"]
+    "title": {
+      "es": "Mercado de Abastos de Algeciras",
+      "en": "Algeciras Market Hall"
+    },
+    "dateLabel": {
+      "es": "1933–1935",
+      "en": "1933–1935"
+    },
+    "city": {
+      "es": "Algeciras",
+      "en": "Algeciras"
+    },
+    "country": {
+      "es": "España",
+      "en": "Spain"
+    },
+    "typology": {
+      "es": "Mercado",
+      "en": "Market hall"
+    },
+    "materials": {
+      "es": "Casquete esférico laminar de hormigón armado sobre 8 apoyos",
+      "en": "Reinforced concrete spherical shell on eight supports"
+    },
+    "dimensions": {
+      "es": "Luz de 47,62 m, espesor de 9 cm y óculo de 10 m",
+      "en": "47.62 m span, 9 cm thickness and 10 m oculus"
+    },
+    "summary": {
+      "es": "La cúpula laminar se apoya en ocho puntos. Entre ellos, unas bóvedas cilíndricas dispuestas radialmente dejan entrar luz al mercado.",
+      "en": "The thin dome rests on eight supports. Radial barrel vaults between them admit daylight into the market."
+    },
+    "sources": [
+      "https://www.fundacioneduardotorroja.org/index.php/es/eduardo-torroja/biografia.html?showall=&start=1"
+    ]
   },
   {
     "id": "hipodromo-zarzuela",
@@ -509,15 +1161,41 @@
     "countryCode": "ES",
     "architectId": "torroja",
     "architect": "Carlos Arniches, Martín Domínguez y Eduardo Torroja",
-    "title": {"es":"Hipódromo de la Zarzuela","en":"Zarzuela Racecourse grandstand"},
-    "dateLabel": {"es":"1934–1941","en":"1934–1941"},
-    "city": {"es":"Madrid","en":"Madrid"},
-    "country": {"es":"España","en":"Spain"},
-    "typology": {"es":"Tribuna de hipódromo","en":"Racecourse grandstand"},
-    "materials": {"es":"Marquesina de hiperboloides laminares de hormigón armado en voladizo","en":"Cantilevered canopy of reinforced concrete hyperboloid shells"},
-    "dimensions": {"es":"Voladizo de 12,80 m y espesor de 5 cm en el borde","en":"12.80 m cantilever, 5 cm thick at the edge"},
-    "summary": {"es":"La marquesina ondulada deja libre la vista de la pista. La lámina de hormigón se afina hacia el borde del voladizo.","en":"The undulating canopy leaves the view of the track unobstructed. The concrete shell tapers towards the free edge of the cantilever."},
-    "sources": ["https://www.fundacioneduardotorroja.org/index.php/es/eduardo-torroja/biografia.html?showall=&start=1"]
+    "title": {
+      "es": "Hipódromo de la Zarzuela",
+      "en": "Zarzuela Racecourse grandstand"
+    },
+    "dateLabel": {
+      "es": "1934–1941",
+      "en": "1934–1941"
+    },
+    "city": {
+      "es": "Madrid",
+      "en": "Madrid"
+    },
+    "country": {
+      "es": "España",
+      "en": "Spain"
+    },
+    "typology": {
+      "es": "Tribuna de hipódromo",
+      "en": "Racecourse grandstand"
+    },
+    "materials": {
+      "es": "Marquesina de hiperboloides laminares de hormigón armado en voladizo",
+      "en": "Cantilevered canopy of reinforced concrete hyperboloid shells"
+    },
+    "dimensions": {
+      "es": "Voladizo de 12,80 m y espesor de 5 cm en el borde",
+      "en": "12.80 m cantilever, 5 cm thick at the edge"
+    },
+    "summary": {
+      "es": "La marquesina ondulada deja libre la vista de la pista. La lámina de hormigón se afina hacia el borde del voladizo.",
+      "en": "The undulating canopy leaves the view of the track unobstructed. The concrete shell tapers towards the free edge of the cantilever."
+    },
+    "sources": [
+      "https://www.fundacioneduardotorroja.org/index.php/es/eduardo-torroja/biografia.html?showall=&start=1"
+    ]
   },
   {
     "id": "fronton-recoletos",
@@ -529,15 +1207,41 @@
     "countryCode": "ES",
     "architectId": "torroja",
     "architect": "Secundino Zuazo y Eduardo Torroja",
-    "title": {"es":"Frontón Recoletos","en":"Frontón Recoletos"},
-    "dateLabel": {"es":"1935–1936","en":"1935–1936"},
-    "city": {"es":"Madrid","en":"Madrid"},
-    "country": {"es":"España","en":"Spain"},
-    "typology": {"es":"Frontón cubierto","en":"Indoor pelota court"},
-    "materials": {"es":"Dos láminas cilíndricas intersecadas de hormigón armado","en":"Two intersecting cylindrical reinforced concrete shells"},
-    "dimensions": {"es":"55 m entre testeros, 32,5 m de ancho y 8 cm de espesor","en":"55 m between end walls, 32.5 m wide and 8 cm thick"},
-    "summary": {"es":"Dos cilindros desiguales daban a la cubierta un perfil de alas de gaviota. Los lucernarios seguían la línea de intersección.","en":"Two unequal cylinders gave the roof a gull-wing profile. Skylights ran along their intersection."},
-    "sources": ["https://www.fundacioneduardotorroja.org/index.php/es/eduardo-torroja/biografia.html?showall=&start=1"]
+    "title": {
+      "es": "Frontón Recoletos",
+      "en": "Frontón Recoletos"
+    },
+    "dateLabel": {
+      "es": "1935–1936",
+      "en": "1935–1936"
+    },
+    "city": {
+      "es": "Madrid",
+      "en": "Madrid"
+    },
+    "country": {
+      "es": "España",
+      "en": "Spain"
+    },
+    "typology": {
+      "es": "Frontón cubierto",
+      "en": "Indoor pelota court"
+    },
+    "materials": {
+      "es": "Dos láminas cilíndricas intersecadas de hormigón armado",
+      "en": "Two intersecting cylindrical reinforced concrete shells"
+    },
+    "dimensions": {
+      "es": "55 m entre testeros, 32,5 m de ancho y 8 cm de espesor",
+      "en": "55 m between end walls, 32.5 m wide and 8 cm thick"
+    },
+    "summary": {
+      "es": "Dos cilindros desiguales daban a la cubierta un perfil de alas de gaviota. Los lucernarios seguían la línea de intersección.",
+      "en": "Two unequal cylinders gave the roof a gull-wing profile. Skylights ran along their intersection."
+    },
+    "sources": [
+      "https://www.fundacioneduardotorroja.org/index.php/es/eduardo-torroja/biografia.html?showall=&start=1"
+    ]
   },
   {
     "id": "casa-winkler-goetsch",
@@ -549,15 +1253,41 @@
     "countryCode": "US",
     "architectId": "wright",
     "architect": "Frank Lloyd Wright",
-    "title": {"es":"Casa Winkler-Goetsch","en":"Goetsch-Winckler House"},
-    "dateLabel": {"es":"1938–1940","en":"1938–1940"},
-    "city": {"es":"Okemos, Míchigan","en":"Okemos, Michigan"},
-    "country": {"es":"Estados Unidos","en":"United States"},
-    "typology": {"es":"Vivienda usoniana","en":"Usonian house"},
-    "materials": {"es":"Ladrillo, madera y vidrio, con planta en L sobre retícula","en":"Brick, timber and glass, L-shaped plan on a grid"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"Wright diseñó esta temprana casa usoniana para dos profesoras. La planta en L reúne un ala de dormitorios y una gran sala acristalada hacia el paisaje.","en":"Wright designed this early Usonian house for two teachers. The L-shaped plan joins a bedroom wing to a large glazed living room overlooking the landscape."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Casa Winkler-Goetsch",
+      "en": "Goetsch-Winckler House"
+    },
+    "dateLabel": {
+      "es": "1938–1940",
+      "en": "1938–1940"
+    },
+    "city": {
+      "es": "Okemos, Míchigan",
+      "en": "Okemos, Michigan"
+    },
+    "country": {
+      "es": "Estados Unidos",
+      "en": "United States"
+    },
+    "typology": {
+      "es": "Vivienda usoniana",
+      "en": "Usonian house"
+    },
+    "materials": {
+      "es": "Ladrillo, madera y vidrio, con planta en L sobre retícula",
+      "en": "Brick, timber and glass, L-shaped plan on a grid"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "Wright diseñó esta temprana casa usoniana para dos profesoras. La planta en L reúne un ala de dormitorios y una gran sala acristalada hacia el paisaje.",
+      "en": "Wright designed this early Usonian house for two teachers. The L-shaped plan joins a bedroom wing to a large glazed living room overlooking the landscape."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "pabellon-cemento",
@@ -569,15 +1299,41 @@
     "countryCode": "CH",
     "architectId": null,
     "architect": "Robert Maillart",
-    "title": {"es":"Pabellón del Cemento","en":"Cement Hall (Zementhalle)"},
-    "dateLabel": {"es":"1939","en":"1939"},
-    "city": {"es":"Zúrich","en":"Zurich"},
-    "country": {"es":"Suiza","en":"Switzerland"},
-    "typology": {"es":"Pabellón de exposición","en":"Exhibition pavilion"},
-    "materials": {"es":"Lámina plegada de hormigón armado de sección parabólica","en":"Folded reinforced concrete shell with a parabolic section"},
-    "dimensions": {"es":"Luz de unos 16 m y espesor de unos 6 cm (sin confirmar)","en":"Approx. 16 m span and 6 cm thickness (unconfirmed)"},
-    "summary": {"es":"El arco parabólico mostraba cómo la forma de una lámina muy fina de hormigón armado le permitía cubrir todo el pabellón.","en":"The parabolic arch showed how the shape of a very thin reinforced concrete shell allowed it to span the pavilion."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Pabellón del Cemento",
+      "en": "Cement Hall (Zementhalle)"
+    },
+    "dateLabel": {
+      "es": "1939",
+      "en": "1939"
+    },
+    "city": {
+      "es": "Zúrich",
+      "en": "Zurich"
+    },
+    "country": {
+      "es": "Suiza",
+      "en": "Switzerland"
+    },
+    "typology": {
+      "es": "Pabellón de exposición",
+      "en": "Exhibition pavilion"
+    },
+    "materials": {
+      "es": "Lámina plegada de hormigón armado de sección parabólica",
+      "en": "Folded reinforced concrete shell with a parabolic section"
+    },
+    "dimensions": {
+      "es": "Luz de unos 16 m y espesor de unos 6 cm (sin confirmar)",
+      "en": "Approx. 16 m span and 6 cm thickness (unconfirmed)"
+    },
+    "summary": {
+      "es": "El arco parabólico mostraba cómo la forma de una lámina muy fina de hormigón armado le permitía cubrir todo el pabellón.",
+      "en": "The parabolic arch showed how the shape of a very thin reinforced concrete shell allowed it to span the pavilion."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "iglesia-pampulha",
@@ -589,15 +1345,41 @@
     "countryCode": "BR",
     "architectId": "niemeyer",
     "architect": "Oscar Niemeyer (ingeniería Joaquim Cardozo)",
-    "title": {"es":"Iglesia de San Francisco de Asís, Pampulha","en":"Church of Saint Francis of Assisi, Pampulha"},
-    "dateLabel": {"es":"1940–1943","en":"1940–1943"},
-    "city": {"es":"Belo Horizonte","en":"Belo Horizonte"},
-    "country": {"es":"Brasil","en":"Brazil"},
-    "typology": {"es":"Iglesia","en":"Church"},
-    "materials": {"es":"Bóvedas parabólicas de hormigón armado, azulejos de Portinari","en":"Parabolic reinforced concrete vaults, tiles by Portinari"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"Cuatro bóvedas onduladas dibujan la silueta de la iglesia junto al lago de Pampulha. Los azulejos de Portinari completan el conjunto.","en":"Four undulating vaults give the church its silhouette beside Lake Pampulha. Portinari’s tiles complete the composition."},
-    "sources": ["https://whc.unesco.org/en/list/1493"]
+    "title": {
+      "es": "Iglesia de San Francisco de Asís, Pampulha",
+      "en": "Church of Saint Francis of Assisi, Pampulha"
+    },
+    "dateLabel": {
+      "es": "1940–1943",
+      "en": "1940–1943"
+    },
+    "city": {
+      "es": "Belo Horizonte",
+      "en": "Belo Horizonte"
+    },
+    "country": {
+      "es": "Brasil",
+      "en": "Brazil"
+    },
+    "typology": {
+      "es": "Iglesia",
+      "en": "Church"
+    },
+    "materials": {
+      "es": "Bóvedas parabólicas de hormigón armado, azulejos de Portinari",
+      "en": "Parabolic reinforced concrete vaults, tiles by Portinari"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "Cuatro bóvedas onduladas dibujan la silueta de la iglesia junto al lago de Pampulha. Los azulejos de Portinari completan el conjunto.",
+      "en": "Four undulating vaults give the church its silhouette beside Lake Pampulha. Portinari’s tiles complete the composition."
+    },
+    "sources": [
+      "https://whc.unesco.org/en/list/1493"
+    ]
   },
   {
     "id": "rayos-cosmicos",
@@ -609,15 +1391,41 @@
     "countryCode": "MX",
     "architectId": "candela",
     "architect": "Jorge González Reyna y Félix Candela",
-    "title": {"es":"Pabellón de los Rayos Cósmicos","en":"Cosmic Rays Pavilion"},
-    "dateLabel": {"es":"1951","en":"1951"},
-    "city": {"es":"Ciudad de México (UNAM)","en":"Mexico City (UNAM)"},
-    "country": {"es":"México","en":"Mexico"},
-    "typology": {"es":"Laboratorio","en":"Laboratory"},
-    "materials": {"es":"Dos paraboloides hiperbólicos de hormigón armado","en":"Two reinforced concrete hyperbolic paraboloids"},
-    "dimensions": {"es":"12 × 10,75 m y 15 mm de espesor en la cumbrera","en":"12 × 10.75 m and 15 mm thick at the ridge"},
-    "summary": {"es":"La cubierta debía dejar pasar la radiación cósmica. Candela empleó por primera vez paraboloides hiperbólicos para construir una lámina de espesor mínimo.","en":"The roof had to let cosmic radiation pass through. Candela used hyperbolic paraboloids for the first time to create an exceptionally thin shell."},
-    "sources": ["https://www.revistas.unam.mx/index.php/bitacora/article/download/26365/67321"]
+    "title": {
+      "es": "Pabellón de los Rayos Cósmicos",
+      "en": "Cosmic Rays Pavilion"
+    },
+    "dateLabel": {
+      "es": "1951",
+      "en": "1951"
+    },
+    "city": {
+      "es": "Ciudad de México (UNAM)",
+      "en": "Mexico City (UNAM)"
+    },
+    "country": {
+      "es": "México",
+      "en": "Mexico"
+    },
+    "typology": {
+      "es": "Laboratorio",
+      "en": "Laboratory"
+    },
+    "materials": {
+      "es": "Dos paraboloides hiperbólicos de hormigón armado",
+      "en": "Two reinforced concrete hyperbolic paraboloids"
+    },
+    "dimensions": {
+      "es": "12 × 10,75 m y 15 mm de espesor en la cumbrera",
+      "en": "12 × 10.75 m and 15 mm thick at the ridge"
+    },
+    "summary": {
+      "es": "La cubierta debía dejar pasar la radiación cósmica. Candela empleó por primera vez paraboloides hiperbólicos para construir una lámina de espesor mínimo.",
+      "en": "The roof had to let cosmic radiation pass through. Candela used hyperbolic paraboloids for the first time to create an exceptionally thin shell."
+    },
+    "sources": [
+      "https://www.revistas.unam.mx/index.php/bitacora/article/download/26365/67321"
+    ]
   },
   {
     "id": "centro-seinajoki",
@@ -629,15 +1437,41 @@
     "countryCode": "FI",
     "architectId": "aalto",
     "architect": "Alvar Aalto",
-    "title": {"es":"Centro Cívico de Seinäjoki","en":"Seinäjoki Civic Centre (Aalto Centre)"},
-    "dateLabel": {"es":"1951–1965 (conjunto)","en":"1951–1965 (complex)"},
-    "city": {"es":"Seinäjoki","en":"Seinäjoki"},
-    "country": {"es":"Finlandia","en":"Finland"},
-    "typology": {"es":"Centro cívico","en":"Civic centre"},
-    "materials": {"es":"Ayuntamiento, biblioteca, iglesia y teatro en ladrillo y cobre","en":"Town hall, library, church and theatre in brick and copper"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"Aalto dispuso los edificios bajos del centro cívico en torno a la plaza y a la torre de la iglesia de Lakeuden Risti.","en":"Aalto arranged the civic centre’s low buildings around the square and the tower of Lakeuden Risti Church."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Centro Cívico de Seinäjoki",
+      "en": "Seinäjoki Civic Centre (Aalto Centre)"
+    },
+    "dateLabel": {
+      "es": "1951–1965 (conjunto)",
+      "en": "1951–1965 (complex)"
+    },
+    "city": {
+      "es": "Seinäjoki",
+      "en": "Seinäjoki"
+    },
+    "country": {
+      "es": "Finlandia",
+      "en": "Finland"
+    },
+    "typology": {
+      "es": "Centro cívico",
+      "en": "Civic centre"
+    },
+    "materials": {
+      "es": "Ayuntamiento, biblioteca, iglesia y teatro en ladrillo y cobre",
+      "en": "Town hall, library, church and theatre in brick and copper"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "Aalto dispuso los edificios bajos del centro cívico en torno a la plaza y a la torre de la iglesia de Lakeuden Risti.",
+      "en": "Aalto arranged the civic centre’s low buildings around the square and the tower of Lakeuden Risti Church."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "lafayette-park",
@@ -649,15 +1483,41 @@
     "countryCode": "US",
     "architectId": "mies",
     "architect": "Mies van der Rohe (urbanismo con Ludwig Hilberseimer, paisaje Alfred Caldwell)",
-    "title": {"es":"Lafayette Park, Detroit","en":"Lafayette Park"},
-    "dateLabel": {"es":"1955–1963","en":"1955–1963"},
-    "city": {"es":"Detroit","en":"Detroit"},
-    "country": {"es":"Estados Unidos","en":"United States"},
-    "typology": {"es":"Conjunto residencial","en":"Housing development"},
-    "materials": {"es":"Torres y casas patio de acero y vidrio en un parque","en":"Steel and glass towers and courtyard houses in a park"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"Torres y casas en hilera se distribuyen en un parque continuo sin coches. Es el mayor conjunto de Mies en Estados Unidos.","en":"Towers and rows of townhouses stand in a continuous car-free park. It is Mies’s largest development in the United States."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Lafayette Park, Detroit",
+      "en": "Lafayette Park"
+    },
+    "dateLabel": {
+      "es": "1955–1963",
+      "en": "1955–1963"
+    },
+    "city": {
+      "es": "Detroit",
+      "en": "Detroit"
+    },
+    "country": {
+      "es": "Estados Unidos",
+      "en": "United States"
+    },
+    "typology": {
+      "es": "Conjunto residencial",
+      "en": "Housing development"
+    },
+    "materials": {
+      "es": "Torres y casas patio de acero y vidrio en un parque",
+      "en": "Steel and glass towers and courtyard houses in a park"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "Torres y casas en hilera se distribuyen en un parque continuo sin coches. Es el mayor conjunto de Mies en Estados Unidos.",
+      "en": "Towers and rows of townhouses stand in a continuous car-free park. It is Mies’s largest development in the United States."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "terminal-twa",
@@ -669,15 +1529,41 @@
     "countryCode": "US",
     "architectId": "saarinen",
     "architect": "Eero Saarinen y asociados",
-    "title": {"es":"Terminal TWA","en":"TWA Flight Center"},
-    "dateLabel": {"es":"1956–1962","en":"1956–1962"},
-    "city": {"es":"Nueva York (JFK)","en":"New York (JFK)"},
-    "country": {"es":"Estados Unidos","en":"United States"},
-    "typology": {"es":"Terminal aérea","en":"Airport terminal"},
-    "materials": {"es":"Cuatro cascarones de hormigón armado sobre pilares en Y","en":"Four reinforced concrete shells on Y-shaped columns"},
-    "dimensions": {"es":"Cubierta de unos 95 × 67 m y espesor de 18 cm a 1 m","en":"Roof approx. 95 × 67 m, ranging from 18 cm to 1 m thick"},
-    "summary": {"es":"Los cascarones de la cubierta se abren como alas. En el interior, las superficies continuas integran el mobiliario en el espacio de la terminal.","en":"The roof shells spread like wings. Inside, continuous surfaces integrate the furnishings into the terminal space."},
-    "sources": ["https://metropolismag.com/projects/eero-saarinen-twa-flight-center-restoration/"]
+    "title": {
+      "es": "Terminal TWA",
+      "en": "TWA Flight Center"
+    },
+    "dateLabel": {
+      "es": "1956–1962",
+      "en": "1956–1962"
+    },
+    "city": {
+      "es": "Nueva York (JFK)",
+      "en": "New York (JFK)"
+    },
+    "country": {
+      "es": "Estados Unidos",
+      "en": "United States"
+    },
+    "typology": {
+      "es": "Terminal aérea",
+      "en": "Airport terminal"
+    },
+    "materials": {
+      "es": "Cuatro cascarones de hormigón armado sobre pilares en Y",
+      "en": "Four reinforced concrete shells on Y-shaped columns"
+    },
+    "dimensions": {
+      "es": "Cubierta de unos 95 × 67 m y espesor de 18 cm a 1 m",
+      "en": "Roof approx. 95 × 67 m, ranging from 18 cm to 1 m thick"
+    },
+    "summary": {
+      "es": "Los cascarones de la cubierta se abren como alas. En el interior, las superficies continuas integran el mobiliario en el espacio de la terminal.",
+      "en": "The roof shells spread like wings. Inside, continuous surfaces integrate the furnishings into the terminal space."
+    },
+    "sources": [
+      "https://metropolismag.com/projects/eero-saarinen-twa-flight-center-restoration/"
+    ]
   },
   {
     "id": "los-manantiales",
@@ -689,15 +1575,41 @@
     "countryCode": "MX",
     "architectId": "candela",
     "architect": "Félix Candela (con Joaquín Álvarez Ordóñez)",
-    "title": {"es":"Restaurante Los Manantiales","en":"Los Manantiales Restaurant"},
-    "dateLabel": {"es":"1957–1958","en":"1957–1958"},
-    "city": {"es":"Xochimilco, Ciudad de México","en":"Xochimilco, Mexico City"},
-    "country": {"es":"México","en":"Mexico"},
-    "typology": {"es":"Restaurante","en":"Restaurant"},
-    "materials": {"es":"Bóveda de arista de cuatro paraboloides hiperbólicos de hormigón armado","en":"Groin vault formed by four reinforced concrete hyperbolic paraboloids"},
-    "dimensions": {"es":"Planta de unos 42 m de diámetro y lámina de unos 4 cm","en":"Approx. 42 m in diameter with a shell about 4 cm thick"},
-    "summary": {"es":"La cubierta despliega ocho pétalos de borde libre sobre el agua de Xochimilco. La planta diáfana permite reunir a unos mil comensales.","en":"The roof spreads eight free-edged petals over the water at Xochimilco. The open plan can accommodate about a thousand diners."},
-    "sources": ["https://www.arquitecturamexicana.mx/lectura/f%C3%A9lix-candela-vida-y-obra"]
+    "title": {
+      "es": "Restaurante Los Manantiales",
+      "en": "Los Manantiales Restaurant"
+    },
+    "dateLabel": {
+      "es": "1957–1958",
+      "en": "1957–1958"
+    },
+    "city": {
+      "es": "Xochimilco, Ciudad de México",
+      "en": "Xochimilco, Mexico City"
+    },
+    "country": {
+      "es": "México",
+      "en": "Mexico"
+    },
+    "typology": {
+      "es": "Restaurante",
+      "en": "Restaurant"
+    },
+    "materials": {
+      "es": "Bóveda de arista de cuatro paraboloides hiperbólicos de hormigón armado",
+      "en": "Groin vault formed by four reinforced concrete hyperbolic paraboloids"
+    },
+    "dimensions": {
+      "es": "Planta de unos 42 m de diámetro y lámina de unos 4 cm",
+      "en": "Approx. 42 m in diameter with a shell about 4 cm thick"
+    },
+    "summary": {
+      "es": "La cubierta despliega ocho pétalos de borde libre sobre el agua de Xochimilco. La planta diáfana permite reunir a unos mil comensales.",
+      "en": "The roof spreads eight free-edged petals over the water at Xochimilco. The open plan can accommodate about a thousand diners."
+    },
+    "sources": [
+      "https://www.arquitecturamexicana.mx/lectura/f%C3%A9lix-candela-vida-y-obra"
+    ]
   },
   {
     "id": "pabellon-philips",
@@ -709,15 +1621,41 @@
     "countryCode": "BE",
     "architectId": "le-corbusier",
     "architect": "Le Corbusier e Iannis Xenakis",
-    "title": {"es":"Pabellón Philips","en":"Philips Pavilion"},
-    "dateLabel": {"es":"1958","en":"1958"},
-    "city": {"es":"Bruselas","en":"Brussels"},
-    "country": {"es":"Bélgica","en":"Belgium"},
-    "typology": {"es":"Pabellón multimedia","en":"Multimedia pavilion"},
-    "materials": {"es":"Superficies regladas (paraboloides hiperbólicos) de hormigón prefabricado","en":"Ruled surfaces of precast concrete (hyperbolic paraboloids)"},
-    "dimensions": {"es":"","en":""},
-    "summary": {"es":"Xenakis calculó las superficies regladas que daban al pabellón forma de tienda. En su interior sonaba el Poème électronique de Varèse.","en":"Xenakis calculated the ruled surfaces that gave the pavilion its tent-like form. Varèse’s Poème électronique played inside."},
-    "sources": ["https://www.modernamuseet.se/en/stockholm/exhibitions/moment-le-corbusier/biography/"]
+    "title": {
+      "es": "Pabellón Philips",
+      "en": "Philips Pavilion"
+    },
+    "dateLabel": {
+      "es": "1958",
+      "en": "1958"
+    },
+    "city": {
+      "es": "Bruselas",
+      "en": "Brussels"
+    },
+    "country": {
+      "es": "Bélgica",
+      "en": "Belgium"
+    },
+    "typology": {
+      "es": "Pabellón multimedia",
+      "en": "Multimedia pavilion"
+    },
+    "materials": {
+      "es": "Superficies regladas (paraboloides hiperbólicos) de hormigón prefabricado",
+      "en": "Ruled surfaces of precast concrete (hyperbolic paraboloids)"
+    },
+    "dimensions": {
+      "es": "",
+      "en": ""
+    },
+    "summary": {
+      "es": "Xenakis calculó las superficies regladas que daban al pabellón forma de tienda. En su interior sonaba el Poème électronique de Varèse.",
+      "en": "Xenakis calculated the ruled surfaces that gave the pavilion its tent-like form. Varèse’s Poème électronique played inside."
+    },
+    "sources": [
+      "https://www.modernamuseet.se/en/stockholm/exhibitions/moment-le-corbusier/biography/"
+    ]
   },
   {
     "id": "catedral-tokio",
@@ -729,15 +1667,41 @@
     "countryCode": "JP",
     "architectId": "tange",
     "architect": "Kenzo Tange",
-    "title": {"es":"Catedral de Santa María de Tokio","en":"St. Mary's Cathedral, Tokyo"},
-    "dateLabel": {"es":"1961–1964","en":"1961–1964"},
-    "city": {"es":"Tokio","en":"Tokyo"},
-    "country": {"es":"Japón","en":"Japan"},
-    "typology": {"es":"Catedral","en":"Cathedral"},
-    "materials": {"es":"Ocho láminas hiperbólicas de hormigón visto en el interior y revestido de acero inoxidable en el exterior","en":"Eight hyperbolic concrete shells, exposed inside and clad in stainless steel outside"},
-    "dimensions": {"es":"Altura de unos 39,4 m (sin confirmar)","en":"Height of about 39.4 m (unconfirmed)"},
-    "summary": {"es":"Ocho superficies regladas se elevan como alas sobre la nave. Entre ellas, la luz dibuja una cruz.","en":"Eight ruled surfaces rise like wings over the nave. A cross of light appears between them."},
-    "sources": ["https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"]
+    "title": {
+      "es": "Catedral de Santa María de Tokio",
+      "en": "St. Mary's Cathedral, Tokyo"
+    },
+    "dateLabel": {
+      "es": "1961–1964",
+      "en": "1961–1964"
+    },
+    "city": {
+      "es": "Tokio",
+      "en": "Tokyo"
+    },
+    "country": {
+      "es": "Japón",
+      "en": "Japan"
+    },
+    "typology": {
+      "es": "Catedral",
+      "en": "Cathedral"
+    },
+    "materials": {
+      "es": "Ocho láminas hiperbólicas de hormigón visto en el interior y revestido de acero inoxidable en el exterior",
+      "en": "Eight hyperbolic concrete shells, exposed inside and clad in stainless steel outside"
+    },
+    "dimensions": {
+      "es": "Altura de unos 39,4 m (sin confirmar)",
+      "en": "Height of about 39.4 m (unconfirmed)"
+    },
+    "summary": {
+      "es": "Ocho superficies regladas se elevan como alas sobre la nave. Entre ellas, la luz dibuja una cruz.",
+      "en": "Eight ruled surfaces rise like wings over the nave. A cross of light appears between them."
+    },
+    "sources": [
+      "https://www.andrew.cmu.edu/course/48-340/assignments/Midterm 2 F11.pdf"
+    ]
   },
   {
     "id": "neue-nationalgalerie",
@@ -749,15 +1713,41 @@
     "countryCode": "DE",
     "architectId": "mies",
     "architect": "Ludwig Mies van der Rohe",
-    "title": {"es":"Neue Nationalgalerie","en":"Neue Nationalgalerie"},
-    "dateLabel": {"es":"1965–1968","en":"1965–1968"},
-    "city": {"es":"Berlín","en":"Berlin"},
-    "country": {"es":"Alemania","en":"Germany"},
-    "typology": {"es":"Museo","en":"Museum"},
-    "materials": {"es":"Cubierta reticular de acero sobre ocho pilares y cerramiento de vidrio","en":"Steel grid roof on eight columns, glass enclosure"},
-    "dimensions": {"es":"Fachada acristalada de unos 90 m (dato por contrastar)","en":"Glazed façade of about 90 m (unverified)"},
-    "summary": {"es":"Sobre el basamento, ocho pilares sostienen una gran cubierta plana. El cerramiento de vidrio permite percibir la sala como un espacio continuo.","en":"Above the plinth, eight columns carry a broad flat roof. The glass enclosure makes the hall read as a single continuous space."},
-    "sources": ["https://www.smb.museum/en/museums-institutions/neue-nationalgalerie/about-us/refurbishment"]
+    "title": {
+      "es": "Neue Nationalgalerie",
+      "en": "Neue Nationalgalerie"
+    },
+    "dateLabel": {
+      "es": "1965–1968",
+      "en": "1965–1968"
+    },
+    "city": {
+      "es": "Berlín",
+      "en": "Berlin"
+    },
+    "country": {
+      "es": "Alemania",
+      "en": "Germany"
+    },
+    "typology": {
+      "es": "Museo",
+      "en": "Museum"
+    },
+    "materials": {
+      "es": "Cubierta reticular de acero sobre ocho pilares y cerramiento de vidrio",
+      "en": "Steel grid roof on eight columns, glass enclosure"
+    },
+    "dimensions": {
+      "es": "Fachada acristalada de unos 90 m (dato por contrastar)",
+      "en": "Glazed façade of about 90 m (unverified)"
+    },
+    "summary": {
+      "es": "Sobre el basamento, ocho pilares sostienen una gran cubierta plana. El cerramiento de vidrio permite percibir la sala como un espacio continuo.",
+      "en": "Above the plinth, eight columns carry a broad flat roof. The glass enclosure makes the hall read as a single continuous space."
+    },
+    "sources": [
+      "https://www.smb.museum/en/museums-institutions/neue-nationalgalerie/about-us/refurbishment"
+    ]
   },
   {
     "id": "museo-kimbell",
@@ -769,14 +1759,40 @@
     "countryCode": "US",
     "architectId": null,
     "architect": "Louis I. Kahn (ingeniería August Komendant)",
-    "title": {"es":"Museo Kimbell","en":"Kimbell Art Museum (Kahn Building)"},
-    "dateLabel": {"es":"1966–1972","en":"1966–1972"},
-    "city": {"es":"Fort Worth, Texas","en":"Fort Worth, Texas"},
-    "country": {"es":"Estados Unidos","en":"United States"},
-    "typology": {"es":"Museo","en":"Museum"},
-    "materials": {"es":"16 bóvedas cicloides de hormigón postensado con lucernario cenital","en":"Sixteen post-tensioned concrete cycloid vaults with skylights"},
-    "dimensions": {"es":"Bóvedas de 100 × 20 pies (30,5 × 6,1 m)","en":"100 × 20 ft vaults (30.5 × 6.1 m)"},
-    "summary": {"es":"La luz cenital se extiende por las bóvedas cicloides y les da un tono plateado. En cada sala se repite la misma unidad de estructura e iluminación.","en":"Daylight from above gives the cycloid vaults a silvery glow. Each gallery repeats the same structural and lighting unit."},
-    "sources": ["https://kimbellart.org/content/kahn-building-detail"]
+    "title": {
+      "es": "Museo Kimbell",
+      "en": "Kimbell Art Museum (Kahn Building)"
+    },
+    "dateLabel": {
+      "es": "1966–1972",
+      "en": "1966–1972"
+    },
+    "city": {
+      "es": "Fort Worth, Texas",
+      "en": "Fort Worth, Texas"
+    },
+    "country": {
+      "es": "Estados Unidos",
+      "en": "United States"
+    },
+    "typology": {
+      "es": "Museo",
+      "en": "Museum"
+    },
+    "materials": {
+      "es": "16 bóvedas cicloides de hormigón postensado con lucernario cenital",
+      "en": "Sixteen post-tensioned concrete cycloid vaults with skylights"
+    },
+    "dimensions": {
+      "es": "Bóvedas de 100 × 20 pies (30,5 × 6,1 m)",
+      "en": "100 × 20 ft vaults (30.5 × 6.1 m)"
+    },
+    "summary": {
+      "es": "La luz cenital se extiende por las bóvedas cicloides y les da un tono plateado. En cada sala se repite la misma unidad de estructura e iluminación.",
+      "en": "Daylight from above gives the cycloid vaults a silvery glow. Each gallery repeats the same structural and lighting unit."
+    },
+    "sources": [
+      "https://kimbellart.org/content/kahn-building-detail"
+    ]
   }
 ]

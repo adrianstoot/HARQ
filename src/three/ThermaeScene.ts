@@ -1328,6 +1328,7 @@ export class ThermaeScene {
         else mat?.dispose();
       }
     });
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();
     el.remove();
     this.labelRenderer.domElement.remove();

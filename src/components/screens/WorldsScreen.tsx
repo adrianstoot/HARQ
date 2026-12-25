@@ -302,7 +302,12 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
         const el = document.createElement('button');
         el.type = 'button';
         el.className = `hq-wd3-wp ${isOrigin ? 'is-origin' : isEnd ? 'is-end' : ''}`;
-        el.innerHTML = `<span class="hq-wd3-wp-dot"></span><span class="hq-wd3-wp-lbl">${wp.name_historic}</span>`;
+        const dotSpan = document.createElement('span');
+        dotSpan.className = 'hq-wd3-wp-dot';
+        const lblSpan = document.createElement('span');
+        lblSpan.className = 'hq-wd3-wp-lbl';
+        lblSpan.textContent = wp.name_historic;
+        el.append(dotSpan, lblSpan);
         el.onclick = () => map.flyTo({ center: wp.coordinates, zoom: Math.max(map.getZoom(), 4.8), duration: 950 });
         markers.push(new maplibregl.Marker({ element: el, anchor: 'left', offset: [-5, 0] }).setLngLat(wp.coordinates).addTo(map));
       });

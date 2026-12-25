@@ -1878,6 +1878,7 @@ export class VillaSavoyeScene {
     this.skyAtlas.dispose();
     this.skyEnv?.dispose();
     this.textures.dispose();
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();
     if (el.parentNode === this.container) this.container.removeChild(el);
   }

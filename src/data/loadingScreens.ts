@@ -30,7 +30,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'During the Civil War, Lincoln ordered work on the cast-iron dome to continue as a symbol of Union endurance.',
     accent: '#e2bd72',
     audioScene: 'era-modern',
-    durationMs: 5000,
+    durationMs: 2400,
   },
   marruecos: {
     id: 'marruecos',
@@ -44,7 +44,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'Built in red Guéliz sandstone, the Koutoubia (77 m) set the Almohad proportion echoed in Seville and Rabat.',
     accent: '#4cd09d',
     audioScene: 'era-medieval',
-    durationMs: 6200,
+    durationMs: 2600,
   },
   espana: {
     id: 'espana',
@@ -58,7 +58,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'Antoni Gaudí replaced Gothic flying buttresses with branching columns and ruled hyperbolic geometry.',
     accent: '#e67856',
     audioScene: 'era-medieval',
-    durationMs: 6200,
+    durationMs: 2600,
   },
   'reino-unido': {
     id: 'reino-unido',
@@ -72,7 +72,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'Rebuilt in Gothic Revival by Barry and Pugin after the 1834 fire along the River Thames.',
     accent: '#e26c7c',
     audioScene: 'era-modern',
-    durationMs: 5000,
+    durationMs: 2400,
   },
   francia: {
     id: 'francia',
@@ -86,7 +86,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'Over 18,000 puddled-iron parts and 2.5 million rivets assembled in 26 months for the 1889 Exposition.',
     accent: '#6fb4f8',
     audioScene: 'era-modern',
-    durationMs: 5000,
+    durationMs: 2400,
   },
   portugal: {
     id: 'portugal',
@@ -100,7 +100,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'Masterpiece of Manueline architecture in Lioz limestone, marking Portugal’s oceanic trade networks.',
     accent: '#54d0a8',
     audioScene: 'era-medieval',
-    durationMs: 6200,
+    durationMs: 2600,
   },
   otomano: {
     id: 'otomano',
@@ -114,7 +114,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'Mimar Sinan perfected cascading semi-domes around a soaring central vault with pioneer cavity acoustics.',
     accent: '#3ed2b8',
     audioScene: 'era-medieval',
-    durationMs: 6200,
+    durationMs: 2600,
   },
   mongol: {
     id: 'mongol',
@@ -128,7 +128,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'Eurasian crossroads uniting timber palaces, stone ramparts, and the portable symmetry of the nomadic ger.',
     accent: '#e6b868',
     audioScene: 'era-medieval',
-    durationMs: 6200,
+    durationMs: 2600,
   },
   roma: {
     id: 'roma',
@@ -142,7 +142,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'Roman concrete mixed with volcanic pozzolana spanned the 43.3 m clear dome of the Pantheon.',
     accent: '#e08b66',
     audioScene: 'era-classical',
-    durationMs: 6200,
+    durationMs: 2600,
   },
   grecia: {
     id: 'grecia',
@@ -156,7 +156,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'The Parthenon’s seemingly straight lines subtly curve so the human eye perceives absolute perfection.',
     accent: '#6eb4f5',
     audioScene: 'era-classical',
-    durationMs: 6200,
+    durationMs: 2600,
   },
   egipto: {
     id: 'egipto',
@@ -170,7 +170,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'Aligned to the cardinal points, Giza’s pyramids mastered monumental limestone masonry for four millennia.',
     accent: '#e8c474',
     audioScene: 'era-antiquity',
-    durationMs: 6200,
+    durationMs: 2600,
   },
   'al-andalus': {
     id: 'al-andalus',
@@ -184,7 +184,7 @@ export const LIVING_LOADING_SCREENS: Record<string, LoadingScreenConfig> = {
     tipEn: 'Double-tiered polychrome arches, ribbed vaults, and geometric stucco joined both shores of the Strait.',
     accent: '#4cd09d',
     audioScene: 'era-medieval',
-    durationMs: 6200,
+    durationMs: 2600,
   },
   timeline: {
     id: 'timeline',
