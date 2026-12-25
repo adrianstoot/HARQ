@@ -68,8 +68,8 @@ export const EXTRA_WORKS_VOL1: WorkItem[] = [
     dimensions: { es: 'Frente central 21,3 m · intercolumnio central ensanchado 3,85 m', en: 'Central front 21.3 m · widened central intercolumniation 3.85 m' },
     materials: { es: 'Mármol pentélico con sillares de piedra azul de Eleusis y refuerzos de hierro en arquitrabes', en: 'Pentelic marble with dark Eleusinian limestone accents and iron-reinforced architraves' },
     image: A + 'propileos.jpg',
-    hasInteractive3D: false,
-    hasFull3DStudio: false,
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     isMandatoryRecognition: true,
     summary: {
       es: 'Umbral procesional monumental que articula el fuerte desnivel de acceso a la meseta sagrada de la Acrópolis. Mnesicles combina pórticos hexástilos dóricos en el exterior con dos filas de esbeltas columnas jónicas en el vestíbulo para salvar la diferencia de cotas.',

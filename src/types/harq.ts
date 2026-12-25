@@ -12,6 +12,7 @@ export type Work3DId =
   | 'altes-museum'
   | 'pabellon-vidrio-colonia'
   | 'santa-constanza'
+  | 'propileos'
   | 'panteon'
   | 'coliseo'
   | 'domus'
