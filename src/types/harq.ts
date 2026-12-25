@@ -11,6 +11,7 @@ export type Work3DId =
   | 'bauakademie'
   | 'altes-museum'
   | 'pabellon-vidrio-colonia'
+  | 'santa-constanza'
   | 'panteon'
   | 'coliseo'
   | 'domus'

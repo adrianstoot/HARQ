@@ -178,8 +178,8 @@ export const EXTRA_WORKS_VOL1: WorkItem[] = [
     dimensions: { es: 'Diámetro exterior 29 m · espacio central Ø 11,5 m · 12 pares de columnas', en: 'Exterior diameter 29 m · central core Ø 11.5 m · 12 paired columns' },
     materials: { es: 'Fábrica de ladrillo romano, columnas pareadas de granito, bóveda anular con mosaicos', en: 'Roman brickwork, paired granite columns, mosaic-clad annular barrel vault' },
     image: A + 'santa-constanza.jpg',
-    hasInteractive3D: false,
-    hasFull3DStudio: false,
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     isMandatoryRecognition: true,
     summary: {
       es: 'Edificio funerario de planta central construido para Constanza, hija de Constantino, adosado originalmente a la basílica cementerial de Santa Inés. Cristaliza el paso del mausoleo imperial romano al martyrium cristiano de doble envolvente luminosa.',
