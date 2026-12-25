@@ -459,8 +459,8 @@ export const EXTRA_WORKS_VOL1: WorkItem[] = [
     dimensions: { es: '9 arcos de medio punto · módulo 10 × 10 braccia (≈ 5,84 m)', en: '9 semicircular arches · 10 × 10 braccia module (≈ 5.84 m)' },
     materials: { es: 'Pietra serena gris sobre revoco blanco y tondos de terracota vidriada (Della Robbia)', en: 'Grey pietra serena against white stucco and glazed terracotta roundels (Della Robbia)' },
     image: A + 'hospital-inocentes.jpg',
-    hasInteractive3D: false,
-    hasFull3DStudio: false,
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     isMandatoryRecognition: true,
     summary: {
       es: 'Manifiesto inaugural del lenguaje renacentista y de la composición modular en el espacio urbano. Brunelleschi define una galería de nueve arcos de medio punto sobre columnas corintias cuya altura iguala la luz del arco y la profundidad del pórtico, generando nueve cubos espaciales coronados por bóvedas vaídas.',

@@ -13,6 +13,7 @@ export type Work3DId =
   | 'pabellon-vidrio-colonia'
   | 'santa-constanza'
   | 'propileos'
+  | 'hospital-inocentes'
   | 'panteon'
   | 'coliseo'
   | 'domus'
