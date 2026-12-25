@@ -15,6 +15,7 @@ export type Work3DId =
   | 'propileos'
   | 'hospital-inocentes'
   | 'red-house'
+  | 'casa-steiner'
   | 'panteon'
   | 'coliseo'
   | 'domus'

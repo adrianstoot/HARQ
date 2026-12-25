@@ -736,6 +736,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: '1 planta a calle (cubierta curva metálica) · 3 plantas simétricas al jardín', en: '1 storey to street (curved metal roof) · 3 symmetrical storeys to garden' },
     materials: { es: 'Muro revocado blanco desnudo sin molduras, chapa metálica curva y maderas nobles interiores', en: 'Bare white stucco without moldings, curved sheet-metal roof and warm timber interiors' },
     img: 'casa-steiner.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Aplicación radical del ensayo «Ornamento y delito» (1908). Para cumplir la ordenanza municipal que limitaba la altura a la calle a una sola planta, Loos curva la cubierta metálica hacia el frente y despliega hacia el jardín una fachada blanca completamente lisa y abstracta que estremeció a Europa.',
       en: 'Radical architectural realization of “Ornament and Crime” (1908). To satisfy zoning limiting street elevation to one storey, Loos sweeps a curved metal roof toward the road while turning a stark, unornamented white cubic elevation toward the garden that electrified European modernism.',

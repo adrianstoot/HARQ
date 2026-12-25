@@ -36,6 +36,7 @@ const SantaConstanza3DScreen = lazy(() => import('@/components/screens/SantaCons
 const Propileos3DScreen = lazy(() => import('@/components/screens/Propileos3DScreen').then((m) => ({ default: m.Propileos3DScreen })));
 const HospitalInocentes3DScreen = lazy(() => import('@/components/screens/HospitalInocentes3DScreen').then((m) => ({ default: m.HospitalInocentes3DScreen })));
 const RedHouse3DScreen = lazy(() => import('@/components/screens/RedHouse3DScreen').then((m) => ({ default: m.RedHouse3DScreen })));
+const CasaSteiner3DScreen = lazy(() => import('@/components/screens/CasaSteiner3DScreen').then((m) => ({ default: m.CasaSteiner3DScreen })));
 const AncientWondersGlobe = lazy(() => import('@/components/screens/AncientWondersGlobe').then((m) => ({ default: m.AncientWondersGlobe })));
 const DownloadsScreen = lazy(() => import('@/components/screens/DownloadsScreen').then((m) => ({ default: m.DownloadsScreen })));
 const Work3DScreen = lazy(() => import('@/components/screens/Work3DScreen').then((m) => ({ default: m.Work3DScreen })));
@@ -97,6 +98,7 @@ const studioScreens = {
   'propileos': Propileos3DScreen,
   'hospital-inocentes': HospitalInocentes3DScreen,
   'red-house': RedHouse3DScreen,
+  'casa-steiner': CasaSteiner3DScreen,
   panteon: Work3DScreen, coliseo: Colosseum3DScreen, domus: Domus3DScreen, teatro: Theatre3DScreen,
   'villa-savoye': VillaSavoye3DScreen,
   'cabanon-roquebrune-cap-martin': LeCorbusier3DScreen,
