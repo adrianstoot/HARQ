@@ -44,6 +44,8 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
   const [pickedWork, setPickedWork] = useState<WorkItem | null>(null);
   const [showLoader, setShowLoader] = useState(true);
   const [deckExpanded, setDeckExpanded] = useState(true);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [compareYear, setCompareYear] = useState<number>(1521);
   const [voiceOn, setVoiceOn] = useState(false);
 
   const mapHostRef = useRef<HTMLDivElement | null>(null);
@@ -57,6 +59,10 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
   const slice = useMemo(
     () => getSynchronizedSlice(year, conqData?.routes ?? []),
     [year, conqData],
+  );
+  const compareSlice = useMemo(
+    () => (compareOpen ? getSynchronizedSlice(compareYear, conqData?.routes ?? []) : null),
+    [compareOpen, compareYear, conqData],
   );
   sliceRef.current = slice;
 
@@ -431,6 +437,91 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
         </aside>
       )}
 
+      {/* Optional A/B Dual-Year Comparative Panel */}
+      {compareOpen && compareSlice && (
+        <aside
+          data-lt-ab-comparator
+          className="hq-cad-frame"
+          style={{
+            position: 'fixed',
+            top: 70,
+            right: 16,
+            width: 'min(336px, calc(100vw - 32px))',
+            padding: '12px 14px',
+            zIndex: 28,
+            color: '#eae3d2',
+          }}
+        >
+          <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[rgba(235,228,214,0.14)]">
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#c48a5a]">
+              {es ? 'Comparador A / B' : 'A / B Comparator'}
+            </span>
+            <button type="button" className="hq-lt2-btn" onClick={() => setCompareOpen(false)} aria-label={es ? 'Cerrar comparador' : 'Close comparator'}>
+              <X size={11} />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 text-[11px]">
+            <div className="p-2 bg-black/35 border border-[rgba(235,228,214,0.12)]">
+              <div className="font-mono text-[8.5px] uppercase text-[#c48a5a]">A · {formatTimelineYear(year, es)}</div>
+              <div className="font-serif text-[13px] mt-0.5 leading-tight">{es ? slice.politics.labelEs : slice.politics.labelEn}</div>
+              <div className="font-mono text-[9.5px] text-slate-300 mt-1.5 space-y-0.5">
+                <div>{slice.builtWorks.length} {es ? 'obras' : 'works'}</div>
+                <div>{slice.harteItems.length} HARTE · {slice.activeRoutes.length} {es ? 'rutas' : 'routes'}</div>
+              </div>
+            </div>
+            <div className="p-2 bg-black/35 border border-[rgba(196,138,90,0.34)]">
+              <div className="font-mono text-[8.5px] uppercase text-[#8ccaff]">B · {formatTimelineYear(compareYear, es)}</div>
+              <div className="font-serif text-[13px] mt-0.5 leading-tight">{es ? compareSlice.politics.labelEs : compareSlice.politics.labelEn}</div>
+              <div className="font-mono text-[9.5px] text-slate-300 mt-1.5 space-y-0.5">
+                <div>{compareSlice.builtWorks.length} {es ? 'obras' : 'works'}</div>
+                <div>{compareSlice.harteItems.length} HARTE · {compareSlice.activeRoutes.length} {es ? 'rutas' : 'routes'}</div>
+              </div>
+            </div>
+          </div>
+          <div className="font-mono text-[9.5px] text-[#eae3d2] mt-2 px-1">
+            Δ {es ? 'obras acumuladas' : 'works delta'}:{' '}
+            <strong style={{ color: '#c48a5a' }}>
+              {compareSlice.builtWorks.length - slice.builtWorks.length >= 0 ? '+' : ''}
+              {compareSlice.builtWorks.length - slice.builtWorks.length}
+            </strong>
+          </div>
+          <div className="flex flex-wrap gap-1 mt-2">
+            {[117, 929, 1492, 1521, 1929, 2026].map((yr) => (
+              <button
+                key={yr}
+                type="button"
+                className={`hq-lt2-btn ${compareYear === yr ? 'is-active' : ''}`}
+                style={{ padding: '2px 6px', fontSize: 9 }}
+                onClick={() => setCompareYear(yr)}
+              >
+                {yr}
+              </button>
+            ))}
+          </div>
+          <input
+            type="range"
+            min={MIN_Y}
+            max={MAX_Y}
+            step={1}
+            value={compareYear}
+            onChange={(e) => setCompareYear(Number(e.target.value))}
+            aria-label={es ? 'Año B comparativo' : 'Comparison year B'}
+            className="w-full accent-[#c48a5a] mt-2"
+          />
+          <button
+            type="button"
+            className="hq-lt2-cta w-full mt-2"
+            onClick={() => {
+              const prev = year;
+              setYear(compareYear);
+              setCompareYear(prev);
+            }}
+          >
+            {es ? 'Intercambiar A ↔ B' : 'Swap A ↔ B'}
+          </button>
+        </aside>
+      )}
+
       {/* Bottom Floating Organic Comparative Deck + Scrubber */}
       <div className="hq-lt2-dock">
         {deckExpanded && (
@@ -520,6 +611,14 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
                 onClick={() => setDeckExpanded((v) => !v)}
               >
                 {deckExpanded ? (es ? 'Ocultar fichas' : 'Hide deck') : (es ? 'Comparativa' : 'Deck')}
+              </button>
+              <button
+                type="button"
+                data-lt-toggle-ab
+                className={`hq-lt2-btn ${compareOpen ? 'is-active' : ''}`}
+                onClick={() => setCompareOpen((v) => !v)}
+              >
+                {es ? 'Comparar A/B' : 'Compare A/B'}
               </button>
             </div>
 

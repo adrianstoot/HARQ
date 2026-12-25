@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  FileDown,
   MapPin,
   Pause,
   Play,
@@ -25,6 +26,7 @@ import { buildSeaSafeTrack, computeTrackDistanceKm, FLEET_METADATA } from '@/dat
 import { sampleRouteAt } from '@/data/tacticalInvasions';
 import { GlobeThreeOverlay, inferMonumentKind, type OverlayMonumentInput } from '@/three/globe3d/GlobeThreeOverlay';
 import { voiceGuide } from '@/utils/voiceGuide';
+import { exportExpeditionDossierPdf } from '@/utils/exportDossierPdf';
 import { LivingLoadingScreen } from '@/components/ui/LivingLoadingScreen';
 import { MagicMouseHint } from '@/components/ui/MagicMouseHint';
 import { OrbitalSpaceBackdrop, type OrbitalCameraState } from '@/components/ui/OrbitalSpaceBackdrop';
@@ -404,8 +406,10 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
     if (!map || !chapter?.showConquistadores || !activeStats || activeStats.validWps.length < 2) {
       o3?.setUnits([]);
       o3?.setArcs([]);
+      o3?.setTradeWinds(false);
       return;
     }
+    o3?.setTradeWinds(activeStats.isMar);
     const pts = activeStats.seaTrack;
     const isMar = activeStats.isMar;
     const routeId = activeConq?.id ?? 'active-voyage';
@@ -484,6 +488,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
       window.cancelAnimationFrame(raf);
       o3?.setUnits([]);
       o3?.setArcs([]);
+      o3?.setTradeWinds(false);
     };
   }, [chapter?.showConquistadores, activeStats, activeConq?.id, voyagePlaying, voyageSpeed]);
 
@@ -804,6 +809,25 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
               }}
             >
               <Video size={11} />
+            </button>
+            <button
+              type="button"
+              className="hq-wd2-btn"
+              title={es ? 'Exportar lámina PDF A4' : 'Export A4 PDF dossier'}
+              onClick={() => {
+                const fleet = FLEET_METADATA[activeConq.id];
+                exportExpeditionDossierPdf({
+                  route: activeConq,
+                  totalKm: activeStats.totalKm,
+                  durationLabel: activeStats.durationLabel,
+                  fleetShips: fleet?.ships,
+                  crewEstimate: fleet?.crewEstimate,
+                  lang: es ? 'es' : 'en',
+                });
+              }}
+              style={{ padding: '4px 7px' }}
+            >
+              <FileDown size={11} />
             </button>
           </div>
 

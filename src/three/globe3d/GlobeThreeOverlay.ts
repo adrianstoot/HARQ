@@ -342,6 +342,11 @@ export class GlobeThreeOverlay {
   private monumentMeshes = new Map<string, { group: THREE.Group; data: OverlayMonumentInput; birthTime: number }>();
   private battleMeshes = new Map<string, { group: THREE.Group; ringA: THREE.Mesh; ringB: THREE.Mesh; data: OverlayBattleInput; phase: number }>();
   private arcs: OverlayArcInput[] = [];
+  private arcCacheKey = '';
+  private arcBeads: Array<{ curve: THREE.CatmullRomCurve3; bead: THREE.Mesh; phase: number }> = [];
+  private tradeWindsActive = false;
+  private tradeWindsPts: THREE.Points | null = null;
+  private tradeWindSeeds: Array<{ lng: number; lat: number; speed: number; phase: number }> = [];
   private raf = 0;
   private disposed = false;
   private startMs = performance.now();
@@ -416,6 +421,41 @@ export class GlobeThreeOverlay {
 
   public setArcs(arcs: OverlayArcInput[]) {
     this.arcs = arcs;
+  }
+
+  /** Toggle drifting Atlantic trade-wind GPU particles for Nuevo Mundo maritime voyages. */
+  public setTradeWinds(active: boolean) {
+    this.tradeWindsActive = active;
+    if (active && !this.tradeWindsPts) {
+      const count = 90;
+      const positions = new Float32Array(count * 3);
+      this.tradeWindSeeds = [];
+      for (let i = 0; i < count; i++) {
+        // Deterministic pseudo-random spread across the Atlantic trade-wind belt (Iberia/Canaries → Caribbean)
+        const s1 = Math.sin(i * 12.9898) * 43758.5453;
+        const r1 = s1 - Math.floor(s1);
+        const s2 = Math.sin(i * 78.233 + 1.4) * 43758.5453;
+        const r2 = s2 - Math.floor(s2);
+        this.tradeWindSeeds.push({
+          lng: -70 + r1 * 62,
+          lat: 12 + r2 * 24,
+          speed: 0.08 + (i % 5) * 0.025,
+          phase: (i * 0.13) % 1,
+        });
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.PointsMaterial({
+        color: 0xaed4ff,
+        size: 3.1,
+        transparent: true,
+        opacity: 0.44,
+        depthWrite: false,
+      });
+      this.tradeWindsPts = new THREE.Points(geo, mat);
+      this.scene.add(this.tradeWindsPts);
+    }
+    if (this.tradeWindsPts) this.tradeWindsPts.visible = active;
   }
 
   public setUnits(units: OverlayUnitInput[]) {
@@ -558,75 +598,105 @@ export class GlobeThreeOverlay {
   }
 
   private rebuildArcsFrame(centerVec: THREE.Vector3, elapsed: number) {
-    while (this.arcGroup.children.length > 0) {
-      const ch = this.arcGroup.children.pop()!;
-      this.disposeSubtree(ch);
+    if (this.arcs.length === 0) {
+      if (this.arcGroup.children.length > 0) {
+        while (this.arcGroup.children.length > 0) this.disposeSubtree(this.arcGroup.children.pop()!);
+        this.arcBeads = [];
+        this.arcCacheKey = '';
+      }
+      return;
     }
-    if (this.arcs.length === 0) return;
 
+    const c = this.map.getCenter();
     const zoom = this.map.getZoom();
-    for (const arc of this.arcs) {
-      if (arc.coords.length < 2) continue;
-      // Sample up to 36 points along the arc, keeping only visible front-hemisphere points
-      const pts3D: THREE.Vector3[] = [];
-      const n = arc.coords.length;
-      const step = Math.max(1, Math.floor(n / 42));
-      const liftBase = (arc.heightScale ?? (arc.isMaritime ? 26 : 16)) * Math.max(0.55, Math.min(1.6, zoom / 2.6));
-      for (let i = 0; i < n; i += step) {
-        const [lng, lat] = arc.coords[i];
-        if (lngLatToVec3(lng, lat).dot(centerVec) < 0.08) continue;
-        const p = this.map.project([lng, lat]);
-        const frac = i / Math.max(1, n - 1);
-        const zArch = Math.sin(frac * Math.PI) * liftBase;
-        pts3D.push(new THREE.Vector3(p.x, p.y, zArch));
-      }
-      // Ensure final coordinate is attached smoothly
-      const [lEnd, aEnd] = arc.coords[n - 1];
-      if (lngLatToVec3(lEnd, aEnd).dot(centerVec) >= 0.08) {
-        const pe = this.map.project([lEnd, aEnd]);
-        pts3D.push(new THREE.Vector3(pe.x, pe.y, 0));
-      }
-      if (pts3D.length < 2) continue;
+    const key = [
+      c.lng.toFixed(2),
+      c.lat.toFixed(2),
+      zoom.toFixed(2),
+      this.map.getBearing().toFixed(1),
+      this.map.getPitch().toFixed(1),
+      this.arcs.map((a) => `${a.id}:${Math.round((a.progress ?? 0.5) * 125)}:${a.coords.length}`).join('|'),
+    ].join(';');
 
-      const curve = new THREE.CatmullRomCurve3(pts3D);
-      const baseColor = new THREE.Color(arc.color ?? '#c48a5a');
+    if (key !== this.arcCacheKey) {
+      this.arcCacheKey = key;
+      while (this.arcGroup.children.length > 0) {
+        this.disposeSubtree(this.arcGroup.children.pop()!);
+      }
+      this.arcBeads = [];
 
-      // Subtle planned 3D arch ribbon
-      const planGeo = new THREE.TubeGeometry(curve, Math.min(54, pts3D.length * 2), 1.35, 6, false);
-      const planMat = new THREE.MeshBasicMaterial({
-        color: baseColor,
-        transparent: true,
-        opacity: 0.28,
-        depthWrite: false,
+      this.arcs.forEach((arc, arcIdx) => {
+        if (arc.coords.length < 2) return;
+        const pts3D: THREE.Vector3[] = [];
+        const n = arc.coords.length;
+        const step = Math.max(1, Math.floor(n / 42));
+        const liftBase = (arc.heightScale ?? (arc.isMaritime ? 26 : 16)) * Math.max(0.55, Math.min(1.6, zoom / 2.6));
+        for (let i = 0; i < n; i += step) {
+          const [lng, lat] = arc.coords[i];
+          if (lngLatToVec3(lng, lat).dot(centerVec) < 0.08) continue;
+          const p = this.map.project([lng, lat]);
+          const frac = i / Math.max(1, n - 1);
+          pts3D.push(new THREE.Vector3(p.x, p.y, Math.sin(frac * Math.PI) * liftBase));
+        }
+        const [lEnd, aEnd] = arc.coords[n - 1];
+        if (lngLatToVec3(lEnd, aEnd).dot(centerVec) >= 0.08) {
+          const pe = this.map.project([lEnd, aEnd]);
+          pts3D.push(new THREE.Vector3(pe.x, pe.y, 0));
+        }
+        if (pts3D.length < 2) return;
+
+        const curve = new THREE.CatmullRomCurve3(pts3D);
+        const baseColor = new THREE.Color(arc.color ?? '#c48a5a');
+
+        const planGeo = new THREE.TubeGeometry(curve, Math.min(54, pts3D.length * 2), 1.35, 6, false);
+        this.arcGroup.add(new THREE.Mesh(planGeo, new THREE.MeshBasicMaterial({ color: baseColor, transparent: true, opacity: 0.28, depthWrite: false })));
+
+        const prog = Math.max(0.02, Math.min(1, arc.progress ?? 0.5));
+        const subPts = pts3D.slice(0, Math.max(2, Math.round(pts3D.length * prog)));
+        if (subPts.length >= 2) {
+          const subCurve = new THREE.CatmullRomCurve3(subPts);
+          const litGeo = new THREE.TubeGeometry(subCurve, Math.min(48, subPts.length * 2), 2.35, 7, false);
+          this.arcGroup.add(new THREE.Mesh(litGeo, new THREE.MeshBasicMaterial({
+            color: baseColor.clone().lerp(new THREE.Color('#fff2cf'), 0.45),
+            transparent: true,
+            opacity: 0.88,
+            depthWrite: false,
+          })));
+        }
+
+        const bead = new THREE.Mesh(
+          new THREE.SphereGeometry(3.2, 8, 6),
+          new THREE.MeshBasicMaterial({ color: 0xfff5d6, transparent: true, opacity: 0.85, depthWrite: false }),
+        );
+        this.arcGroup.add(bead);
+        this.arcBeads.push({ curve, bead, phase: (arcIdx * 0.23) % 1 });
       });
-      this.arcGroup.add(new THREE.Mesh(planGeo, planMat));
-
-      // Luminous traveled wake tube + moving spark sphere along the 3D arc
-      const prog = Math.max(0.02, Math.min(1, arc.progress ?? 0.5));
-      const cutCount = Math.max(2, Math.round(pts3D.length * prog));
-      const subPts = pts3D.slice(0, cutCount);
-      if (subPts.length >= 2) {
-        const subCurve = new THREE.CatmullRomCurve3(subPts);
-        const litGeo = new THREE.TubeGeometry(subCurve, Math.min(48, subPts.length * 2), 2.35, 7, false);
-        const litMat = new THREE.MeshBasicMaterial({
-          color: baseColor.clone().lerp(new THREE.Color('#fff2cf'), 0.45),
-          transparent: true,
-          opacity: 0.88,
-          depthWrite: false,
-        });
-        this.arcGroup.add(new THREE.Mesh(litGeo, litMat));
-      }
-
-      // Animated traveling energy pulse bead sliding forward along planned curve
-      const pulseT = ((elapsed * 0.28) % 1);
-      const pPos = curve.getPointAt(pulseT);
-      const bead = new THREE.Mesh(
-        new THREE.SphereGeometry(3.2, 8, 6),
-        new THREE.MeshBasicMaterial({ color: 0xfff5d6, transparent: true, opacity: 0.85, depthWrite: false }),
-      );
-      bead.position.copy(pPos);
-      this.arcGroup.add(bead);
     }
+
+    // Slide cached traveling spark beads smoothly at 60 FPS with zero TubeGeometry allocations
+    for (const entry of this.arcBeads) {
+      const pPos = entry.curve.getPointAt((elapsed * 0.28 + entry.phase) % 1);
+      entry.bead.position.copy(pPos);
+    }
+  }
+
+  private updateTradeWindsFrame(centerVec: THREE.Vector3, elapsed: number) {
+    if (!this.tradeWindsActive || !this.tradeWindsPts) return;
+    const attr = this.tradeWindsPts.geometry.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < this.tradeWindSeeds.length; i++) {
+      const s = this.tradeWindSeeds[i];
+      const flow = (elapsed * s.speed + s.phase) % 1;
+      // Trade winds sweep WSW from Iberia/Canaries across the Atlantic
+      const lng = s.lng - flow * 24;
+      const lat = s.lat - flow * 6.5;
+      if (lngLatToVec3(lng, lat).dot(centerVec) < 0.14) {
+        attr.setXYZ(i, -9999, -9999, -9999);
+        continue;
+      }
+      const p = this.map.project([lng, lat]);
+      attr.setXYZ(i, p.x, p.y, 6);
+    }
+    attr.needsUpdate = true;
   }
 
   private tick = () => {
@@ -638,8 +708,9 @@ export class GlobeThreeOverlay {
     const zoom = this.map.getZoom();
     const zoomScale = Math.max(10, Math.min(28, 7.5 + zoom * 3.6));
 
-    // 1. Dynamic 3D elevated arcs
+    // 1. Dynamic 3D elevated arcs (cached geometry) + Atlantic trade-wind GPU particles
     this.rebuildArcsFrame(centerVec, elapsed);
+    this.updateTradeWindsFrame(centerVec, elapsed);
 
     // 2. Pop-up 3D miniature landmarks with spring scale-in + screen-space anti-overlap declutter
     const now = performance.now();

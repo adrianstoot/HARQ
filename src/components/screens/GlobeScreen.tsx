@@ -1198,8 +1198,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
           </div>
         )}
 
-        {/* FUTURISTIC MAP LOADING INDICATOR */}
-        {mapLoading && !suspended && (
+        {/* FUTURISTIC MAP LOADING INDICATOR (hidden while live historical playback animates) */}
+        {mapLoading && !suspended && !(historicalMode && isPlaying) && (
           <div
             role="status"
             aria-live="polite"

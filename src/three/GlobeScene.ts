@@ -672,6 +672,7 @@ export class GlobeScene {
         this.rebuildWorldEraMarkers();
         this.rebuildMarkers(true);
       }
+      this.setLoadingState(false);
     });
 
     // Click handler for Contemporary Powers polygons in Historical Mode
@@ -2506,9 +2507,12 @@ export class GlobeScene {
 
   private scheduleLoadingOn() {
     if (this.mapLoading || this.loadShowTimer !== null || this.disposed) return;
+    // Never flash "CARGANDO MAPA..." while live historical GeoJSON sources animate over an already-loaded style
+    if (this.historicalMode && this.map.isStyleLoaded()) return;
     this.loadShowTimer = window.setTimeout(() => {
       this.loadShowTimer = null;
       if (this.disposed) return;
+      if (this.historicalMode && this.map.isStyleLoaded()) return;
       if (!this.map.areTilesLoaded() || !this.map.isStyleLoaded()) {
         this.setLoadingState(true);
       }
@@ -2532,7 +2536,7 @@ export class GlobeScene {
           this.mapLoading = false;
           this.opts.onLoadingChange?.(false);
         }
-      }, 6500);
+      }, this.historicalMode ? 2400 : 5200);
     }
     if (this.mapLoading === next) return;
     this.mapLoading = next;
