@@ -421,8 +421,8 @@ export const EXTRA_WORKS_VOL1: WorkItem[] = [
     dimensions: { es: '36 × 17 m · capilla superior H 20,5 m · 15 ventanales de 15 m (618 m² de vidrio)', en: '36 × 17 m · upper chapel H 20.5 m · 15 lancet windows 15 m tall (618 m² glass)' },
     materials: { es: 'Caliza de París reforzada con tirantes metálicos embebidos y vidrieras emplomadas', en: 'Parisian limestone reinforced with concealed iron tie-chains and leaded stained glass' },
     image: A + 'sainte-chapelle.jpg',
-    hasInteractive3D: false,
-    hasFull3DStudio: false,
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     isMandatoryRecognition: true,
     summary: {
       es: 'Encargada por el rey Luis IX para albergar las reliquias de la Pasión en el corazón del Palacio Real. Lleva la desmaterialización del muro gótico al límite absoluto: la capilla superior se convierte en un relicario diáfano de luz coloreada contenido por finísimos pilares y tirantes ocultos de hierro.',

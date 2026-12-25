@@ -16,6 +16,7 @@ export type Work3DId =
   | 'hospital-inocentes'
   | 'red-house'
   | 'casa-steiner'
+  | 'sainte-chapelle'
   | 'panteon'
   | 'coliseo'
   | 'domus'
