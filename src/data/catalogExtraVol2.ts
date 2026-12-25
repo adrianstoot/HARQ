@@ -578,6 +578,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: 'Volumen principal cúbico con cúpula esférica calada de 3.000 hojas doradas', en: 'White cubic mass crowned by gilded openwork laurel-leaf sphere' },
     materials: { es: 'Muros de fábrica revocados en blanco puro, bronce dorado y cubierta acristalada interior', en: 'Pure white stuccoed masonry, gilded bronze dome and glazed skylight roof' },
     img: 'sezession-viena.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Templo-manifiesto de la Secesión vienesa bajo el lema «A cada época su arte, al arte su libertad». Contrapone la rotundidad purista de sus volúmenes blancos sin ventanas a la delicada esfera de laureles dorados, albergando en el interior uno de los primeros espacios museísticos de tabiquería móvil.',
       en: 'Manifesto temple of the Vienna Secession inscribed “To every age its art, to art its freedom.” Contrasts pure windowless white geometric blocks against a delicate gilded laurel-leaf dome, enclosing one of the earliest flexible-partition exhibition halls.',
