@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   BookOpen,
@@ -39,6 +39,8 @@ import { getChingEnrichmentForWork } from '@/data/chingWorkEnrichment';
 import { VALENCIA_CAPA_LABELS } from '@/data/v4Enrichment';
 import { harteForBuilding } from '@/data/harteCatalog';
 import { RESTAURACION_POR_OBRA } from '@/data/restorationData';
+import { computeWorkLenses } from '@/data/civilizationsLenses';
+import { useHarqSpringEntrance } from '@/hooks/useHarqSpring';
 import '@/styles/eraThemes.css';
 import './workRecord.css';
 import './workRecordOrganic.css';
@@ -55,7 +57,7 @@ interface WorkRecordProps {
   onOpenHarte?: () => void;
 }
 
-type PetTab = 'none' | 'history' | 'materials' | 'context' | 'location';
+type PetTab = 'none' | 'history' | 'materials' | 'context' | 'location' | 'lenses';
 
 export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity, onGlobe, onOpenChingPlate, onOpenHarte }: WorkRecordProps) {
   const { lang, theme } = settings;
@@ -79,6 +81,8 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
   const [planTrigger, setPlanTrigger] = useState(0);
   const [compareOpen, setCompareOpen] = useState(false);
   const [restorationOpen, setRestorationOpen] = useState(false);
+  const titleCardRef = useRef<HTMLDivElement>(null);
+  useHarqSpringEntrance(titleCardRef, [work.id], { y: 12, scale: 0.97, delay: 20, stiffness: 290, damping: 26 });
   const linkedHarte = harteForBuilding(work.id);
   const restorationLayer = RESTAURACION_POR_OBRA[work.id];
   const isRuinOrRestored =
@@ -138,6 +142,12 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
       icon: <Compass size={14} />,
       label: L(lang, { es: 'Emplazamiento', en: 'Site & SRC', fr: 'Site & SRC', pt: 'Local & SRC', de: 'Lage & SRC', ar: 'الموقع', zh: '区位与坐标' }),
     },
+    {
+      id: 'lenses',
+      num: '05',
+      icon: <Sparkles size={14} />,
+      label: L(lang, { es: 'Lentes', en: 'Lenses', fr: 'Lentilles', pt: 'Lentes', de: 'Linsen', ar: 'عدسات', zh: '视角' }),
+    },
   ];
 
   return (
@@ -156,7 +166,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
 
       {/* 2. TOP-LEFT FLOATING MONUMENTAL TITLE HUD (LAYER 0: HEADLINE + 3 FACTS + EXPAND) */}
       <header className="wrh-title-hud">
-        <div className="wrh-title-glass">
+        <div ref={titleCardRef} className="wrh-title-glass">
           <EraMotif eraId={work.eraId} className="wrh-motif" />
           <div className="wrh-kicker">
             <span dir="ltr">#{work.numberCode}</span>
@@ -234,6 +244,57 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
               >
                 <Sparkles size={11} />
                 <span>{es ? 'Misión Restauración' : 'Restoration Mission'}</span>
+              </button>
+            )}
+
+            {(work.id === 'ronchamp' || work.id === 'presa-hoover') && (
+              <button
+                type="button"
+                data-ronchamp-open-3d={work.id === 'ronchamp' ? '' : undefined}
+                data-presa-open-3d={work.id === 'presa-hoover' ? '' : undefined}
+                onClick={() => onStudio(work.id)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  padding: '5px 14px',
+                  borderRadius: 9999,
+                  border: '1px solid rgba(242,208,136,0.92)',
+                  background: 'linear-gradient(135deg, rgba(228,197,135,0.34), rgba(164,126,62,0.24))',
+                  color: '#fff6de',
+                  fontSize: 11,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  boxShadow: '0 0 20px rgba(228,197,135,0.26)',
+                }}
+              >
+                <Box size={12} />
+                <span>{es ? 'Visita 3D en primera persona' : 'First-person 3D visit'}</span>
+              </button>
+            )}
+
+            {work.id === 'panteon' && (
+              <button
+                type="button"
+                data-panteon-open-constructor
+                onClick={() => { window.location.hash = '#/obra/panteon/constructor'; }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  padding: '5px 14px',
+                  borderRadius: 9999,
+                  border: '1px solid rgba(242,208,136,0.94)',
+                  background: 'linear-gradient(135deg, rgba(228,197,135,0.38), rgba(164,126,62,0.28))',
+                  color: '#fff7e0',
+                  fontSize: 11,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  boxShadow: '0 0 22px rgba(228,197,135,0.3)',
+                }}
+              >
+                <Box size={12} />
+                <span>{es ? 'Constructor 1ª persona' : 'First-person Builder'}</span>
               </button>
             )}
           </div>
@@ -727,6 +788,53 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
               )}
             </div>
           )}
+
+          {activeTab === 'lenses' && (
+            <div className="wrh-block space-y-3" data-record-scientific-lenses>
+              <h3>{es ? 'Lentes científicas · Por qué se construyó así' : 'Scientific lenses · Why it was built this way'}</h3>
+              <p className="text-[11px] opacity-75">
+                {es
+                  ? 'Cuatro perspectivas sincronizadas desde los datos reales de la ficha y su contexto civilizatorio.'
+                  : 'Four lenses synthesized strictly from verified monograph data and civilizational context.'}
+              </p>
+              <div className="space-y-2.5">
+                {computeWorkLenses(work).map((lens) => (
+                  <div
+                    key={lens.id}
+                    className="p-3"
+                    style={{
+                      background: 'rgba(12, 22, 38, 0.56)',
+                      borderLeft: '2px solid rgba(238, 202, 128, 0.72)',
+                      borderBottom: '1px solid rgba(154, 206, 255, 0.16)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <strong className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#f4d48c]">
+                        {es ? lens.labelEs : lens.labelEn}
+                      </strong>
+                      <span
+                        className="font-mono text-[8.5px] uppercase tracking-wider px-1.5 py-0.5"
+                        style={{
+                          background: lens.certainty === 'documentado' ? 'rgba(20, 96, 70, 0.45)' : 'rgba(120, 88, 30, 0.38)',
+                          color: lens.certainty === 'documentado' ? '#9bf4cf' : '#f6dc9e',
+                        }}
+                      >
+                        {lens.certainty === 'documentado'
+                          ? (es ? 'Documentado' : 'Documented')
+                          : (es ? 'Contexto inferido' : 'Inferred context')}
+                      </span>
+                    </div>
+                    <p className="text-[12px] leading-relaxed text-slate-200/90 text-justify m-0">
+                      {es ? lens.answerEs : lens.answerEn}
+                    </p>
+                    <div className="font-mono text-[9px] text-[#8ccaff]/80 mt-1.5">
+                      {es ? lens.sourceEs : lens.sourceEn}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -785,7 +893,13 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                 onClick={() => onStudio(work.id)}
               >
                 <Box size={14} />
-                <span>{work.id === 'coloso-rodas' ? (es ? 'Recorrer Rodas 3D' : 'Tour Rhodes in 3D') : work.hasFull3DStudio ? '3D 360°' : '3D'}</span>
+                <span>
+                  {work.id === 'coloso-rodas'
+                    ? (es ? 'Recorrer Rodas 3D' : 'Tour Rhodes in 3D')
+                    : work.id === 'ronchamp' || work.id === 'presa-hoover'
+                      ? (es ? 'Visita 3D' : '3D Visit')
+                      : work.hasFull3DStudio ? '3D 360°' : '3D'}
+                </span>
               </button>
             ) : (
               <button

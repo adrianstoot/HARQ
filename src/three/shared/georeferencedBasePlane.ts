@@ -31,6 +31,9 @@ export const MONUMENT_3D_SITES: Record<string, GeorefMonumentSite> = {
   termas:        { lat: 41.87904, lng: 12.49238, spanM: 520, yOffset: -5.45,  northDeg: 37,  opacity: 0.52 },
   'santa-sofia': { lat: 41.00858, lng: 28.98018, spanM: 460, yOffset: -0.032, northDeg: 38,  opacity: 0.54 },
   'villa-savoye': { lat: 48.92444, lng: 2.02833, spanM: 340, yOffset: -0.045, northDeg: 0,  opacity: 0.80 },
+  'ronchamp': { lat: 47.7044, lng: 6.6207, spanM: 280, yOffset: -0.25, northDeg: 0, opacity: 0.56 },
+  'presa-hoover': { lat: 36.016, lng: -114.7377, spanM: 1200, yOffset: -0.5, northDeg: 0, opacity: 0.72, innerCutout: false },
+  'cabanon-roquebrune-cap-martin': { lat: 43.7601, lng: 7.4628, spanM: 220, yOffset: -5.1, northDeg: 0, opacity: 0.42, innerCutout: false },
 };
 
 /**

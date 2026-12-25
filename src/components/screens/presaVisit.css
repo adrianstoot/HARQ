@@ -1,0 +1,302 @@
+/* ============================================================================
+ * HARQ · PRESA HOOVER (1936) · VISITA 3D EN PRIMERA PERSONA
+ * Dark editorial gold HARQ framing around Jalal's PRESA-main WebGL engine.
+ * ============================================================================ */
+
+.pr-visit {
+  --pr-linen: #faf7ed;
+  --pr-gold: #e5ca93;
+  --pr-pad: clamp(18px, 3vw, 48px);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #141917;
+  color: var(--pr-linen);
+  user-select: none;
+}
+
+.pr-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.pr-visit.is-playing .pr-canvas { cursor: crosshair; }
+
+.pr-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(8, 14, 18, 0.56) 0%, transparent 24%, transparent 50%, rgba(8, 12, 10, 0.34) 72%, rgba(6, 9, 8, 0.86) 100%),
+    radial-gradient(ellipse at 4% 92%, rgba(12, 16, 12, 0.65), transparent 46%);
+  transition: opacity 0.32s ease, visibility 0.32s ease;
+}
+.pr-layer > * { pointer-events: auto; }
+.pr-visit.is-playing .pr-layer { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.pr-header {
+  position: absolute;
+  top: clamp(16px, 3vh, 28px);
+  left: var(--pr-pad);
+  right: var(--pr-pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pr-brand-wrap { display: flex; align-items: center; gap: 12px; }
+
+html .hq-shell .pr-visit button {
+  cursor: pointer;
+}
+html .hq-shell .pr-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  border: 1px solid rgba(229, 202, 147, 0.64);
+  background: rgba(12, 18, 18, 0.72);
+  color: #faf0d7;
+  font-family: var(--at-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(16px);
+  transition: background 0.2s, border-color 0.2s;
+}
+html .hq-shell .pr-back-btn:hover {
+  background: rgba(229, 202, 147, 0.24);
+  border-color: #f6e0ae;
+}
+.pr-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.16em;
+  font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  color: rgba(250, 247, 237, 0.92);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+.pr-brand svg { width: 48px; height: 30px; fill: none; stroke: var(--pr-gold); stroke-width: 1.7; }
+
+.pr-tools { display: flex; align-items: center; gap: 8px; }
+html .hq-shell .pr-tool-btn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  border: 1px solid rgba(229, 202, 147, 0.44);
+  background: rgba(14, 20, 20, 0.6);
+  color: var(--pr-linen);
+  backdrop-filter: blur(14px);
+}
+html .hq-shell .pr-tool-btn:hover,
+html .hq-shell .pr-tool-btn[aria-pressed='true'] {
+  background: rgba(229, 202, 147, 0.22);
+  border-color: var(--pr-gold);
+  color: #fff4d2;
+}
+
+.pr-play-bar {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.pr-play-bar > * { pointer-events: auto; }
+
+.pr-hero {
+  position: absolute;
+  bottom: clamp(34px, 7vh, 72px);
+  left: var(--pr-pad);
+  max-width: min(620px, calc(100vw - 40px));
+}
+.pr-byline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 500 11px var(--at-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--pr-gold);
+}
+.pr-byline::before { content: ''; width: 38px; height: 1px; background: var(--pr-gold); }
+.pr-hero h1 {
+  font: 400 clamp(42px, 6.8vw, 96px)/0.98 Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.04em;
+  margin: 10px 0 24px;
+  color: #faf7ed;
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.55);
+}
+.pr-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+html .hq-shell .pr-enter {
+  height: 48px;
+  padding: 0 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  border: 1px solid rgba(250, 232, 188, 0.85);
+  background: linear-gradient(90deg, #c69f58 0%, #f1d494 52%, #c69f58 100%);
+  color: #161108;
+  font-family: var(--at-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 0 28px rgba(235, 198, 120, 0.34);
+}
+html .hq-shell .pr-enter:hover { filter: brightness(1.07); }
+html .hq-shell .pr-secondary {
+  height: 48px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  border: 1px solid rgba(229, 202, 147, 0.52);
+  background: rgba(14, 20, 20, 0.62);
+  color: #faf0d7;
+  font-family: var(--at-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(14px);
+}
+html .hq-shell .pr-secondary:hover { background: rgba(229, 202, 147, 0.18); border-color: #f6e0ae; }
+
+.pr-location {
+  position: absolute;
+  right: var(--pr-pad);
+  bottom: clamp(34px, 7vh, 72px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 11.5px var(--at-mono);
+  letter-spacing: 0.06em;
+  color: rgba(250, 240, 215, 0.88);
+}
+
+.pr-panel {
+  position: absolute;
+  right: var(--pr-pad);
+  bottom: clamp(34px, 7vh, 72px);
+  width: min(360px, calc(100vw - 36px));
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 20px 22px 16px;
+  background: rgba(10, 14, 18, 0.9);
+  border: 1px solid rgba(229, 202, 147, 0.45);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.62);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  z-index: 15;
+}
+.pr-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.pr-panel h2 { font: 400 26px Georgia, serif; margin: 0; color: #f6e2b4; }
+html .hq-shell .pr-row {
+  width: 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  color: #f4efe4;
+  font-size: 13px;
+  background: transparent;
+  text-align: left;
+}
+html .hq-shell button.pr-row:hover { color: var(--pr-gold); }
+.pr-row kbd {
+  border: 1px solid rgba(229, 202, 147, 0.42);
+  padding: 2px 7px;
+  font: 11px var(--at-mono);
+  color: var(--pr-gold);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.pr-tips {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  padding: 10px 22px;
+  background: rgba(10, 14, 18, 0.78);
+  border: 1px solid rgba(229, 202, 147, 0.4);
+  backdrop-filter: blur(12px);
+  font-size: 12px;
+  color: #f5efe0;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.pr-tips.is-visible { opacity: 1; }
+.pr-tips b { color: var(--pr-gold); margin-right: 5px; font-family: var(--at-mono); }
+
+.pr-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 70% 25%, #2d3834, #0d1311 90%);
+  transition: opacity 0.4s ease;
+}
+.pr-loading-inner { width: min(340px, 80vw); text-align: center; }
+.pr-loading strong { display: block; font: 400 38px Georgia, serif; color: #f6e6c2; }
+.pr-loading small { display: block; margin: 14px 0; font: 11px var(--at-mono); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(246, 230, 194, 0.78); }
+.pr-bar { height: 2px; background: rgba(255, 255, 255, 0.18); }
+.pr-bar span { display: block; height: 100%; background: var(--pr-gold); transition: width 0.24s ease; }
+
+.pr-touch-pad {
+  display: none;
+  position: absolute;
+  left: 16px;
+  bottom: 66px;
+  z-index: 14;
+  grid-template-columns: repeat(3, 40px);
+  gap: 5px;
+}
+@media (pointer: coarse) {
+  .pr-touch-pad { display: grid; }
+}
+html .hq-shell .pr-touch-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 14, 18, 0.72);
+  border: 1px solid rgba(229, 202, 147, 0.46);
+  color: var(--pr-gold);
+  backdrop-filter: blur(10px);
+}
+.pr-mobile-note {
+  margin-top: 12px;
+  font: 10.5px var(--at-mono);
+  color: rgba(240, 224, 184, 0.74);
+  letter-spacing: 0.04em;
+}
+@media (max-width: 720px) {
+  .pr-location { display: none; }
+}

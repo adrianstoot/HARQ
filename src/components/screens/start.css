@@ -409,6 +409,36 @@ html .hq-shell .hi-screen button.hi-enter-pill {
   transform: scale(0.975);
 }
 
+/* Sleek secondary chamfered trigger for Daily Challenge on Inicio */
+html .hq-shell .hi-screen button.hi-daily-pill {
+  margin-top: 16px;
+  padding: 8px 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(8, 13, 22, 0.56);
+  border: 1px solid rgba(228, 197, 135, 0.44);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  color: #f6e2b4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+html .hq-shell .hi-screen button.hi-daily-pill:hover {
+  background: rgba(228, 197, 135, 0.18);
+  border-color: rgba(248, 226, 166, 0.85);
+  transform: translateY(-1px);
+}
+.hi-daily-streak {
+  padding: 1px 6px;
+  background: rgba(228, 197, 135, 0.2);
+  color: #fff6dc;
+  font-size: 10px;
+}
+
 .hi-enter-rim-top,
 .hi-enter-rim-bot {
   position: absolute;

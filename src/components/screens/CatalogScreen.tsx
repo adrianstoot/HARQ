@@ -12,6 +12,7 @@ import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { archiveUI, useAdvance } from '@/components/ui/archiveUI';
 import { EraMotif } from '@/components/ui/EraMotif';
 import { EraStageBackdrop } from '@/components/ui/EraStageBackdrop';
+import { scoreWorkMatch } from '@/utils/searchWorks';
 import { ConstructionCodexPanel } from './ConstructionCodexPanel';
 import '@/styles/eraThemes.css';
 import './catalog.css';
@@ -62,14 +63,7 @@ function workMatches(work: ArchiveWork, filter: Filter, query: string, lang: Lan
   if (distinction === 'PRITZKER' && !work.pritzkerYear) return false;
   if (distinction === 'DOCOMOMO' && !work.docomomo) return false;
   if (!query) return true;
-  const hay = [work.title, work.architect, work.city, work.country, work.typology, work.materials, work.dateLabel]
-    .flatMap(field => [t(field,lang), field.es, field.en]);
-  if (work.study) hay.push(recordText(lang)(work.study.kind));
-  if (work.unescoYear) hay.push('UNESCO ' + work.unescoYear);
-  if (work.pritzkerYear) hay.push('Pritzker ' + work.pritzkerYear);
-  if (work.wonderKind) hay.push('maravilla wonder');
-  if (work.docomomo) hay.push('docomomo');
-  return normalize(hay.join(' ')).includes(query);
+  return scoreWorkMatch(work, query, lang) > 0;
 }
 
 function CatalogDialog({ title, close, children, panel, lang }: {
@@ -118,12 +112,14 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
   const visibleEras = useMemo(() => periods.filter(e => filters.volume==='ALL' || filters.volume===e.volume), [filters.volume]);
   const filtered = useMemo(() => {
     const source = collection === 'maravillas' && !q ? wonders : WORKS;
-    return source.filter(w => {
+    const matched = source.filter(w => {
       if (!q && collection !== 'eras' && collection !== 'all' && collection !== 'maravillas') {
         if (w.eraId !== collection || (activeDynasty && !activeDynasty.linkedWorkIds.includes(w.id))) return false;
       }
       return workMatches(w, filters, q, lang);
     });
+    if (!q) return matched;
+    return [...matched].sort((a, b) => scoreWorkMatch(b, q, lang) - scoreWorkMatch(a, q, lang));
   }, [filters,activeDynasty,collection,q,lang]);
 
   const items = useMemo<Exhibit[]>(() => eraMode ?

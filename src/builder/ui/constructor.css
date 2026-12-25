@@ -1,0 +1,496 @@
+/* ============================================================================
+ * HARQ PANTHEON CONSTRUCTOR — Vitruvian / CAD Diegetic HUD (Taste System)
+ * Warm obsidian glass, disciplined bronze-gold accents, serif titles + mono data.
+ * Zero flat template cards. Accessible focus, tabular figures, reduced-motion.
+ * ============================================================================ */
+
+.cb-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #070605;
+  color: #f4ece0;
+  font-family: 'Inter', system-ui, sans-serif;
+  user-select: none;
+}
+
+.cb-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+/* ── Shared Frosted Obsidian-Bronze Surface ── */
+.cb-glass {
+  background: rgba(14, 11, 9, 0.72);
+  border: 1px solid rgba(228, 197, 135, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 204, 0.08),
+    0 14px 36px rgba(0, 0, 0, 0.48),
+    0 2px 8px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border-radius: 10px;
+}
+
+.cb-serif {
+  font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: 0.06em;
+}
+
+.cb-mono {
+  font-family: ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Top Phase 3 Compact Status Strip (Date, Season, Weather, Speed, HS, Crew) ── */
+.cb-topstrip {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  z-index: 25;
+  max-width: calc(100vw - 24px);
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.cb-topstrip-seg {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #f3e9d6;
+}
+
+.cb-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(228, 197, 135, 0.24);
+}
+
+.cb-speed-group {
+  display: flex;
+  gap: 3px;
+}
+
+.cb-chip-btn {
+  border: 1px solid rgba(228, 197, 135, 0.28);
+  background: rgba(24, 19, 14, 0.65);
+  color: #dfd2b9;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.cb-chip-btn:hover {
+  border-color: rgba(228, 197, 135, 0.72);
+  color: #fff6e4;
+}
+
+.cb-chip-btn[data-active='true'] {
+  background: rgba(228, 197, 135, 0.24);
+  border-color: #e4c587;
+  color: #ffe8b3;
+  font-weight: 600;
+}
+
+/* ── Top-Center Blueprint Project Card ── */
+.cb-project-card {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: 74px minmax(240px, 310px);
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.cb-blueprint-thumb {
+  width: 74px;
+  height: 52px;
+  border-radius: 6px;
+  border: 1px solid rgba(114, 174, 232, 0.45);
+  background: #10243d;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cb-blueprint-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.18) brightness(0.95) sepia(0.25) hue-rotate(175deg) saturate(1.4);
+}
+
+.cb-prog-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.cb-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b88b44, #f0d08a);
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Top-Right Role Badge + Brass SVG Compass ── */
+.cb-role-card {
+  position: absolute;
+  top: 52px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  z-index: 20;
+  max-width: 300px;
+}
+
+.cb-role-portrait {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #e4c587;
+}
+
+.cb-compass {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+/* ── Floating Diegetic 3D Alignment Telemetry ── */
+.cb-alignment-tag {
+  position: absolute;
+  top: 44%;
+  left: 56%;
+  padding: 8px 12px;
+  border-left: 2.5px solid #e4c587;
+  background: rgba(16, 13, 9, 0.72);
+  backdrop-filter: blur(12px);
+  border-radius: 0 8px 8px 0;
+  font-size: 10.5px;
+  z-index: 15;
+  pointer-events: none;
+  min-width: 210px;
+}
+
+.cb-align-ok { color: #8ff0a4; }
+.cb-align-warn { color: #f6b36b; }
+.cb-align-gold { color: #f4d68f; }
+
+/* ── Bottom-Left Radial Tool Wheel ── */
+.cb-wheel-wrap {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: 20;
+}
+
+.cb-wheel {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(228, 197, 135, 0.56);
+  background: radial-gradient(circle, rgba(24, 18, 12, 0.88) 45%, rgba(12, 9, 6, 0.92) 100%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.cb-wheel-btn {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-radius: 50%;
+  border: 1px solid rgba(228, 197, 135, 0.25);
+  background: rgba(34, 26, 18, 0.85);
+  color: #e4c587;
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease;
+}
+
+.cb-wheel-btn[data-active='true'] {
+  background: #e4c587;
+  color: #16110a;
+  font-weight: 700;
+  transform: scale(1.14);
+}
+
+.cb-wheel-hub {
+  position: absolute;
+  inset: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(228, 197, 135, 0.36);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 8.5px;
+  text-align: center;
+  color: #f6e2b4;
+}
+
+.cb-hints {
+  padding: 6px 10px;
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: #e5dac6;
+  max-width: 260px;
+}
+
+/* ── Bottom-Center Spirit Bubble Libella + Prompt ── */
+.cb-bottom-center {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 20;
+}
+
+.cb-libella {
+  width: 248px;
+  padding: 5px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.cb-libella-tube {
+  position: relative;
+  width: 100%;
+  height: 11px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #1b2817, #2b4a22 50%, #172413);
+  border: 1px solid rgba(186, 224, 152, 0.48);
+  overflow: hidden;
+}
+
+.cb-libella-marks {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  transform: translateX(-50%);
+  border-left: 1.5px solid rgba(244, 240, 220, 0.72);
+  border-right: 1.5px solid rgba(244, 240, 220, 0.72);
+}
+
+.cb-libella-bubble {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 24px;
+  border-radius: 99px;
+  background: radial-gradient(circle at 35% 35%, #d6ffba, #57e389);
+  box-shadow: 0 0 8px rgba(87, 227, 137, 0.65);
+  transition: left 90ms linear;
+}
+
+.cb-prompt-bar {
+  padding: 6px 14px;
+  font-size: 11.5px;
+  text-align: center;
+  color: #f9efda;
+}
+
+/* ── Bottom-Right Objectives Panel ── */
+.cb-objectives {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: 264px;
+  padding: 10px 13px;
+  z-index: 20;
+  font-size: 11px;
+}
+
+.cb-objectives h4 {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #e4c587;
+  margin: 0 0 6px;
+}
+
+.cb-objectives ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #e9dfd0;
+}
+
+/* ── Tabulae Constructionis Modal ([TAB]) ── */
+.cb-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: rgba(6, 5, 4, 0.68);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.cb-tabulae {
+  width: min(980px, 96vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(228, 197, 135, 0.52);
+  background: linear-gradient(155deg, rgba(22, 18, 14, 0.96), rgba(11, 9, 7, 0.97));
+  border-radius: 14px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+}
+
+.cb-tabulae-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(228, 197, 135, 0.24);
+}
+
+.cb-tab-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px;
+  border-bottom: 1px solid rgba(228, 197, 135, 0.14);
+  flex-wrap: wrap;
+}
+
+.cb-tabulae-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cb-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.cb-card {
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(228, 197, 135, 0.2);
+  background: rgba(255, 246, 224, 0.03);
+}
+
+/* ── Blueprint Golden SVG Loading Screen ── */
+.cb-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: radial-gradient(circle at 50% 42%, #112238 0%, #070b12 65%, #050507 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+}
+
+.cb-bp-stroke {
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: cbDrawLine 2.4s ease forwards;
+}
+
+@keyframes cbDrawLine {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ── Cinematic Letterbox + Toast + Inspection Banner ── */
+.cb-cine-bar {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 10px 20px;
+  text-align: center;
+  max-width: 680px;
+}
+
+.cb-toast {
+  position: absolute;
+  top: 170px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  padding: 6px 14px;
+  font-size: 11px;
+  color: #ffe8b3;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.cb-inspection {
+  position: absolute;
+  top: 132px;
+  right: 16px;
+  width: 300px;
+  z-index: 35;
+  padding: 12px 14px;
+  border-color: rgba(240, 200, 108, 0.72);
+}
+
+/* ── Mobile Responsive Safety ── */
+@media (max-width: 900px) {
+  .cb-role-card,
+  .cb-objectives,
+  .cb-hints {
+    display: none;
+  }
+  .cb-project-card {
+    grid-template-columns: 1fr;
+    top: 48px;
+    width: calc(100vw - 24px);
+  }
+  .cb-blueprint-thumb {
+    display: none;
+  }
+}

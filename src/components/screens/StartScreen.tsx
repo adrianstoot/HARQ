@@ -9,9 +9,11 @@ import {
 } from 'lucide-react';
 import type { AppScreen, AppSettings, ArchiveWork } from '@/types/harq';
 import { WORKS } from '@/data/catalog';
+import { searchAndRankWorks } from '@/utils/searchWorks';
 import { L, t } from '@/data/translations';
 import inicioManifest from '@/data/inicioSlides.json';
 import { InicioVfxCanvas, type InicioSlideConfig } from './InicioVfxCanvas';
+import { useHarqSpringEntrance } from '@/hooks/useHarqSpring';
 import './start.css';
 
 interface StartScreenProps {
@@ -102,6 +104,8 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   const [query, setQuery] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
+  const heroLockupRef = useRef<HTMLElement>(null);
+  useHarqSpringEntrance(heroLockupRef, [], { y: 16, scale: 0.96, delay: 40, stiffness: 250, damping: 24 });
   const inputRef = useRef<HTMLInputElement>(null);
 
   const slide = SLIDES[index] ?? SLIDES[0];
@@ -162,12 +166,9 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   };
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     if (!q) return WORKS.slice(0, 6);
-    return WORKS.filter((w) => {
-      const hay = `${t(w.title, lang)} ${t(w.city, lang)} ${t(w.country, lang)} ${t(w.architect, lang)}`.toLowerCase();
-      return hay.includes(q);
-    }).slice(0, 7);
+    return searchAndRankWorks(WORKS, q, lang).slice(0, 7);
   }, [query, lang]);
 
   return (
@@ -316,7 +317,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
       )}
 
       {/* Centered luxury lockup: | HARQ |  +  LET'S REBUILD THE WORLD  +  ENTER */}
-      <section className="hi-center" aria-hidden={entering}>
+      <section ref={heroLockupRef} className="hi-center" aria-hidden={entering}>
         <div className="hi-title-stage">
           <div className="hi-halo" aria-hidden="true" />
 

@@ -1,0 +1,1539 @@
+{
+  "pages": 385,
+  "toc_count": 290,
+  "toc": [
+    {
+      "level": 1,
+      "title": "UNA HISTORIA UNIVERSAL DE LA ARQUITECTURA: UN ANÁLISIS CRONOLÓGICO COMPARADO A TRAVÉS DE  LAS CULTURAS VOL. 2 (...)",
+      "page": 1
+    },
+    {
+      "level": 2,
+      "title": "PÁGINA LEGAL",
+      "page": 5
+    },
+    {
+      "level": 2,
+      "title": "ÍNDICE",
+      "page": 6
+    },
+    {
+      "level": 2,
+      "title": "PREFACIO",
+      "page": 10
+    },
+    {
+      "level": 2,
+      "title": "AGRADECIMIENTOS",
+      "page": 15
+    },
+    {
+      "level": 2,
+      "title": "1400",
+      "page": 16
+    },
+    {
+      "level": 3,
+      "title": "TENOCHTITLÁN",
+      "page": 19
+    },
+    {
+      "level": 3,
+      "title": "La cultura chimú: Chan Chan",
+      "page": 21
+    },
+    {
+      "level": 3,
+      "title": "LOS INCAS",
+      "page": 22
+    },
+    {
+      "level": 4,
+      "title": "Machu Picchu",
+      "page": 23
+    },
+    {
+      "level": 3,
+      "title": "LOS INVASORES NÓMADAS",
+      "page": 25
+    },
+    {
+      "level": 3,
+      "title": "LA DINASTÍA CHINA MING",
+      "page": 26
+    },
+    {
+      "level": 4,
+      "title": "Monte Wudang",
+      "page": 26
+    },
+    {
+      "level": 4,
+      "title": "La Ciudad Prohibida",
+      "page": 27
+    },
+    {
+      "level": 4,
+      "title": "El Templo del Cielo",
+      "page": 29
+    },
+    {
+      "level": 3,
+      "title": "LA DINASTÍA JOSEON",
+      "page": 30
+    },
+    {
+      "level": 3,
+      "title": "EL JAPÓN DEL PERÍODO MUROMACHI",
+      "page": 31
+    },
+    {
+      "level": 4,
+      "title": "Kinkakuji",
+      "page": 31
+    },
+    {
+      "level": 4,
+      "title": "Ginkakuji",
+      "page": 32
+    },
+    {
+      "level": 3,
+      "title": "LA DINASTÍA TIMURÍ",
+      "page": 33
+    },
+    {
+      "level": 3,
+      "title": "LOS SULTANATOS DEL DECÁN",
+      "page": 35
+    },
+    {
+      "level": 4,
+      "title": "La mezquita del viernes de Gulbarga",
+      "page": 35
+    },
+    {
+      "level": 4,
+      "title": "Mandú",
+      "page": 36
+    },
+    {
+      "level": 4,
+      "title": "Pandua",
+      "page": 36
+    },
+    {
+      "level": 4,
+      "title": "Jami Masjid en Ahmedabad",
+      "page": 37
+    },
+    {
+      "level": 3,
+      "title": "EL IMPERIO OTOMANO",
+      "page": 38
+    },
+    {
+      "level": 4,
+      "title": "El centro médico Beyazit",
+      "page": 39
+    },
+    {
+      "level": 4,
+      "title": "El palacio Topkapi",
+      "page": 40
+    },
+    {
+      "level": 3,
+      "title": "EL SULTANATO DE LOS MAMELUCOS",
+      "page": 42
+    },
+    {
+      "level": 4,
+      "title": "El mausoleo del sultán Qaitbey",
+      "page": 43
+    },
+    {
+      "level": 3,
+      "title": "LA REPÚBLICA DE VENECIA",
+      "page": 44
+    },
+    {
+      "level": 4,
+      "title": "La catedral de Florencia",
+      "page": 45
+    },
+    {
+      "level": 4,
+      "title": "Las logias florentinas",
+      "page": 47
+    },
+    {
+      "level": 4,
+      "title": "El palacio Medici",
+      "page": 48
+    },
+    {
+      "level": 3,
+      "title": "EL RENACIMIENTO ITALIANO",
+      "page": 49
+    },
+    {
+      "level": 4,
+      "title": "La iglesia de San Lorenzo",
+      "page": 50
+    },
+    {
+      "level": 4,
+      "title": "La iglesia del Santo Spirito",
+      "page": 51
+    },
+    {
+      "level": 4,
+      "title": "El palacio Rucellai",
+      "page": 52
+    },
+    {
+      "level": 4,
+      "title": "Pienza",
+      "page": 53
+    },
+    {
+      "level": 4,
+      "title": "Sant’Andrea de Mantua",
+      "page": 55
+    },
+    {
+      "level": 4,
+      "title": "La villa Medici",
+      "page": 56
+    },
+    {
+      "level": 4,
+      "title": "Las iglesias de los milagros",
+      "page": 57
+    },
+    {
+      "level": 4,
+      "title": "Santa Maria della Consolazione",
+      "page": 58
+    },
+    {
+      "level": 4,
+      "title": "Basílica de San Pedro de Roma",
+      "page": 59
+    },
+    {
+      "level": 4,
+      "title": "El Belvedere del Vaticano",
+      "page": 60
+    },
+    {
+      "level": 4,
+      "title": "Plaza de San Marcos",
+      "page": 61
+    },
+    {
+      "level": 3,
+      "title": "LOS CHÂTEAUX FRANCESES",
+      "page": 62
+    },
+    {
+      "level": 4,
+      "title": "Iglesia de Nuestra Señora en Ingolstadt",
+      "page": 63
+    },
+    {
+      "level": 2,
+      "title": "1600",
+      "page": 64
+    },
+    {
+      "level": 3,
+      "title": "EL SHOGUNATO TOKUGAWA",
+      "page": 67
+    },
+    {
+      "level": 4,
+      "title": "Nijo-jo",
+      "page": 68
+    },
+    {
+      "level": 4,
+      "title": "Nikko Toshogu",
+      "page": 70
+    },
+    {
+      "level": 4,
+      "title": "El templo Ryoanji",
+      "page": 71
+    },
+    {
+      "level": 4,
+      "title": "Los viajes de Zheng He",
+      "page": 72
+    },
+    {
+      "level": 3,
+      "title": "LA DINASTÍA DE LOS MOGOLES",
+      "page": 73
+    },
+    {
+      "level": 3,
+      "title": "Mausoleo de Humanyun",
+      "page": 73
+    },
+    {
+      "level": 3,
+      "title": "Fatehpur Sikri",
+      "page": 74
+    },
+    {
+      "level": 3,
+      "title": "Diwan-i-Khas",
+      "page": 76
+    },
+    {
+      "level": 3,
+      "title": "Vijayanagar",
+      "page": 77
+    },
+    {
+      "level": 3,
+      "title": "Bijapur",
+      "page": 78
+    },
+    {
+      "level": 3,
+      "title": "Ibrahim Rauza",
+      "page": 79
+    },
+    {
+      "level": 3,
+      "title": "Mausoleo del jeque Safi al-Din",
+      "page": 80
+    },
+    {
+      "level": 3,
+      "title": "Los chaybánidas de Bujará",
+      "page": 81
+    },
+    {
+      "level": 3,
+      "title": "LA CONQUISTA ESPAÑOLA DE AMÉRICA",
+      "page": 82
+    },
+    {
+      "level": 4,
+      "title": "El atrio",
+      "page": 83
+    },
+    {
+      "level": 4,
+      "title": "El Escorial",
+      "page": 85
+    },
+    {
+      "level": 3,
+      "title": "EL ALTO RENACIMIENTO ITALIANO",
+      "page": 86
+    },
+    {
+      "level": 4,
+      "title": "El Capitolio",
+      "page": 87
+    },
+    {
+      "level": 4,
+      "title": "La iglesia del Gesú",
+      "page": 88
+    },
+    {
+      "level": 4,
+      "title": "La villa Farnese",
+      "page": 89
+    },
+    {
+      "level": 4,
+      "title": "La iglesia de Il Redentore",
+      "page": 91
+    },
+    {
+      "level": 4,
+      "title": "Las villas de Palladio",
+      "page": 92
+    },
+    {
+      "level": 4,
+      "title": "La villa Rotonda",
+      "page": 93
+    },
+    {
+      "level": 4,
+      "title": "Los Uffizi",
+      "page": 94
+    },
+    {
+      "level": 3,
+      "title": "ÁMSTERDAM",
+      "page": 95
+    },
+    {
+      "level": 4,
+      "title": "Ayuntamiento de Ámsterdam",
+      "page": 96
+    },
+    {
+      "level": 3,
+      "title": "LA PLACE ROYALE",
+      "page": 97
+    },
+    {
+      "level": 3,
+      "title": "LA INGLATERRA ISABELINA",
+      "page": 98
+    },
+    {
+      "level": 4,
+      "title": "Hardwick Hall",
+      "page": 99
+    },
+    {
+      "level": 4,
+      "title": "Banqueting House",
+      "page": 100
+    },
+    {
+      "level": 3,
+      "title": "LAS NUEVAS IGLESIAS DEL KREMLIN",
+      "page": 101
+    },
+    {
+      "level": 4,
+      "title": "Iglesia de la Asunción",
+      "page": 102
+    },
+    {
+      "level": 3,
+      "title": "LA ITALIA BARROCA",
+      "page": 103
+    },
+    {
+      "level": 4,
+      "title": "La iglesia de Sant’Andrea al Quirinale",
+      "page": 105
+    },
+    {
+      "level": 4,
+      "title": "La iglesia de San Carlo alle Quattro Fontane",
+      "page": 106
+    },
+    {
+      "level": 4,
+      "title": "La iglesia de Sant’Ivo alla Sapienza",
+      "page": 107
+    },
+    {
+      "level": 4,
+      "title": "La iglesia de San Filippo Neri",
+      "page": 108
+    },
+    {
+      "level": 4,
+      "title": "Iglesia de la Visitation",
+      "page": 109
+    },
+    {
+      "level": 3,
+      "title": "LOS DOGON DE MALI",
+      "page": 110
+    },
+    {
+      "level": 3,
+      "title": "Arquitectura del bloque de influencia eurasiático",
+      "page": 112
+    },
+    {
+      "level": 3,
+      "title": "La villa imperial Katsura",
+      "page": 114
+    },
+    {
+      "level": 3,
+      "title": "Tumbas Ming",
+      "page": 118
+    },
+    {
+      "level": 3,
+      "title": "El palacio Potala",
+      "page": 122
+    },
+    {
+      "level": 3,
+      "title": "Taj Mahal",
+      "page": 125
+    },
+    {
+      "level": 3,
+      "title": "Isfahán",
+      "page": 128
+    },
+    {
+      "level": 3,
+      "title": "La Suleymaniye",
+      "page": 130
+    },
+    {
+      "level": 3,
+      "title": "La basílica de San Pedro en Roma",
+      "page": 132
+    },
+    {
+      "level": 2,
+      "title": "1700",
+      "page": 136
+    },
+    {
+      "level": 3,
+      "title": "COLONIALISMO",
+      "page": 139
+    },
+    {
+      "level": 4,
+      "title": "Fortalezas coloniales",
+      "page": 141
+    },
+    {
+      "level": 4,
+      "title": "Haciendas",
+      "page": 142
+    },
+    {
+      "level": 4,
+      "title": "Las fazendas brasileñas",
+      "page": 143
+    },
+    {
+      "level": 4,
+      "title": "Masseri",
+      "page": 143
+    },
+    {
+      "level": 4,
+      "title": "Cafés",
+      "page": 144
+    },
+    {
+      "level": 3,
+      "title": "LA CULTURA IMPERIAL FRANCESA",
+      "page": 145
+    },
+    {
+      "level": 4,
+      "title": "Hôtel de Sully",
+      "page": 147
+    },
+    {
+      "level": 4,
+      "title": "Place Vendôme",
+      "page": 148
+    },
+    {
+      "level": 4,
+      "title": "La fachada este del Louvre",
+      "page": 149
+    },
+    {
+      "level": 4,
+      "title": "El palacio de Versalles",
+      "page": 150
+    },
+    {
+      "level": 4,
+      "title": "El Observatorio de París",
+      "page": 152
+    },
+    {
+      "level": 4,
+      "title": "Hôtel des Invalides",
+      "page": 153
+    },
+    {
+      "level": 4,
+      "title": "Basílica de los Inválidos",
+      "page": 154
+    },
+    {
+      "level": 3,
+      "title": "INGLATERRA: LA CASA DE LOS ESTUARDO",
+      "page": 155
+    },
+    {
+      "level": 4,
+      "title": "Tumba de Charnock",
+      "page": 156
+    },
+    {
+      "level": 4,
+      "title": "La catedral de Saint Paul",
+      "page": 157
+    },
+    {
+      "level": 4,
+      "title": "Palacio de Blenheim",
+      "page": 158
+    },
+    {
+      "level": 4,
+      "title": "Iglesia de Saint Mary Woolnoth",
+      "page": 159
+    },
+    {
+      "level": 3,
+      "title": "EXPANSIÓN DEL BARROCO",
+      "page": 160
+    },
+    {
+      "level": 4,
+      "title": "La Valeta",
+      "page": 161
+    },
+    {
+      "level": 4,
+      "title": "El rococó y el Zwinger de Dresde",
+      "page": 162
+    },
+    {
+      "level": 4,
+      "title": "La fachada de la catedral de Santiago de Compostela",
+      "page": 163
+    },
+    {
+      "level": 4,
+      "title": "El barroco bávaro",
+      "page": 164
+    },
+    {
+      "level": 4,
+      "title": "La iglesia de Neresheim",
+      "page": 165
+    },
+    {
+      "level": 4,
+      "title": "Palacio de Sans Souci",
+      "page": 166
+    },
+    {
+      "level": 3,
+      "title": "LA ARQUITECTURA GEORGIANA",
+      "page": 167
+    },
+    {
+      "level": 4,
+      "title": "Chiswick House",
+      "page": 168
+    },
+    {
+      "level": 4,
+      "title": "La capilla del rey",
+      "page": 169
+    },
+    {
+      "level": 4,
+      "title": "Los jardines Stowe",
+      "page": 170
+    },
+    {
+      "level": 4,
+      "title": "Templo de los Próceres Británicos",
+      "page": 171
+    },
+    {
+      "level": 3,
+      "title": "LA DINASTÍA QING",
+      "page": 172
+    },
+    {
+      "level": 4,
+      "title": "Los jardines Yuanmingyuan",
+      "page": 173
+    },
+    {
+      "level": 4,
+      "title": "Jardín Qingyi",
+      "page": 174
+    },
+    {
+      "level": 4,
+      "title": "Edo, el Odoi de Kioto y el barrio de Shimabara",
+      "page": 175
+    },
+    {
+      "level": 3,
+      "title": "COREA: LA DINASTÍA CHOSON",
+      "page": 177
+    },
+    {
+      "level": 3,
+      "title": "LOS NAYAKS DE MADURAI",
+      "page": 178
+    },
+    {
+      "level": 3,
+      "title": "LA DINASTÍA DE LOS MALLA EN NEPAL",
+      "page": 180
+    },
+    {
+      "level": 3,
+      "title": "EL FIN DE LOS MOGOLES",
+      "page": 181
+    },
+    {
+      "level": 4,
+      "title": "Jaipur",
+      "page": 181
+    },
+    {
+      "level": 4,
+      "title": "El palacio de Hawa Mahall",
+      "page": 182
+    },
+    {
+      "level": 4,
+      "title": "El Darbar Sahib",
+      "page": 183
+    },
+    {
+      "level": 2,
+      "title": "1800",
+      "page": 184
+    },
+    {
+      "level": 3,
+      "title": "EL EMPERADOR QIANLONG",
+      "page": 187
+    },
+    {
+      "level": 4,
+      "title": "Chengde",
+      "page": 188
+    },
+    {
+      "level": 4,
+      "title": "El Pulesi",
+      "page": 189
+    },
+    {
+      "level": 4,
+      "title": "Putuo Zongcheng",
+      "page": 189
+    },
+    {
+      "level": 3,
+      "title": "EL NEOCLASICISMO",
+      "page": 190
+    },
+    {
+      "level": 4,
+      "title": "Casa Syon",
+      "page": 191
+    },
+    {
+      "level": 4,
+      "title": "Giambattista Piranesi y el romanticismo",
+      "page": 192
+    },
+    {
+      "level": 4,
+      "title": "Strawberry Hill",
+      "page": 193
+    },
+    {
+      "level": 4,
+      "title": "Marc-Antoine Laugier",
+      "page": 194
+    },
+    {
+      "level": 4,
+      "title": "Sainte Geneviève de París",
+      "page": 195
+    },
+    {
+      "level": 4,
+      "title": "El Petit Trianon",
+      "page": 196
+    },
+    {
+      "level": 4,
+      "title": "Edificios para las salinas de Chaux",
+      "page": 197
+    },
+    {
+      "level": 4,
+      "title": "Biblioteca Nacional de Francia",
+      "page": 198
+    },
+    {
+      "level": 3,
+      "title": "EL NEOCLASICISMO EN ESTADOS UNIDOS",
+      "page": 199
+    },
+    {
+      "level": 4,
+      "title": "Cementerios napoleónicos",
+      "page": 200
+    },
+    {
+      "level": 4,
+      "title": "El Banco de Inglaterra",
+      "page": 201
+    },
+    {
+      "level": 4,
+      "title": "Calcuta y el edificio Writers",
+      "page": 202
+    },
+    {
+      "level": 4,
+      "title": "La iglesia de Saint John",
+      "page": 203
+    },
+    {
+      "level": 4,
+      "title": "La residencia oficial del gobernador en Calcuta",
+      "page": 204
+    },
+    {
+      "level": 4,
+      "title": "El Royal Pavilion de Brighton",
+      "page": 205
+    },
+    {
+      "level": 4,
+      "title": "Las prisiones panópticas",
+      "page": 206
+    },
+    {
+      "level": 3,
+      "title": "JAPÓN: EL PERÍODO EDO",
+      "page": 207
+    },
+    {
+      "level": 4,
+      "title": "Kanamaru-za",
+      "page": 208
+    },
+    {
+      "level": 3,
+      "title": "EL NACIONALISMO ROMÁNTICO",
+      "page": 209
+    },
+    {
+      "level": 4,
+      "title": "El Altes Museum",
+      "page": 210
+    },
+    {
+      "level": 4,
+      "title": "San Petersburgo",
+      "page": 212
+    },
+    {
+      "level": 4,
+      "title": "Washington",
+      "page": 212
+    },
+    {
+      "level": 4,
+      "title": "Los shakers",
+      "page": 214
+    },
+    {
+      "level": 4,
+      "title": "Auguste Welby Pugin",
+      "page": 215
+    },
+    {
+      "level": 4,
+      "title": "Westminster",
+      "page": 216
+    },
+    {
+      "level": 4,
+      "title": "Jean-Nicolas-Louis Durand",
+      "page": 217
+    },
+    {
+      "level": 3,
+      "title": "EL NEOGRIEGO",
+      "page": 218
+    },
+    {
+      "level": 4,
+      "title": "El Capitolio del Estado de Tennessee",
+      "page": 219
+    },
+    {
+      "level": 3,
+      "title": "SINAGOGAS",
+      "page": 220
+    },
+    {
+      "level": 3,
+      "title": "Eugène Emmanuel Viollet-le-Duc",
+      "page": 222
+    },
+    {
+      "level": 3,
+      "title": "Biblioteca de Sainte-Geneviève",
+      "page": 224
+    },
+    {
+      "level": 3,
+      "title": "John Ruskin",
+      "page": 225
+    },
+    {
+      "level": 3,
+      "title": "WAT PRA KAEW",
+      "page": 226
+    },
+    {
+      "level": 2,
+      "title": "1900",
+      "page": 228
+    },
+    {
+      "level": 3,
+      "title": "La creación de la Metropolitan Board of Works",
+      "page": 231
+    },
+    {
+      "level": 3,
+      "title": "Estaciones de ferrocarril",
+      "page": 232
+    },
+    {
+      "level": 3,
+      "title": "LAS EXPOSICIONES UNIVERSALES",
+      "page": 233
+    },
+    {
+      "level": 3,
+      "title": "LAS GALERÍAS COMERCIALES",
+      "page": 234
+    },
+    {
+      "level": 3,
+      "title": "El Central Park de Nueva York",
+      "page": 235
+    },
+    {
+      "level": 3,
+      "title": "LOS MUSEOS NACIONALES",
+      "page": 236
+    },
+    {
+      "level": 4,
+      "title": "El Palacio de Justicia de Londres",
+      "page": 237
+    },
+    {
+      "level": 3,
+      "title": "LA BOMBAY COLONIAL",
+      "page": 238
+    },
+    {
+      "level": 3,
+      "title": "LA ÉCOLE DES BEAUX-ARTS DE PARÍS",
+      "page": 239
+    },
+    {
+      "level": 4,
+      "title": "La Ópera de París",
+      "page": 240
+    },
+    {
+      "level": 3,
+      "title": "ARQUITECTURA DOMÉSTICA VICTORIANA",
+      "page": 241
+    },
+    {
+      "level": 3,
+      "title": "EL ESTILO REINA ANA",
+      "page": 242
+    },
+    {
+      "level": 4,
+      "title": "Henry Hobson Richardson",
+      "page": 243
+    },
+    {
+      "level": 3,
+      "title": "EL MOVIMIENTO ARTS AND CRAFTS",
+      "page": 245
+    },
+    {
+      "level": 4,
+      "title": "William Morris y William R. Lethaby",
+      "page": 246
+    },
+    {
+      "level": 3,
+      "title": "EL ESTILO INDOSARRACÉNICO",
+      "page": 247
+    },
+    {
+      "level": 3,
+      "title": "LA FUSIÓN ENTRE LA ARQUITECTURA INDONESIA Y HOLANDESA",
+      "page": 249
+    },
+    {
+      "level": 4,
+      "title": "La mezquita de al-Rifa’i",
+      "page": 250
+    },
+    {
+      "level": 3,
+      "title": "EL MOVIMIENTO ARTS AND CRAFTSEN CALIFORNIA",
+      "page": 251
+    },
+    {
+      "level": 3,
+      "title": "EL ESTILO SHINGLE",
+      "page": 252
+    },
+    {
+      "level": 3,
+      "title": "EL MOVIMIENTO CITY BEAUTIFUL",
+      "page": 253
+    },
+    {
+      "level": 3,
+      "title": "EL NACIMIENTO DEL PROFESIONALISMO EN LA ARQUITECTURA",
+      "page": 254
+    },
+    {
+      "level": 3,
+      "title": "RASCACIELOS",
+      "page": 255
+    },
+    {
+      "level": 4,
+      "title": "El edificio Wrigley",
+      "page": 256
+    },
+    {
+      "level": 3,
+      "title": "LOS CAMPUS ESTADOUNIDENSES",
+      "page": 257
+    },
+    {
+      "level": 3,
+      "title": "EL ART NOUVEAU",
+      "page": 258
+    },
+    {
+      "level": 4,
+      "title": "La casa Tassel",
+      "page": 259
+    },
+    {
+      "level": 4,
+      "title": "La casa Batlló",
+      "page": 260
+    },
+    {
+      "level": 4,
+      "title": "Frank Lloyd Wright",
+      "page": 261
+    },
+    {
+      "level": 4,
+      "title": "Taliesin",
+      "page": 262
+    },
+    {
+      "level": 4,
+      "title": "Walter Burley Griffin",
+      "page": 263
+    },
+    {
+      "level": 3,
+      "title": "EXPANSIÓN DEL MOVIMIENTO BEAUX-ARTS",
+      "page": 264
+    },
+    {
+      "level": 4,
+      "title": "Museo Nacional de Kioto",
+      "page": 265
+    },
+    {
+      "level": 4,
+      "title": "Catedral de Myongdong",
+      "page": 265
+    },
+    {
+      "level": 4,
+      "title": "Edificio de la corporación bancaria de Hong Kong y Shanghái",
+      "page": 265
+    },
+    {
+      "level": 3,
+      "title": "ÁFRICA COLONIAL",
+      "page": 266
+    },
+    {
+      "level": 3,
+      "title": "EL DEUTSCHE WERKBUND",
+      "page": 267
+    },
+    {
+      "level": 4,
+      "title": "Adolf Loos",
+      "page": 268
+    },
+    {
+      "level": 3,
+      "title": "LOS NUEVOS MATERIALES: EL HORMIGÓN",
+      "page": 269
+    },
+    {
+      "level": 4,
+      "title": "La Garnisonskirche",
+      "page": 271
+    },
+    {
+      "level": 4,
+      "title": "El cubismo checo",
+      "page": 272
+    },
+    {
+      "level": 3,
+      "title": "EL EXPRESIONISMO",
+      "page": 273
+    },
+    {
+      "level": 3,
+      "title": "Nueva Delhi",
+      "page": 275
+    },
+    {
+      "level": 3,
+      "title": "Erik Gunnar Asplund",
+      "page": 276
+    },
+    {
+      "level": 3,
+      "title": "La casa Hollyhock",
+      "page": 277
+    },
+    {
+      "level": 3,
+      "title": "DE STIJL",
+      "page": 278
+    },
+    {
+      "level": 3,
+      "title": "Rascacielos de vidrio en Friedrichstrasse",
+      "page": 279
+    },
+    {
+      "level": 3,
+      "title": "EL CONSTRUCTIVISMO RUSO",
+      "page": 280
+    },
+    {
+      "level": 3,
+      "title": "La torre de Tatlin",
+      "page": 281
+    },
+    {
+      "level": 3,
+      "title": "El Pabellón Soviético en París",
+      "page": 282
+    },
+    {
+      "level": 3,
+      "title": "LA BAUHAUS",
+      "page": 283
+    },
+    {
+      "level": 3,
+      "title": "Hacia una arquitectura",
+      "page": 285
+    },
+    {
+      "level": 3,
+      "title": "Villa Savoye",
+      "page": 286
+    },
+    {
+      "level": 3,
+      "title": "El Pabellón Suizo",
+      "page": 287
+    },
+    {
+      "level": 2,
+      "title": "1950",
+      "page": 288
+    },
+    {
+      "level": 3,
+      "title": "EL MOVIMIENTO MODERNO",
+      "page": 291
+    },
+    {
+      "level": 4,
+      "title": "La Weissenhofsiedlung",
+      "page": 293
+    },
+    {
+      "level": 4,
+      "title": "La casa Lovell",
+      "page": 295
+    },
+    {
+      "level": 4,
+      "title": "LOS CIAM",
+      "page": 296
+    },
+    {
+      "level": 4,
+      "title": "El Pabellón de Alemania en Barcelona",
+      "page": 297
+    },
+    {
+      "level": 4,
+      "title": "Ankara",
+      "page": 299
+    },
+    {
+      "level": 4,
+      "title": "El Rockefeller Center",
+      "page": 300
+    },
+    {
+      "level": 4,
+      "title": "Richard Buckminster Fuller",
+      "page": 301
+    },
+    {
+      "level": 4,
+      "title": "El Palacio de los Sóviets",
+      "page": 303
+    },
+    {
+      "level": 4,
+      "title": "Checoslovaquia",
+      "page": 305
+    },
+    {
+      "level": 4,
+      "title": "El Pabellón de Japón en París",
+      "page": 306
+    },
+    {
+      "level": 4,
+      "title": "El movimiento moderno brasileño",
+      "page": 307
+    },
+    {
+      "level": 4,
+      "title": "Villa Mairea",
+      "page": 309
+    },
+    {
+      "level": 4,
+      "title": "Las casas usonianas",
+      "page": 310
+    },
+    {
+      "level": 4,
+      "title": "La Casa de la Cascada",
+      "page": 311
+    },
+    {
+      "level": 4,
+      "title": "Auditorio Kleinhans en Buffalo",
+      "page": 312
+    },
+    {
+      "level": 4,
+      "title": "Arquitectura moderna en Líbano",
+      "page": 313
+    },
+    {
+      "level": 4,
+      "title": "El movimiento moderno israelí",
+      "page": 314
+    },
+    {
+      "level": 4,
+      "title": "La arquitectura nazi",
+      "page": 315
+    },
+    {
+      "level": 4,
+      "title": "La arquitectura fascista italiana",
+      "page": 316
+    },
+    {
+      "level": 4,
+      "title": "La Casa del Fascio en Como",
+      "page": 317
+    },
+    {
+      "level": 4,
+      "title": "El IIT",
+      "page": 318
+    },
+    {
+      "level": 4,
+      "title": "Casa Farnsworth",
+      "page": 319
+    },
+    {
+      "level": 4,
+      "title": "La casa Eames",
+      "page": 320
+    },
+    {
+      "level": 4,
+      "title": "El Guggenheim Museum de Nueva York",
+      "page": 321
+    },
+    {
+      "level": 4,
+      "title": "La capilla de Notre-Dame-du-Hauten Ronchamp",
+      "page": 322
+    },
+    {
+      "level": 4,
+      "title": "El Ayuntamiento de Säynätsalo",
+      "page": 323
+    },
+    {
+      "level": 4,
+      "title": "Yale University Art Gallery",
+      "page": 324
+    },
+    {
+      "level": 4,
+      "title": "Brasilia",
+      "page": 325
+    },
+    {
+      "level": 4,
+      "title": "Chandigarh",
+      "page": 327
+    },
+    {
+      "level": 4,
+      "title": "El Secretariado y el Palacio de Justicia",
+      "page": 328
+    },
+    {
+      "level": 4,
+      "title": "Edificio de la Asamblea",
+      "page": 329
+    },
+    {
+      "level": 4,
+      "title": "Ahmedabad",
+      "page": 330
+    },
+    {
+      "level": 4,
+      "title": "Eero Saarinen",
+      "page": 331
+    },
+    {
+      "level": 4,
+      "title": "La Ópera de Sídney",
+      "page": 332
+    },
+    {
+      "level": 4,
+      "title": "Eladio Dieste",
+      "page": 333
+    },
+    {
+      "level": 4,
+      "title": "El movimiento moderno en el Caribe",
+      "page": 334
+    },
+    {
+      "level": 4,
+      "title": "Ekística",
+      "page": 335
+    },
+    {
+      "level": 4,
+      "title": "La China de Mao Tse-tung",
+      "page": 336
+    },
+    {
+      "level": 4,
+      "title": "Escuela Nacional de Arte, La Habana",
+      "page": 337
+    },
+    {
+      "level": 4,
+      "title": "Salk Institute, La Jolla",
+      "page": 338
+    },
+    {
+      "level": 4,
+      "title": "Los metabolistas japoneses",
+      "page": 339
+    },
+    {
+      "level": 4,
+      "title": "La Universidad de Ibadan",
+      "page": 340
+    },
+    {
+      "level": 4,
+      "title": "SOM",
+      "page": 341
+    },
+    {
+      "level": 4,
+      "title": "Archigram",
+      "page": 342
+    },
+    {
+      "level": 3,
+      "title": "EL BRUTALISMO",
+      "page": 343
+    },
+    {
+      "level": 4,
+      "title": "Balkrishna V. Doshi y Charles Correa",
+      "page": 345
+    },
+    {
+      "level": 3,
+      "title": "LA ARQUITECTURA POSMODERNA",
+      "page": 347
+    },
+    {
+      "level": 4,
+      "title": "El museo posmoderno",
+      "page": 350
+    },
+    {
+      "level": 3,
+      "title": "EL MUNDO POSMODERNO NO OCCIDENTAL",
+      "page": 351
+    },
+    {
+      "level": 4,
+      "title": "La globalización toma el mando",
+      "page": 354
+    },
+    {
+      "level": 2,
+      "title": "Glosario",
+      "page": 360
+    },
+    {
+      "level": 2,
+      "title": "Bibliografía",
+      "page": 368
+    },
+    {
+      "level": 2,
+      "title": "Créditos de las fotografías",
+      "page": 373
+    },
+    {
+      "level": 2,
+      "title": "Índice de términos",
+      "page": 376
+    }
+  ],
+  "sample_pages": [
+    {
+      "page": 2,
+      "preview": "UNA HISTORIA \nUNIVERSAL \nDE LA ARQUITECTURA\nUn análisis cronológico comparado \na través de las culturas"
+    },
+    {
+      "page": 3,
+      "preview": "Editorial Gustavo Gili, SL\nRosselló 87-89, 08029 Barcelona, España. Tel. (+34) 93 322 81 61 \nValle de Bravo 21, 53050 Naucalpan, México. Tel. (+52) 55 55 60 60 11"
+    },
+    {
+      "page": 4,
+      "preview": "del siglo XV \na nuestros\ndías\nvol2\nFRANCIS D. K. CHING, \nMARK M. JARZOMBEK, VIKRAMADITYA PRAKASH\nUNA HISTORIA \nUNIVERSAL \nDE LA ARQUITECTURA\nUn análisis cronológico comparado \na través de las culturas"
+    },
+    {
+      "page": 5,
+      "preview": "Título original: A Global History of Architecture, publicado por John Wiley & Sons, Inc., \nHoboken (Nueva Jersey), 2007\nLa edición original constaba de un único volumen, mientras que en esta versión castellana \nse ha optado por dividirlo en dos\nVersión castellana: Carlos Saenz de Valicourt\nDiseño de cubierta: RafamateoStudio\nRevisión, tratamiento del texto y compaginación: Carme Muntané\nCualquier forma de reproducción, distribución, comunicación pública o transformación \nde esta obra solo puede ser realizada con la autorización de sus titulares, salvo excepción \nprevista por la ley. Diríjase a CEDRO (Centro Español de Derechos Reprográficos, \nwww. cedro.org) si necesita fotocopiar o escanear algún fragmento de esta obra. \nLa Editorial no se pronuncia ni expresa ni implícitamente respecto a la exactitud de la \ninformación contenida en este libro, razón por la cual no puede asumir ningún tipo \nde responsabilidad en caso de error u omisión \n© de la traducción: Carlos Saenz de Valicourt\n© Francis D. K. Ching, Mark M. Jarzombek, Vikramaditya Prakash\n© John Wiley & Sons, Inc., 2007. Todos los derechos reservados. Esta traducción \nse publica bajo licencia\ny para esta edición:\n© Editorial Gustavo Gili, SL, Barcelona, 2011\nISBN: 978-84-252-2668-7 (PDF digital)\nwww.ggili.com"
+    },
+    {
+      "page": 6,
+      "preview": "Índice\nPrefacio xi\nAgradecimientos xiv\n1400 1 \n Tenochtitlán 4\n La cultura chimú: Chan Chan 6\n Los incas 7\n Machu Picchu 8\n Los invasores nómadas 10\n La dinastía china Ming 11\n La Ciudad Prohibida  12\n El Templo del Cielo 14\n La dinastía Joseon 15\n El Japón del período Muromachi 16\n Kinkakuji 16\n Ginkakuji 17\n La dinastía Timurí 18\n Los sultanatos del Decán 20\n Mandú 21\n Pandua 21\n Jami Masjid en Ahmedabad 22\n El imperio otomano 23\n El centro médico Beyazit 24\n El palacio Topkapi 25\n El sultanato de los mamelucos 27\n El mausoleo del sultán Qaitbey 28\n La República de Venecia 29\n La catedral de Florencia 30\n Las logias florentinas 32\n El palacio Medici 33\n El renacimiento italiano 34\n La iglesia de San Lorenzo 35\n La iglesia del Santo Spirito 36\n El palacio Rucellai 37\n Pienza 38\n Sant’Andrea de Mantua 40\n La villa Medici 41\n Las iglesias de los milagros 42\n Santa Maria della Consolazione 43\n Basílica de San Pedro de Roma 44\n El Belvedere del Vaticano 45\n Plaza de San Marcos 46\n Los châteaux franceses 47\n Iglesia de Nuestra Señora en Ingolstadt 48\n1600 49\n El shogunato Tokugawa 52 \n Nijo-jo 53\n Nikko Toshogu 55\n El templo Ryoanji 56\n Los viajes de Zheng He 57\n La dinastía de los mogoles 58\n Fatehpur Sikri 59\n Diwan-i-Khas 61\n Vijayanagar 62\n Bijapur 63\n Ibrahim Rauza 64\n Mausoleo del jeque Safi al-Din 65\n Los chaybánidas de Bujará 66\n La conquista española de América 67\n El atri"
+    },
+    {
+      "page": 7,
+      "preview": "Índice\n Hôtel des Invalides 138\n Basílica de los Inválidos 139\n Inglaterra: la casa de los Estuardo 140\n Tumba de Charnock 141\n La catedral de Saint Paul 142\n Palacio de Blenheim 143\n Iglesia de Saint Mary Woolnoth 144\n Expansión del barroco 145\n La Valeta 146\n El rococó y el Zwinger de Dresde 147\n La fachada de la catedral de Santiago  \n \nde Compostela 148\n El barroco bávaro 149\n La iglesia de Neresheim 150\n Palacio de Sans Souci 151\n La arquitectura georgiana 152\n Chiswick House 153\n La capilla del rey 154\n Los jardines Stowe 155\n Templo de los próceres británicos 156\n La dinastía Qin 157\n Los jardines Yuanmingyuan 158\n Jardín Qingyi 159\n Edo, el Odoi de Kioto y el barrio Shimabara 160\n Corea: la dinastía Choson 162\n Los nayaks de Madurai 163\n La dinastía de los malla en Nepal 165\n El fin de los mogoles 166\n Jaipur 166\n El palacio de Hawa Mahall 167\n El Darbar Sahib 168\n \n1800 169\n El emperador Qianlong 172\n Chengde 173\n El Pulesi 174\n Putuo Zongcheng 174\n El neoclasicismo 175\n Casa Syon 176\n Giambattista Piranesi y el romanticismo 177\n Strawberry Hill 178\n Marc-Antoine Laugier 179\n Sainte Geneviève de París 180\n El Petit Trianon 181\n Edificios para las salinas de Chaux 182\n Biblioteca Nacional de Francia 183\n El neoclasicismo en Estados Unidos 184\n Cementerios napoleónicos 185\n El Banco de Inglaterra 186\n Calcuta y el edificio Writers 187\n La iglesia de Saint John 188\n La re"
+    },
+    {
+      "page": 8,
+      "preview": "La casa Batlló 245\n Frank Lloyd Wright 246\n Taliesin 247\n Walter Burley Griffin 248\n Expansión del movimiento beaux-arts 249\n Museo Nacional de Kioto 250\n Catedral de Myongdong 250\n Edificio de la corporación bancaria de Hong Kong  \n \ny Shanghái 250\n África colonial 251\n El Deutsche Werkbund 252\n Adolf Loos 253\n Los nuevos materiales: el hormigón 254\n La Garnisonskirche 256\n El cubismo checo 257\n El expresionismo 258\n Nueva Delhi 260\n Erik Gunnar Asplund 261\n La casa Hollyhock 262\n De Stijl 263\n Rascacielos de vidrio en Friedrichstrasse 264\n El constructivismo ruso 265\n La torre de Tatlin 266\n El Pabellón Soviético en París 267\n La Bauhaus 268\n Hacia una arquitectura 270\n La villa Savoye  271\n El Pabellón Suizo 272\n \n1950 273\n El movimiento moderno 276\n La Weissenhofsiedlung 278\n La casa Lovell 280\n Los CIAM 281\n El Pabellón de Alemania en Barcelona 282\n Ankara 284\n El Rockefeller Center 285\n Richard Buckminster Fuller 286\n El Palacio de los Sóviets 288\n Checoslovaquia 290\n El Pabellón de Japón en París  291\n El movimiento moderno brasileño 292\n Villa Mairea 294\n Las casas usonianas 295\n La Casa de la Cascada 296\n Auditorio Kleinhans en Buffalo 297\n Arquitectura moderna en Líbano 298\n El movimiento moderno israelí 299\n La arquitectura nazi 300\n La arquitectura fascista italiana 301\n La Casa del Fascio en Como 302\n El IIT 303\n La casa Farnsworth 304\n La casa Eames 305\n El Guggen"
+    },
+    {
+      "page": 10,
+      "preview": "ix\nPrefacio\n¿Qué es una historia universal de la arquitectura? Por \nsupuesto, no existe una única respuesta, de la misma \nmanera que no hay una única manera de definir pala-\nbras como ‘historia’, ‘universal’ y ‘arquitectura’. Aun así, \nesas palabras no son totalmente indefinidas, y aquí las \nhemos utilizado como vectores que nos han ayudado a \nconstruir la narración de este estudio. Al fin y al cabo, el \nobjetivo es suscitar el debate sobre dichos términos y, al \nmismo tiempo, proporcionar una estructura de base para \nincitar a los estudiantes a discutir los temas en clase.\nEste libro es universal desde el punto de vista geográfico, \nen la medida en que aspira a representar la historia de \ntodo el planeta y no sólo de una parte de él. Toda obra \nde este género tiene que ser inevitablemente selectivo \nsobre lo que debe incluirse y lo que no, por ello, hemos \nintentado representar una amplia franja del globo en \ntoda su diversidad. Al mismo tiempo, nuestra opinión es \nque lo global no es sólo un concepto geográfico que \npueda ser simplemente contrastado con lo regional o lo \nlocal. Lo global es también una función de la imagina-\nción humana, y una de las cosas que nos interesa dilu-\ncidar es cómo imaginan el mundo las historias locales. \nSin embargo, este libro no es la suma de todas las histo-\nrias locales, sino que su objetivo tiene que ver con la \ndisciplina de la arquitectura"
+    },
+    {
+      "page": 11,
+      "preview": "x\nPrefacio\nEn términos generales, nuestro objetivo histo-\nriográfico es ayudar a los estudiantes de arqui-\ntectura a comprender que la producción ar-\nquitectónica viene siempre mediatizada por las \nexigencias del tiempo y el lugar. Más específi-\ncamente, hemos relatado esas interdependen-\ncias para resaltar aquello que, desde nuestro \npunto de vista, constituye la inevitable moder-\nnidad de cada período. A menudo pensamos \nen el pasado remoto como algo que se mueve \nmuy lentamente de una época a otra, de di-\nnastía a dinastía, o de rey a rey, mientras que, \npor el contrario, nos parece que nuestra histo-\nria reciente se mueve a un ritmo mucho más \nacelerado. Desde este punto de vista teleológi-\nco, el presente se encuentra en la cúspide de \nla civilización, y la historia se convierte en un \nrelato de progreso que se compara con el ba-\nremo de los valores del momento presente. \nPor contraste, hemos intentado presentar \ncada período histórico en función de sus pro-\npios retos, y la historia de la arquitectura como \nuna sucesión de cambios, a menudo dramáti-\ncos, espoleados por nuevos materiales, nue-\nvas técnicas, situaciones políticas cambiantes \ne ideales estéticos y religiosos en transforma-\nción. Estos cambios, que se manifiestan de \ndiferentes maneras en cada época, siempre \nhan desafiado las normas de una manera que \nhoy podríamos llamar modernidad.\nLa urbanización sumeria "
+    },
+    {
+      "page": 12,
+      "preview": "xi\n \n3500 a. C.\n \n2500 a. C.\n \n1500 a. C.\n \n800 a. C.\n \n400 a. C.\n \n0\n \n200\n \n400\n \n600\n \n800\n \n1000\n \n1200  Vol. 1\n \n1400  Vol. 2\n \n1600\n \n1700\n \n1800\n \n1900\n \n1950\nPrefacio\nOrganización del libro\nEn lugar de elaborar capítulos sobre países o \nregiones concretos —como India, Japón o Fran-\ncia—, los dos tomos de esta obra se han or-\nganizado en períodos. El segundo volumen \narranca en el año 3500 a. C. y acaba en 1200; \neste segundo volumen arranca del 1400 y lle-\nga hasta nuestros días. En lugar de señalar el \nprincipio de una época, cada intervalo marca \naproximadamente la mitad del período al que \nse refiere el capítulo. Así, por ejemplo, el inter-\nvalo 1800 abarca el período comprendido en-\ntre el año 1750 y el 1850. Aún así, no hemos \nsido estrictos respecto al ámbito de esos inter-\nvalos. En caso necesario, y siempre a efectos \nde coherencia, no hemos dudado en incluir \nmaterial anterior y posterior a los límites pres-\ncritos para el intervalo. Por consiguiente, cada \nperíodo debe ser considerado como una mar-\nca en el curso del complejo río de la historia, \nmás que como un hito cronológico estricto.\n \n49 \n1600\n \n52 \nEl shogunato Tokugawa \n \n53  \nNijo-jo\n \n55 \nNikko Toshogu\n \n56 \nEl templo Ryoanji\n \n57 \nLos viajes de Zheng He\n \n58 \nLa dinastía de los mogoles\n \n59 \nFatehpur Sikri\n \n61 \nDiwan-i-Khas\n \n62 \nVijayanagar\n \n63 \nBijapur\n \n64 \nIbrahim Rauza\n \n65 \nMausoleo del jequ"
+    },
+    {
+      "page": 13,
+      "preview": "xii\nPrefacio\nPágina de introducción\nMapa/cuadro cronológico\nLas subsecciones particulares, que ocupan \nentre una a cuatro o cinco páginas, están con-\ncebidas como pequeños casos de estudio co-\nherentes en sí mismos. Pueden prescribirse \ncomo lecturas independientes. Además de \nasegurarnos de que los hechos y las descrip-\nciones relevantes de cada proyecto estén \nadecuadamente tratados, hemos colocado el \nacento en las inversiones culturales y globales \nrealizadas por sus creadores. Por ejemplo, la \narquitectura gótica comprende páginas sobre \nlas catedrales de Chartres, Amiens y Reims, \nasí como los monasterios cistercienses, las \niglesias de las órdenes mendicantes, la cate-\ndral de Exeter o los ayuntamientos italianos y la \nciudad de Siena. El número de casos estudia-\ndos que acompaña a cada exposición no es \nuniforme: unas veces son seis, otras dos o tres, \no incluso sólo uno. Las diferencias correspon-\nden en buena medida a nuestra valoración de \nla importancia del material y a la disponibilidad \nde bibliografía sobre el tema.\nNo hay que olvidar que existe una gran dispa-\nridad de información. Mientras que tenemos \nun amplio conocimiento sobre las primeras \ncivilizaciones mesopotámicas, apenas sabe-\nmos nada de las civilizaciones precolombinas. \nSi damos un vistazo rápido por el mundo, nos \ndaremos cuenta de que existen muchos luga-\nres arqueológicos enclavados en países az"
+    },
+    {
+      "page": 14,
+      "preview": "xiii\nPrefacio\nPágina doble tipo\nComo es natural, algunos profesores preferirán \nque sus cursos no sigan un relato cronológico; \nen tal caso, podría serles de utilidad la práctica \nde “cortar y pegar” selectivamente subseccio-\nnes para que se adapten al orden establecido \npor ellos. Esa selección podría hacerse geográ-\nficamente o mediante otro tipo de criterio. Una \nvez más, el hecho de que las subsecciones \nestén concebidas como estudios de casos in-\ndividuales permite una lectura coherente, aún \ncuando estén fuera de sus períodos.\nUn libro como este tiene que afrontar proble-\nmas casi insuperables, en su intento de esta-\nblecer un único modelo en el uso de términos \ny ortografía, especialmente en los nombres \npropios de origen no occidental. En ocasio-\nnes, una determinada mezquita, por ejemplo, \ntiene diferentes nombres en inglés, español, \nárabe, persa e hindú. ¿Con cuál nos queda-\nmos? Y, seguidamente, ¿debe decirse “Nijo-\njo” o “castillo Nijo” (el sufijo jo en japonés \nsignifica castillo)? ¿Debe denominarse una \npagoda como ta, el término chino, o hay que \npersistir en su nombre convencional en caste-\nllano? Por lo general, hemos tratado de em-\nplear los nombres más comúnmente utiliza-\ndos en castellano.\nEn conclusión, tenemos que admitir que du-\nrante la preparación y ejecución de este libro, \nun proceso que hemos disfrutado en todas y \ncada una de sus fases, nos hemos v"
+    },
+    {
+      "page": 15,
+      "preview": "xiv\nAGRADECIMIENTOS\nUna obra de esta magnitud no podría haberse realizado \nsin la ayuda, el apoyo y la buena voluntad de un gran \nnúmero de personas. Muchos estudiantes y colegas han \ncolaborado en elementos del texto, como así se hace \nconstar a continuación: Jeremy Gates y Tim Morshead \n(1200); Fabia Cigni, Tom Dietz y Svea Heinemann \n(1950); Nikki Moore (Richard Buckminster Fuller); Me-\nchtild Widrich (arquitectura gótica); Tijana Vujosevic \n(arquitectura rusa); Luis Berríos Negrón (racionalismo \ncaribeño); Shuishan Yu y Zing Zhou (arquitectura china); \nDiana Kurkovsky y Ashish Nangia (Le Corbusier); Miche-\nlangelo Sabatino (fascismo italiano); Alexander Tulinsky \n(arquitectura japonesa); M. Ijlal Muzaffar (racionalismo); \nRobert Cowherd (Indonesia colonial); Lenore Hietkamp \n(arquitectura khmer); Kokila Lochan (arquitectura hindú); \nAlona Nitzan-Shiftan (movimiento moderno israelí); Cyn-\nthia Bogel (arquitectura japonesa); y Kang Young Hwan \n(arquitectura coreana); Adicionalmente, Alexander Tulin-\nsky, Kokila Lochan, Jan Haag, Ashish Nangia, Kim Bahn-\nsen y Paula Patterson colaboraron en la búsqueda y \nedición de varias secciones del texto. Innumerables estu-\ndiantes del Massachusetts Institute of Technology (MIT) \ny de la University of Washington tuvieron que padecer \nconferencias y seminarios sobre temas de historia univer-\nsal y ofrecieron sus sabios consejos y trabajos "
+    },
+    {
+      "page": 16,
+      "preview": "1400\nEn 1250, un siglo después de la caída de los \ntoltecas, Chichén Itzá fue abandonada. Gru-\npos migratorios de habla nahua procedentes \ndel norte, conocidos como mexicas, se esta-\nblecieron en los valles centrales de México y \nfundaron nuevas ciudades, como Acolhuacán, \nTenayuca, Azcapotzalco y Texcoco. Tras dos \nsiglos de conflictos, los tenochca establecieron \nuna alianza militar con los acolhua de Texcoco \ny los tepaneca de Tlacopan, y formaron un \npoderoso bloque que articulaba la mayor parte \nde México central. Su capital fue Tenochtitlán, \nla ciudad que encontró Hernán Cortés y sobre \ncuyas ruinas se levantó la Ciudad de México \nactual. Durante los siglos XIII y XIV, el reino \nchimú dominaba los territorios de la costa at-\nlántica de Sudamérica; aprovecharon su clima \nárido para construir una de las ciudades de \nadobe más grandes que han existido jamás. \nA mediados del siglo XV, los chimú fueron \ndesplazados por unos advenedizos proceden-\ntes de las tierras altas de Perú, los incas, cuya \ncapital estaba en Cuzco. En su corta vida antes \nde caer en manos de los conquistadores es-\npañoles, los incas dominaron las rutas comer-\nciales costeras de Sudamérica, construyeron \nlargos puentes con cuerdas, carreteras y ciu-\ndades; estas con una de las canterías en seco \nmás intrincadas y precisas de la historia.\nEl año 1400 marca aproximadamente el fin de \nlas grandes conquistas "
+    },
+    {
+      "page": 17,
+      "preview": "2\n1400\nBursa\nFlorencia\nEl Cairo\nIsfahán\nTenochtitlán\nChan Chan\nKioto\nPekín\nSamarcanda\nMachu Picchu\nChambord\n1000\nChan Chan\nhacia 1000-1400\n™"
+    },
+    {
+      "page": 18,
+      "preview": "3\n1400 \nSultanato de Delhi\n1210-1526\nPeste negra en Asia occidental y Europa\n1346-1351\nImperio otomano\n1281-1923\nPeríodo Nanbokucho\n1336-1392\nPeríodo Muromachi\n1392-1573\nJapón: período Kamakura\n1185-1333\nItalia: las ciudades Estado papales y autónomas\nsiglo XII-1870\nPeríodo de conquista\n1500-1542\nEstado azteca\nhacia 1350-1521\n1492\nColón llega a América\nPeste negra en China\ndécada de 1330\n1400\n1200\n1600\nMezquita del viernes Bibi Khanum\n1339-1404\nChâteau Chambord\niniciado en 1519\nTenochtitlán\nhacia 1325-1521\nCuzco\nsiglo XV\nMachu Picchu\nsiglos XV-XVI\nImperio inca\nhacia 1200-1532\nDinastía Ming\n1368-1644\nChina: dinastía Yuan\n1279-1368\nCiudad Prohibida\n1420-1908\nMausoleo del sultán Qaitbay\n1472-1474\nKinkakuji\n1397\nJami Masjid (mezquita del viernes) en Gulbarga\n1367\nGinkakuji\n1483-1490\nDinastía Timurí\nhacia 1370-1507\nJami Masjid en Ahmedabad\n1423\nPalacio Topkapi\niniciado hacia 1459\nEgipto: sultanato mameluco\n1260-1517\nConjunto del sultán Hasan\n1356-1363\nCatedral de Florencia\niniciada en 1294\nSant’Andrea de Mantua\n1472-1494\nPalacio Medici\n1444-1464\nPalacio Rucellai\n1446-1450\nBasílica de San Pedro\niniciada en 1506\nFrancia: dinastía Valois\n1328-1589\nMezquita Beyazit\nterminada en 1488"
+    },
+    {
+      "page": 19,
+      "preview": "1400\nLago Texcoco\nTenochtitlán\nPopotlan •\n•\nIxtapalapa\nCoyoacan •\nTepeyac\n•\nTENOCHTITLÁN\nLa capital mexica de Tenochtitlán fue descrita \ndetalladamente por Hernán Cortés antes de \nque él mismo la destruyera; su dibujo de la \nciudad fue presentado al rey de España y \ncircu ló ampliamente por Europa gracias a la \nimprenta. Cortés describió una ciudad de \n200.000 habitantes sobre una isla en medio \nde un lago, conectada con la costa por calza-\ndas elevadas, en cuyas intersecciones se ele-\nvaban unas torres de piedra gigantescas que \ndominaban el centro de la ciudad.\nLos mexica evolucionaron según el modelo \ncultural de los toltecas y se autoproclamaban \ndescendientes de Teotihuacán. Aunque a me-\nnudo dejaron que los Estados que conquis-\ntaban se autogobernaran, les exigían cuantio-\nsos tributos y apoyo militar, como un gobierno \nprotocolonial, para mantener la supremacía \nde su civilización. Sus ritos, de inspiración tol-\nteca, exigían numerosos sacrificios humanos, \nlo que redundó en luchas constantes. Se sabe \nque en 1487, a raíz de la ampliación de uno \nde los templos principales, fueron sacrificados \nmás de 20.000 prisioneros de guerra.\nTenochtitlán fue fundada en 1325, en una \nzona pantanosa cerca de la orilla oeste del lago \nTexcoco. Según la mitología mexica, eligieron \nel emplazamiento de la ciudad allí donde se \nposó un águila con una serpiente en sus ga-\nrras, una imagen"
+    },
+    {
+      "page": 20,
+      "preview": "1400 \nTemplo Mayor\nTemplo de Quetzalcoatl\nJuego de pelota\nTemplo del Sol\nCalzada elevada\nCalzada elevada\nCalzada elevada\n0 \n100 m\nEl Templo Mayor fue reconstruido siete veces \nentre 1325 y 1521, siempre revistiendo el tem-\nplo anterior, que se dejaba intacto, con el nue-\nvo y más grande. De todos ellos, el segundo \nedificio ha sobrevivido intacto, incluye sus dos \ntemplos y se completa con la piedra a la que \nse ataban los prisioneros antes de ser sacri-\nficados.\nAunque los españoles construyeron una igle-\nsia sobre sus cimientos, existen descripciones \ndetalladas del templo principal, hoy conocido \ncomo Templo Mayor, que se apoyaba sobre \nuna amplia base y en el que convergían cuatro \ncalles. Para recibir las ofrendas, se colocaron \ngrandes braseros de incienso con cabezas de \nserpiente y calderos en los cuatro lados. Desde \nsu base, el templo se levanta en cuatro pla-\ntaformas ascendentes que representan los ni-\nveles celestiales del cosmos, hasta llegar al \nnivel superior, donde había dos templos dedi-\ncados a Tlaloc y Huitzilopochtli. Dos escaleras \nparalelas subían por separado a los templos. \nHuitzilopochtli, cuyo templo estaba al sur, era \nel dios azteca del sol y de la guerra, que luchó \ncontra su hermano Centzon Huitznahua y su \nhermana Coyolyauhqui inmediatamente des-\npués de nacer. Derrotados ambos, arrojó sus \ncuerpos desmembrados montaña abajo, un \nsacrificio que e"
+    },
+    {
+      "page": 21,
+      "preview": "1400\nSquier\nHuaca Obispo\nHuaca las Conchas\nHuaca Toledo\nHuaca el Higo\nGran Michu\nBandelier\nUhle\nTello\nLaberinto\nRivero\nChayhuac\nTschudi\nVelarde\nLa cultura chimú: Chan Chan\nEn los valles costeros del norte de Perú, el \ncolapso del reino Wari hacia el año 1000 con-\ndujo a la aparición de la cultura chimú \n(850-1470). Los wari (750-1000) habían cons-\ntruido sus ciudades en el interior de grandes \nrecintos rectangulares, organizados según es-\ntrictas retículas, como Pikillaqta y Jincamocco. \nLos chimú llegaron a dominar toda la costa \nnorte de Perú, desde la actual frontera con \nEcuador hasta Lima. Como hicieron antes los \nmoche, aprovecharon la aridez extrema del \nterreno para construir elaborados edificios de \ntapial y adobe secados al sol. También fueron \nmagníficos artesanos en el trabajo del metal. \nEn la unión de los valles del Moche y Chicama, \ndonde se ubicaba Chan Chan, la arcilla de \ngran calidad y la escasez de lluvia hacían del \nadobe un excelente material de construcción. \nSin embargo, a diferencia de los pueblos nor-\nteamericanos contemporáneos, no limitaron \nsu técnica de construcción con adobe a las \npirámides y los túmulos. La capital chimú de \nChan Chan se extendía por una amplia llanura \ndel desierto costero, que los chimú convirtie-\nron en agrícola gracias a una extensa red de \nriego. Ocupaba 20 km² y se estima que, en la \népoca de su máximo esplendor, llegó a t"
+    },
+    {
+      "page": 22,
+      "preview": "1400 \n Cabeza\nCorazón\nCuerpo\nVientre\n0 \n750 m\nLa capital inca de Cuzco está situada en las \ntierras altas de Perú. Cuatro importantes calza-\ndas imperiales que coinciden con los puntos \ncardinales convergían en su centro, en la plaza \nde Cusipata. Bajo el mandato de Pachacutec \nInca Yupanqui, el primero de los grandes so-\nberanos incas, Cuzco se desarrolló desde el \npoblado de adobe original a una ciudad de \npiedra. Encajada entre los ríos Tullumayo y \nHuatanay, la planta de la ciudad tiene la forma \ndel cuerpo de un puma o un jaguar, con la \ncabeza representada por la fortaleza, el cora-\nzón por la plaza central y la cola por la con-\nfluencia de los dos ríos canalizados. Más al \nsur, otro río, el Chunchulmayo, fue llamado “el \nvientre del puma”.\nLOS INCAS\nHacia el año 1460, los chimú fueron derrota-\ndos por los incas, cuyo ejército saqueó Chan \nChan. Poco se sabe de la prehistoria de los \nincas, excepto que Pachakuti, quien ascendió \nal trono inca en 1438, construyó un imperio \nque dominó los actuales territorios de Perú, \nBolivia, el norte de Argentina, Chile y Ecuador. \nLos incas comerciaron por toda la costa oeste \nde Sudamérica, y construyeron calzadas de \npiedra e ingeniosos puentes de cuerda para \nfacilitar los viajes. Aunque no utilizaban los \nnúmeros, desarrollaron unas técnicas comple-\njas para contar y calcular mediante nudos en \ncuerdas. La llama, por su versatilida"
+    }
+  ],
+  "text_chars_sample": 53313
+}

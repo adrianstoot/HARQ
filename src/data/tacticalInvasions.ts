@@ -296,29 +296,29 @@ export const TACTICAL_BATTLES: TacticalBattle[] = [
 ];
 
 export const TACTICAL_UNIT_ROUTES: TacticalUnitRoute[] = [
-  // Roma
-  { id: 'u-rom-fleet1', worldId: 'roma', minYear: -264, maxYear: 120, kind: 'fleet', label: { es: 'Classis Romana (Flota Consular)', en: 'Classis Romana (War Fleet)' }, color: '#F59E0B', coords: [[12.2, 41.7], [11.2, 38.2], [10.3, 36.8]] },
-  { id: 'u-rom-army1', worldId: 'roma', minYear: -60, maxYear: 150, kind: 'army', label: { es: 'Legio X · Avance hacia Galia y Britania', en: 'Legio X · Gallic & British Advance' }, color: '#F43F5E', coords: [[12.5, 41.9], [5.4, 43.3], [4.5, 47.5], [2.3, 48.8], [-0.1, 51.5]] },
-  { id: 'u-rom-fleet2', worldId: 'roma', minYear: -44, maxYear: 240, kind: 'fleet', label: { es: 'Flota Imperial · Mare Nostrum', en: 'Imperial Fleet · Mare Nostrum' }, color: '#F59E0B', coords: [[14.1, 40.8], [20.7, 38.9], [29.9, 31.2]] },
+  // Roma (STRICTLY open-water naval routes — never cross land!)
+  { id: 'u-rom-fleet1', worldId: 'roma', minYear: -264, maxYear: 120, kind: 'fleet', label: { es: 'Classis Romana (Flota Consular)', en: 'Classis Romana (War Fleet)' }, color: '#F59E0B', coords: [[11.8, 41.6], [11.2, 39.2], [11.1, 37.5], [10.45, 37.15]] },
+  { id: 'u-rom-army1', worldId: 'roma', minYear: -60, maxYear: 150, kind: 'army', label: { es: 'Legio X · Galia y Britania', en: 'Legio X · Gaul & Britain' }, color: '#F43F5E', coords: [[12.5, 41.9], [5.4, 43.3], [4.5, 47.5], [2.3, 48.8], [-0.1, 51.5]] },
+  { id: 'u-rom-fleet2', worldId: 'roma', minYear: -44, maxYear: 240, kind: 'fleet', label: { es: 'Flota Imperial · Mare Nostrum', en: 'Imperial Fleet · Mare Nostrum' }, color: '#F59E0B', coords: [[13.2, 40.6], [14.0, 39.2], [11.6, 38.4], [11.4, 37.5], [14.6, 35.4], [18.5, 36.0], [23.5, 34.0], [29.4, 31.6]] },
 
-  // Marruecos
-  { id: 'u-ma-strait', worldId: 'marruecos', minYear: 1080, maxYear: 1269, kind: 'fleet', label: { es: 'Flota Almorávide / Almohade del Estrecho', en: 'Almoravid / Almohad Strait Fleet' }, color: '#34D399', coords: [[-6.8, 34.0], [-5.8, 35.8], [-5.4, 36.1], [-6.0, 37.4]] },
-  { id: 'u-ma-sahara', worldId: 'marruecos', minYear: 1054, maxYear: 1620, kind: 'army', label: { es: 'Caballería y Expedición Transahariana', en: 'Trans-Saharan Cavalry Expedition' }, color: '#FBBF24', coords: [[-7.98, 31.63], [-4.3, 31.2], [-3.8, 24.5], [-3.0, 16.77]] },
+  // Marruecos (Atlantic → Strait of Gibraltar offshore, never touching Iberia land!)
+  { id: 'u-ma-strait', worldId: 'marruecos', minYear: 1080, maxYear: 1269, kind: 'fleet', label: { es: 'Flota Almohade del Estrecho', en: 'Almohad Strait Fleet' }, color: '#34D399', coords: [[-7.3, 34.1], [-7.0, 35.4], [-5.85, 35.95], [-6.6, 36.4]] },
+  { id: 'u-ma-sahara', worldId: 'marruecos', minYear: 1054, maxYear: 1890, kind: 'army', label: { es: 'Ruta Transahariana · Chinguetti y Tombuctú', en: 'Trans-Saharan Expedition' }, color: '#FBBF24', coords: [[-7.98, 31.63], [-8.2, 27.6], [-11.5, 22.8], [-12.36, 20.46], [-3.0, 16.77]] },
 
-  // España
-  { id: 'u-es-flota', worldId: 'espana', minYear: 1492, maxYear: 1815, kind: 'fleet', label: { es: 'Flota de Indias (Sevilla–Veracruz–Cartagena)', en: 'Spanish Treasure Fleet (Atlantic)' }, color: '#F59E0B', coords: [[-6.3, 36.5], [-16.2, 28.4], [-66.1, 18.4], [-82.3, 23.1], [-96.1, 19.2]] },
-  { id: 'u-es-galera', worldId: 'espana', minYear: 1520, maxYear: 1714, kind: 'fleet', label: { es: 'Armada Mediterránea · Lepanto', en: 'Mediterranean Armada · Lepanto' }, color: '#FB7185', coords: [[2.2, 41.4], [14.2, 40.8], [15.5, 38.2], [21.3, 38.2]] },
-  { id: 'u-es-tercios', worldId: 'espana', minYear: 1525, maxYear: 1700, kind: 'army', label: { es: 'Camino Español · Tercios de Flandes', en: 'Spanish Road · Tercios of Flanders' }, color: '#EF4444', coords: [[9.2, 45.4], [7.5, 47.5], [5.8, 49.5], [4.35, 50.85]] },
+  // España (verified Atlantic & Mediterranean open-sea shipping corridors!)
+  { id: 'u-es-flota', worldId: 'espana', minYear: 1492, maxYear: 1815, kind: 'fleet', label: { es: 'Flota de Indias', en: 'Spanish Treasure Fleet' }, color: '#F59E0B', coords: [[-7.2, 36.2], [-16.6, 27.6], [-40.0, 22.0], [-63.5, 19.6], [-72.0, 21.8], [-82.5, 23.6], [-94.8, 20.2]] },
+  { id: 'u-es-galera', worldId: 'espana', minYear: 1520, maxYear: 1714, kind: 'fleet', label: { es: 'Armada Mediterránea · Lepanto', en: 'Mediterranean Armada' }, color: '#FB7185', coords: [[3.2, 41.0], [8.5, 38.0], [11.8, 37.8], [13.2, 35.5], [16.2, 36.2], [19.8, 37.8]] },
+  { id: 'u-es-tercios', worldId: 'espana', minYear: 1525, maxYear: 1700, kind: 'army', label: { es: 'Camino Español · Tercios', en: 'Spanish Road · Tercios' }, color: '#EF4444', coords: [[9.2, 45.4], [7.5, 47.5], [5.8, 49.5], [4.35, 50.85]] },
 
-  // Reino Unido
-  { id: 'u-uk-atl', worldId: 'reino-unido', minYear: 1607, maxYear: 1945, kind: 'fleet', label: { es: 'Royal Navy · Escuadra del Atlántico', en: 'Royal Navy · Atlantic Squadron' }, color: '#FDA4AF', coords: [[-4.1, 50.4], [-35.0, 45.0], [-71.2, 46.8]] },
-  { id: 'u-uk-india', worldId: 'reino-unido', minYear: 1608, maxYear: 1960, kind: 'fleet', label: { es: 'Royal Navy · Flota de las Indias y Suez', en: 'Royal Navy · East Indies Fleet' }, color: '#FBBF24', coords: [[-1.1, 50.8], [-5.3, 36.1], [32.3, 31.2], [72.8, 19.0], [103.8, 1.3]] },
-  { id: 'u-uk-africa', worldId: 'reino-unido', minYear: 1880, maxYear: 1945, kind: 'army', label: { es: 'Columna Imperial El Cairo – El Cabo', en: 'Imperial Column · Cairo to Cape' }, color: '#FB7185', coords: [[31.2, 30.0], [32.5, 15.6], [36.8, -1.3], [18.4, -33.9]] },
+  // Reino Unido (strictly open-ocean routes around Iberia, Gibraltar, Suez Canal, Sri Lanka & Malacca!)
+  { id: 'u-uk-atl', worldId: 'reino-unido', minYear: 1607, maxYear: 1945, kind: 'fleet', label: { es: 'Royal Navy · Atlántico', en: 'Royal Navy · Atlantic' }, color: '#FDA4AF', coords: [[-6.5, 49.8], [-28.0, 48.0], [-48.0, 45.5], [-57.0, 43.0], [-64.0, 42.5], [-68.0, 41.0]] },
+  { id: 'u-uk-india', worldId: 'reino-unido', minYear: 1608, maxYear: 1960, kind: 'fleet', label: { es: 'Royal Navy · Ruta Índica', en: 'Royal Navy · East Indies' }, color: '#FBBF24', coords: [[-5.8, 49.4], [-10.8, 41.5], [-9.8, 36.2], [-5.4, 35.95], [-1.8, 36.1], [1.5, 37.8], [6.5, 38.4], [11.4, 38.0], [14.0, 36.2], [29.5, 33.4], [32.35, 31.3], [32.56, 29.85], [32.75, 29.2], [33.8, 27.6], [38.5, 21.0], [43.4, 12.6], [56.0, 12.0], [71.0, 15.0], [79.5, 5.2], [93.5, 6.2], [98.5, 5.5], [102.0, 2.2]] },
+  { id: 'u-uk-africa', worldId: 'reino-unido', minYear: 1880, maxYear: 1945, kind: 'army', label: { es: 'Eje El Cairo – El Cabo', en: 'Cairo – Cape Axis' }, color: '#FB7185', coords: [[31.2, 30.0], [32.5, 15.6], [36.8, -1.3], [18.4, -33.9]] },
 
-  // Francia
-  { id: 'u-fr-grande', worldId: 'francia', minYear: 1799, maxYear: 1815, kind: 'army', label: { es: 'Grande Armée · Austerlitz y Moscú', en: 'Grande Armée · Austerlitz & Moscow' }, color: '#60A5FA', coords: [[2.35, 48.85], [11.6, 48.1], [16.8, 49.1], [21.0, 52.2], [37.6, 55.7]] },
-  { id: 'u-fr-fleet-atl', worldId: 'francia', minYear: 1534, maxYear: 1763, kind: 'fleet', label: { es: 'Flota Real · Nueva Francia', en: 'Royal Fleet · New France' }, color: '#93C5FD', coords: [[-2.0, 48.6], [-42.0, 47.0], [-71.2, 46.8]] },
-  { id: 'u-fr-fleet-asia', worldId: 'francia', minYear: 1830, maxYear: 1962, kind: 'fleet', label: { es: 'Armada Francesa · Mediterráneo e Indochina', en: 'French Navy · Mediterranean & Indochina' }, color: '#38BDF8', coords: [[5.4, 43.3], [3.05, 36.75], [32.3, 31.2], [106.7, 10.8]] },
+  // Francia (strictly open-ocean routes!)
+  { id: 'u-fr-grande', worldId: 'francia', minYear: 1799, maxYear: 1815, kind: 'army', label: { es: 'Grande Armée', en: 'Grande Armée' }, color: '#60A5FA', coords: [[2.35, 48.85], [11.6, 48.1], [16.8, 49.1], [21.0, 52.2], [37.6, 55.7]] },
+  { id: 'u-fr-fleet-atl', worldId: 'francia', minYear: 1534, maxYear: 1763, kind: 'fleet', label: { es: 'Flota Real · Nueva Francia', en: 'Royal Fleet · New France' }, color: '#93C5FD', coords: [[-5.2, 48.2], [-28.0, 48.0], [-48.5, 45.2], [-59.0, 46.8], [-61.5, 48.4], [-63.2, 48.7], [-64.0, 49.6], [-66.5, 49.6]] },
+  { id: 'u-fr-fleet-asia', worldId: 'francia', minYear: 1830, maxYear: 1962, kind: 'fleet', label: { es: 'Armada · Suez e Indochina', en: 'Navy · Suez & Indochina' }, color: '#38BDF8', coords: [[5.4, 42.5], [7.2, 40.5], [7.0, 38.6], [11.6, 37.8], [13.5, 35.4], [26.0, 33.8], [31.2, 32.1], [32.35, 31.3], [32.56, 29.85], [32.75, 29.2], [33.8, 27.6], [38.5, 21.0], [43.35, 12.6], [43.6, 12.0], [56.0, 12.0], [72.0, 10.0], [80.0, 5.2], [93.5, 6.2], [98.5, 5.0], [100.8, 2.8], [103.5, 1.15], [104.3, 1.2], [104.8, 1.6], [107.6, 9.2]] },
 ];
 
 export function getActiveBattlesForWorldYear(worldId: HistoricalWorldId, year: number): TacticalBattle[] {

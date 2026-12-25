@@ -1,0 +1,460 @@
+/* ============================================================================
+ * HARQ · GRAND-STRATEGY VFX & PERFORMANCE HUD (ALL 9 CIVILIZATIONS)
+ * FREE-FLOATING ships, cavalry, soldiers, monuments & compass rose — ZERO
+ * black square boxes, ZERO backdrop-filter GPU stalls on WebGL maps!
+ * Only GPU-composited transform & opacity animations for silky 60 FPS.
+ * ============================================================================ */
+
+/* Plain root anchor owned solely by MapLibre's inline translate(x,y) */
+.hq-marker-anchor {
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform;
+}
+.hq-marker-anchor.is-passive {
+  pointer-events: none;
+}
+
+/* Gilded Compass Rose floating directly on ocean water */
+.hq-compass-rose {
+  opacity: 0.72;
+  pointer-events: none;
+  animation: hq-compass-drift 48s linear infinite;
+}
+@keyframes hq-compass-drift {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Emperor Portrait Medallions — sleek floating gold ring, zero boxy backing */
+.hq-emp-medallion {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  animation: hq-med-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hq-emp-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  padding: 2px;
+  background: conic-gradient(from 40deg, #fff2c4, #a97a2d, #f5d88f, #6e4914, #fff2c4);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  transition: transform 0.16s ease;
+}
+.hq-emp-medallion:hover .hq-emp-ring { transform: scale(1.14); }
+.hq-emp-ring img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  border-radius: 9999px;
+  display: block;
+}
+.hq-emp-banner {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fff6de;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000, 0 0 10px rgba(0, 0, 0, 0.95), 0 0 2px #000;
+}
+
+/* FREE-FLOATING 3D Monument Miniatures (ZERO black frame box!) */
+.hq-rom-monument {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  animation: hq-mon-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hq-rom-mon-float {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  transition: transform 0.18s ease;
+}
+.hq-rom-monument:hover .hq-rom-mon-float { transform: scale(1.18) translateY(-3px); }
+.hq-rom-mon-float img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 9999px;
+  display: block;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 10px rgba(240, 206, 132, 0.25));
+}
+.hq-rom-monument.is-fresh .hq-rom-mon-float::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  border: 1.5px solid #f7dc96;
+  animation: hq-mon-pulse 1.5s ease-out infinite;
+  pointer-events: none;
+}
+.hq-rom-mon-wall {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.85));
+}
+.hq-rom-mon-lbl {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #fcebc0;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000, 0 0 8px rgba(0, 0, 0, 0.96), 0 0 2px #000;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.hq-rom-monument:hover .hq-rom-mon-lbl,
+.hq-rom-monument.is-fresh .hq-rom-mon-lbl,
+.hq-rom-monument.is-wall .hq-rom-mon-lbl {
+  opacity: 1;
+}
+
+/* FREE-FLOATING SHIPS, GALLEONS, CAVALRY & LEGIONARIES — ZERO BLACK BOX PLATE! */
+.hq-tac-unit.is-free .hq-tac-unit-plate,
+.hq-tac-unit.is-free .hq-tac-unit-ring {
+  display: contents !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.hq-free-piece {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0px;
+}
+.hq-free-piece.is-fleet {
+  animation: hq-ship-sail 3.1s ease-in-out infinite;
+}
+.hq-free-piece.is-army {
+  animation: hq-army-march 1.05s ease-in-out infinite;
+}
+.hq-free-lbl {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff3d2;
+  white-space: nowrap;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px #000, 0 0 8px #000, 0 0 2px #000;
+  margin-top: -3px;
+}
+
+/* Tactical Battle Markers — crisp floating sword emblem without heavy dark boxes */
+.hq-tac-battle-clean {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.hq-tac-battle-crest {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(168, 32, 48, 0.92), rgba(32, 10, 14, 0.94));
+  border: 1.5px solid #f4d68c;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.45), 0 4px 12px rgba(0, 0, 0, 0.7);
+  transition: transform 0.16s ease;
+}
+.hq-tac-battle-clean:hover .hq-tac-battle-crest { transform: scale(1.18); }
+.hq-tac-battle-txt {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.1;
+  text-shadow: 0 1px 4px #000, 0 0 10px #000;
+}
+.hq-tac-battle-txt b {
+  font-family: Georgia, serif;
+  font-size: 9.5px;
+  color: #fff3d4;
+  white-space: nowrap;
+}
+.hq-tac-battle-txt small {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7.5px;
+  color: #f6c96c;
+  letter-spacing: 0.08em;
+}
+
+/* GPU-composited keyframes ONLY */
+@keyframes hq-med-rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.86); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes hq-mon-pop {
+  0% { opacity: 0; transform: translateY(14px) scale(0.75); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.05); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes hq-mon-pulse {
+  0% { opacity: 0.85; transform: scale(0.92); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+@keyframes hq-ship-sail {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-3px) rotate(2deg); }
+}
+@keyframes hq-army-march {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* Right Grand-Strategy Dossier — FAST (no backdrop-filter stall!), ZERO EMPTY SPACE! */
+.hq-imp-drawer {
+  width: clamp(292px, 22vw, 356px);
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 72px 14px 18px;
+  gap: 10px;
+  background: linear-gradient(180deg, rgba(10, 12, 17, 0.98) 0%, rgba(14, 14, 19, 0.98) 60%, rgba(8, 10, 15, 0.99) 100%);
+  border-left: 1px solid color-mix(in srgb, var(--civ-gold, #e4c587) 42%, transparent);
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.6);
+  color: #f6f1e6;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 196, 120, 0.35) transparent;
+}
+.hq-imp-hero-img {
+  position: relative;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--civ-gold, #e4c587) 35%, transparent);
+  flex-shrink: 0;
+}
+.hq-imp-hero-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hq-imp-hero-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 20%, rgba(10, 10, 14, 0.92) 100%);
+}
+.hq-imp-hero-cap {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 7px;
+  z-index: 2;
+}
+.hq-imp-card {
+  padding: 10px 11px;
+  background: linear-gradient(135deg, var(--civ-tint, rgba(28, 18, 22, 0.56)) 0%, rgba(12, 15, 22, 0.85) 100%);
+  border: 1px solid color-mix(in srgb, var(--civ-gold, #e4c587) 26%, transparent);
+  border-left: 2px solid var(--civ-gold, #e4c587);
+}
+.hq-imp-card-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--civ-gold, #e9c983);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* Triple Circular SVG Ring Gauges (matches Britain & Morocco references!) */
+.hq-ring-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.hq-ring-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  background: rgba(8, 10, 15, 0.62);
+  border: 1px solid rgba(232, 196, 120, 0.2);
+}
+.hq-ring-svg { position: relative; width: 46px; height: 46px; display: grid; place-items: center; }
+.hq-ring-val {
+  position: absolute;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 6.4px;
+  font-weight: 700;
+  color: #fff4d8;
+  text-align: center;
+  line-height: 1.05;
+  padding: 0 4px;
+  max-width: 42px;
+  word-break: break-word;
+}
+.hq-ring-lbl {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(214, 224, 238, 0.72);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* 6-Tile Military & Dynastic Symbols Grid (matches Morocco & Britain!) */
+.hq-sym-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.hq-sym-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  background: rgba(6, 9, 14, 0.64);
+  border: 1px solid color-mix(in srgb, var(--civ-gold, #e4c587) 22%, transparent);
+  text-align: center;
+}
+.hq-sym-tile span:first-child { font-size: 14px; line-height: 1; color: var(--civ-gold, #e9c983); }
+.hq-sym-tile small {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7.2px;
+  color: rgba(226, 232, 240, 0.76);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.hq-imp-mon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.hq-imp-mon-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 5px;
+  background: rgba(8, 10, 15, 0.66);
+  border: 1px solid rgba(232, 196, 120, 0.2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.hq-imp-mon-item:hover {
+  border-color: var(--civ-gold, #f4d284);
+  background: var(--civ-tint, rgba(166, 43, 62, 0.22));
+}
+.hq-imp-mon-item img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.hq-imp-left-crest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px 7px;
+  background: linear-gradient(90deg, var(--civ-tint, rgba(110, 24, 38, 0.62)) 0%, rgba(16, 14, 18, 0.88) 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--civ-gold, #e4c587) 36%, transparent);
+}
+.hq-imp-bust-sm {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  padding: 2px;
+  background: conic-gradient(from 40deg, #fff0c2, #a8762c, #f4d68c, #a8762c, #fff0c2);
+  flex-shrink: 0;
+}
+.hq-imp-bust-sm img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  border-radius: 9999px;
+  display: block;
+}
+
+/* Remove heavy backdrop-filter blur from hot Globe HUD panels for instant 60 FPS! */
+.hq-gfilter-bar,
+.hq-gwing-glass {
+  backdrop-filter: blur(6px) saturate(118%) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(118%) !important;
+}
+.hq-gfilter-bar {
+  background: linear-gradient(180deg, rgba(7, 12, 22, 0.9) 0%, rgba(5, 9, 16, 0.86) 100%) !important;
+}
+
+/* Conquistadores / Expediciones Route Card */
+.hq-conq-row {
+  width: 100%;
+  padding: 7px 8px;
+  background: rgba(8, 10, 15, 0.66);
+  border: 1px solid rgba(232, 196, 120, 0.2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.hq-conq-row:hover,
+.hq-conq-row.is-active {
+  border-color: #f0cf88;
+  background: rgba(155, 28, 46, 0.24);
+}
+
+/* Dynasty Flags & Gilded Age-of-Empires-style Leader Medallions (ALL 9 civilizations!) */
+.hq-dyn-crest-medallion {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  padding: 2px;
+  background: conic-gradient(from 40deg, #fff2c4, #a97a2d, #f5d88f, #6e4914, #fff2c4);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  display: grid;
+  place-items: center;
+  transition: transform 0.16s ease;
+  flex-shrink: 0;
+}
+.hq-emp-medallion:hover .hq-dyn-crest-medallion { transform: scale(1.14); }
+.hq-dyn-flag-pip {
+  position: absolute;
+  right: -5px;
+  bottom: -2px;
+  border: 1px solid #f4d898;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.72);
+  line-height: 0;
+}
+.hq-dyn-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  background: linear-gradient(90deg, var(--civ-tint, rgba(28, 18, 22, 0.56)) 0%, rgba(10, 12, 18, 0.85) 100%);
+  border: 1px solid color-mix(in srgb, var(--civ-gold, #e4c587) 30%, transparent);
+}
+.hq-dyn-badge-row .hq-dyn-flag-box {
+  flex-shrink: 0;
+  line-height: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(244, 216, 152, 0.48);
+}

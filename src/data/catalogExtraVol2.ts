@@ -22,6 +22,9 @@ interface CompactWorkInput {
   dimensions: BilingualText;
   materials: BilingualText;
   img: string;
+  secondaryImages?: string[];
+  hasInteractive3D?: boolean;
+  hasFull3DStudio?: boolean;
   summary: BilingualText;
   highlights: [BilingualText, BilingualText];
   source: string;
@@ -61,8 +64,9 @@ function build(w: CompactWorkInput): WorkItem {
     dimensions: w.dimensions,
     materials: w.materials,
     image: A + w.img,
-    hasInteractive3D: false,
-    hasFull3DStudio: false,
+    secondaryImages: w.secondaryImages,
+    hasInteractive3D: Boolean(w.hasInteractive3D),
+    hasFull3DStudio: Boolean(w.hasFull3DStudio),
     isMandatoryRecognition: w.mandatory ?? true,
     summary: w.summary,
     highlights: w.highlights,
@@ -1413,7 +1417,10 @@ const RAW_VOL2: CompactWorkInput[] = [
     typology: { es: 'Capilla de peregrinación escultórica de doble ábside interior-exterior', en: 'Sculptural pilgrimage chapel with dual interior and open-air altars' },
     dimensions: { es: 'Nave ≈ 25 × 15 m · muro sur abocinado de hasta 3,7 m de espesor · 3 torres de luz', en: 'Nave ≈ 25 × 15 m · battered south wall up to 3.7 m thick · 3 light towers' },
     materials: { es: 'Mampostería recuperada con gunita blanca, cáscara hueca de hormigón visto y vidrios pintados', en: 'Reclaimed stone finished in white gunite, raw concrete shell roof and hand-painted glass' },
-    img: 'ronchamp.jpg',
+    img: 'ronchamp-hero.jpg',
+    secondaryImages: [A + 'ronchamp.jpg'],
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Ruptura poética que sorprendió al mundo moderno al sustituir la caja ortogonal por una «acústica visual» de muros curvos encalados, tres torres periscópicas de luz y una monumental cubierta hueca de hormigón en forma de velamen o caparazón de cangrejo que flota diez centímetros sobre los muros dejando pasar una grieta de luz.',
       en: 'Poetic rupture that stunned modernists by replacing the orthogonal box with “visual acoustics” of battered whitewashed curves, three periscopic light towers and a hollow concrete shell roof inspired by a crab shell hovering 10 cm above the walls on concealed pins.',
@@ -2505,6 +2512,39 @@ const RAW_VOL2: CompactWorkInput[] = [
       { es: 'Cubierta lineal de lucernarios con lamas automatizadas que baña uniformemente las galerías de arte.', en: 'Linear roof skylights with automated sun louvers evenly daylighting the flowing galleries.' },
     ],
     source: 'Schumacher, P. / Zaha Hadid Architects — MAXXI Monograph',
+  },
+  {
+    id: 'presa-hoover',
+    code: '118',
+    eraId: 'movimiento-moderno',
+    category: 'civic',
+    architectId: 'usbr-kaufmann-crowe',
+    title: { es: 'Presa Hoover (Hoover Dam)', en: 'Hoover Dam' },
+    architect: { es: 'Gordon B. Kaufmann · Frank T. Crowe (U.S. Bureau of Reclamation)', en: 'Gordon B. Kaufmann · Frank T. Crowe (U.S. Bureau of Reclamation)' },
+    topic: { es: 'Vol. II · Ingeniería Monumental y Art Déco', en: 'Vol. II · Monumental Engineering & Art Deco' },
+    date: '1931 – 1936',
+    year: 1936,
+    city: { es: 'Boulder City', en: 'Boulder City' },
+    country: { es: 'Estados Unidos', en: 'United States' },
+    cc: 'US',
+    lat: 36.016,
+    lng: -114.7377,
+    typology: { es: 'Presa de hormigón en arco-gravedad de gran altura e infraestructura hidroeléctrica', en: 'Concrete thick-arch gravity dam and hydroelectric infrastructure' },
+    dimensions: { es: 'Altura estructural 221,4 m · coronación 379 m · espesor en base 201 m · 2,5 M m³ hormigón (3,4 M m³ conjunto) · 2.080 MW', en: 'Structural height 221.4 m (726.4 ft) · crest 379 m (1,244 ft) · base width 201 m (660 ft) · 2.5 M m³ concrete · 2,080 MW' },
+    materials: { es: 'Hormigón en masa refrigerado por tuberías internas en bloques columnares, acero estructural y acabado Art Déco estriado', en: 'Mass concrete cooled by embedded steel pipework in interlocking blocks, structural steel and fluted Art Deco finishing' },
+    img: 'presa-hoover-hero.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
+    mandatory: false,
+    summary: {
+      es: 'Obra maestra de la ingeniería civil del siglo XX en el Cañón Negro del río Colorado, ejecutada entre abril de 1931 y marzo de 1936 (inaugurada en septiembre de 1935) por el consorcio Six Companies bajo dirección de Frank T. Crowe y diseño arquitectónico Art Déco de Gordon B. Kaufmann para el U.S. Bureau of Reclamation. Retiene el lago Mead y combina cálculo estructural en arco-gravedad con torres de toma estriadas, aliviaderos laterales y una central de 2.080 MW al pie del cañón.',
+      en: 'Landmark of 20th-century civil engineering in the Black Canyon of the Colorado River, built between April 1931 and March 1936 (dedicated September 1935) by Six Companies under superintendent Frank T. Crowe with Art Deco architectural styling by Gordon B. Kaufmann for the U.S. Bureau of Reclamation. Impounding Lake Mead, it pairs arch-gravity structural mass with fluted intake towers, drum-gate spillways and a 2,080 MW powerhouse.',
+    },
+    highlights: [
+      { es: 'Hormigonado en columnas trabadas con red interna de agua refrigerada para controlar el calor de hidratación.', en: 'Poured in interlocking concrete columns cooled via embedded pipework to dissipate hydration heat.' },
+      { es: 'Cuatro torres de toma Art Déco de hormigón estriado y puente de circunvalación visibles en la visita 3D interactiva.', en: 'Four fluted Art Deco concrete intake towers and the bypass bridge recreated inside the interactive 3D visit.' },
+    ],
+    source: 'U.S. Bureau of Reclamation · Hoover Dam Specifications & ASCE Historic Civil Engineering Landmark',
   },
 ];
 

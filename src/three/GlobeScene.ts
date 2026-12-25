@@ -12,7 +12,6 @@ import {
 import {
   buildCampaignHeadsGeoJSON,
   buildCampaignVectorsGeoJSON,
-  buildContemporaryPowersGeoJSON,
   ContemporaryPower,
   HistoricalCityMarker,
   HistoricalEpoch,
@@ -21,7 +20,6 @@ import {
 } from '@/data/historicalWorld';
 import {
   buildWorldRoutesGeoJSON,
-  buildWorldTerritoriesGeoJSON,
   getWorldCitiesForYear,
   HISTORICAL_WORLDS,
   type HistoricalWorldId,
@@ -38,7 +36,6 @@ import {
   type TacticalUnitRoute,
 } from '@/data/tacticalInvasions';
 import {
-  buildWorldEraGeoJSON,
   type WorldEraSnapshot,
 } from '@/data/worldChronology';
 import { isRtlLanguage, t } from '@/data/translations';
@@ -46,6 +43,32 @@ import {
   CAPITAL_DOTS, CAPITAL_LABELS, capitalDescription, installCapitalLayers,
   removeCapitalLayers, setCapitalVisibility,
 } from '@/three/worldCapitalsLayer';
+import { installPeaksLayers, setPeaksVisibility } from '@/three/worldPeaksLayer';
+import {
+  getCachedClippedWorldEpoch,
+  getCachedClippedWorldEra,
+  loadClippedWorld,
+  loadClippedWorldEra,
+} from '@/geo/clippedEmpires';
+import {
+  getEmpireFlagSvg,
+  getHistoricalWorldCapital,
+  inferEmblemKey,
+  WORLD_ERA_CITIES,
+  WORLD_REALM_CAPITALS,
+} from '@/geo/empireEmblems';
+import {
+  buildHadriansWallGeoJSON,
+} from '@/data/romanSimulationAssets';
+import {
+  getLeaderMedallionInnerHtml,
+  getLeadersForWorldEpoch,
+} from '@/data/dynastyLeaders';
+import {
+  CIV_THEMES,
+  getCivArmySvg,
+  getCivShipSvg,
+} from '@/data/civilizationThemes';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -104,6 +127,7 @@ const MINIATURE_CLUSTER_ORDER = [
   'kutubiyya',
   'volubilis',
   'panteon',
+  'presa-hoover',
   'torre-eiffel',
   'sagrada-familia',
   'big-ben',
@@ -202,6 +226,8 @@ export interface GlobeSceneOptions {
   onSelectHistoricalPower?: (power: ContemporaryPower) => void;
   onSelectHistoricalCity?: (city: HistoricalCityMarker) => void;
   onSelectBattle?: (battle: TacticalBattle) => void;
+  onSelectCountry?: (country: { iso: string; name: string; continent: string }) => void;
+  onClearCountry?: () => void;
   onCameraMove?: (cam: { lng: number; lat: number; zoom: number; bearing: number; pitch: number }) => void;
 }
 
@@ -457,13 +483,20 @@ export class GlobeScene {
   private selectedPowerId: string | null = null;
   private selectedCityId: string | null = null;
   private lastCityCountForYear = -1;
+  private lastMonumentCountForYear = -1;
 
   // Strategy-game live moving fleets/armies & global World Era overlay
   private tacticalUnitMarkers: { route: TacticalUnitRoute; marker: maplibregl.Marker; phaseOffset: number }[] = [];
+  private explorerShipMarker?: maplibregl.Marker;
+  private lastCampaignCameraFlyAt = 0;
   private worldEraSnapshot: WorldEraSnapshot | null = null;
   private worldEraMarkers: maplibregl.Marker[] = [];
   private capitalsVisible = true;
+  private peaksVisible = false;
   private capitalPopup?: maplibregl.Popup;
+  private selectedCountryIso: string | null = null;
+  private countriesPickGeo: GeoJSON.FeatureCollection | null = null;
+  private countriesPickPromise: Promise<GeoJSON.FeatureCollection | null> | null = null;
 
   private currentTier: GlobeZoomTier = 'global';
   private lastLightsOn = false;
@@ -490,10 +523,12 @@ export class GlobeScene {
       maxZoom: 18.8,
       pitch: 0,
       bearing: 0,
+      fadeDuration: 110,
+      maxTileCacheSize: 64,
       attributionControl: false,
       canvasContextAttributes: {
         alpha: true,
-        antialias: true,
+        antialias: false,
       },
     });
 
@@ -549,9 +584,11 @@ export class GlobeScene {
       } else {
         this.clearTacticalUnitMarkers();
         this.installEditorialOverlayLayers();
+        this.installCountryPickLayers();
         this.installWorldEraLayers();
         this.installAncientGhostLayers();
         installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
+        installPeaksLayers(this.map, this.peaksVisible && !this.historicalMode);
         this.rebuildEditorialMarkers(true);
         this.rebuildWorldEraMarkers();
         this.rebuildMarkers(true);
@@ -571,6 +608,7 @@ export class GlobeScene {
       const nextBand = this.getEditorialZoomBand(z);
       if (nextBand !== this.lastEditorialZoomBand) {
         this.rebuildEditorialMarkers(false);
+      this.syncWorldEraCityZoomLabels();
       }
     });
 
@@ -596,9 +634,11 @@ export class GlobeScene {
       } else {
         this.clearTacticalUnitMarkers();
         this.installEditorialOverlayLayers();
+        this.installCountryPickLayers();
         this.installWorldEraLayers();
         this.installAncientGhostLayers();
         installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
+        installPeaksLayers(this.map, this.peaksVisible && !this.historicalMode);
         this.rebuildEditorialMarkers(true);
         this.rebuildWorldEraMarkers();
         this.rebuildMarkers(true);
@@ -632,6 +672,30 @@ export class GlobeScene {
           this.capitalPopup = new maplibregl.Popup({ offset: 10 })
             .setLngLat([info.lng, info.lat]).setDOMContent(content).addTo(this.map);
           return;
+        }
+      }
+      if (!this.historicalMode && !this.disposed && (!this.worldEraSnapshot || this.worldEraSnapshot.id === 'present')) {
+        if (this.map.getLayer('country-pick-fill')) {
+          const hits = this.map.queryRenderedFeatures(e.point, { layers: ['country-pick-fill'] });
+          if (hits && hits.length > 0) {
+            const props = hits[0].properties ?? {};
+            const iso = String(props.iso ?? '').toUpperCase();
+            if (iso) {
+              this.selectedCountryIso = iso;
+              this.updateCountrySelectionPaint();
+              this.opts.onSelectCountry?.({
+                iso,
+                name: String(props.name ?? iso),
+                continent: String(props.continent ?? '—'),
+              });
+              return;
+            }
+          } else if (this.selectedCountryIso) {
+            this.selectedCountryIso = null;
+            this.updateCountrySelectionPaint();
+            this.opts.onClearCountry?.();
+            return;
+          }
         }
       }
       if (this.disposed || !this.historicalMode || !this.historicalLayers.contemporaries) return;
@@ -673,8 +737,22 @@ export class GlobeScene {
       }
     };
 
-    ensureGeoJSONSource('hist-contemp', buildContemporaryPowersGeoJSON(epoch));
-    ensureGeoJSONSource('hist-roman', buildWorldTerritoriesGeoJSON(this.historicalWorldId, epoch));
+    const clipped = getCachedClippedWorldEpoch(this.historicalWorldId, epoch.id);
+    if (!clipped) {
+      const targetWorld = this.historicalWorldId;
+      const targetEpochId = epoch.id;
+      void loadClippedWorld(targetWorld).then((loaded) => {
+        if (this.disposed || !this.historicalMode || !loaded) return;
+        if (this.historicalWorldId !== targetWorld || this.historicalEpoch.id !== targetEpochId) return;
+        const hit = loaded[targetEpochId];
+        if (!hit) return;
+        (this.map.getSource('hist-contemp') as maplibregl.GeoJSONSource | undefined)?.setData(hit.contemporaries);
+        (this.map.getSource('hist-roman') as maplibregl.GeoJSONSource | undefined)?.setData(hit.territories);
+      });
+    }
+
+    ensureGeoJSONSource('hist-contemp', clipped ? clipped.contemporaries : { type: 'FeatureCollection', features: [] });
+    ensureGeoJSONSource('hist-roman', clipped ? clipped.territories : { type: 'FeatureCollection', features: [] });
     ensureGeoJSONSource('hist-routes', buildWorldRoutesGeoJSON(this.historicalWorldId, this.historicalDisplayYear));
     ensureGeoJSONSource(
       'hist-campaigns',
@@ -686,6 +764,12 @@ export class GlobeScene {
       'hist-campaign-heads',
       this.showHistoricalCampaigns
         ? buildCampaignHeadsGeoJSON(epoch, this.historicalCampaignProgress)
+        : { type: 'FeatureCollection', features: [] },
+    );
+    ensureGeoJSONSource(
+      'hist-hadrian-wall',
+      this.historicalWorldId === 'roma'
+        ? buildHadriansWallGeoJSON(this.historicalDisplayYear)
         : { type: 'FeatureCollection', features: [] },
     );
 
@@ -860,6 +944,34 @@ export class GlobeScene {
       });
     }
 
+    // 6. Hadrian's Wall (Vallum Hadriani, 122 AD — fortified northern Britannia frontier)
+    if (!this.map.getLayer('hist-hadrian-glow')) {
+      this.map.addLayer({
+        id: 'hist-hadrian-glow',
+        type: 'line',
+        source: 'hist-hadrian-wall',
+        paint: {
+          'line-color': '#f59e0b',
+          'line-width': 9,
+          'line-blur': 5,
+          'line-opacity': 0.65,
+        },
+      });
+    }
+    if (!this.map.getLayer('hist-hadrian-wall-line')) {
+      this.map.addLayer({
+        id: 'hist-hadrian-wall-line',
+        type: 'line',
+        source: 'hist-hadrian-wall',
+        paint: {
+          'line-color': '#fff1c4',
+          'line-width': 3.2,
+          'line-dasharray': [1.6, 1.0],
+          'line-opacity': 0.98,
+        },
+      });
+    }
+
     this.updateHistoricalSelectionPaint();
   }
 
@@ -946,21 +1058,21 @@ export class GlobeScene {
           <span style="
             display:inline-flex;
             align-items:center;
-            gap:5px;
-            padding:2.5px 8px;
-            border-radius:9999px;
-            background:${isSel ? '#FFFFFF' : (dark ? 'rgba(10,11,16,0.78)' : 'rgba(255,252,246,0.88)')};
+            gap:6px;
+            padding:2.5px 9px 2.5px 5px;
+            border-radius:3px;
+            background:${isSel ? '#FFFFFF' : (dark ? 'rgba(9,11,17,0.86)' : 'rgba(255,252,246,0.92)')};
             border:1px solid ${isSel ? '#FFFFFF' : power.borderColor};
-            box-shadow:0 3px 12px rgba(0,0,0,0.42);
+            box-shadow:0 4px 14px rgba(0,0,0,0.52);
             backdrop-filter:blur(8px);
             transition:transform 150ms ease, background 150ms ease;
           " class="group-hover:scale-105">
-            <span style="width:6px;height:6px;border-radius:9999px;background:${power.borderColor};flex-shrink:0;"></span>
+            ${getEmpireFlagSvg(inferEmblemKey(`${power.id} ${power.latinLabel}`), 16, 11)}
             <span style="
               font-family:Georgia, 'Times New Roman', serif;
               font-size:9.5px;
               font-weight:600;
-              letter-spacing:0.14em;
+              letter-spacing:0.13em;
               color:${isSel ? '#09090B' : (dark ? '#F1F0EA' : '#18181B')};
               white-space:nowrap;
             ">${power.latinLabel}</span>
@@ -978,6 +1090,104 @@ export class GlobeScene {
           .setLngLat([power.labelLng, power.labelLat])
           .addTo(this.map);
         this.markers.push(m);
+      }
+    }
+
+    // 2B. Primary Empire Capital Star Beacon + Heraldic Flag
+    const cap = getHistoricalWorldCapital(this.historicalWorldId, this.historicalDisplayYear);
+    if (cap) {
+      const capEl = document.createElement('div');
+      capEl.className = 'pointer-events-none select-none';
+      capEl.setAttribute('data-harq-empire-capital', this.historicalWorldId);
+      capEl.innerHTML = `
+        <span style="
+          display:inline-flex;align-items:center;gap:6px;
+          padding:3px 9px 3px 5px;
+          background:${dark ? 'rgba(8,10,16,0.92)' : 'rgba(255,252,245,0.95)'};
+          border:1px solid #f0cf88;
+          box-shadow:0 0 18px rgba(240,207,136,0.34),0 6px 18px rgba(0,0,0,0.62);
+          white-space:nowrap;
+        ">
+          ${getEmpireFlagSvg(cap.emblemKey, 18, 12)}
+          <span style="color:#f6d98e;font-size:10px;line-height:1;">★</span>
+          <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;font-weight:700;letter-spacing:0.08em;color:${dark ? '#fff5da' : '#2a1d06'};">
+            ${t(cap.name, this.lang)}
+          </span>
+        </span>
+      `;
+      const capMarker = new maplibregl.Marker({ element: capEl, anchor: 'bottom', offset: [0, -8] })
+        .setLngLat([cap.lng, cap.lat])
+        .addTo(this.map);
+      this.markers.push(capMarker);
+    }
+
+    // 2C. ALL 9 CIVILIZATIONS: Gilded Compass Rose + Emperor Medallions (Roma) + FREE-FLOATING Monuments (ZERO black boxes!)
+    const civTheme = CIV_THEMES[this.historicalWorldId];
+    if (civTheme) {
+      // Ornate Gilded Compass Rose floating directly on ocean water
+      const roseRoot = document.createElement('div');
+      roseRoot.className = 'hq-marker-anchor is-passive';
+      roseRoot.innerHTML = `<svg class="hq-compass-rose" viewBox="0 0 92 92" width="76" height="76" fill="none" aria-hidden="true">
+        <circle cx="46" cy="46" r="36" stroke="${civTheme.gold}" stroke-width="0.9" stroke-dasharray="2 3" opacity="0.72"/>
+        <circle cx="46" cy="46" r="24" stroke="${civTheme.gold}" stroke-width="0.7" opacity="0.65"/>
+        <path d="M46 6l5 32 32 8-32 8-5 32-5-32-32-8 32-8z" fill="rgba(232,198,120,0.16)" stroke="${civTheme.gold}" stroke-width="1.15"/>
+        <path d="M46 6l5 32-5 8-5-8z" fill="${civTheme.gold}" opacity="0.9"/>
+        <circle cx="46" cy="46" r="4" fill="#fff4d4" stroke="${civTheme.gold}" stroke-width="1.1"/>
+      </svg>`;
+      const rm = new maplibregl.Marker({ element: roseRoot, anchor: 'center' })
+        .setLngLat([civTheme.compassPos.lng, civTheme.compassPos.lat])
+        .addTo(this.map);
+      this.markers.push(rm);
+
+      // Dynasty Leader Medallions & Flags for ALL 9 Civilizations (real bust portraits for Rome!)
+      const leaders = getLeadersForWorldEpoch(this.historicalWorldId, epoch.id);
+      for (const ldr of leaders) {
+        const root = document.createElement('div');
+        root.className = 'hq-marker-anchor';
+        root.innerHTML = `
+          <div class="hq-emp-medallion" data-harq-emperor-medallion="${ldr.id}" title="${t(ldr.name, this.lang)} — ${t(ldr.title, this.lang)} (${ldr.reign})">
+            <span class="hq-dyn-crest-medallion">
+              ${getLeaderMedallionInnerHtml(ldr)}
+              <span class="hq-dyn-flag-pip">${ldr.flagSvg}</span>
+            </span>
+            <span class="hq-emp-banner">${t(ldr.name, this.lang).split('(')[0].trim()}</span>
+          </div>
+        `;
+        root.onclick = (ev) => {
+          ev.stopPropagation();
+          this.map.flyTo({ center: [ldr.lng, ldr.lat], zoom: Math.max(this.map.getZoom(), 4.5), pitch: 38, duration: 900 });
+        };
+        const em = new maplibregl.Marker({ element: root, anchor: 'bottom', offset: [0, -34] })
+          .setLngLat([ldr.lng, ldr.lat])
+          .addTo(this.map);
+        this.markers.push(em);
+      }
+
+      // Free-floating rising monuments (ZERO black frame boxes!) for ALL 9 civilizations!
+      const activeMons = civTheme.monuments.filter((m) => m.year <= this.historicalDisplayYear);
+      this.lastMonumentCountForYear = activeMons.length;
+      for (const mon of activeMons) {
+        const isFresh = Math.abs(this.historicalDisplayYear - mon.year) <= 55;
+        const isWall = mon.kind === 'wall';
+        const root = document.createElement('div');
+        root.className = 'hq-marker-anchor';
+        root.innerHTML = isWall
+          ? `<div class="hq-rom-monument is-wall ${isFresh ? 'is-fresh' : ''}" data-harq-roman-monument="${mon.id}" title="${t(mon.name, this.lang)} (${mon.yearLabel}) — ${t(mon.note, this.lang)}">
+              <span class="hq-rom-mon-wall"><svg viewBox="0 0 36 16" width="32" height="14" fill="none" stroke="#f6dc96" stroke-width="1.5" aria-hidden="true"><path d="M2 14V5h4v3h4V5h4v3h4V5h4v3h4V5h4v3h4v6H2z" fill="rgba(240,207,136,0.34)"/><line x1="2" y1="11" x2="34" y2="11"/></svg></span>
+              <span class="hq-rom-mon-lbl">VALLVM HADRIANI · 122 d.C.</span>
+            </div>`
+          : `<div class="hq-rom-monument ${isFresh ? 'is-fresh' : ''}" data-harq-roman-monument="${mon.id}" title="${t(mon.name, this.lang)} (${mon.yearLabel}) — ${t(mon.note, this.lang)}">
+              <span class="hq-rom-mon-float"><img src="${mon.miniUrl}" alt="${t(mon.name, this.lang)}" /></span>
+              <span class="hq-rom-mon-lbl">${t(mon.name, this.lang)} · ${mon.yearLabel}</span>
+            </div>`;
+        root.onclick = (ev) => {
+          ev.stopPropagation();
+          this.map.flyTo({ center: [mon.lng, mon.lat], zoom: Math.max(this.map.getZoom(), 5.8), pitch: 44, duration: 900 });
+        };
+        const mm = new maplibregl.Marker({ element: root, anchor: 'bottom', offset: [0, isWall ? -4 : -2] })
+          .setLngLat([mon.lng, mon.lat])
+          .addTo(this.map);
+        this.markers.push(mm);
       }
     }
 
@@ -1063,38 +1273,30 @@ export class GlobeScene {
       }
     }
 
-    // 4. 2026 GRAND-STRATEGY 3D-DEPTH BATTLE MARKERS (Civ / Crusader Kings × Tactical HUD!)
+    // 4. FREE-FLOATING GRAND-STRATEGY BATTLE CRESTS (Zero black boxes!)
     const activeBattles = getActiveBattlesForWorldYear(this.historicalWorldId, this.historicalDisplayYear);
     for (const battle of activeBattles) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.style.cursor = 'pointer';
-      btn.className = 'group focus:outline-none select-none hq-tac-battle';
-      btn.setAttribute('data-harq-battle-marker', battle.id);
-      btn.title = `${t(battle.name, this.lang)} (${battle.yearLabel})`;
-      const ringColor = battle.kind === 'naval' ? '#22d3ee' : battle.kind === 'siege' ? '#fb7185' : '#38bdf8';
+      const root = document.createElement('div');
+      root.className = 'hq-marker-anchor';
       const emblemSvg =
         battle.kind === 'naval'
-          ? `<svg viewBox="0 0 28 28" width="18" height="18" fill="none" stroke="${ringColor}" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21c3 0 3-2 5.5-2S11 21 14 21s3-2 5.5-2 2.5 2 5.5 2"/><path d="M5 17l2.5-4h13L23 17H5z" fill="${ringColor}28"/><path d="M14 13V4l6 5-6 2"/></svg>`
+          ? `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff3d2" stroke-width="1.8" stroke-linejoin="round"><path d="M3 18c2.5 0 2.5-1.5 4.5-1.5S9.5 18 12 18s2.5-1.5 4.5-1.5S19 18 21 18"/><path d="M5 14l2-3h10l2 3H5z"/><path d="M12 11V4l5 4-5 1.5"/></svg>`
           : battle.kind === 'siege'
-            ? `<svg viewBox="0 0 28 28" width="18" height="18" fill="none" stroke="${ringColor}" stroke-width="1.8" stroke-linejoin="round"><path d="M5 23V9l3-2v3h3V7h6v3h3V7l3 2v14H5z" fill="${ringColor}22"/><path d="M11 23v-6a3 3 0 0 1 6 0v6"/><line x1="14" y1="7" x2="14" y2="2"/><path d="M14 2l5 2-5 2"/></svg>`
-            : `<svg viewBox="0 0 28 28" width="18" height="18" fill="none" stroke="${ringColor}" stroke-width="2" stroke-linecap="round"><path d="M5 23L20 8l3-3-3 0-3 3L2 23"/><path d="M23 23L8 8 5 5l3 0 3 3 15 15"/><line x1="7" y1="16" x2="12" y2="21"/><line x1="21" y1="16" x2="16" y2="21"/></svg>`;
-      btn.innerHTML = `
-        <span class="hq-tac-battle-wrap" style="--bc:${ringColor}">
-          <span class="hq-tac-pulse"></span>
-          <span class="hq-tac-diamond">${emblemSvg}</span>
-          <span class="hq-tac-tag">
-            <b>${t(battle.name, this.lang).split('(')[0].trim()}</b>
-            <small>${battle.yearLabel} · ${battle.kind.toUpperCase()}</small>
-          </span>
+            ? `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff3d2" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20V8l3-2v3h3V6h4v3h3V6l3 2v12H4z"/><path d="M10 20v-5a2 2 0 0 1 4 0v5"/></svg>`
+            : `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff3d2" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5M19 19L5 5"/></svg>`;
+      root.innerHTML = `<button type="button" class="hq-tac-battle-clean" data-harq-battle-marker="${battle.id}" title="${t(battle.name, this.lang)} (${battle.yearLabel})">
+        <span class="hq-tac-battle-crest">${emblemSvg}</span>
+        <span class="hq-tac-battle-txt">
+          <b>${t(battle.name, this.lang).split('(')[0].trim()}</b>
+          <small>${battle.yearLabel}</small>
         </span>
-      `;
-      btn.onclick = (ev) => {
+      </button>`;
+      root.onclick = (ev) => {
         ev.stopPropagation();
         this.map.flyTo({ center: [battle.lng, battle.lat], zoom: Math.max(this.map.getZoom(), 4.8), pitch: 44, duration: 900 });
         this.opts.onSelectBattle?.(battle);
       };
-      const m = new maplibregl.Marker({ element: btn, anchor: 'left', offset: [-18, 0] })
+      const m = new maplibregl.Marker({ element: root, anchor: 'left', offset: [-14, 0] })
         .setLngLat([battle.lng, battle.lat])
         .addTo(this.map);
       this.markers.push(m);
@@ -1117,21 +1319,20 @@ export class GlobeScene {
       const phaseOffset = (idx * 0.31) % 1;
       const t01 = (this.historicalCampaignProgress * 0.85 + phaseOffset) % 1;
       const pt = sampleRouteAt(route.coords, t01);
-      const el = document.createElement('div');
-      el.className = 'pointer-events-none select-none hq-tac-unit';
-      el.setAttribute('data-harq-tactical-unit', route.kind);
       const isFleet = route.kind === 'fleet';
+      const root = document.createElement('div');
+      root.className = 'hq-marker-anchor is-passive hq-tac-unit is-free';
+      root.setAttribute('data-harq-tactical-unit', route.kind);
       const iconSvg = isFleet
-        ? `<svg viewBox="0 0 36 28" width="24" height="18" fill="none" stroke="${route.color}" stroke-width="1.6" stroke-linejoin="round"><path d="M2 23c3 0 4-2 7-2s4 2 7 2 4-2 7-2 4 2 7 2 3-1 4-1" opacity="0.85"/><path d="M5 18l4-4h18l4 4-3 3H8l-3-3z" fill="${route.color}44"/><path d="M18 14V2"/><path d="M18 3C24 5 26 9 24 13L18 12z" fill="${route.color}66"/><path d="M18 4L10 9l8 2z" fill="${route.color}38"/></svg>`
-        : `<svg viewBox="0 0 28 30" width="20" height="22" fill="none" stroke="${route.color}" stroke-width="1.7" stroke-linejoin="round"><path d="M14 28V6"/><rect x="14" y="4" width="11" height="8" fill="${route.color}44"/><path d="M6 19l8-4 8 4-2 7H8l-2-7z" fill="${route.color}38"/><circle cx="14" cy="12" r="2.6" fill="#edf4fc"/></svg>`;
-      el.innerHTML = `
-        <span class="hq-tac-unit-wrap" style="--uc:${route.color}">
-          <span class="hq-tac-unit-ring"></span>
-          <span class="hq-tac-unit-plate">${iconSvg}</span>
-          <span class="hq-tac-unit-lbl">${t(route.label, this.lang)}</span>
+        ? getCivShipSvg(this.historicalWorldId, 56, 40)
+        : getCivArmySvg(this.historicalWorldId, 42, 42);
+      root.innerHTML = `
+        <span class="hq-free-piece ${isFleet ? 'is-fleet' : 'is-army'}">
+          ${iconSvg}
+          <span class="hq-free-lbl">${t(route.label, this.lang).split('(')[0].trim()}</span>
         </span>
       `;
-      const marker = new maplibregl.Marker({ element: el, anchor: 'left', offset: [-18, 0] })
+      const marker = new maplibregl.Marker({ element: root, anchor: 'center' })
         .setLngLat([pt.lng, pt.lat])
         .addTo(this.map);
       this.tacticalUnitMarkers.push({ route, marker, phaseOffset });
@@ -1157,9 +1358,16 @@ export class GlobeScene {
     if (this.disposed || this.historicalMode) return;
     const snap = this.worldEraSnapshot;
     const isPast = Boolean(snap && snap.id !== 'present' && snap.realms.length > 0);
-    const data = isPast && snap
-      ? buildWorldEraGeoJSON(snap)
-      : { type: 'FeatureCollection' as const, features: [] };
+    const cached = isPast && snap ? getCachedClippedWorldEra(snap.id) : null;
+    if (isPast && snap && !cached) {
+      const targetId = snap.id;
+      void loadClippedWorldEra(targetId).then((fc) => {
+        if (this.disposed || this.historicalMode) return;
+        if (this.worldEraSnapshot?.id !== targetId) return;
+        (this.map.getSource('world-era-realms') as maplibregl.GeoJSONSource | undefined)?.setData(fc);
+      });
+    }
+    const data = cached ?? { type: 'FeatureCollection' as const, features: [] };
 
     const existing = this.map.getSource('world-era-realms') as maplibregl.GeoJSONSource | undefined;
     if (existing) {
@@ -1175,7 +1383,7 @@ export class GlobeScene {
         source: 'world-era-realms',
         paint: {
           'fill-color': ['get', 'fill'],
-          'fill-opacity': 0.34,
+          'fill-opacity': 0.38,
         },
       });
     }
@@ -1186,8 +1394,8 @@ export class GlobeScene {
         source: 'world-era-realms',
         paint: {
           'line-color': ['get', 'border'],
-          'line-width': 1.8,
-          'line-opacity': 0.9,
+          'line-width': 1.5,
+          'line-opacity': 0.88,
         },
       });
     }
@@ -1205,28 +1413,110 @@ export class GlobeScene {
     const dark = this.theme === 'dark';
 
     for (const realm of snap.realms) {
+      const cap = WORLD_REALM_CAPITALS[realm.id];
+      const emblemKey = cap?.emblemKey ?? inferEmblemKey(realm.id);
+
+      // Empire civilization banner with inline heraldic SVG flag
       const el = document.createElement('div');
       el.className = 'pointer-events-none select-none';
+      el.style.zIndex = '20';
+      el.setAttribute('data-harq-world-realm', realm.id);
       el.innerHTML = `<span style="
-        display:inline-flex;align-items:center;gap:5px;
-        padding:2px 8px;border-radius:9999px;
-        background:${dark ? 'rgba(9,10,15,0.82)' : 'rgba(255,253,247,0.9)'};
+        display:inline-flex;align-items:center;gap:6px;
+        padding:2.5px 9px 2.5px 5px;
+        background:${dark ? 'rgba(8,10,16,0.88)' : 'rgba(255,253,247,0.94)'};
         border:1px solid ${realm.border};
-        font-family:Georgia,serif;font-size:9px;font-weight:700;letter-spacing:0.14em;
+        border-radius:3px;
+        font-family:Georgia,serif;font-size:8.5px;font-weight:700;letter-spacing:0.12em;
         color:${dark ? '#F8FAFC' : '#0F172A'};
-        box-shadow:0 3px 12px rgba(0,0,0,0.45);
+        box-shadow:0 4px 14px rgba(0,0,0,0.5);
         white-space:nowrap;
-      "><span style="width:6px;height:6px;border-radius:9999px;background:${realm.border};"></span>${t(realm.name, this.lang)}</span>`;
-      const m = new maplibregl.Marker({ element: el, anchor: 'center' })
-        .setLngLat([realm.labelLng, realm.labelLat])
+      ">${getEmpireFlagSvg(emblemKey, 15, 10)}<span>${t(realm.name, this.lang)}</span></span>`;
+      const bannerPos: [number, number] =
+        realm.id === 'w117-rom'
+          ? [6.5, 49.0]
+          : realm.id === 'w117-par'
+            ? [56.0, 29.8]
+            : [realm.labelLng, realm.labelLat];
+      const m = new maplibregl.Marker({ element: el, anchor: 'top', offset: [0, 14] })
+        .setLngLat(bannerPos)
+        .addTo(this.map);
+      this.worldEraMarkers.push(m);
+
+      // Exact empire capital star marker WITH its period heraldic flag!
+      if (cap) {
+        const capEl = document.createElement('div');
+        capEl.className = 'pointer-events-none select-none';
+        capEl.style.zIndex = '30';
+        capEl.setAttribute('data-harq-world-capital', realm.id);
+        capEl.innerHTML = `<span style="
+          display:inline-flex;align-items:center;gap:5px;
+          padding:2px 7px 2px 4px;
+          background:${dark ? 'rgba(10,12,18,0.92)' : 'rgba(255,253,248,0.96)'};
+          border:1px solid #f0cf88;
+          border-radius:3px;
+          box-shadow:0 0 12px rgba(240,207,136,0.35),0 2px 8px rgba(0,0,0,0.58);
+          font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+          font-size:8.5px;font-weight:600;letter-spacing:0.06em;
+          color:${dark ? '#fff4d4' : '#2a1d06'};
+          white-space:nowrap;
+        ">${getEmpireFlagSvg(cap.emblemKey, 15, 10)}<span style="color:#f6d98e;font-size:9px;line-height:1;">★</span>${t(cap.name, this.lang)}</span>`;
+        const cm = new maplibregl.Marker({ element: capEl, anchor: 'bottom', offset: [0, -2] })
+          .setLngLat([cap.lng, cap.lat])
+          .addTo(this.map);
+        this.worldEraMarkers.push(cm);
+      }
+    }
+
+    // Major historical cities of this epoch (compact glowing dot globally, full flag+name pill on zoom >= 3.4!)
+    const showCityLabels = this.map.getZoom() >= 3.4;
+    const eraCities = WORLD_ERA_CITIES[snap.id] ?? [];
+    for (const city of eraCities) {
+      const cEl = document.createElement('div');
+      cEl.className = 'pointer-events-none select-none';
+      cEl.style.zIndex = '10';
+      cEl.setAttribute('data-harq-world-city', city.id);
+      cEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
+        <span style="width:6px;height:6px;border-radius:50%;background:#f4d48c;border:1px solid #16110a;box-shadow:0 0 6px rgba(244,212,140,0.75);display:inline-block;"></span>
+        <span data-harq-city-pill style="
+          display:${showCityLabels ? 'inline-flex' : 'none'};
+          align-items:center;gap:3px;
+          padding:1px 5px 1px 3px;
+          background:${dark ? 'rgba(10,11,15,0.82)' : 'rgba(255,252,245,0.9)'};
+          border:1px solid ${dark ? 'rgba(240,207,136,0.34)' : 'rgba(80,60,28,0.28)'};
+          border-radius:3px;
+          font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+          font-size:8px;font-weight:500;letter-spacing:0.04em;
+          color:${dark ? '#e8dcc0' : '#2f2414'};
+        ">${getEmpireFlagSvg(city.emblemKey, 12, 8)}<span>${t(city.name, this.lang)}</span></span>
+      </span>`;
+      const m = new maplibregl.Marker({ element: cEl, anchor: 'center' })
+        .setLngLat([city.lng, city.lat])
         .addTo(this.map);
       this.worldEraMarkers.push(m);
     }
   }
 
+  private syncWorldEraCityZoomLabels() {
+    if (!this.worldEraSnapshot || this.worldEraSnapshot.id === 'present') return;
+    const show = this.map.getZoom() >= 3.4;
+    const nodes = this.map.getContainer().querySelectorAll<HTMLElement>('[data-harq-city-pill]');
+    nodes.forEach((n) => {
+      n.style.display = show ? 'inline-flex' : 'none';
+    });
+  }
+
   public setWorldEraSnapshot(snapshot: WorldEraSnapshot | null) {
     this.worldEraSnapshot = snapshot;
+    const isPast = Boolean(snapshot && snapshot.id !== 'present');
+    if (isPast && this.selectedCountryIso) {
+      this.selectedCountryIso = null;
+      this.updateCountrySelectionPaint();
+    }
     this.syncCapitalVisibility();
+    if (!this.disposed) {
+      setPeaksVisibility(this.map, this.peaksVisible && !this.historicalMode && !isPast);
+    }
     if (this.disposed || this.historicalMode) return;
     // Always sync DOM labels immediately so stale empire labels can never linger.
     this.rebuildWorldEraMarkers();
@@ -1258,6 +1548,13 @@ export class GlobeScene {
   public setCapitalsVisible(visible: boolean) {
     this.capitalsVisible = visible;
     this.syncCapitalVisibility();
+  }
+
+  public setPeaksVisible(visible: boolean) {
+    this.peaksVisible = visible;
+    if (this.disposed) return;
+    const isPast = Boolean(this.worldEraSnapshot && this.worldEraSnapshot.id !== 'present');
+    setPeaksVisibility(this.map, visible && !this.historicalMode && !isPast);
   }
 
   // ═══════════════════ EDITORIAL GRAPHIC-DESIGN OVERLAY (GRATICULE + HAIRLINE BORDERS + MINIMALIST TYPE) ═══════════════════
@@ -1331,6 +1628,97 @@ export class GlobeScene {
         },
       });
     }
+  }
+
+  // ═══════════════════ MODERN GLOBE COUNTRY PICKING (MA + WESTERN SAHARA UNIFIED) ═══════════════════
+
+  private ensureCountriesPickLoaded(): Promise<GeoJSON.FeatureCollection | null> {
+    if (this.countriesPickGeo) return Promise.resolve(this.countriesPickGeo);
+    if (this.countriesPickPromise) return this.countriesPickPromise;
+    this.countriesPickPromise = fetch('assets/geo/world-countries-pick.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((fc: GeoJSON.FeatureCollection | null) => {
+        this.countriesPickGeo = fc;
+        this.countriesPickPromise = null;
+        return fc;
+      })
+      .catch(() => {
+        this.countriesPickPromise = null;
+        return null;
+      });
+    return this.countriesPickPromise;
+  }
+
+  private installCountryPickLayers() {
+    if (this.disposed || this.historicalMode) return;
+    const apply = (fc: GeoJSON.FeatureCollection) => {
+      if (this.disposed || this.historicalMode) return;
+      const existing = this.map.getSource('country-pick') as maplibregl.GeoJSONSource | undefined;
+      if (existing) existing.setData(fc);
+      else this.map.addSource('country-pick', { type: 'geojson', data: fc });
+
+      const beforeId = this.map.getLayer('editorial-borders-line') ? 'editorial-borders-line' : undefined;
+      if (!this.map.getLayer('country-pick-fill')) {
+        this.map.addLayer(
+          {
+            id: 'country-pick-fill',
+            type: 'fill',
+            source: 'country-pick',
+            paint: { 'fill-color': '#000000', 'fill-opacity': 0.001 },
+          },
+          beforeId,
+        );
+      }
+      if (!this.map.getLayer('country-sel-fill')) {
+        this.map.addLayer(
+          {
+            id: 'country-sel-fill',
+            type: 'fill',
+            source: 'country-pick',
+            filter: ['==', ['get', 'iso'], this.selectedCountryIso ?? '__NONE__'],
+            paint: {
+              'fill-color': '#e4c587',
+              'fill-opacity': 0.24,
+            },
+          },
+          beforeId,
+        );
+      }
+      if (!this.map.getLayer('country-sel-line')) {
+        this.map.addLayer({
+          id: 'country-sel-line',
+          type: 'line',
+          source: 'country-pick',
+          filter: ['==', ['get', 'iso'], this.selectedCountryIso ?? '__NONE__'],
+          paint: {
+            'line-color': '#f8e2a6',
+            'line-width': 2.2,
+            'line-opacity': 0.96,
+          },
+        });
+      }
+      this.updateCountrySelectionPaint();
+    };
+
+    if (this.countriesPickGeo) {
+      apply(this.countriesPickGeo);
+    } else {
+      void this.ensureCountriesPickLoaded().then((fc) => {
+        if (fc) apply(fc);
+      });
+    }
+  }
+
+  private updateCountrySelectionPaint() {
+    if (this.disposed) return;
+    const filter: maplibregl.FilterSpecification = ['==', ['get', 'iso'], this.selectedCountryIso ?? '__NONE__'];
+    if (this.map.getLayer('country-sel-fill')) this.map.setFilter('country-sel-fill', filter);
+    if (this.map.getLayer('country-sel-line')) this.map.setFilter('country-sel-line', filter);
+  }
+
+  public setSelectedCountryIso(iso: string | null) {
+    this.selectedCountryIso = iso ? iso.toUpperCase() : null;
+    this.updateCountrySelectionPaint();
   }
 
   private clearEditorialMarkers() {
@@ -2445,12 +2833,113 @@ export class GlobeScene {
       this.updateTacticalUnitPositions(progress01);
     }
 
-    // Light up newly founded cities on the fly as the historical clock crosses their founding year!
+    // Light up newly founded cities & monuments across ALL 9 civilizations as the clock crosses their date!
+    const activeTheme = CIV_THEMES[this.historicalWorldId];
+    if (activeTheme) {
+      const nextMonCount = activeTheme.monuments.filter((m) => m.year <= displayYear).length;
+      if (this.historicalWorldId === 'roma') {
+        const hwSrc = this.map.getSource('hist-hadrian-wall') as maplibregl.GeoJSONSource | undefined;
+        if (hwSrc) hwSrc.setData(buildHadriansWallGeoJSON(displayYear));
+      }
+      if (nextMonCount !== this.lastMonumentCountForYear) {
+        this.rebuildHistoricalMarkers();
+      }
+    }
     if (this.historicalLayers.cities) {
       const nextCount = getWorldCitiesForYear(this.historicalWorldId, displayYear).length;
       if (nextCount !== this.lastCityCountForYear) {
         this.rebuildHistoricalMarkers();
       }
+    }
+  }
+
+  /** Smooth automatic expansion camera orbit that tracks the live conquest front (manual when paused). */
+  public trackCampaignCamera(epoch: HistoricalEpoch, progress01: number, worldId: HistoricalWorldId) {
+    if (this.disposed || !this.historicalMode) return;
+    const now = performance.now();
+    if (now - this.lastCampaignCameraFlyAt < 1100) return;
+    this.lastCampaignCameraFlyAt = now;
+    const cmp = epoch.campaigns[0];
+    if (cmp && cmp.coords.length >= 2) {
+      const pt = sampleRouteAt(cmp.coords, Math.max(0.1, Math.min(0.95, progress01)));
+      const bearing = -14 + progress01 * 28;
+      this.map.easeTo({
+        center: [pt.lng, pt.lat],
+        zoom: Math.max(3.6, Math.min(5.2, epoch.camera.zoom + 0.7)),
+        pitch: 46,
+        bearing,
+        duration: 1200,
+        essential: true,
+      });
+    } else if (worldId === 'espana' && epoch.year >= 1492 && epoch.year <= 1800) {
+      this.map.easeTo({ center: [-68, 4], zoom: 3.3, pitch: 40, bearing: -12 + progress01 * 24, duration: 1400, essential: true });
+    }
+  }
+
+  /** Conquistadores & Foreign Maritime Expeditions certainty-coded GeoJSON overlay + floating animated vessel. */
+  public setExplorersOverlay(
+    lines: GeoJSON.FeatureCollection<GeoJSON.LineString> | null,
+    points: GeoJSON.FeatureCollection<GeoJSON.Point> | null,
+    animatedRouteCoords?: [number, number][] | null,
+    progress01 = 0,
+    shipWorldId: HistoricalWorldId = 'espana',
+  ) {
+    if (this.disposed) return;
+    const emptyL: GeoJSON.FeatureCollection<GeoJSON.LineString> = { type: 'FeatureCollection', features: [] };
+    const emptyP: GeoJSON.FeatureCollection<GeoJSON.Point> = { type: 'FeatureCollection', features: [] };
+
+    const ls = this.map.getSource('conq-lines') as maplibregl.GeoJSONSource | undefined;
+    if (ls) ls.setData(lines ?? emptyL);
+    else if (lines) this.map.addSource('conq-lines', { type: 'geojson', data: lines });
+
+    const ps = this.map.getSource('conq-points') as maplibregl.GeoJSONSource | undefined;
+    if (ps) ps.setData(points ?? emptyP);
+    else if (points) this.map.addSource('conq-points', { type: 'geojson', data: points });
+
+    if (this.map.getSource('conq-lines') && !this.map.getLayer('conq-line-solid')) {
+      this.map.addLayer({
+        id: 'conq-line-solid', type: 'line', source: 'conq-lines',
+        filter: ['==', ['get', 'certainty'], 'alta'],
+        paint: { 'line-color': '#f4cf7c', 'line-width': 2.8, 'line-opacity': 0.94 },
+      });
+      this.map.addLayer({
+        id: 'conq-line-dash', type: 'line', source: 'conq-lines',
+        filter: ['==', ['get', 'certainty'], 'media'],
+        paint: { 'line-color': '#93c5fd', 'line-width': 2.2, 'line-dasharray': [3, 2], 'line-opacity': 0.88 },
+      });
+      this.map.addLayer({
+        id: 'conq-line-dot', type: 'line', source: 'conq-lines',
+        filter: ['in', ['get', 'certainty'], ['literal', ['baja', 'debatida']]],
+        paint: { 'line-color': '#fb7185', 'line-width': 2.0, 'line-dasharray': [1, 2.5], 'line-opacity': 0.85 },
+      });
+    }
+    if (this.map.getSource('conq-points') && !this.map.getLayer('conq-point-dots')) {
+      this.map.addLayer({
+        id: 'conq-point-dots', type: 'circle', source: 'conq-points',
+        paint: {
+          'circle-radius': 4.5,
+          'circle-color': '#fef3c7',
+          'circle-stroke-color': '#9b1c2e',
+          'circle-stroke-width': 1.8,
+        },
+      });
+    }
+
+    if (animatedRouteCoords && animatedRouteCoords.length >= 2) {
+      const pt = sampleRouteAt(animatedRouteCoords, progress01);
+      if (!this.explorerShipMarker) {
+        const el = document.createElement('div');
+        el.className = 'hq-marker-anchor is-passive';
+        el.innerHTML = `<span class="hq-free-piece is-fleet">${getCivShipSvg(shipWorldId, 58, 42)}</span>`;
+        this.explorerShipMarker = new maplibregl.Marker({ element: el, anchor: 'center' })
+          .setLngLat([pt.lng, pt.lat])
+          .addTo(this.map);
+      } else {
+        this.explorerShipMarker.setLngLat([pt.lng, pt.lat]);
+      }
+    } else if (this.explorerShipMarker) {
+      this.explorerShipMarker.remove();
+      this.explorerShipMarker = undefined;
     }
   }
 
@@ -2728,6 +3217,8 @@ export class GlobeScene {
     this.disposed = true;
     this.clearMarkers();
     this.clearTacticalUnitMarkers();
+    this.explorerShipMarker?.remove();
+    this.explorerShipMarker = undefined;
     this.clearWorldEraMarkers();
     this.clearEditorialMarkers();
     this.map.remove();

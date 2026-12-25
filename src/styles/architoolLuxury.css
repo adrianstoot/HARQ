@@ -341,9 +341,17 @@ html:not(.dark) .hq-header.at-header:not([data-screen='globe']):not([data-screen
 .hq-header.at-header .at-harq-menu-row,
 .hq-header.at-header .at-harq-globe-row {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: min(760px, 94vw);
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+}
+.hq-header.at-header .at-harq-menu-row button,
+.hq-header.at-header .at-harq-globe-row button {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap;
 }
 .hq-header.at-header .at-harq-globe-row {
   padding-top: 5px;

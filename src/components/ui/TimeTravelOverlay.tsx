@@ -19,8 +19,25 @@ import {
   RotateCcw,
   Swords,
   Video,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
+import '@/styles/romanSimulationVfx.css';
+import {
+  getRomanFrontierData,
+} from '@/data/romanSimulationAssets';
+import {
+  getLeaderMedallionInnerHtml,
+  getLeadersForWorldEpoch,
+} from '@/data/dynastyLeaders';
+import {
+  CIV_THEMES,
+  getCivArmySvg,
+  getCivShipSvg,
+} from '@/data/civilizationThemes';
+import { getCivAudioLabel } from '@/utils/civilizationAudio';
+import type { ConqRoute, ForeignExpedition } from '@/data/explorersData';
 import { Language, WorkItem } from '@/types/harq';
 import {
   ContemporaryPower,
@@ -238,10 +255,12 @@ interface TimeTravelHeaderBarProps {
   dark: boolean;
   world: HistoricalWorldMeta;
   docMode: boolean;
+  explorersMode?: boolean;
   layers: HistoricalLayerVisibility;
   onSelectWorld: (id: HistoricalWorldId) => void;
   onExitTimeTravel: () => void;
   onSetDocMode: (doc: boolean) => void;
+  onSetExplorersMode?: (on: boolean) => void;
   onToggleLayer: (key: keyof HistoricalLayerVisibility) => void;
 }
 
@@ -250,10 +269,12 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
   dark,
   world,
   docMode,
+  explorersMode = false,
   layers,
   onSelectWorld,
   onExitTimeTravel,
   onSetDocMode,
+  onSetExplorersMode,
   onToggleLayer,
 }) => {
   const layerChips: { key: keyof HistoricalLayerVisibility; label: string }[] = [
@@ -265,7 +286,7 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
 
   return (
     <div
-      className={`pointer-events-auto mx-auto w-full max-w-6xl rounded-2xl border backdrop-blur-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.52)] ${
+      className={`pointer-events-auto mx-auto w-full max-w-6xl rounded-xl border backdrop-blur-2xl px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.52)] ${
         dark
           ? 'bg-[#0E0A0C]/95 text-[#F6F2F3]'
           : 'bg-[#FCFBF8]/95 text-[#181214]'
@@ -304,16 +325,16 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
             })}
           </select>
 
-          {/* Mode Toggle: Free Explore vs Documentary Expansion Simulation */}
+          {/* Mode Toggle: Free Explore | Documentary Simulation | Conquistadores / Expediciones */}
           <div
-            className={`inline-flex p-0.5 rounded-full border text-[11px] ${
+            className={`inline-flex p-0.5 rounded-full border text-[10.5px] ${
               dark ? 'bg-white/[0.04] border-white/12' : 'bg-black/[0.04] border-black/12'
             }`}
           >
             <button
-              onClick={() => onSetDocMode(false)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-medium transition ${
-                !docMode
+              onClick={() => { onSetExplorersMode?.(false); onSetDocMode(false); }}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-medium transition ${
+                !docMode && !explorersMode
                   ? dark
                     ? 'bg-white text-black font-semibold'
                     : 'bg-black text-white font-semibold'
@@ -324,17 +345,42 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
               <span>{t(UI_TEXT.exploreEpochBtn, lang)}</span>
             </button>
             <button
-              onClick={() => onSetDocMode(true)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-medium transition ${
-                docMode
+              onClick={() => { onSetExplorersMode?.(false); onSetDocMode(true); }}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-medium transition ${
+                docMode && !explorersMode
                   ? 'text-white font-semibold'
                   : 'opacity-75 hover:opacity-100'
               }`}
-              style={docMode ? { background: world.accent, boxShadow: `0 0 16px ${world.accent}88` } : undefined}
+              style={docMode && !explorersMode ? { background: world.accent, boxShadow: `0 0 14px ${world.accent}88` } : undefined}
             >
               <Film className="w-3 h-3" />
               <span>{t(UI_TEXT.docSimBtn, lang)}</span>
             </button>
+            {onSetExplorersMode && world.id !== 'espana' && (
+              <button
+                type="button"
+                data-conquistadores-tab
+                onClick={() => { onSetDocMode(false); onSetExplorersMode(true); }}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-medium transition ${
+                  explorersMode ? 'text-[#181006] font-bold' : 'opacity-78 hover:opacity-100'
+                }`}
+                style={explorersMode ? { background: '#ecc978', boxShadow: '0 0 14px rgba(236,201,120,0.55)' } : undefined}
+              >
+                <Compass className="w-3 h-3" />
+                <span>{lang === 'es' ? 'Expediciones' : 'Expeditions'}</span>
+              </button>
+            )}
+            {world.id === 'espana' && (
+              <button
+                type="button"
+                data-open-new-world-btn
+                onClick={() => { window.location.hash = '#/mundos/nuevo-mundo'; }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-medium text-[#f4cf7c] border border-[#e4c587]/40 hover:bg-[#e4c587]/15 transition"
+              >
+                <Compass className="w-3 h-3" />
+                <span>{lang === 'es' ? 'Conquistadores → Nuevo Mundo' : 'Conquistadores → New World'}</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -379,6 +425,8 @@ interface DocumentaryTelemetryHUDProps {
   interpolatedAreaSqKm: number;
   docMode: boolean;
   isPlaying: boolean;
+  audioMuted?: boolean;
+  onToggleAudio?: () => void;
   onSelectPower?: (power: ContemporaryPower) => void;
   onSelectEpoch?: (index: number) => void;
 }
@@ -393,9 +441,12 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
   interpolatedAreaSqKm,
   docMode,
   isPlaying,
+  audioMuted = false,
+  onToggleAudio,
   onSelectPower,
   onSelectEpoch,
 }) => {
+  const heroLeader = getLeadersForWorldEpoch(world.id, epoch.id)[0] ?? null;
   const [expanded, setExpanded] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [panelTab, setPanelTab] = useState<'chronicle' | 'legend'>('chronicle');
@@ -441,6 +492,38 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
         className="h-[2.5px] w-full shrink-0"
         style={{ background: `linear-gradient(90deg, ${world.accent}, #E8CC6E, transparent)` }}
       />
+
+      {/* Ornate Imperial / Dynastic Crest with Active Leader & Dynasty Flag (ALL 9 Civilizations!) */}
+      {heroLeader && (
+        <div className="hq-imp-left-crest shrink-0">
+          <span className="hq-dyn-crest-medallion">
+            <span
+              className="w-full h-full rounded-full overflow-hidden block"
+              dangerouslySetInnerHTML={{ __html: getLeaderMedallionInnerHtml(heroLeader) }}
+            />
+            <span className="hq-dyn-flag-pip" dangerouslySetInnerHTML={{ __html: heroLeader.flagSvg }} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[8.5px] font-mono uppercase tracking-[0.14em] text-[#e8c983] truncate">
+              {t(heroLeader.dynasty, lang)} · {heroLeader.reign}
+            </div>
+            <div className="text-[12.5px] font-serif font-semibold text-[#fff4d8] truncate">
+              {t(heroLeader.name, lang)}
+            </div>
+          </div>
+          {onToggleAudio && (
+            <button
+              type="button"
+              onClick={onToggleAudio}
+              data-roman-audio-toggle
+              className="p-1.5 rounded-full border border-[#e4c587]/45 bg-black/35 text-[#f4dfae] hover:bg-[#e4c587]/20 transition shrink-0"
+              title={audioMuted ? (lang === 'es' ? 'Activar música y SFX épicos' : 'Unmute epic score & SFX') : (lang === 'es' ? 'Silenciar audio épico' : 'Mute epic audio')}
+            >
+              {audioMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Sticky Header: Year + Expand/Collapse controls */}
       <div className="px-4 pt-3.5 pb-2.5 space-y-2.5 shrink-0 border-b border-current/10">
@@ -882,39 +965,66 @@ export const DocumentaryChronologyDock: React.FC<DocumentaryChronologyDockProps>
 interface HistoricalDetailDrawerProps {
   lang: Language;
   dark: boolean;
+  world: HistoricalWorldMeta;
   epoch: HistoricalEpoch;
+  displayYear: number;
   selectedPower: ContemporaryPower | null;
   selectedCity: HistoricalCityMarker | null;
   linkedHarqWork: WorkItem | null;
+  audioMuted?: boolean;
+  explorersMode?: boolean;
+  conqRoutes?: ConqRoute[];
+  activeConqRouteId?: string | null;
+  foreignExpeditions?: ForeignExpedition[];
+  onSelectConqRoute?: (id: string) => void;
+  onToggleAudio?: () => void;
   onClose: () => void;
   onSelectPower: (power: ContemporaryPower) => void;
   onOpenWork3D: (workId: string) => void;
   onInspectWorkInModernAtlas: (work: WorkItem) => void;
+  onFocusCoords?: (lat: number, lng: number, zoom?: number) => void;
 }
 
 export const HistoricalDetailDrawer: React.FC<HistoricalDetailDrawerProps> = ({
   lang,
   dark,
+  world,
   epoch,
+  displayYear,
   selectedPower,
   selectedCity,
   linkedHarqWork,
+  audioMuted = false,
+  explorersMode = false,
+  conqRoutes = [],
+  activeConqRouteId = null,
+  foreignExpeditions = [],
+  onSelectConqRoute,
+  onToggleAudio,
   onClose,
   onSelectPower,
   onOpenWork3D,
   onInspectWorkInModernAtlas,
+  onFocusCoords,
 }) => {
-  if (!selectedPower && !selectedCity) return null;
   const rtl = isRtlLanguage(lang);
+  const es = lang === 'es';
+  const isRoma = world.id === 'roma';
+  const civTheme = CIV_THEMES[world.id];
+  const leaders = getLeadersForWorldEpoch(world.id, epoch.id);
+  const builtMonuments = civTheme.monuments.filter((m) => m.year <= displayYear);
+  const frontier = isRoma ? getRomanFrontierData(epoch.id) : null;
+  const activeConq = conqRoutes.find((r) => r.id === activeConqRouteId) ?? conqRoutes[0] ?? null;
 
   return (
     <aside
       dir={rtl ? 'rtl' : 'ltr'}
-      className={`relative z-40 w-full sm:w-[400px] xl:w-[436px] shrink-0 border-l overflow-y-auto p-6 space-y-5 shadow-2xl ${
-        dark
-          ? 'bg-[#0C090B] border-[#A62B3E]/35 text-[#F6F2F3]'
-          : 'bg-[#FCFBF8] border-[#A62B3E]/25 text-[#181214]'
-      }`}
+      data-harq-imperial-dossier
+      className="hq-imp-drawer"
+      style={{
+        ['--civ-gold' as string]: civTheme.gold,
+        ['--civ-tint' as string]: civTheme.bgTint,
+      }}
     >
       {selectedPower && (
         <>
@@ -1101,6 +1211,235 @@ export const HistoricalDetailDrawer: React.FC<HistoricalDetailDrawerProps> = ({
           )}
         </>
       )}
+
+      {/* CONQUISTADORES & FOREIGN EXPEDITIONS MODE */}
+      {explorersMode ? (
+        <>
+          <div className="hq-imp-card space-y-1.5">
+            <div className="hq-imp-card-label">
+              <span>{world.id === 'espana' ? 'CONQUISTADORES · 1492–1565' : (es ? 'RUTAS Y EXPEDICIONES' : 'EXPEDITIONS')}</span>
+              <span>{world.id === 'espana' ? `${conqRoutes.length} rutas` : `${foreignExpeditions.length} viajes`}</span>
+            </div>
+            <p className="text-[10px] leading-snug text-slate-300/80">
+              {world.id === 'espana'
+                ? (es ? 'Corredores esquemáticos (alta continua, media discontinua, baja punteada). Hitos sin coordenadas verificadas (14) no se fijan con puntos falsos.' : 'Certainty-coded routes (14 unverified coordinates omitted honestly).')
+                : (es ? 'Principales rutas marítimas y de expansión colonial verificadas (incluye Inglaterra, Francia, Portugal y Holanda VOC).' : 'Key maritime & colonial voyages across global empires.')}
+            </p>
+          </div>
+
+          {world.id === 'espana' && activeConq && (
+            <div className="hq-imp-card space-y-2">
+              <div className="hq-imp-card-label">
+                <span>{activeConq.dates}</span>
+                <span>{activeConq.type.toUpperCase()}</span>
+              </div>
+              <h3 className="text-[13px] font-serif font-semibold text-[#fff3d2] leading-snug">{activeConq.title}</h3>
+              <p className="text-[10px] text-[#ecc978]/90">{activeConq.protagonists}</p>
+              <p className="text-[10.5px] leading-snug text-slate-200/85">{activeConq.summary}</p>
+              <div className="p-2 bg-emerald-950/45 border border-emerald-400/25 space-y-0.5 text-[9.5px]">
+                <span className="font-mono uppercase tracking-wider text-emerald-300 block">{es ? 'Perspectiva indígena' : 'Indigenous perspective'}</span>
+                <p className="leading-snug text-slate-200/85">{activeConq.indigenous_perspective}</p>
+              </div>
+              <div className="p-2 bg-rose-950/45 border border-rose-400/25 space-y-0.5 text-[9.5px]">
+                <span className="font-mono uppercase tracking-wider text-rose-300 block">{es ? 'Impacto y consecuencias' : 'Consequences'}</span>
+                <p className="leading-snug text-slate-200/85">{activeConq.violence_and_consequences}</p>
+              </div>
+            </div>
+          )}
+
+          {world.id === 'espana' ? (
+            <div className="space-y-1">
+              {conqRoutes.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => onSelectConqRoute?.(r.id)}
+                  className={`hq-conq-row ${r.id === activeConq?.id ? 'is-active' : ''}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-semibold text-[#fff1cc] truncate">{r.title}</span>
+                    <span className="font-mono text-[8.5px] text-[#e4c587] shrink-0">{r.dates.slice(0, 4)}</span>
+                  </div>
+                  <div className="font-mono text-[8px] text-slate-400 truncate">{r.type} · {r.waypoints.length} hitos</div>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              {foreignExpeditions.map((ex) => (
+                <button
+                  key={ex.id}
+                  type="button"
+                  onClick={() => onSelectConqRoute?.(ex.id)}
+                  className={`hq-conq-row ${ex.id === activeConqRouteId ? 'is-active' : ''}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-[#fff1cc] truncate">{ex.title}</span>
+                    <span className="font-mono text-[9px] text-[#e4c587] shrink-0">{ex.dates}</span>
+                  </div>
+                  <div className="text-[9.5px] text-slate-300/80 leading-snug mt-0.5">{ex.summary}</div>
+                  <div className="text-[9px] text-amber-200/75 leading-snug mt-0.5">{ex.consequence}</div>
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {/* HERO CITY / CIVILIZATION PHOTO + TRIPLE CIRCULAR RING GAUGES (matches Britain & Morocco refs!) */}
+          {!selectedPower && !selectedCity && (
+            <>
+              <div className="hq-imp-hero-img">
+                <img src={civTheme.heroImage} alt={t(civTheme.heroTitle, lang)} />
+                <div className="hq-imp-hero-cap">
+                  <div className="font-mono text-[8.5px] uppercase tracking-[0.16em]" style={{ color: civTheme.gold }}>
+                    {epoch.romanNumeral} · {formatHistoricalYear(displayYear, lang)}
+                  </div>
+                  <div className="font-serif text-[13.5px] font-semibold text-[#fff5dc] leading-tight">
+                    {t(civTheme.heroTitle, lang)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="hq-ring-trio">
+                {civTheme.rings.map((ring) => {
+                  const r = 19;
+                  const c = 2 * Math.PI * r;
+                  const off = c * (1 - ring.pct / 100);
+                  return (
+                    <div key={ring.value} className="hq-ring-cell">
+                      <div className="hq-ring-svg">
+                        <svg width="46" height="46" viewBox="0 0 46 46">
+                          <circle cx="23" cy="23" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="2.6" />
+                          <circle cx="23" cy="23" r={r} fill="none" stroke={civTheme.gold} strokeWidth="2.6" strokeDasharray={c} strokeDashoffset={off} strokeLinecap="round" transform="rotate(-90 23 23)" />
+                        </svg>
+                        <span className="hq-ring-val">{ring.value}</span>
+                      </div>
+                      <span className="hq-ring-lbl">{t(ring.label, lang)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {leaders.length > 0 && (
+            <div className="hq-imp-card space-y-2">
+              <div className="hq-imp-card-label">
+                <span>{es ? 'Dinastía y Liderazgo' : 'Dynasty & Leadership'}</span>
+                <span>{leaders.length}</span>
+              </div>
+              <div className="space-y-1.5">
+                {leaders.map((ldr) => (
+                  <button
+                    key={ldr.id}
+                    type="button"
+                    onClick={() => onFocusCoords?.(ldr.lat, ldr.lng, 4.6)}
+                    className="w-full flex items-center gap-2.5 p-1.5 bg-black/40 border border-[#e4c587]/25 hover:border-[#f0cf88]/80 transition text-left cursor-pointer"
+                  >
+                    <span className="hq-dyn-crest-medallion">
+                      <span
+                        className="w-full h-full rounded-full overflow-hidden block"
+                        dangerouslySetInnerHTML={{ __html: getLeaderMedallionInnerHtml(ldr) }}
+                      />
+                      <span className="hq-dyn-flag-pip" dangerouslySetInnerHTML={{ __html: ldr.flagSvg }} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-serif text-[12px] font-semibold text-[#fff3d2] truncate">{t(ldr.name, lang)}</div>
+                      <div className="font-mono text-[8.5px] text-[#e4c587]/85 truncate">{t(ldr.title, lang)}</div>
+                      <div className="font-mono text-[8px] text-slate-400">{t(ldr.dynasty, lang)} · {ldr.reign}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* NAVAL & ARMY SHOWCASE (ALL 9 CIVILIZATIONS — FREE-FLOATING SVGs!) */}
+          <div className="hq-imp-card space-y-2">
+            <div className="hq-imp-card-label">
+              <span>{t(civTheme.navalTitle, lang)}</span>
+              <span>{es ? 'NAVAL / TERRESTRE' : 'NAVAL / LAND'}</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="shrink-0" dangerouslySetInnerHTML={{ __html: getCivShipSvg(world.id, 58, 42) }} />
+              <div className="min-w-0 text-[10px] leading-snug text-slate-200/85">
+                {t(civTheme.navalDetail, lang)}
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5 pt-1.5 border-t border-[#e4c587]/18">
+              <span className="shrink-0" dangerouslySetInnerHTML={{ __html: getCivArmySvg(world.id, 40, 40) }} />
+              <div className="min-w-0 text-[10px] leading-snug">
+                <div className="font-semibold text-[#f5dfb0]">{frontier ? t(frontier.legionsLabel, lang) : t(civTheme.armyTitle, lang)}</div>
+                <div className="text-slate-300/78">{frontier ? t(frontier.limesName, lang) : t(civTheme.armyDetail, lang)}</div>
+              </div>
+            </div>
+          </div>
+
+          {builtMonuments.length > 0 && (
+            <div className="hq-imp-card space-y-1.5">
+              <div className="hq-imp-card-label">
+                <span>{es ? 'Arquitectura y Monumentos' : 'Architecture & Monuments'}</span>
+                <span>{builtMonuments.length}</span>
+              </div>
+              <div className="hq-imp-mon-grid">
+                {builtMonuments.slice(-6).reverse().map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => onFocusCoords?.(m.lat, m.lng, 5.8)}
+                    className="hq-imp-mon-item"
+                    title={t(m.note, lang)}
+                  >
+                    <img src={m.miniUrl} alt={t(m.name, lang)} />
+                    <div className="min-w-0">
+                      <div className="text-[9.5px] font-semibold text-[#fff0cc] leading-tight truncate">{t(m.name, lang).split('(')[0].trim()}</div>
+                      <div className="font-mono text-[8px] text-[#e4c587]/80">{m.yearLabel}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 6-TILE MILITARY & DYNASTIC SYMBOLS GRID */}
+          <div className="hq-imp-card space-y-1.5">
+            <div className="hq-imp-card-label">
+              <span>{es ? 'Símbolos Militares y Dinásticos' : 'Military & Dynastic Symbols'}</span>
+              <span>{world.code}</span>
+            </div>
+            <div className="hq-sym-grid">
+              {civTheme.symbols.map((sym) => (
+                <div key={sym.label.es} className="hq-sym-tile">
+                  <span>{sym.glyph}</span>
+                  <small>{t(sym.label, lang)}</small>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Culturally Adapted Copyright-Safe Web Audio Bar */}
+      <div className="hq-imp-card mt-auto space-y-1">
+        <div className="hq-imp-card-label">
+          <span>{es ? 'Audio · Banda Sonora' : 'Audio · Score'}</span>
+          {onToggleAudio && (
+            <button
+              type="button"
+              onClick={onToggleAudio}
+              className="inline-flex items-center gap-1 px-2 py-0.5 border border-[#e4c587]/50 text-[#f5dfb0] text-[8.5px] hover:bg-[#e4c587]/20"
+            >
+              {audioMuted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
+              <span>{audioMuted ? 'OFF' : 'ON'}</span>
+            </button>
+          )}
+        </div>
+        <div className="font-mono text-[8.5px] text-[#f4d898]">{getCivAudioLabel(world.id, es)}</div>
+        <p className="text-[8.5px] leading-snug text-slate-400">
+          {es ? 'Síntesis Web Audio original libre de derechos (sin música protegida de Hans Zimmer ni Enya).' : 'Original real-time Web Audio synthesis (no copyrighted tracks).'}
+        </p>
+      </div>
     </aside>
   );
 };

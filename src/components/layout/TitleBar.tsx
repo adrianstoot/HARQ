@@ -5,7 +5,10 @@ import {
   Building2,
   Check,
   ChevronDown,
+  Compass,
+  Hammer,
   LayoutGrid,
+  Lightbulb,
   Lock,
   Maximize2,
   Minimize2,
@@ -14,6 +17,7 @@ import {
   Search,
   Settings,
   Sun,
+  Swords,
   Trophy,
   Users,
   Volume2,
@@ -149,7 +153,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   }, [openMenu]);
 
   const globeActive = ['globe', 'ancient-globe', 'community', 'admin'].includes(screen);
-  const harqActive = ['catalog', 'cities', 'codex', 'quizz'].includes(screen);
+  const harqActive = ['catalog', 'cities', 'codex', 'quizz', 'campaign', 'civilizations', 'concepts'].includes(screen);
 
   const go = (s: AppScreen) => {
     closeMenuNow();
@@ -246,25 +250,50 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                 <span className="at-brand-wordmark">HARQ</span>
               </button>
               {isGlobe && (
-                <button
-                  type="button"
-                  data-harq-nav="ancient-globe"
-                  className="at-brand-subline-btn"
-                  onClick={() => go('ancient-globe')}
-                  title={es ? 'Abrir Globo del Mundo Antiguo' : 'Open Ancient World Globe'}
-                >
-                  <span className="at-brand-subline">
-                    {L(lang, {
-                      es: 'MUNDO ANTIGUO',
-                      en: 'ANCIENT WORLD',
-                      fr: 'MONDE ANTIQUE',
-                      pt: 'MUNDO ANTIGO',
-                      de: 'ANTIKE WELT',
-                      ar: 'العالم القديم',
-                      zh: '古代世界',
-                    })}
-                  </span>
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <button
+                    type="button"
+                    data-harq-nav="ancient-globe"
+                    className="at-brand-subline-btn"
+                    onClick={() => go('ancient-globe')}
+                    title={es ? 'Abrir Globo del Mundo Antiguo' : 'Open Ancient World Globe'}
+                  >
+                    <span className="at-brand-subline">
+                      {L(lang, {
+                        es: 'MUNDO ANTIGUO',
+                        en: 'ANCIENT WORLD',
+                        fr: 'MONDE ANTIQUE',
+                        pt: 'MUNDO ANTIGO',
+                        de: 'ANTIKE WELT',
+                        ar: 'العالم القديم',
+                        zh: '古代世界',
+                      })}
+                    </span>
+                  </button>
+                  <span style={{ opacity: 0.34, fontSize: 9, color: '#e4c587' }} aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    data-harq-nav="new-world"
+                    className="at-brand-subline-btn"
+                    onClick={() => {
+                      closeMenuNow();
+                      window.location.hash = '#/mundos/nuevo-mundo';
+                    }}
+                    title={es ? 'Abrir Nuevo Mundo · Conquistadores y Rutas' : 'Open New World · Voyages & Empires'}
+                  >
+                    <span className="at-brand-subline" style={{ color: '#9ed6ff' }}>
+                      {L(lang, {
+                        es: 'NUEVO MUNDO',
+                        en: 'NEW WORLD',
+                        fr: 'NOUVEAU MONDE',
+                        pt: 'NOVO MUNDO',
+                        de: 'NEUE WELT',
+                        ar: 'العالم الجديد',
+                        zh: '新世界',
+                      })}
+                    </span>
+                  </button>
+                </div>
               )}
             </span>
           </div>
@@ -467,10 +496,52 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                   <Trophy size={13} />
                   <span>{t(UI_TEXT.navQuizz, lang)}</span>
                 </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="campaign"
+                  aria-current={screen === 'campaign' ? 'page' : undefined}
+                  onClick={() => go('campaign')}
+                >
+                  <Swords size={13} />
+                  <span>{es ? 'Campaña' : 'Campaign'}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="civilizations"
+                  aria-current={screen === 'civilizations' ? 'page' : undefined}
+                  onClick={() => go('civilizations')}
+                >
+                  <Compass size={13} />
+                  <span>{es ? 'Civilizaciones' : 'Civilizations'}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="concepts"
+                  aria-current={screen === 'concepts' ? 'page' : undefined}
+                  onClick={() => go('concepts')}
+                >
+                  <Lightbulb size={13} />
+                  <span>{es ? 'Conceptos' : 'Concepts'}</span>
+                </button>
               </div>
             </div>
           )}
         </div>
+
+        {/* Independent top-level CONSTRUCTOR tab */}
+        <button
+          type="button"
+          data-harq-nav="constructor"
+          aria-current={screen === 'constructor' ? 'page' : undefined}
+          onClick={() => go('constructor')}
+          title={es ? 'Constructor 3D del Panteón (Campus Martius, 119 d.C.)' : 'Pantheon 3D Constructor'}
+        >
+          <Hammer size={13} style={{ display: 'inline', marginRight: 4, verticalAlign: '-2px' }} />
+          <span>{es ? 'Constructor' : 'Builder'}</span>
+        </button>
 
         <button
           type="button"
@@ -479,6 +550,15 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           onClick={() => go('harte')}
         >
           <span>HARTE</span>
+        </button>
+
+        <button
+          type="button"
+          data-harq-nav="geo"
+          aria-current={screen === 'geo' ? 'page' : undefined}
+          onClick={() => go('geo')}
+        >
+          <span>GEO</span>
         </button>
 
         <button

@@ -5,7 +5,8 @@ export const WELCOME_SEEN_KEY = 'harq_welcome_seen_v1';
 
 export type Visit =
   | { page: 'start'; welcome?: boolean }
-  | { page: 'catalog' | 'concrete' | 'alarife' | 'downloads' | 'quizz' | 'harte' | 'community' | 'admin' }
+  | { page: 'catalog' | 'concrete' | 'alarife' | 'downloads' | 'quizz' | 'harte' | 'geo' | 'daily' | 'timeline' | 'campaign' | 'civilizations' | 'concepts' | 'constructor' | 'community' | 'admin' }
+  | { page: 'worlds'; worldId?: string }
   | { page: 'ancient-globe'; rhodes?: 'city' | 'tour' }
   | { page: 'codex'; authorId?: string; chingPlateId?: string }
   | { page: 'record'; workId: string }
@@ -55,6 +56,22 @@ export function visitToHash(visit: Visit): string {
       return visit.authorId ? `#/codex/${encodeURIComponent(visit.authorId)}` : '#/codex';
     case 'harte':
       return '#/harte';
+    case 'geo':
+      return '#/geo';
+    case 'daily':
+      return '#/reto-diario';
+    case 'timeline':
+      return '#/linea-de-tiempo';
+    case 'worlds':
+      return visit.worldId ? `#/mundos/${encodeURIComponent(visit.worldId)}` : '#/mundos';
+    case 'campaign':
+      return '#/campana';
+    case 'civilizations':
+      return '#/civilizaciones';
+    case 'concepts':
+      return '#/conceptos';
+    case 'constructor':
+      return '#/constructor';
     case 'community':
       return '#/comunidad';
     case 'admin':
@@ -68,7 +85,9 @@ export function visitToHash(visit: Visit): string {
     case 'alarife':
       return '#/alarife';
     case 'work3d':
-      return `#/3d/${encodeURIComponent(visit.workId)}`;
+      return visit.workId === 'ronchamp' || visit.workId === 'presa-hoover'
+        ? `#/obra/${visit.workId}/visita-3d`
+        : `#/3d/${encodeURIComponent(visit.workId)}`;
   }
 }
 
@@ -96,6 +115,12 @@ export function parseHashToVisit(rawHash: string): Visit | null {
     case 'obras':
       return { page: 'catalog' };
     case 'obra':
+      if ((arg1 === 'ronchamp' || arg1 === 'presa-hoover') && arg2 === 'visita-3d') {
+        return { page: 'work3d', workId: arg1 };
+      }
+      if (arg1 === 'panteon' && arg2 === 'constructor') {
+        return { page: 'constructor' };
+      }
       return arg1 ? { page: 'record', workId: arg1 } : { page: 'catalog' };
     case 'ciudades':
       return arg1 ? { page: 'cities', workId: arg1 } : { page: 'cities' };
@@ -103,6 +128,28 @@ export function parseHashToVisit(rawHash: string): Visit | null {
       return arg1 ? { page: 'codex', authorId: arg1 } : { page: 'codex' };
     case 'harte':
       return { page: 'harte' };
+    case 'geo':
+      return { page: 'geo' };
+    case 'daily':
+    case 'reto-diario':
+      return { page: 'daily' };
+    case 'timeline':
+    case 'linea-de-tiempo':
+      return { page: 'timeline' };
+    case 'worlds':
+    case 'mundos':
+      return arg1 ? { page: 'worlds', worldId: arg1 } : { page: 'worlds' };
+    case 'campaign':
+    case 'campana':
+      return { page: 'campaign' };
+    case 'civilizations':
+    case 'civilizaciones':
+      return { page: 'civilizations' };
+    case 'concepts':
+    case 'conceptos':
+      return { page: 'concepts' };
+    case 'constructor':
+      return { page: 'constructor' };
     case 'comunidad':
       return { page: 'community' };
     case 'admin':
@@ -130,6 +177,9 @@ function getInitialTrail(): Frame[] {
   if (fromHash) {
     if (fromHash.page === 'record') {
       return [{ page: 'globe', key: 0 }, { ...fromHash, key: 1 }];
+    }
+    if (fromHash.page === 'work3d' && fromHash.workId === 'ronchamp') {
+      return [{ page: 'globe', key: 0 }, { page: 'record', workId: 'ronchamp', key: 1 }, { ...fromHash, key: 2 }];
     }
     return [{ ...fromHash, key: 0 }];
   }

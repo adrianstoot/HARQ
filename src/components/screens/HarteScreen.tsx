@@ -13,7 +13,9 @@ interface HarteScreenProps {
   onOpenAuthor: (authorId: string) => void;
 }
 
-const TIPOS: ('ALL' | HarteTipo)[] = ['ALL', 'pintura', 'escultura', 'mosaico', 'vidriera', 'artes-aplicadas'];
+const TIPOS: ('ALL' | HarteTipo)[] = ['ALL', 'pintura', 'escultura', 'mosaico', 'vidriera', 'artes-aplicadas'].filter(
+  (tp) => tp === 'ALL' || HARTE_CATALOG.some((i) => i.tipo === tp),
+) as ('ALL' | HarteTipo)[];
 
 const HarteWaves = React.memo(() => (
   <svg className="hrt-org-waves" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -44,19 +46,27 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
   const [tipo, setTipo] = useState<'ALL' | HarteTipo>('ALL');
   const [eraFilter, setEraFilter] = useState<string>('ALL');
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<HarteItem>(HARTE_CATALOG[0]);
+  const [onlyWithPhoto, setOnlyWithPhoto] = useState(true);
+  const [selected, setSelected] = useState<HarteItem>(HARTE_CATALOG.find((i) => i.imagenes.length > 0) ?? HARTE_CATALOG[0]);
 
   const workById = useMemo(() => new Map(WORKS.map((w) => [w.id, w])), []);
   const eraById = useMemo(() => new Map(ERAS.map((e) => [e.id, e])), []);
 
+  const baseCatalog = useMemo(
+    () => (onlyWithPhoto ? HARTE_CATALOG.filter((i) => i.imagenes.length > 0) : HARTE_CATALOG),
+    [onlyWithPhoto],
+  );
+  const photoCount = useMemo(() => HARTE_CATALOG.filter((i) => i.imagenes.length > 0).length, []);
+  const pendingCount = HARTE_CATALOG.length - photoCount;
+
   const availableEras = useMemo(
-    () => Array.from(new Set(HARTE_CATALOG.map((item) => item.eraId))),
-    [],
+    () => Array.from(new Set(baseCatalog.map((item) => item.eraId))),
+    [baseCatalog],
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return HARTE_CATALOG.filter((item) => {
+    return baseCatalog.filter((item) => {
       if (tipo !== 'ALL' && item.tipo !== tipo) return false;
       if (eraFilter !== 'ALL' && item.eraId !== eraFilter) return false;
       if (!q) return true;
@@ -64,7 +74,7 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
         .toLowerCase()
         .includes(q);
     });
-  }, [tipo, eraFilter, query]);
+  }, [baseCatalog, tipo, eraFilter, query]);
 
   const activeIdx = Math.max(0, filtered.findIndex((i) => i.id === selected.id));
   const active = filtered[activeIdx] ?? null;
@@ -101,8 +111,8 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
           <h1 className="hq-display">HARTE</h1>
           <p className="hrt-sub">
             {es
-              ? `${HARTE_CATALOG.length} fichas científicas separadas de Arquitectura, con enlaces cruzados bidireccionales hacia edificios y Códice.`
-              : `${HARTE_CATALOG.length} scholarly records kept distinct from Architecture, cross-linked to buildings and Codex.`}
+              ? `${HARTE_CATALOG.length} fichas científicas separadas de Arquitectura, con enlaces cruzados bidireccionales hacia edificios y Arquitectos.`
+              : `${HARTE_CATALOG.length} scholarly records kept distinct from Architecture, cross-linked to buildings and Architects.`}
           </p>
         </div>
 
@@ -120,7 +130,8 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
       <div className="hrt-filters">
         <div className="hrt-chips">
           {TIPOS.map((tp) => {
-            const count = tp === 'ALL' ? HARTE_CATALOG.length : HARTE_CATALOG.filter((i) => i.tipo === tp).length;
+            const count = tp === 'ALL' ? baseCatalog.length : baseCatalog.filter((i) => i.tipo === tp).length;
+            if (tp !== 'ALL' && count === 0) return null;
             return (
               <button
                 key={tp}
@@ -134,6 +145,23 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
               </button>
             );
           })}
+          {pendingCount > 0 && (
+            <button
+              type="button"
+              className={!onlyWithPhoto ? 'is-active' : ''}
+              onClick={() => {
+                setOnlyWithPhoto((v) => !v);
+                setTipo('ALL');
+                setEraFilter('ALL');
+              }}
+              data-harte-toggle-pending
+              title={es ? 'Mostrar u ocultar fichas cuya imagen libre local aún está pendiente' : 'Show or hide records awaiting local licensed photos'}
+            >
+              {onlyWithPhoto
+                ? (es ? `Pendientes (${pendingCount})` : `Pending (${pendingCount})`)
+                : (es ? `Solo con foto (${photoCount})` : `With photo (${photoCount})`)}
+            </button>
+          )}
         </div>
 
         <div className="hrt-era-select">
@@ -362,7 +390,7 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
                     onClick={() => onOpenAuthor(active.autor.perfilCodexId!)}
                   >
                     <BookOpen size={14} />
-                    <span>{es ? 'Perfil en el Códice' : 'Open Codex profile'}</span>
+                    <span>{es ? 'Perfil en Arquitectos' : 'Open Architect profile'}</span>
                     <ArrowUpRight size={14} />
                   </button>
                 )}

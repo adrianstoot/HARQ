@@ -17,6 +17,7 @@ import { QuizzScreen } from '@/components/screens/QuizzScreen';
 import { ATELIER_MODEL_IDS } from '@/three/atelier/atelierIds';
 import { useArchiveNavigation, markWelcomeSeen, type Frame } from '@/components/layout/useArchiveNavigation';
 import { GlobeEscapeMenu } from '@/components/ui/GlobeEscapeMenu';
+import { SkyDropTransition } from '@/components/ui/SkyDropTransition';
 import { WorkRecord } from '@/components/screens/WorkRecord';
 import { useMedia } from '@/components/ui/archiveUI';
 
@@ -32,6 +33,17 @@ const Parthenon3DScreen = lazy(() => import('@/components/screens/Parthenon3DScr
 const Thermae3DScreen = lazy(() => import('@/components/screens/Thermae3DScreen').then((m) => ({ default: m.Thermae3DScreen })));
 const Hagia3DScreen = lazy(() => import('@/components/screens/Hagia3DScreen').then((m) => ({ default: m.Hagia3DScreen })));
 const VillaSavoye3DScreen = lazy(() => import('@/components/screens/VillaSavoye3DScreen').then((m) => ({ default: m.VillaSavoye3DScreen })));
+const LeCorbusier3DScreen = lazy(() => import('@/components/screens/LeCorbusier3DScreen').then((m) => ({ default: m.LeCorbusier3DScreen })));
+const RonchampVisit3DScreen = lazy(() => import('@/components/screens/RonchampVisit3DScreen').then((m) => ({ default: m.RonchampVisit3DScreen })));
+const PresaVisit3DScreen = lazy(() => import('@/components/screens/PresaVisit3DScreen').then((m) => ({ default: m.PresaVisit3DScreen })));
+const GeoTrueSizeScreen = lazy(() => import('@/components/screens/GeoTrueSizeScreen').then((m) => ({ default: m.GeoTrueSizeScreen })));
+const DailyChallengeScreen = lazy(() => import('@/components/screens/DailyChallengeScreen').then((m) => ({ default: m.DailyChallengeScreen })));
+const LivingTimelineScreen = lazy(() => import('@/components/screens/LivingTimelineScreen').then((m) => ({ default: m.LivingTimelineScreen })));
+const WorldsScreen = lazy(() => import('@/components/screens/WorldsScreen').then((m) => ({ default: m.WorldsScreen })));
+const CampaignScreen = lazy(() => import('@/components/screens/CampaignScreen').then((m) => ({ default: m.CampaignScreen })));
+const CivilizationsScreen = lazy(() => import('@/components/screens/CivilizationsScreen').then((m) => ({ default: m.CivilizationsScreen })));
+const ConceptsScreen = lazy(() => import('@/components/screens/ConceptsScreen').then((m) => ({ default: m.ConceptsScreen })));
+const PantheonBuilderScreen = lazy(() => import('@/components/screens/PantheonBuilderScreen').then((m) => ({ default: m.PantheonBuilderScreen })));
 const Atelier3DScreen = lazy(() => import('@/components/screens/Atelier3DScreen').then((m) => ({ default: m.Atelier3DScreen })));
 
 function DeferredFallback({ es }: { es: boolean }) {
@@ -63,6 +75,7 @@ const studioScreens = {
   'santa-sofia': Hagia3DScreen, termas: Thermae3DScreen, partenon: Parthenon3DScreen,
   panteon: Work3DScreen, coliseo: Colosseum3DScreen, domus: Domus3DScreen, teatro: Theatre3DScreen,
   'villa-savoye': VillaSavoye3DScreen,
+  'cabanon-roquebrune-cap-martin': LeCorbusier3DScreen,
 };
 
 function PageLayer({active,children}: {active:boolean;children:React.ReactNode}) {
@@ -83,6 +96,7 @@ export const App: React.FC = () => {
   const screen = top.page === 'record' ? 'catalog' : top.page;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [escapeMenuOpen, setEscapeMenuOpen] = useState(false);
+  const [skyDrop, setSkyDrop] = useState<{ title: string; coords?: string; key: number } | null>(null);
   const [entering, setEntering] = useState(false);
   const [globeCoords, setGlobeCoords] = useState('41.359°N · 12.477°E');
   const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
@@ -174,11 +188,19 @@ export const App: React.FC = () => {
   const openRecord = React.useCallback((work: ArchiveWork) => push({page:'record',workId:work.id}), [push]);
   const openAuthor = (authorId: string) => push({page:'codex',authorId});
   const openWork3D = (id: string) => {
+    const w = works.get(id);
+    if (w && !reduced) {
+      setSkyDrop({
+        title: w.title[settings.lang] ?? w.title.es,
+        coords: w.coordinates ?? undefined,
+        key: Date.now(),
+      });
+    }
     if (id === 'coloso-rodas') {
       push({page:'ancient-globe', rhodes:'tour'});
       return;
     }
-    if (Object.hasOwnProperty.call(studioScreens,id) || ATELIER_MODEL_IDS.has(id)) {
+    if (id === 'ronchamp' || id === 'presa-hoover' || Object.hasOwnProperty.call(studioScreens,id) || ATELIER_MODEL_IDS.has(id)) {
       push({page:'work3d', workId:id as Work3DId});
     }
   };
@@ -244,6 +266,72 @@ export const App: React.FC = () => {
         return <HarteScreen settings={settings}
           onOpenWork={workId => push({page:'record', workId})}
           onOpenAuthor={openAuthor} />;
+      case 'geo':
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <GeoTrueSizeScreen settings={settings} suspended={suspended} onBack={() => navigate('globe')} />
+          </Suspense>
+        );
+      case 'daily':
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <DailyChallengeScreen settings={settings} suspended={suspended} onBack={() => navigate('globe')} onOpenRecord={openRecord} />
+          </Suspense>
+        );
+      case 'timeline':
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <LivingTimelineScreen settings={settings} suspended={suspended} onBack={() => navigate('globe')} onOpenRecord={openRecord} />
+          </Suspense>
+        );
+      case 'worlds':
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <WorldsScreen
+              settings={settings}
+              initialWorldId={frame.worldId as import('@/data/harqWorlds').HarqWorldSlug | undefined}
+              onBack={() => navigate('globe')}
+              onOpenRecord={openRecord}
+            />
+          </Suspense>
+        );
+      case 'campaign':
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <CampaignScreen
+              settings={settings}
+              onBack={() => navigate('globe')}
+              onOpenRecord={openRecord}
+            />
+          </Suspense>
+        );
+      case 'civilizations':
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <CivilizationsScreen
+              settings={settings}
+              onBack={() => navigate('globe')}
+              onOpenRecord={openRecord}
+              onOpenAuthor={openAuthor}
+            />
+          </Suspense>
+        );
+      case 'concepts':
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <ConceptsScreen settings={settings} onBack={() => navigate('globe')} />
+          </Suspense>
+        );
+      case 'constructor':
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <PantheonBuilderScreen
+              settings={settings}
+              onBack={() => navigate('globe')}
+              onOpenPantheonRecord={() => push({ page: 'record', workId: 'panteon' })}
+            />
+          </Suspense>
+        );
       case 'community':
         return <PortalScreen mode="community" settings={settings} onSwitchMode={(m) => navigate(m)} />;
       case 'admin':
@@ -267,6 +355,32 @@ export const App: React.FC = () => {
       case 'quizz':
         return <QuizzScreen settings={settings} suspended={suspended} onOpenRecord={openRecord} />;
       case 'work3d': {
+        if (frame.workId === 'presa-hoover') {
+          return (
+            <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+              <PresaVisit3DScreen
+                settings={settings}
+                onBackToRecord={() => {
+                  if (trail.some((f) => f.page === 'record' && f.workId === 'presa-hoover')) back();
+                  else push({ page: 'record', workId: 'presa-hoover' });
+                }}
+              />
+            </Suspense>
+          );
+        }
+        if (frame.workId === 'ronchamp') {
+          return (
+            <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+              <RonchampVisit3DScreen
+                settings={settings}
+                onBackToRecord={() => {
+                  if (trail.some((f) => f.page === 'record' && f.workId === 'ronchamp')) back();
+                  else push({ page: 'record', workId: 'ronchamp' });
+                }}
+              />
+            </Suspense>
+          );
+        }
         const Studio = studioScreens[frame.workId as keyof typeof studioScreens];
         const studioProps = {settings, onBackToCatalog:() => navigate('catalog'), onSwitchWork:switchStudio};
         return (
@@ -354,6 +468,15 @@ export const App: React.FC = () => {
         settings={settings}
         onUpdate={updateSettings}
       />
+
+      {skyDrop && (
+        <SkyDropTransition
+          key={skyDrop.key}
+          title={skyDrop.title}
+          coords={skyDrop.coords}
+          onDone={() => setSkyDrop(null)}
+        />
+      )}
     </div>
   );
 };

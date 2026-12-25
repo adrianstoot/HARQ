@@ -1,0 +1,238 @@
+.hq-pack-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: radial-gradient(circle at 50% 45%, rgba(36, 26, 10, 0.9), rgba(3, 6, 12, 0.96));
+  backdrop-filter: blur(22px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.hq-pack-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 460px;
+  min-width: 340px;
+}
+html .hq-shell button.hq-pack-close {
+  position: fixed;
+  top: 22px;
+  right: 26px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: rgba(12, 18, 28, 0.72);
+  border: 1px solid rgba(242, 206, 132, 0.5);
+  color: #f8e4b4;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  cursor: pointer;
+}
+
+/* Sealed Metallic Gold Foil Booster Pack */
+html .hq-shell button.hq-foil-pack {
+  position: relative;
+  width: 264px;
+  height: 392px;
+  padding: 26px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border: 2px solid #f7dc94;
+  background:
+    linear-gradient(135deg, #6b4b12 0%, #e4be66 24%, #8d641b 48%, #f8e09b 70%, #5a3c0c 100%);
+  box-shadow:
+    0 30px 76px rgba(0, 0, 0, 0.78),
+    0 0 54px rgba(244, 202, 104, 0.45),
+    inset 0 0 28px rgba(255, 248, 210, 0.45);
+  color: #1f1404;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.14s ease-out;
+}
+.hq-foil-pack.is-ripping {
+  animation: foilRip 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes foilRip {
+  0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+  55% { transform: scale(1.12) rotate(-3deg); filter: brightness(1.7); }
+  100% { transform: scale(1.4) rotate(4deg); opacity: 0; filter: brightness(2.6); }
+}
+.hq-foil-shine {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  animation: foilSweep 3.1s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes foilSweep {
+  0% { transform: translateX(-60%); }
+  100% { transform: translateX(60%); }
+}
+.hq-foil-top-tear {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background: repeating-linear-gradient(90deg, rgba(20, 12, 2, 0.45) 0 4px, transparent 4px 8px);
+}
+.hq-foil-badge {
+  position: relative;
+  font-family: var(--at-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  padding: 4px 10px;
+  background: rgba(24, 15, 4, 0.85);
+  color: #f6da92;
+}
+.hq-foil-emblem {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 250, 224, 0.9), rgba(140, 94, 24, 0.4));
+  border: 2px solid #2b1a04;
+  color: #2b1a04;
+  box-shadow: 0 0 36px rgba(255, 232, 160, 0.72);
+}
+.hq-foil-title {
+  position: relative;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 26px;
+  line-height: 1.05;
+  text-align: center;
+  letter-spacing: 0.08em;
+  color: #1f1404;
+}
+.hq-foil-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--at-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 5px 11px;
+  background: rgba(24, 15, 4, 0.88);
+  color: #ffe8a8;
+}
+
+/* Revealed 99 MASTER Holographic Card */
+.hq-pack-reveal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  animation: cardRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes cardRise {
+  from { opacity: 0; transform: scale(0.76) translateY(30px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.hq-pack-burst {
+  position: absolute;
+  width: 440px;
+  height: 440px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 226, 138, 0.35), transparent 68%);
+  pointer-events: none;
+  animation: burstPulse 2.4s ease-in-out infinite;
+}
+@keyframes burstPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.7; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+.hq-pack-kicker {
+  position: relative;
+  font-family: var(--at-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #ffe49c;
+  text-shadow: 0 0 18px rgba(244, 206, 114, 0.8);
+}
+.hq-master-card {
+  position: relative;
+  width: 286px;
+  padding: 16px;
+  overflow: hidden;
+  background: linear-gradient(155deg, #2d200a 0%, #5b4012 45%, #161108 100%);
+  border: 2px solid #f7dc94;
+  clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px), calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.8), 0 0 46px rgba(244, 202, 104, 0.42);
+  color: #fff6df;
+  transition: transform 0.14s ease-out;
+}
+.hq-master-holo {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 240, 188, 0.24) 48%, rgba(124, 206, 255, 0.18) 54%, transparent 70%);
+  animation: foilSweep 3.4s linear infinite;
+  pointer-events: none;
+}
+.hq-master-top {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: Georgia, serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #ffe39a;
+}
+.hq-master-top small {
+  font-family: var(--at-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  vertical-align: middle;
+}
+.hq-master-photo {
+  position: relative;
+  height: 210px;
+  margin: 10px 0;
+  overflow: hidden;
+  border: 1.5px solid rgba(248, 224, 162, 0.7);
+}
+.hq-master-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+.hq-master-body { position: relative; text-align: center; }
+.hq-master-sub {
+  font-family: var(--at-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: #8ccaff;
+}
+.hq-master-body strong {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  margin: 3px 0;
+  color: #fff7e0;
+}
+.hq-master-body small { font-family: var(--at-mono); font-size: 10px; color: #f4d48c; }
+.hq-master-body p { font-size: 10.5px; color: rgba(232, 226, 210, 0.85); margin: 6px 0 0; }
+
+html .hq-shell button.hq-pack-collect {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 26px;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  background: linear-gradient(90deg, #b8914f, #efd293, #b8914f);
+  border: 1px solid #fff2c6;
+  color: #141008;
+  font-family: var(--at-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}

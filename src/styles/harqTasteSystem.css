@@ -1,0 +1,434 @@
+/* ============================================================================
+ * HARQ TASTE SYSTEM — Design Engineering Layer (Loaded last in main.tsx)
+ * Synthesized from:
+ *  - taste-skill: cohesive warm obsidian + disciplined gold, zero AI-template chrome
+ *  - make-interfaces-feel-better: concentric radii, optical alignment, layered depth
+ *  - emil-design-eng: compositor motion < 300ms, custom cubic-bezier, no scale(0)
+ *  - web-interface-guidelines: focus-visible, tabular-nums, text-wrap, reduced-motion, 44px touch
+ *  - glass.samasante / mapcn: genuine frosted glass hairlines & clean minimal map chrome
+ * ============================================================================ */
+
+:root {
+  /* Warm Obsidian + Disciplined Champagne Gold (gold ONLY for active/primary moments) */
+  --harq-void: #070605;
+  --harq-obsidian: #0d0b09;
+  --harq-elevated: #14110e;
+  --harq-glass: rgba(16, 13, 10, 0.72);
+  --harq-glass-strong: rgba(13, 11, 8, 0.86);
+  --harq-hairline: rgba(244, 232, 204, 0.12);
+  --harq-hairline-strong: rgba(244, 232, 204, 0.22);
+  --harq-hairline-gold: rgba(228, 197, 135, 0.46);
+  --harq-gold: #e4c587;
+  --harq-gold-bright: #f5dfb0;
+  --harq-gold-muted: rgba(228, 197, 135, 0.72);
+  --harq-ink: #f6f1e6;
+  --harq-ink-2: rgba(235, 226, 209, 0.78);
+  --harq-ink-3: rgba(196, 184, 162, 0.62);
+
+  /* Concentric organic radii (outer = inner + padding) */
+  --harq-r-outer: 20px;
+  --harq-r-inner: 12px;
+  --harq-r-ctrl: 8px;
+  --harq-r-pill: 9999px;
+
+  /* Nuanced multi-layer architectural shadow */
+  --harq-shadow-card:
+    0 1px 0 rgba(255, 244, 218, 0.07) inset,
+    0 12px 32px rgba(0, 0, 0, 0.34),
+    0 2px 8px rgba(0, 0, 0, 0.22);
+  --harq-shadow-float:
+    0 1px 0 rgba(255, 244, 218, 0.10) inset,
+    0 22px 54px rgba(0, 0, 0, 0.52),
+    0 4px 12px rgba(0, 0, 0, 0.32);
+
+  /* Emil Kowalski motion curve (fast settle, zero ease-in slop) */
+  --harq-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --harq-dur-fast: 160ms;
+  --harq-dur-base: 240ms;
+}
+
+/* ── Global Typography Polish & Warm Dark Ground ── */
+html.dark body {
+  background-color: var(--harq-void);
+  color: var(--harq-ink);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p, li, blockquote {
+  text-wrap: pretty;
+}
+
+/* Tabular figures on every counter, coordinate, date, KPI, and badge */
+[data-count],
+.hq-count,
+.at-globe-coords,
+.hq-gf-chip,
+.hq-bld-slot strong,
+.hq-country-count,
+time,
+kbd,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Accessible High-Contrast Focus Ring (Vercel Guidelines) ── */
+:where(button, a, input, select, textarea, [role='tab'], [tabindex]):focus-visible {
+  outline: 2px solid var(--harq-gold) !important;
+  outline-offset: 2px !important;
+  border-radius: var(--harq-r-ctrl);
+}
+
+:where(button, a, [role='tab']) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Tactile press micro-response (GPU transform only, fast & interruptible) */
+:where(.hq-bld-icon-btn, .hq-gf-chip, .hq-country-work-btn, .at-enter-btn):active {
+  transform: scale(0.975);
+}
+
+/* ── True Frosted Glass + Specular Hairline Surface ── */
+.harq-taste-glass {
+  background: var(--harq-glass);
+  border: 1px solid var(--harq-hairline);
+  border-radius: var(--harq-r-outer);
+  box-shadow: var(--harq-shadow-card);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+}
+
+/* ── Cursor-Tracking Warm Gold Hairline Spotlight (HARQ Taste / Aceternity adaptation) ── */
+.harq-taste-spotlight {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--harq-r-inner);
+  border: 1px solid var(--harq-hairline);
+  background: var(--harq-glass);
+  box-shadow: var(--harq-shadow-card);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  transition: transform var(--harq-dur-base) var(--harq-ease-out),
+              border-color var(--harq-dur-fast) ease,
+              box-shadow var(--harq-dur-base) var(--harq-ease-out);
+  will-change: transform;
+}
+
+.harq-taste-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(228, 197, 135, 0.14),
+    rgba(228, 197, 135, 0.03) 45%,
+    transparent 70%
+  );
+  transition: opacity var(--harq-dur-base) var(--harq-ease-out);
+}
+
+.harq-taste-spotlight:hover {
+  transform: translate3d(0, -2px, 0);
+  border-color: var(--harq-hairline-gold);
+  box-shadow: var(--harq-shadow-float);
+}
+
+.harq-taste-spotlight:hover::before,
+.harq-taste-spotlight:focus-within::before {
+  opacity: 1;
+}
+
+/* ── Subtle Hairline Refinement on Start, Globe, WorkRecord & Codex Panels ── */
+.hq-gwing,
+.hq-gfilter-bar,
+.hq-country-panel,
+.at-glass-panel {
+  box-shadow: var(--harq-shadow-float);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+}
+
+/* Clean mapcn-inspired MapLibre attribution & compass chrome */
+.maplibregl-ctrl-group {
+  background: var(--harq-glass-strong) !important;
+  border: 1px solid var(--harq-hairline) !important;
+  border-radius: var(--harq-r-inner) !important;
+  box-shadow: var(--harq-shadow-card) !important;
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+}
+
+.maplibregl-ctrl-group button {
+  color: var(--harq-ink) !important;
+  transition: background var(--harq-dur-fast) ease;
+}
+
+.maplibregl-ctrl-group button:hover {
+  background: rgba(228, 197, 135, 0.14) !important;
+}
+
+/* ── Editorial Polish: Refine Inicio Enter CTA (zero loud slop gradients) ── */
+.hq-start-enter,
+.at-enter-btn {
+  transition: transform var(--harq-dur-base) var(--harq-ease-out),
+              border-color var(--harq-dur-fast) ease,
+              box-shadow var(--harq-dur-base) var(--harq-ease-out),
+              background-color var(--harq-dur-fast) ease !important;
+}
+
+/* ── Coarse Pointer / Touch: Minimum 44px Hit Targets ── */
+@media (pointer: coarse), (max-width: 640px) {
+  .hq-gf-chip,
+  .hq-header .at-tools-pill button,
+  .hq-header nav.at-nav-pill > button,
+  .hq-gwing-toggle {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* ── Desktop Globo 360° Right Wing Fit (all buttons visible at 1440×900 without clipping) ── */
+.hq-gwing.is-right {
+  max-height: calc(100% - 62px) !important;
+}
+.hq-gwing.is-right .hq-gwing-inner {
+  gap: 2px !important;
+  padding: 8px 12px 12px !important;
+}
+.hq-gwing.is-right .hq-gwing-inner > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+.hq-gwing.is-right .hq-gpill {
+  padding: 2.5px 7px !important;
+  font-size: 9.5px !important;
+  min-height: 23px !important;
+  border-radius: var(--harq-r-ctrl) !important;
+}
+.hq-gwing.is-right .hq-gwing-coords {
+  padding: 3.5px 8px !important;
+  font-size: 10.5px !important;
+}
+.hq-gwing.is-left button.hq-gpill,
+.hq-gwing.is-left button[class*='border'] {
+  border: 1px solid var(--harq-hairline-gold) !important;
+}
+
+/* ── Inicio Caption Contrast Over Photo Reflections ── */
+.hi-bottom {
+  padding-top: 28px;
+  padding-bottom: 4px;
+  background: linear-gradient(180deg, transparent 0%, rgba(7, 6, 5, 0.72) 100%);
+}
+html .hq-shell .hi-screen .hi-slide-caption {
+  color: rgba(248, 242, 228, 0.94) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.22em !important;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.95) !important;
+}
+.hi-slogan {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.88), 0 0 2px rgba(0, 0, 0, 0.95) !important;
+}
+
+/* ── Códice Readability & Warm Gold Arrow Backing ── */
+.cdx-sigil p {
+  color: rgba(244, 232, 204, 0.86) !important;
+  font-variant-numeric: tabular-nums;
+}
+.cdx-hall button[aria-label*='Anterior'],
+.cdx-hall button[aria-label*='Siguiente'],
+.cdx-hall button[aria-label*='Previous'],
+.cdx-hall button[aria-label*='Next'],
+.ao-arrow {
+  background: var(--harq-glass-strong) !important;
+  border: 1px solid var(--harq-hairline-gold) !important;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--harq-shadow-card);
+  z-index: 25 !important;
+}
+
+/* ── Mobile 375px Precision Layout Fix for Globo 360° ── */
+@media (max-width: 640px) {
+  .hq-header.at-header.is-globe-hud {
+    height: 48px !important;
+    max-height: 48px !important;
+    min-height: 48px !important;
+    overflow: hidden !important;
+    padding: 0 6px !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    background: rgba(7, 6, 5, 0.94) !important;
+    border-bottom: 1px solid var(--harq-hairline) !important;
+    backdrop-filter: blur(18px) !important;
+  }
+
+  .hq-header.at-header.is-globe-hud .at-brand-text-col {
+    display: none !important;
+  }
+
+  .hq-header.at-header.is-globe-hud nav.at-nav-pill {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+    scrollbar-width: none !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+    position: static !important;
+    transform: none !important;
+  }
+
+  .hq-header.at-header.is-globe-hud nav.at-nav-pill::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hq-header.at-header.is-globe-hud nav.at-nav-pill > button,
+  .hq-header.at-header.is-globe-hud .at-harq-trigger-group,
+  .hq-header.at-header.is-globe-hud .at-harq-trigger-group > button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: 9px !important;
+    padding: 5px 6px !important;
+    letter-spacing: 0.05em !important;
+    min-height: 32px !important;
+  }
+
+  .hq-header.at-header.is-globe-hud .hq-tools.at-tools-pill {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 1px !important;
+  }
+  .hq-header.at-header.is-globe-hud .hq-tools.at-tools-pill button {
+    min-width: 30px !important;
+    min-height: 30px !important;
+    padding: 4px !important;
+  }
+
+  /* Filter strip sits cleanly below fixed 48px header — zero overlap! */
+  .hq-gfilter-bar {
+    top: 52px !important;
+    left: 6px !important;
+    right: 6px !important;
+    width: auto !important;
+    transform: none !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    padding: 5px 8px !important;
+    gap: 6px !important;
+    border-radius: var(--harq-r-inner) !important;
+    clip-path: none !important;
+    background: var(--harq-glass-strong) !important;
+    border: 1px solid var(--harq-hairline) !important;
+  }
+  .hq-gfilter-bar > * {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  .hq-gfilter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hq-gfilter-bar .hq-gf-search {
+    min-width: 128px !important;
+    flex: 0 0 128px !important;
+  }
+
+  .hq-gwing-toggle {
+    white-space: nowrap !important;
+    font-size: 9px !important;
+    padding: 7px 10px !important;
+    min-height: 36px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: calc(50vw - 9px) !important;
+  }
+
+  /* Side wings dock as clean bottom triggers above timeline so Globe center stays wide open */
+  .hq-gwing-wrap {
+    top: auto !important;
+    bottom: 58px !important;
+    max-height: 44vh !important;
+    gap: 5px !important;
+  }
+
+  .hq-gwing-wrap.is-left {
+    left: 6px !important;
+    max-width: calc(50vw - 9px) !important;
+  }
+
+  .hq-gwing-wrap.is-right {
+    right: 6px !important;
+    max-width: calc(50vw - 9px) !important;
+  }
+
+  .hq-gwing {
+    width: min(310px, calc(100vw - 12px)) !important;
+    max-height: 40vh !important;
+    border-radius: var(--harq-r-outer) !important;
+  }
+
+  .hq-pet-palette {
+    padding: 7px 9px !important;
+    min-height: 46px !important;
+  }
+  .hq-pet-sub {
+    display: none !important;
+  }
+  .hq-pet-arrow {
+    display: none !important;
+  }
+  .hq-pet-kicker {
+    font-size: 8.5px !important;
+  }
+
+  /* Hide overlapping middle ticks on 375px timeline — show only 2000 a.C. & 2000 */
+  .hq-gtimeline {
+    left: 6px !important;
+    right: 6px !important;
+    bottom: 6px !important;
+    width: auto !important;
+    transform: none !important;
+    padding: 6px 9px !important;
+    gap: 6px !important;
+    border-radius: var(--harq-r-inner) !important;
+  }
+  .hq-gtimeline-labels span:nth-child(2),
+  .hq-gtimeline-labels span:nth-child(3),
+  .hq-gtimeline-labels span:nth-child(4) {
+    display: none !important;
+  }
+  .hq-gtimeline-meta {
+    font-size: 9px !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* ── Reduced Motion Safety Net (Vercel & Emil Compliance) ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .harq-taste-spotlight:hover {
+    transform: none !important;
+  }
+}

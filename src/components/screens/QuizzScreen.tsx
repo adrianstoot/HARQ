@@ -27,6 +27,7 @@ import { CODEX_DIRECTORY, LE_CORBUSIER_PROFILE } from '@/data/codex';
 import { PORTRAITS } from '@/data/architectMedia';
 import { isRtlLanguage, L, t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
+import { GoldenPackOpener, type GoldenPackReveal } from '@/components/ui/GoldenPackOpener';
 import './quizz.css';
 import './quizzOrganic.css';
 
@@ -146,6 +147,8 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
   // Persistent Collectible Card & Highscore State
   const [saved, setSaved] = useState<SavedQuizzState>(loadSavedState);
   const [confirmResetAlbum, setConfirmResetAlbum] = useState(false);
+  const [packReveal, setPackReveal] = useState<GoldenPackReveal | null>(null);
+  const [chestOpen, setChestOpen] = useState(false);
 
   // Active Match State
   const [score, setScore] = useState(0);
@@ -629,6 +632,21 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
             <span>{timed ? (es ? 'Contrarreloj 10 s' : '10s Blitz') : (es ? 'Modo Estudio' : 'Study Mode')}</span>
           </button>
 
+          {timed && (
+            <span
+              style={{
+                fontFamily: 'var(--at-mono)',
+                fontSize: 9.5,
+                color: '#f8df9c',
+                padding: '4px 10px',
+                background: 'rgba(238, 198, 120, 0.14)',
+                border: '1px solid rgba(238, 198, 120, 0.35)',
+              }}
+            >
+              {es ? '⏱ El reloj corre al mostrarse la foto' : '⏱ Clock starts on photo load'}
+            </span>
+          )}
+
           <button type="button" className="hq-qz-action" onClick={handleRestartMatch} data-quizz-restart>
             <RotateCcw size={13} />
             <span>{es ? 'Reiniciar partida' : 'Restart game'}</span>
@@ -801,6 +819,32 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
                   )}
                 </div>
                 <h3>{question.debriefTitle}</h3>
+                {pickedId === question.correctId && (
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      marginBottom: 6,
+                      padding: '5px 11px',
+                      background: 'linear-gradient(90deg, rgba(16, 86, 62, 0.6), rgba(44, 34, 14, 0.5))',
+                      borderLeft: '2px solid #7eeab9',
+                      fontSize: 11,
+                      color: '#d8fff0',
+                    }}
+                  >
+                    <strong>🎉</strong>
+                    <span>
+                      {/le corbusier/i.test(question.debriefMeta)
+                        ? 'Le Corbusier: «Formidable ! C’est l’esprit nouveau.»'
+                        : /gaud[íi]/i.test(question.debriefMeta)
+                          ? 'Antoni Gaudí: «¡Magnífico! La naturaleza guía la forma.»'
+                          : /mies/i.test(question.debriefMeta)
+                            ? 'Mies van der Rohe: «Weniger ist mehr — exacto.»'
+                            : (es ? `¡Excelente! Racha ${streak}× · +${100 + Math.min(streak * 25, 150)} XP` : `Brilliant! Streak ${streak}×`)}
+                    </span>
+                  </div>
+                )}
                 <div className="hq-qz-debrief-meta">{question.debriefMeta}</div>
                 <p>{question.debriefSummary}</p>
 
@@ -857,6 +901,60 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
                 <strong>{saved.bestStreak}×</strong>
                 <small>{es ? 'Mejor Racha' : 'Best Streak'}</small>
               </div>
+              <button
+                type="button"
+                data-open-golden-pack
+                onClick={() => {
+                  const pick =
+                    architectSets.find((a) => !goldenUnlockedIds.has(a.id)) ??
+                    architectSets[0];
+                  if (pick) {
+                    setPackReveal({
+                      id: pick.id,
+                      name: pick.name,
+                      eraLabel: pick.eraLabel,
+                      lifespan: pick.lifespan,
+                      portrait: pick.portrait,
+                      workTitle: pick.works[0] ? t(pick.works[0].title, lang) : undefined,
+                    });
+                  }
+                }}
+                style={{
+                  padding: '9px 16px',
+                  background: 'linear-gradient(90deg, #b8914f, #f5da94, #b8914f)',
+                  border: '1px solid #fff2c6',
+                  color: '#141008',
+                  fontFamily: 'var(--at-mono)',
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  cursor: 'pointer',
+                  clipPath: 'polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)',
+                }}
+              >
+                ✦ {es ? 'Abrir Sobre 3D' : 'Open 3D Pack'}
+              </button>
+              <button
+                type="button"
+                data-open-lc-chest
+                onClick={() => setChestOpen(true)}
+                style={{
+                  padding: '9px 14px',
+                  background: 'rgba(12, 20, 34, 0.85)',
+                  border: '1px solid rgba(145, 198, 242, 0.42)',
+                  color: '#d9ecff',
+                  fontFamily: 'var(--at-mono)',
+                  fontSize: 10,
+                  fontWeight: 600,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  cursor: 'pointer',
+                  clipPath: 'polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)',
+                }}
+              >
+                ⛨ {es ? 'Cofre 3D' : '3D Chest'}
+              </button>
             </div>
           </div>
 
@@ -942,6 +1040,102 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
             })}
           </div>
         </section>
+      )}
+
+      {chestOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={es ? 'Cofre 3D de Le Corbusier' : 'Le Corbusier 3D Chest'}
+          data-lc-chest-modal
+          onClick={() => setChestOpen(false)}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 9600,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: 'rgba(4,7,13,0.78)', backdropFilter: 'blur(12px)',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: 'min(560px, 92vw)', padding: '22px 24px',
+              background: 'linear-gradient(155deg, rgba(14,21,34,0.96), rgba(7,10,16,0.98))',
+              border: '1px solid rgba(228,197,135,0.45)',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.65)',
+              clipPath: 'polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px)',
+            }}
+          >
+            <div style={{ fontFamily: 'var(--at-mono)', fontSize: 10, letterSpacing: '0.18em', color: '#e4c587', textTransform: 'uppercase' }}>
+              {es ? 'RECOMPENSA DEL ÁLBUM · MODELOS LOCALES HARQ' : 'ALBUM REWARD · LOCAL HARQ MODELS'}
+            </div>
+            <h3 style={{ margin: '4px 0 8px', fontSize: 22, color: '#f6f2ea' }}>
+              {es ? 'Cofre 3D · Le Corbusier' : '3D Chest · Le Corbusier'}
+            </h3>
+            <p style={{ margin: '0 0 14px', fontSize: 12.5, color: 'rgba(203,213,225,0.85)', lineHeight: 1.5 }}>
+              {es
+                ? 'Accede directamente a los estudios 3D locales con recorrido interactivo y capas constructivas de Le Corbusier (cero enlaces externos).'
+                : 'Jump directly into local interactive 3D studios for Le Corbusier works (zero external links).'}
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+              {[
+                { label: 'Villa Savoye', sub: 'Poissy · 1929', hash: '#/3d/villa-savoye' },
+                { label: 'Le Cabanon', sub: 'Roquebrune · 1952', hash: '#/3d/cabanon-roquebrune-cap-martin' },
+                { label: 'Ronchamp', sub: 'Visita 1ª persona', hash: '#/obra/ronchamp/visita-3d' },
+              ].map((m) => (
+                <button
+                  key={m.hash}
+                  type="button"
+                  onClick={() => {
+                    setChestOpen(false);
+                    window.location.hash = m.hash;
+                  }}
+                  style={{
+                    padding: '12px', textAlign: 'left',
+                    background: 'rgba(228,197,135,0.09)',
+                    border: '1px solid rgba(228,197,135,0.34)',
+                    color: '#f6f2ea', cursor: 'pointer',
+                  }}
+                >
+                  <strong style={{ display: 'block', fontSize: 13 }}>{m.label}</strong>
+                  <small style={{ color: '#e4c587', fontFamily: 'var(--at-mono)', fontSize: 10 }}>{m.sub} →</small>
+                </button>
+              ))}
+            </div>
+            <div style={{ marginTop: 16, textAlign: 'right' }}>
+              <button
+                type="button"
+                onClick={() => setChestOpen(false)}
+                style={{
+                  padding: '6px 14px', background: 'transparent',
+                  border: '1px solid rgba(145,198,242,0.35)', color: '#d7e7f7',
+                  fontFamily: 'var(--at-mono)', fontSize: 10, cursor: 'pointer',
+                }}
+              >
+                {es ? 'Cerrar' : 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {packReveal && (
+        <GoldenPackOpener
+          es={es}
+          card={packReveal}
+          onCollect={() => {
+            ambientAudio.playSfx('confirm');
+            const targetArch = architectSets.find((a) => a.id === packReveal.id);
+            if (targetArch && targetArch.works[0] && !saved.unlockedWorkIds.includes(targetArch.works[0].id)) {
+              const next: SavedQuizzState = {
+                ...saved,
+                unlockedWorkIds: [...saved.unlockedWorkIds, targetArch.works[0].id],
+              };
+              setSaved(next);
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+            }
+          }}
+          onClose={() => setPackReveal(null)}
+        />
       )}
     </main>
   );

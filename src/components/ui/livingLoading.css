@@ -1,0 +1,198 @@
+/* ============================================================================
+ * HARQ · LIVING CINEMATIC LOADING SCREEN (6–7 s)
+ * Moving Ken Burns artwork + golden dust/sunbeam canvas + smooth gold progress
+ * ============================================================================ */
+
+.hq-load-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: #04070d;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+  user-select: none;
+}
+.hq-load-overlay.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hq-load-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+@keyframes harqKenBurnsLive {
+  0% {
+    transform: scale(1.03) translate3d(-1.2%, 0.5%, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(0.6%, -0.5%, 0);
+  }
+  100% {
+    transform: scale(1.13) translate3d(1.4%, -0.9%, 0);
+  }
+}
+
+.hq-load-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  animation: harqKenBurnsLive 7.4s ease-in-out forwards;
+  will-change: transform;
+  filter: saturate(1.06) contrast(1.03);
+}
+
+.hq-load-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0) 46%, rgba(4, 7, 13, 0.58) 100%),
+    linear-gradient(180deg, rgba(4, 7, 13, 0.25) 0%, rgba(4, 7, 13, 0) 20%, rgba(4, 7, 13, 0) 80%, rgba(4, 7, 13, 0.62) 100%);
+  pointer-events: none;
+}
+
+.hq-load-overlay.is-clean .hq-load-vignette {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(4, 8, 16, 0.35) 0%, rgba(4, 8, 16, 0.8) 100%),
+    linear-gradient(180deg, rgba(4, 8, 16, 0.6) 0%, rgba(4, 8, 16, 0.28) 45%, rgba(4, 8, 16, 0.86) 100%);
+}
+
+.hq-load-vfx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+html .hq-shell button.hq-load-skip,
+.hq-load-skip {
+  position: fixed;
+  top: 22px;
+  right: 26px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  background: rgba(8, 14, 24, 0.62);
+  border: 1px solid rgba(238, 204, 132, 0.45);
+  backdrop-filter: blur(14px);
+  color: #f8e5b6;
+  font-family: var(--at-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.hq-load-skip:hover {
+  background: rgba(238, 204, 132, 0.22);
+  border-color: rgba(248, 224, 162, 0.85);
+  transform: translateY(-1px);
+}
+
+.hq-load-center {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 28px;
+}
+.hq-load-kicker {
+  font-family: var(--at-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  color: var(--ld-accent, #e6c47a);
+  margin-bottom: 10px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+.hq-load-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(32px, 5vw, 62px);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: #fff6e0;
+  text-shadow: 0 6px 34px rgba(0, 0, 0, 0.85);
+  margin: 0;
+}
+.hq-load-sub {
+  font-family: var(--at-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: rgba(230, 222, 204, 0.88);
+  margin-top: 10px;
+}
+.hq-load-tip {
+  max-width: 620px;
+  margin-top: 22px;
+  padding: 12px 20px;
+  background: rgba(8, 14, 24, 0.56);
+  border-top: 1px solid rgba(236, 200, 128, 0.3);
+  border-bottom: 1px solid rgba(154, 206, 255, 0.26);
+  backdrop-filter: blur(14px);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ece6d8;
+}
+
+.hq-load-bar-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 10px 28px 14px;
+  background: linear-gradient(180deg, rgba(4, 7, 13, 0) 0%, rgba(4, 7, 13, 0.78) 100%);
+  pointer-events: none;
+}
+.hq-load-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-family: var(--at-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: rgba(248, 232, 194, 0.92);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+}
+.hq-load-dot {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--ld-accent, #f0cf88);
+  box-shadow: 0 0 10px var(--ld-accent, #f0cf88);
+}
+.hq-load-pct {
+  color: var(--ld-accent, #f0cf88);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hq-load-track {
+  width: min(760px, 92vw);
+  height: 3px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  position: relative;
+}
+.hq-load-fill {
+  height: 100%;
+  background: linear-gradient(90deg, rgba(154, 206, 255, 0.7), var(--ld-accent, #f2d086), #fff3cf);
+  box-shadow: 0 0 16px var(--ld-accent, #f2d086);
+  transition: width 0.08s linear;
+}

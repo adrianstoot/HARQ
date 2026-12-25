@@ -531,8 +531,10 @@ export const LE_CORBUSIER_WORKS: WorkItem[] = [
     typology: { es: 'Refugio mínimo prefabricado de madera frente al Mediterráneo', en: 'Minimum prefabricated timber seaside cabin' },
     materials: { es: 'Paneles prefabricados en madera de pino y roble, costeros rústicos de corteza al exterior, contrachapado interior y policromía en techos', en: 'Prefabricated pine and oak panels, bark-edged timber siding outside, fitted plywood cabinetry and polychrome ceiling inside' },
     dimensions: { es: 'Planta exacta Modulor de 3,66 × 3,66 m (13,4 m²) × 2,26 m de altura libre interior (16 m² con corredor)', en: 'Exact Modulor footprint: 3.66 × 3.66 m (13.4 m²) × 2.26 m ceiling height' },
-    image: LC + 'cabanon-cap-martin.jpg',
-    hasInteractive3D: false,
+    image: LC + 'cabanon-cap-martin-hero.jpg',
+    secondaryImages: [LC + 'cabanon-cap-martin.jpg'],
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     unescoYear: 2016,
     docomomo: true,
     summary: {

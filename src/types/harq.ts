@@ -1,7 +1,7 @@
 export type Language = 'es' | 'en' | 'fr' | 'pt' | 'de' | 'ar' | 'zh';
 export type ThemeMode = 'dark' | 'light';
 export type GraphicsQuality = 'ultra' | 'balanced';
-export type AppScreen = 'start' | 'globe' | 'ancient-globe' | 'catalog' | 'cities' | 'work3d' | 'codex' | 'harte' | 'community' | 'admin' | 'concrete' | 'alarife' | 'downloads' | 'quizz';
+export type AppScreen = 'start' | 'globe' | 'ancient-globe' | 'catalog' | 'cities' | 'work3d' | 'codex' | 'harte' | 'geo' | 'daily' | 'timeline' | 'worlds' | 'campaign' | 'civilizations' | 'concepts' | 'constructor' | 'community' | 'admin' | 'concrete' | 'alarife' | 'downloads' | 'quizz';
 export type Work3DId =
   | 'partenon'
   | 'panteon'
@@ -26,6 +26,9 @@ export type Work3DId =
   | 'pabellon-barcelona'
   | 'casa-cascada'
   | 'villa-savoye'
+  | 'cabanon-roquebrune-cap-martin'
+  | 'ronchamp'
+  | 'presa-hoover'
   | 'villa-mairea'
   | 'guggenheim-bilbao';
 export type ArchiveVolume = 'VOL1' | 'VOL2';

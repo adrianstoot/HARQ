@@ -1,0 +1,347 @@
+/* ============================================================================
+ * HARQ · CAMPAIGN MODE (Aurelius-inspired concept, organic dark-gold HUD)
+ * Chronological roads across the 3D globe · camps · boss duels · Codex album
+ * ============================================================================ */
+
+.hq-cmp-shell {
+  position: relative;
+  min-height: 100vh;
+  padding: 72px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #040811;
+  color: #f4f1ea;
+  overflow: hidden;
+}
+.hq-cmp-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.hq-cmp-bg-img {
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  filter: blur(44px) brightness(0.26) saturate(1.1);
+  transform: scale(1.06);
+}
+.hq-cmp-bg-aurora {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 45% at 24% 20%, rgba(124, 198, 250, 0.14), transparent 70%),
+    radial-gradient(ellipse 55% 48% at 78% 80%, rgba(238, 196, 114, 0.16), transparent 70%),
+    linear-gradient(180deg, rgba(4, 8, 16, 0.56), rgba(4, 8, 16, 0.88));
+}
+
+.hq-cmp-top,
+.hq-cmp-eras,
+.hq-cmp-grid,
+.hq-cmp-album {
+  position: relative;
+  z-index: 2;
+}
+
+.hq-cmp-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  background: linear-gradient(90deg, rgba(8, 15, 28, 0.78), rgba(10, 18, 30, 0.6), rgba(8, 15, 28, 0.78));
+  border-top: 1px solid rgba(154, 206, 255, 0.24);
+  border-bottom: 1px solid rgba(238, 202, 128, 0.44);
+  backdrop-filter: blur(20px);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+}
+.hq-cmp-kicker {
+  font-family: var(--at-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8ccaff;
+}
+.hq-cmp-h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 500;
+  color: #fff6e0;
+  margin: 0;
+}
+.hq-cmp-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  background: linear-gradient(120deg, rgba(238, 198, 120, 0.2), rgba(20, 34, 56, 0.6));
+  border: 1px solid rgba(242, 206, 132, 0.56);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  font-family: var(--at-mono);
+  font-size: 10.5px;
+  color: #f8e2ae;
+}
+html .hq-shell button.hq-cmp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  border: 1px solid rgba(154, 206, 255, 0.24);
+  background: rgba(10, 18, 30, 0.58);
+  color: rgba(230, 238, 250, 0.88);
+  font-family: var(--at-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+html .hq-shell button.hq-cmp-btn:hover,
+html .hq-shell button.hq-cmp-btn.is-active {
+  border-color: rgba(242, 208, 136, 0.86);
+  background: rgba(232, 196, 120, 0.24);
+  color: #fff6df;
+}
+html .hq-shell button.hq-cmp-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 18px;
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  background: linear-gradient(90deg, #b8914f, #efd293, #b8914f);
+  border: 1px solid rgba(252, 232, 184, 0.82);
+  color: #141008;
+  font-family: var(--at-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Era Road Selector Strip */
+.hq-cmp-eras {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+html .hq-shell button.hq-cmp-era-pill {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 14px;
+  text-align: left;
+  background: rgba(10, 18, 30, 0.62);
+  border: 1px solid rgba(154, 206, 255, 0.2);
+  border-bottom-color: rgba(238, 202, 128, 0.3);
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  color: #d8e4f4;
+  cursor: pointer;
+  min-width: 155px;
+}
+html .hq-shell button.hq-cmp-era-pill.is-active {
+  background: linear-gradient(145deg, rgba(28, 36, 52, 0.86), rgba(38, 28, 14, 0.72));
+  border-color: rgba(242, 208, 136, 0.88);
+  color: #fff6df;
+}
+.hq-cmp-era-pill small { font-family: var(--at-mono); font-size: 8.5px; color: #8ccaff; }
+.hq-cmp-era-pill strong { font-size: 11.5px; white-space: nowrap; }
+
+/* Main Road Grid: Left 3D Globe Road + Right Camp List & Boss */
+.hq-cmp-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+}
+.hq-cmp-map-card {
+  position: relative;
+  min-height: 490px;
+  overflow: hidden;
+  border: 1px solid rgba(154, 206, 255, 0.24);
+  border-bottom-color: rgba(238, 202, 128, 0.42);
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+  background: #030812;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+}
+.hq-cmp-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hq-cmp-road-badge {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 6;
+  padding: 6px 13px;
+  background: rgba(6, 12, 22, 0.78);
+  border: 1px solid rgba(238, 202, 128, 0.46);
+  backdrop-filter: blur(12px);
+  font-family: var(--at-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: #f8e2ae;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.hq-cmp-node {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  font-family: var(--at-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  background: #091322;
+  border: 2px solid #f0cf88;
+  color: #fff6df;
+  box-shadow: 0 0 14px rgba(240, 206, 132, 0.65);
+  cursor: pointer;
+}
+.hq-cmp-node.is-done {
+  background: #146b4e;
+  border-color: #7eeab9;
+  color: #e6fff4;
+}
+
+/* Right Camp & Boss Panel */
+.hq-cmp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: linear-gradient(155deg, rgba(10, 18, 30, 0.8), rgba(5, 10, 18, 0.82));
+  border: 1px solid rgba(154, 206, 255, 0.24);
+  border-bottom-color: rgba(238, 202, 128, 0.44);
+  backdrop-filter: blur(22px);
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+  max-height: calc(100vh - 205px);
+  overflow-y: auto;
+}
+.hq-cmp-boss-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  background: linear-gradient(135deg, rgba(48, 32, 14, 0.68), rgba(14, 22, 36, 0.72));
+  border: 1px solid rgba(242, 206, 132, 0.54);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+.hq-cmp-boss-avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 1.5px solid #f0cf88;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #382a12, #090e18);
+  font-size: 20px;
+  color: #f8e2ae;
+}
+.hq-cmp-boss-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.hq-cmp-camps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+html .hq-shell button.hq-cmp-camp-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  text-align: left;
+  background: rgba(12, 22, 38, 0.52);
+  border: 1px solid rgba(154, 206, 255, 0.16);
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  color: #f2ece0;
+  cursor: pointer;
+}
+html .hq-shell button.hq-cmp-camp-btn:hover { border-color: #f0cf88; background: rgba(232, 196, 120, 0.14); }
+html .hq-shell button.hq-cmp-camp-btn.is-done { border-color: rgba(94, 224, 168, 0.55); background: rgba(16, 68, 52, 0.34); }
+.hq-cmp-camp-num {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--at-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #f0cf88;
+  background: rgba(238, 202, 128, 0.14);
+}
+
+/* Modal Story & Quiz Duel Overlay */
+.hq-cmp-modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(3, 7, 14, 0.82);
+  backdrop-filter: blur(18px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.hq-cmp-modal {
+  position: relative;
+  width: min(860px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: linear-gradient(155deg, rgba(10, 18, 30, 0.94), rgba(6, 11, 20, 0.96));
+  border: 1px solid rgba(238, 202, 128, 0.52);
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.78);
+}
+.hq-cmp-modal-photo {
+  position: relative;
+  min-height: 360px;
+  background: #050a14;
+  overflow: hidden;
+}
+.hq-cmp-modal-photo img { width: 100%; height: 100%; object-fit: cover; }
+.hq-cmp-modal-body {
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hq-cmp-album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.hq-cmp-card-collect {
+  padding: 16px;
+  background: linear-gradient(155deg, rgba(14, 24, 42, 0.76), rgba(8, 13, 24, 0.78));
+  border: 1px solid rgba(154, 206, 255, 0.2);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.hq-cmp-card-collect.is-owned {
+  border-color: rgba(242, 208, 136, 0.85);
+  background: linear-gradient(155deg, rgba(44, 32, 14, 0.78), rgba(10, 18, 30, 0.86));
+  box-shadow: 0 0 28px rgba(238, 198, 118, 0.22);
+}
+
+@media (max-width: 980px) {
+  .hq-cmp-grid { grid-template-columns: 1fr; }
+  .hq-cmp-modal { grid-template-columns: 1fr; }
+}

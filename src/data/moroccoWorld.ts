@@ -20,13 +20,15 @@ import {
   FRANCE_HISTORICAL_CITIES,
   FRANCE_HISTORICAL_WORLD,
 } from './britainFranceWorld';
+import { OTTOMAN_HISTORICAL_CITIES, OTTOMAN_HISTORICAL_WORLD } from './ottomanWorld';
 
-export type HistoricalWorldId = 'roma' | 'marruecos' | ExtraWorldId;
+export type HistoricalWorldId = 'roma' | 'marruecos' | 'otomano' | ExtraWorldId;
 
 export const HISTORICAL_WORLD_ORDER: HistoricalWorldId[] = [
   'roma',
   'marruecos',
   'espana',
+  'otomano',
   'reino-unido',
   'francia',
   'grecia',
@@ -95,18 +97,20 @@ const POLY_WATTASID_1500: [number, number][] = [
 ];
 
 const POLY_SAADI_1591: [number, number][] = [
-  [-11.8, 27.6], [-10.0, 30.2], [-9.8, 32.2], [-6.9, 34.0], [-5.8, 35.9], [-2.1, 35.1],
-  [-1.6, 32.5], [-4.6, 29.5], [-8.8, 27.4], [-11.8, 27.6],
+  [-17.1, 20.8], [-15.9, 23.8], [-13.2, 27.6], [-10.0, 30.2], [-9.8, 32.2], [-6.9, 34.0],
+  [-5.8, 35.9], [-2.1, 35.1], [0.4, 32.8], [0.2, 29.0], [-1.8, 27.0], [-5.4, 24.4],
+  [-8.6, 20.4], [-13.0, 17.6], [-16.6, 18.8], [-17.1, 20.8],
 ];
 
 const POLY_SAADI_TIMBUKTU_CORRIDOR: [number, number][] = [
-  [-7.2, 27.8], [-4.2, 28.2], [-2.4, 20.8], [-1.8, 16.5], [-4.6, 16.4], [-5.2, 21.2],
-  [-7.2, 27.8],
+  [-8.8, 27.8], [-1.5, 29.6], [1.2, 27.2], [0.6, 16.5], [-3.0, 15.6], [-6.8, 16.0],
+  [-13.5, 16.2], [-16.5, 18.8], [-12.0, 21.8], [-8.8, 27.8],
 ];
 
 const POLY_ALAWI_1700: [number, number][] = [
-  [-12.6, 27.6], [-9.9, 30.2], [-9.8, 32.4], [-6.9, 34.0], [-5.8, 35.9], [-2.1, 35.1],
-  [-1.2, 32.3], [-4.4, 29.4], [-8.6, 27.4], [-12.6, 27.6],
+  [-17.1, 20.8], [-16.4, 16.2], [-12.2, 16.0], [-6.2, 17.8], [-2.4, 24.8], [0.5, 28.4],
+  [0.2, 32.6], [-2.1, 35.1], [-5.8, 35.9], [-6.9, 34.0], [-9.8, 32.4], [-9.9, 30.2],
+  [-13.2, 27.6], [-15.9, 23.8], [-17.1, 20.8],
 ];
 
 const POLY_MOROCCO_MODERN_CORE: [number, number][] = [
@@ -570,37 +574,46 @@ export const MOROCCO_HISTORICAL_EPOCHS: HistoricalEpoch[] = [
     year: 1591,
     yearLabel: { es: '1549 – 1659 d.C.', en: '1549 – 1659 AD' },
     romanNumeral: 'XVI – XVII',
-    phaseTitle: { es: 'Dinastía Saadí · Apogeo de Marrakech y el Oro', en: 'Saadian Dynasty · Marrakech Zenith & Gold' },
-    rulersLabel: { es: 'Muhammad al-Shaykh · Ahmad al-Mansur (1578–1603)', en: 'Muhammad al-Shaykh · Ahmad al-Mansur (1578–1603)' },
+    phaseTitle: { es: 'Dinastía Saadí · Edad de Oro de al-Mansur, Sáhara y Al-Ándalus', en: 'Saadian Dynasty · al-Mansur Golden Age, Sahara & Al-Andalus' },
+    rulersLabel: { es: 'Muhammad al-Shaykh · Ahmad al-Mansur «el Dorado» (1578–1603)', en: 'Muhammad al-Shaykh · Ahmad al-Mansur “the Golden” (1578–1603)' },
     headline: {
-      es: 'Soberanía plena frente a Portugal y los otomanos: victoria de los Tres Reyes (1578), Palacio El Badi, Tumbas Saadíes y expedición a Tombuctú.',
-      en: 'Full sovereignty against Portugal and the Ottomans: Battle of the Three Kings (1578), El Badi Palace, Saadian Tombs, and Timbuktu expedition.',
+      es: 'Apogeo saadí desde el Sáhara Occidental, Tinduf, Béchar/Touat y Bilad Chinguetti (Mauritania) hasta el río Senegal y Tombuctú, manteniendo proyección sobre Al-Ándalus.',
+      en: 'Saadian zenith spanning Western Sahara, Tindouf, Béchar/Touat & Bilad Chinguetti (Mauritania) to the Senegal River and Timbuktu.',
     },
     summary: {
-      es: 'Ahmad al-Mansur «el Dorado» convierte Marrakech en una corte de mármol de Carrara y oro sahariano, levantando el Palacio El Badi, las Tumbas Saadíes y la madraza Ben Youssef.',
-      en: 'Ahmad al-Mansur “the Golden” turns Marrakech into a court of Carrara marble and Saharan gold, building El Badi Palace, Saadian Tombs, and Ben Youssef Madrasa.',
+      es: 'Tras Alcazarquivir (1578), Ahmad al-Mansur consolida la soberanía frente a Portugal y los otomanos, extiende la autoridad marroquí por el Sáhara Occidental, los oasis de Touat, Tinduf y Béchar, Bilad Chinguetti (Mauritania) y el corredor del río Senegal hasta Tombuctú (1591), y despliega diplomacia activa hacia Europa y la memoria de Al-Ándalus. En Marrakech levanta el Palacio El Badi y las Tumbas Saadíes.',
+      en: 'After 1578, Ahmad al-Mansur safeguards Moroccan sovereignty, extends control over Western Sahara, Touat, Tindouf, Béchar, Bilad Chinguetti (Mauritania), and the Senegal–Timbuktu corridor (1591), and adorns Marrakech with El Badi Palace and the Saadian Tombs.',
     },
     documentaryCaption: {
-      es: '1578–1591 · Tras Alcazarquivir, Ahmad al-Mansur preserva la independencia de Marruecos, enlaza con Tombuctú y engalana Marrakech.',
-      en: '1578–1591 · After Ksar el-Kebir, Ahmad al-Mansur safeguards Moroccan sovereignty, links to Timbuktu, and adorns Marrakech.',
+      es: '1578–1603 · Edad de Oro de Ahmad al-Mansur: del Sáhara Occidental, Touat/Tinduf y Chinguetti hasta el río Senegal y Tombuctú.',
+      en: '1578–1603 · Golden Age of Ahmad al-Mansur: Western Sahara, Touat/Tindouf & Chinguetti down to the Senegal River and Timbuktu.',
     },
-    areaSqKm: '~0,98 M km²',
-    areaSqKmNumeric: 0.98,
-    camera: { lat: 28.5, lng: -6.2, zoom: 3.9, pitch: 38, bearing: 4 },
+    areaSqKm: '~1,85 M km²',
+    areaSqKmNumeric: 1.85,
+    camera: { lat: 26.8, lng: -8.2, zoom: 3.55, pitch: 38, bearing: 4 },
     romanPolygons: [POLY_SAADI_1591],
     easternRomanPolygons: [POLY_SAADI_TIMBUKTU_CORRIDOR],
     campaigns: [
       {
         id: 'ma-cmp-saadi-timbuktu',
-        name: { es: 'Marrakech → Expedición Transahariana a Tombuctú', en: 'Marrakech → Trans-Saharan Expedition to Timbuktu' },
+        name: { es: 'Marrakech → Siyilmasa → Touat/Tinduf → Tombuctú', en: 'Marrakech → Sijilmasa → Touat/Tindouf → Timbuktu' },
         yearTag: '1591',
         kind: 'roman',
-        coords: [[-7.98, 31.63], [-5.8, 27.6], [-3.8, 22.4], [-3.0, 16.77]],
+        coords: [[-7.98, 31.63], [-4.27, 31.28], [-0.2, 27.87], [-3.0, 16.77]],
+      },
+      {
+        id: 'ma-cmp-saadi-chinguetti',
+        name: { es: 'Eje Sáhara Occidental → Bilad Chinguetti → Río Senegal', en: 'Western Sahara → Bilad Chinguetti → Senegal River' },
+        yearTag: '1578–1595',
+        kind: 'roman',
+        coords: [[-9.59, 30.42], [-13.2, 27.15], [-12.36, 20.46], [-16.4, 16.0]],
       },
     ],
     provinces: [
       { name: 'IMPERIO SAADÍ · MARRAKECH', lat: 31.4, lng: -7.2 },
-      { name: 'RUTA DE TOMBUCTÚ', lat: 22.0, lng: -4.2 },
+      { name: 'TOUAT · TINDUF · BÉCHAR', lat: 28.6, lng: -3.2 },
+      { name: 'SÁHARA OCCIDENTAL · CHINGUETTI', lat: 23.0, lng: -12.6 },
+      { name: 'RÍO SENEGAL · TOMBUCTÚ', lat: 17.5, lng: -7.8 },
     ],
     contemporaries: [
       {
@@ -634,23 +647,23 @@ export const MOROCCO_HISTORICAL_EPOCHS: HistoricalEpoch[] = [
     year: 1710,
     yearLabel: { es: '1666 – 1912 d.C.', en: '1666 – 1912 AD' },
     romanNumeral: 'XVII – XIX',
-    phaseTitle: { es: 'Sultanato Alauí · Mequinez y Consolidación Estatal', en: 'Alawi Sultanate · Meknes & State Consolidation' },
+    phaseTitle: { es: 'Sultanato Alauí · Mequinez, Sáhara y Eje Chinguetti–Senegal', en: 'Alawi Sultanate · Meknes, Sahara & Chinguetti–Senegal Axis' },
     rulersLabel: { es: 'Mawlay al-Rashid · Moulay Ismail (1672–1727) · Mohammed III', en: 'Mawlay al-Rashid · Moulay Ismail · Mohammed III' },
     headline: {
-      es: 'Reunificación dinástica alauí: Mequinez ciudad imperial (Bab Mansour), recuperación de Tánger (1684) y trazado de Essaouira.',
-      en: 'Alawi reunification: imperial Meknes (Bab Mansour), recovery of Tangier (1684), and planned port of Essaouira.',
+      es: 'Reunificación alauí incluyendo el Sáhara Occidental, Tinduf, Béchar/Touat y Bilad Chinguetti hasta el río Senegal; luego progresivamente recortado por la penetración colonial francesa (1830–1912) y española (1884).',
+      en: 'Alawi reunification encompassing Western Sahara, Tindouf, Béchar/Touat & Bilad Chinguetti down to the Senegal River, later curtailed by French (1830–1912) and Spanish expansion.',
     },
     summary: {
-      es: 'Originaria del Tafilalet, la dinastía alauí reunifica el país, erige el colosal conjunto palatino de Mequinez bajo Moulay Ismail y moderniza la red portuaria atlántica (Essaouira, 1765).',
-      en: 'Originating from Tafilalet, the Alawi dynasty reunifies the kingdom, builds Moulay Ismail’s monumental Meknes complex, and plans Atlantic Essaouira (1765).',
+      es: 'Originaria del Tafilalet, la dinastía alauí reunifica Marruecos, erige Mequinez bajo Moulay Ismail y mantiene vínculos históricos de bay’a y comercio caravanero con el Sáhara Occidental, Bilad Chinguetti (Mauritania), Tinduf, Béchar/Touat y el valle del Senegal. A partir de 1830–1912, la expansión colonial francesa en Argelia y Mauritania y la entrada española en el Sáhara (que no era terra nullius) reducen progresivamente ese espacio.',
+      en: 'From Tafilalet, the Alawi dynasty unifies Morocco, builds Meknes, and maintains historic bay’ah and caravan authority across Western Sahara, Chinguetti (Mauritania), Tindouf, Béchar/Touat, and the Senegal River before French (1830–1912) and Spanish colonial partition.',
     },
     documentaryCaption: {
-      es: '1666–1790 · Moulay Ismail transforma Mequinez con 40 km de murallas y Bab Mansour; Mohammed III proyecta la ciudad portuaria de Essaouira.',
-      en: '1666–1790 · Moulay Ismail transforms Meknes with 40 km of ramparts and Bab Mansour; Mohammed III plans Essaouira.',
+      es: '1666–1912 · Del apogeo de Moulay Ismail (Sáhara Occidental, Touat, Tinduf, Béchar y Chinguetti) a la contracción progresiva colonial.',
+      en: '1666–1912 · From Moulay Ismail’s expansive sultanate (Western Sahara, Touat, Tindouf & Chinguetti) to colonial curtailment.',
     },
-    areaSqKm: '~0,65 M km²',
-    areaSqKmNumeric: 0.65,
-    camera: { lat: 33.4, lng: -6.0, zoom: 4.9, pitch: 35, bearing: -5 },
+    areaSqKm: '~1,42 M km²',
+    areaSqKmNumeric: 1.42,
+    camera: { lat: 27.6, lng: -7.8, zoom: 3.65, pitch: 35, bearing: -5 },
     romanPolygons: [POLY_ALAWI_1700],
     campaigns: [
       {
@@ -660,9 +673,18 @@ export const MOROCCO_HISTORICAL_EPOCHS: HistoricalEpoch[] = [
         kind: 'roman',
         coords: [[-4.27, 31.28], [-5.0, 34.06], [-5.55, 33.89], [-5.81, 35.78]],
       },
+      {
+        id: 'ma-cmp-alawi-sahara',
+        name: { es: 'Caravanas y Bay’a: Sáhara Occidental · Chinguetti · Senegal', en: 'Western Sahara · Chinguetti · Senegal' },
+        yearTag: '1672–1880',
+        kind: 'roman',
+        coords: [[-5.55, 33.89], [-9.59, 30.42], [-13.2, 27.15], [-12.36, 20.46], [-16.4, 16.0]],
+      },
     ],
     provinces: [
       { name: 'SULTANATO ALAUÍ · MEQUINEZ', lat: 32.8, lng: -6.2 },
+      { name: 'TOUAT · BÉCHAR · TINDUF', lat: 28.4, lng: -2.8 },
+      { name: 'SÁHARA · BILAD CHINGUETTI', lat: 22.8, lng: -12.6 },
     ],
     contemporaries: [
       {
@@ -703,8 +725,8 @@ export const MOROCCO_HISTORICAL_EPOCHS: HistoricalEpoch[] = [
       en: 'Rabat as administrative capital, Casablanca as Modern Movement laboratory (ATBAT-Afrique, Nid d’Abeille), and medina preservation.',
     },
     summary: {
-      es: 'Tras el Tratado de Fez (1912), el urbanismo de Prost y Ecochard separa las ciudades nuevas de las medinas históricas, convirtiendo Casablanca en referente mundial de la arquitectura moderna.',
-      en: 'Following the 1912 Treaty of Fez, Prost and Ecochard separate new cities from historic medinas, making Casablanca a world laboratory of Modern architecture.',
+      es: 'Tras la penetración colonial francesa que separa progresivamente los oasis orientales (Touat, Béchar, Tinduf) y Mauritania, el Tratado de Fez (1912) divide el país en zonas francesa y española (mientras España ocupa el Sáhara Occidental desde 1884, territorio habitado por tribus saharauis y vinculado históricamente al sultanato, nunca terra nullius). El urbanismo de Prost y Ecochard convierte Casablanca en referente del Movimiento Moderno.',
+      en: 'After French colonial partition separated eastern oases (Touat, Béchar, Tindouf) and Mauritania, the 1912 Treaty of Fez split Morocco while Spain occupied Western Sahara (1884)—inhabited territory, never terra nullius. Prost and Ecochard turned Casablanca into a Modern Movement laboratory.',
     },
     documentaryCaption: {
       es: '1912–1956 · Rabat se consolida como capital y Casablanca experimenta la vivienda moderna climática (Nid d’Abeille, 1952).',
@@ -1043,6 +1065,7 @@ export const HISTORICAL_WORLDS: Record<HistoricalWorldId, HistoricalWorldMeta> =
     majorCityIds: ['mc-walili', 'mc-fez', 'mc-marrakech', 'mc-rabat', 'mc-meknes', 'mc-tanger', 'mc-casablanca'],
   },
   ...EXTRA_HISTORICAL_WORLDS,
+  otomano: OTTOMAN_HISTORICAL_WORLD,
   espana: SPAIN_HISTORICAL_WORLD,
   'reino-unido': BRITAIN_HISTORICAL_WORLD,
   francia: FRANCE_HISTORICAL_WORLD,
@@ -1104,7 +1127,19 @@ export function buildWorldRoutesGeoJSON(
       id: 'ma-route-transsahara',
       kind: 'silk',
       minYear: 1054,
-      coords: [[-7.98, 31.63], [-7.13, 31.05], [-4.27, 31.28], [-3.8, 24.5], [-3.0, 16.77]],
+      coords: [[-7.98, 31.63], [-4.27, 31.28], [-5.0, 23.5], [-3.0, 16.77]],
+    },
+    {
+      id: 'ma-route-touat-tindouf',
+      kind: 'silk',
+      minYear: 1550,
+      coords: [[-5.0, 34.06], [-2.22, 31.61], [-0.2, 27.87], [-8.14, 27.67], [-13.2, 27.15]],
+    },
+    {
+      id: 'ma-route-chinguetti-senegal',
+      kind: 'silk',
+      minYear: 1578,
+      coords: [[-7.98, 31.63], [-9.59, 30.42], [-13.2, 27.15], [-12.36, 20.46], [-16.5, 16.0]],
     },
     {
       id: 'ma-route-andalus',
@@ -1141,6 +1176,7 @@ export function getWorldCitiesForYear(
   if (worldId === 'espana') return SPAIN_HISTORICAL_CITIES.filter(active);
   if (worldId === 'reino-unido') return BRITAIN_HISTORICAL_CITIES.filter(active);
   if (worldId === 'francia') return FRANCE_HISTORICAL_CITIES.filter(active);
+  if (worldId === 'otomano') return OTTOMAN_HISTORICAL_CITIES.filter(active);
   const extra = EXTRA_WORLD_CITIES[worldId as ExtraWorldId] ?? [];
   return extra.filter(active);
 }

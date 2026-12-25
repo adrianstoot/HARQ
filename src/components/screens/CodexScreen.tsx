@@ -14,6 +14,7 @@ import { recordText } from '@/components/ui/recordText';
 import { UI_TEXT } from '@/data/translations';
 import { ChingChronologyPanel } from './ChingChronologyPanel';
 import { TeoriaTarPanel } from './TeoriaTarPanel';
+import { MiesCompleteArchive } from '@/components/ui/MiesCompleteArchive';
 import './codex.css';
 import './authorProfileOrganic.css';
 
@@ -1059,7 +1060,7 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor,onOpenWork,on
         <button
           type="button"
           onClick={() => { pause(true); setShowChing(true); }}
-          style={{ borderColor: 'rgba(34,211,238,0.55)', color: '#7dd3fc' }}
+          style={{ borderColor: 'rgba(228,197,135,0.48)', color: '#f5dfb0', background: 'rgba(228,197,135,0.08)' }}
           title="Cronología Universal Comparada 3D (Ching Vol. I y II)"
         >
           <Layers size={15}/><span>Cronología 3D · Ching</span>
@@ -1489,6 +1490,7 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
                     </p>
                   )}
                 </section>
+                {author.id === 'mies' && <MiesCompleteArchive es={es} />}
               </div>
             </section>
           )}

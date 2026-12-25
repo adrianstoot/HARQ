@@ -5,9 +5,12 @@ import {
   Box,
   ChevronDown,
   ChevronUp,
+  Clock,
   Compass,
   Crosshair,
+  Flame,
   Globe2,
+  HelpCircle,
   MapPin,
   Minus,
   Pause,
@@ -24,7 +27,7 @@ import {
 } from 'lucide-react';
 import './globeHud.css';
 import { AppSettings, ArchCategoryId, DistinctionFilter, EraId, WorkItem } from '@/types/harq';
-import { ERAS, MAPPED_WORKS as WORKS } from '@/data/catalog';
+import { ERAS, MAPPED_WORKS as WORKS, WORKS as ALL_CATALOG_WORKS } from '@/data/catalog';
 import { GlobeBasemapStyle, GlobeCitySelection, GlobeMarkerMode, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
 import { GhostOverlayMode, VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
 import {
@@ -40,9 +43,17 @@ import {
 import { getWorkHeightMeters } from '@/data/architecturalDrawings';
 import type { TacticalBattle } from '@/data/tacticalInvasions';
 import { WORLD_ERA_SNAPSHOTS, type WorldEraSnapshot, type WorldEraSnapshotId } from '@/data/worldChronology';
+import { DAILY_MODE_META, getModeForDate, getTodayDateKey, loadDailyState } from '@/data/dailyChallenge';
+import { HARQ_WORLDS } from '@/data/harqWorlds';
 import { GlobeComparatorPalette } from '@/components/ui/GlobeComparatorPalette';
 import { GlobeCityWorksPalette } from '@/components/ui/GlobeCityWorksPalette';
 import { GlobeMonumentSheet } from '@/components/ui/GlobeMonumentSheet';
+import { CountryPetPalette, type SelectedCountryPayload } from '@/components/ui/CountryPetPalette';
+import { GlassFilterDropdown } from '@/components/ui/GlassFilterDropdown';
+import { MagicMouseHint } from '@/components/ui/MagicMouseHint';
+import { searchAndRankWorks } from '@/utils/searchWorks';
+import { LivingLoadingScreen } from '@/components/ui/LivingLoadingScreen';
+import { getLoadingConfig } from '@/data/loadingScreens';
 import { WorldChronologyPalette } from '@/components/ui/WorldChronologyPalette';
 import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
 import {
@@ -60,7 +71,16 @@ import {
 } from '@/components/ui/TimeTravelOverlay';
 import { isRtlLanguage, L, t, UI_TEXT } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
+import { civAudio } from '@/utils/civilizationAudio';
+import { CIV_THEMES } from '@/data/civilizationThemes';
+import {
+  buildConqGeoJSON,
+  loadSpainConquistadores,
+  OTHER_EMPIRE_EXPEDITIONS,
+  type ConqDataset,
+} from '@/data/explorersData';
 import { WORLD_CAPITALS, capitalCountryName } from '@/three/worldCapitalsLayer';
+import { getEmpireFlagSvg, getHistoricalWorldCapital } from '@/geo/empireEmblems';
 import { GeoPanel } from '@/components/ui/GeoPanel';
 import { OrbitalSpaceBackdrop, type OrbitalCameraState } from '@/components/ui/OrbitalSpaceBackdrop';
 import type { Location } from '@/geo/coordinates';
@@ -81,7 +101,7 @@ interface GlobeScreenProps {
   onOpenWork3D: (workId: string) => void;
   onCoordsChange?: (label: string) => void;
   onBack?: () => void;
-  onNavigateSection?: (section: 'cities' | 'catalog' | 'start') => void;
+  onNavigateSection?: (section: 'cities' | 'catalog' | 'start' | 'daily' | 'timeline' | 'worlds') => void;
 }
 
 const TIMELINE_MIN = -2000;
@@ -219,6 +239,20 @@ const TIER_LABELS: Record<GlobeZoomTier, { es: string; en: string; fr: string; p
   },
 };
 
+const ERA_TO_SNAPSHOT: Record<'ALL' | EraId, { snapshotId: WorldEraSnapshotId; year: number }> = {
+  ALL: { snapshotId: 'present', year: 2026 },
+  'antiguedad-oriental': { snapshotId: 'y-400', year: -400 },
+  grecia: { snapshotId: 'y-400', year: -400 },
+  roma: { snapshotId: 'y117', year: 117 },
+  'edad-media': { snapshotId: 'y1200', year: 1200 },
+  renacimiento: { snapshotId: 'y1550', year: 1550 },
+  barroco: { snapshotId: 'y1750', year: 1750 },
+  'industrial-vanguardias': { snapshotId: 'y1900', year: 1900 },
+  'movimiento-moderno': { snapshotId: 'y1950', year: 1950 },
+  contemporanea: { snapshotId: 'present', year: 2026 },
+  maravillas: { snapshotId: 'present', year: 2026 },
+};
+
 export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   settings,
   launchIntent,
@@ -251,6 +285,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [eraFilter, setEraFilter] = useState<'ALL' | EraId>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | ArchCategoryId>('ALL');
   const [architectFilter, setArchitectFilter] = useState<string>('ALL');
+  const [cityFilter, setCityFilter] = useState<string>('ALL');
   const [distinctionFilter, setDistinctionFilter] = useState<DistinctionFilter>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'READY' | 'PENDING' | 'UNI'>('ALL');
   const [searchFocused, setSearchFocused] = useState(false);
@@ -263,6 +298,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [ghostMode, setGhostMode] = useState<GhostOverlayMode>('3d');
   const [mapToolsOpen, setMapToolsOpen] = useState(false);
   const [showCapitals, setShowCapitals] = useState(true);
+  const [showPeaks, setShowPeaks] = useState(false);
   const [capitalQuery, setCapitalQuery] = useState('');
   const capitalsLabel = L(lang, { es: 'Capitales', en: 'Capitals', fr: 'Capitales', pt: 'Capitais', de: 'Hauptstädte', ar: 'العواصم', zh: '首都' });
   const matchingCapitals = useMemo(() => {
@@ -285,7 +321,15 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const lastCoordsUiAtRef = useRef<number>(0);
   const timelineStep = TIMELINE_STEPS[timelineResIdx] ?? 50;
   const [inlineSheetWork, setInlineSheetWork] = useState<WorkItem | null>(null);
+  const [selectedCountry, setSelectedCountry] = useState<SelectedCountryPayload | null>(null);
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
+  const selectedWorkRef = useRef<WorkItem | null>(null);
+  const autoDroppedRef = useRef<string | null>(null);
+  const openWork3DRef = useRef(onOpenWork3D);
+  React.useLayoutEffect(() => {
+    selectedWorkRef.current = selectedWork;
+    openWork3DRef.current = onOpenWork3D;
+  }, [selectedWork, onOpenWork3D]);
   const [reference, setReference] = useState<Location>();
   const [spacing, setSpacing] = useState(0);
   const inspecting = !!reference;
@@ -301,9 +345,11 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     setSpacing(0);
   }
 
-  // Time-Travel & 3D Documentary Expansion Simulation State (Multi-Civilization: Rome + Morocco)
+  // Time-Travel & 3D Documentary Expansion Simulation State (Multi-Civilization: 10 worlds incl. Ottoman!)
   const [historicalMode, setHistoricalMode] = useState(false);
   const [worldId, setWorldId] = useState<HistoricalWorldId>('roma');
+  const [simLoadingKey, setSimLoadingKey] = useState<string | null>(null);
+  const [hudGuideOpen, setHudGuideOpen] = useState(false);
   const [docMode, setDocMode] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [epochIndex, setEpochIndex] = useState(5); // Default 117 AD Trajan peak when exploring
@@ -319,6 +365,15 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [selectedPower, setSelectedPower] = useState<ContemporaryPower | null>(null);
   const [selectedCity, setSelectedCity] = useState<HistoricalCityMarker | null>(null);
   const [selectedBattle, setSelectedBattle] = useState<TacticalBattle | null>(null);
+  const [romanAudioMuted, setRomanAudioMuted] = useState(false);
+  const [explorersMode, setExplorersMode] = useState(false);
+  const [conqData, setConqData] = useState<ConqDataset | null>(null);
+  const [activeConqRouteId, setActiveConqRouteId] = useState<string | null>(null);
+  const [explorerYear, setExplorerYear] = useState(1565);
+  const segmentProgressRef = useRef<number>(0);
+  const lastUiProgressTsRef = useRef<number>(0);
+  const prevEpochIdxRef = useRef<number>(-1);
+  const prevMonumentCountRef = useRef<number>(0);
 
   // World Eras Chronological Globe Sync Pet Palette state
   const [worldEraId, setWorldEraId] = useState<WorldEraSnapshotId>('present');
@@ -361,9 +416,22 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     return Array.from(uniq.values()).sort((a, b) => a.localeCompare(b));
   }, [lang]);
 
+  const cityOptions = useMemo(() => {
+    const counts = new Map<string, { label: string; count: number }>();
+    for (const w of WORKS) {
+      const key = w.city.es;
+      const cur = counts.get(key);
+      if (cur) cur.count += 1;
+      else counts.set(key, { label: t(w.city, lang), count: 1 });
+    }
+    return Array.from(counts.entries())
+      .map(([value, info]) => ({ value, ...info }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [lang]);
+
   const filteredWorks = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return WORKS.filter((w) => {
+    const base = WORKS.filter((w) => {
       if (eraFilter !== 'ALL') {
         if (eraFilter === 'maravillas') {
           if (!w.wonderKind) return false;
@@ -373,6 +441,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       }
       if (categoryFilter !== 'ALL' && w.category !== categoryFilter) return false;
       if (architectFilter !== 'ALL' && t(w.architect, lang) !== architectFilter) return false;
+      if (cityFilter !== 'ALL' && w.city.es !== cityFilter) return false;
       if (distinctionFilter === 'WONDERS' && !w.wonderKind) return false;
       if (distinctionFilter === 'WONDERS_MODERN' && w.wonderKind !== 'modern' && w.wonderKind !== 'both') return false;
       if (distinctionFilter === 'WONDERS_ANCIENT' && w.wonderKind !== 'ancient' && w.wonderKind !== 'both') return false;
@@ -385,25 +454,11 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       if (dataDensity === 1 && !w.hasFull3DStudio && !w.wonderKind) return false;
       if (dataDensity === 2 && !w.hasFull3DStudio && !w.isMandatoryRecognition && !w.wonderKind) return false;
       if (timelineYear < TIMELINE_MAX && w.yearSort > timelineYear) return false;
-      if (activeWorldEra.id !== 'present' && w.yearSort > activeWorldEra.maxWorkYear) return false;
-      if (!q) return true;
-      const hay = [
-        t(w.title, lang),
-        t(w.architect, lang),
-        t(w.city, lang),
-        t(w.country, lang),
-        t(w.typology, lang),
-        t(w.materials, lang),
-        t(w.dateLabel, lang),
-        w.unescoYear ? 'unesco' : '',
-        w.wonderKind ? 'maravilla wonder' : '',
-        w.pritzkerYear ? 'pritzker' : '',
-      ]
-        .join(' ')
-        .toLowerCase();
-      return hay.includes(q);
+      if (eraFilter === 'ALL' && activeWorldEra.id !== 'present' && w.yearSort > activeWorldEra.maxWorkYear) return false;
+      return true;
     });
-  }, [query, eraFilter, categoryFilter, architectFilter, distinctionFilter, statusFilter, dataDensity, timelineYear, activeWorldEra, lang]);
+    return q ? searchAndRankWorks(base, query, lang) : base;
+  }, [query, eraFilter, categoryFilter, architectFilter, cityFilter, distinctionFilter, statusFilter, dataDensity, timelineYear, activeWorldEra, lang]);
 
   const readyTotal = useMemo(() => filteredWorks.filter((w) => w.hasFull3DStudio).length, [filteredWorks]);
   const pendingTotal = filteredWorks.length - readyTotal;
@@ -421,6 +476,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     eraFilter !== 'ALL' ||
     categoryFilter !== 'ALL' ||
     architectFilter !== 'ALL' ||
+    cityFilter !== 'ALL' ||
     distinctionFilter !== 'ALL' ||
     statusFilter !== 'ALL';
 
@@ -464,7 +520,18 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       onLoadingChange: (loading) => {
         setMapLoading(loading);
       },
-      onTierChange: (tier) => setZoomTier(tier),
+      onTierChange: (tier, zoom) => {
+        setZoomTier(tier);
+        if (zoom < 15.8) {
+          autoDroppedRef.current = null;
+          return;
+        }
+        const cur = selectedWorkRef.current;
+        if (zoom >= 17.6 && cur?.hasInteractive3D && autoDroppedRef.current !== cur.id) {
+          autoDroppedRef.current = cur.id;
+          openWork3DRef.current(cur.id);
+        }
+      },
       onSelectHistoricalPower: (power) => {
         setSelectedCity(null);
         setSelectedPower(power);
@@ -480,7 +547,18 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         setSelectedPower(null);
         setSelectedCity(null);
         setSelectedBattle(battle);
+        civAudio.playBattleSfx(battle.kind);
         ambientAudio.playSubtleClick();
+      },
+      onSelectCountry: (country) => {
+        setSelectedCityCluster(null);
+        setInlineSheetWork(null);
+        setSelectedWork(null);
+        setSelectedCountry(country);
+        ambientAudio.playSubtleClick();
+      },
+      onClearCountry: () => {
+        setSelectedCountry(null);
       },
       onCameraMove: (cam) => {
         orbitalCameraRef.current = cam;
@@ -634,6 +712,21 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     return () => window.removeEventListener('harq:globe-focus-search', onFocusSearch);
   }, []);
 
+  // Escape closes CountryPetPalette cleanly before GlobeEscapeMenu opens
+  useEffect(() => {
+    if (!selectedCountry || suspended) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setSelectedCountry(null);
+        sceneRef.current?.setSelectedCountryIso(null);
+      }
+    };
+    window.addEventListener('keydown', onEsc, true);
+    return () => window.removeEventListener('keydown', onEsc, true);
+  }, [selectedCountry, suspended]);
+
   // Live bottom timeline playback (-2000 a.C. -> 2026) driven by timelineStep
   useEffect(() => {
     if (!timelinePlaying || historicalMode || suspended) return;
@@ -709,38 +802,139 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     sceneRef.current?.setHistoricalLayers(histLayers);
   }, [historicalMode, histLayers]);
 
-  // 60 FPS Documentary Expansion Simulation Loop
+  // 60 FPS GPU-direct Documentary Expansion Loop (throttles React re-renders to ~7 Hz for instant responsiveness!)
   useEffect(() => {
     if (!historicalMode || !docMode || !isPlaying || suspended) return;
 
     let rafId = 0;
     let lastTs = performance.now();
-    const chapterDurationMs = 6200 / playbackSpeed;
+    const chapterDurationMs = (worldId === 'roma' ? 8800 : 9600) / playbackSpeed;
 
     const tick = (now: number) => {
       const dt = Math.min(80, now - lastTs);
       lastTs = now;
 
-      setSegmentProgress((prev) => {
-        const next = prev + dt / chapterDurationMs;
-        if (next >= 1) {
-          if (epochIndex < worldEpochs.length - 1) {
-            setEpochIndex((idx) => Math.min(worldEpochs.length - 1, idx + 1));
-            return 0;
-          } else {
-            setIsPlaying(false);
-            return 1;
-          }
+      let next = segmentProgressRef.current + dt / chapterDurationMs;
+      if (next >= 1) {
+        segmentProgressRef.current = 0;
+        if (epochIndex < worldEpochs.length - 1) {
+          setSegmentProgress(0);
+          setEpochIndex((idx) => Math.min(worldEpochs.length - 1, idx + 1));
+          return;
+        } else {
+          segmentProgressRef.current = 1;
+          setSegmentProgress(1);
+          setIsPlaying(false);
+          return;
         }
-        return next;
-      });
+      }
+      segmentProgressRef.current = next;
+
+      // Push straight to MapLibre GPU without full React tree re-render every frame!
+      const campaignP = Math.min(1, Math.max(0.04, next / 0.78));
+      const nextYear = epochIndex >= worldEpochs.length - 1
+        ? currentEpoch.year
+        : Math.round(currentEpoch.year + (nextEpoch.year - currentEpoch.year) * next);
+      sceneRef.current?.updateHistoricalCampaignFrame(currentEpoch, campaignP, nextYear, true);
+      if (guidedCamera) {
+        sceneRef.current?.trackCampaignCamera(currentEpoch, campaignP, worldId);
+      }
+
+      if (now - lastUiProgressTsRef.current >= 145) {
+        lastUiProgressTsRef.current = now;
+        setSegmentProgress(next);
+      }
 
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [historicalMode, docMode, isPlaying, playbackSpeed, epochIndex, worldEpochs.length, suspended]);
+  }, [historicalMode, docMode, isPlaying, playbackSpeed, epochIndex, worldEpochs.length, worldId, currentEpoch, nextEpoch, guidedCamera, suspended]);
+
+  // Culturally adapted Web Audio soundtrack for ALL 9 civilizations (copyright-safe!)
+  useEffect(() => {
+    const shouldPlay = historicalMode && (docMode || explorersMode) && isPlaying && !suspended;
+    civAudio.setMuted(romanAudioMuted);
+    if (shouldPlay) {
+      civAudio.start(worldId);
+    } else {
+      civAudio.stop();
+    }
+    return () => {
+      if (!shouldPlay) civAudio.stop();
+    };
+  }, [historicalMode, docMode, explorersMode, isPlaying, suspended, worldId, romanAudioMuted]);
+
+  useEffect(() => () => { civAudio.stop(); }, []);
+
+  // Brass/horn swell on epoch transitions & subtle stone chime when monuments rise live across ALL 9 civilizations!
+  useEffect(() => {
+    if (!historicalMode) {
+      prevEpochIdxRef.current = -1;
+      prevMonumentCountRef.current = 0;
+      return;
+    }
+    if (prevEpochIdxRef.current !== -1 && prevEpochIdxRef.current !== epochIndex && docMode && isPlaying) {
+      civAudio.playTransitionHorn(worldId);
+    }
+    prevEpochIdxRef.current = epochIndex;
+  }, [historicalMode, worldId, epochIndex, docMode, isPlaying]);
+
+  useEffect(() => {
+    if (!historicalMode || !docMode || !isPlaying) return;
+    const theme = CIV_THEMES[worldId];
+    const count = theme ? theme.monuments.filter((m) => m.year <= displayYear).length : 0;
+    if (prevMonumentCountRef.current > 0 && count > prevMonumentCountRef.current) {
+      civAudio.playMonumentChime();
+    }
+    prevMonumentCountRef.current = count;
+  }, [historicalMode, worldId, docMode, isPlaying, displayYear]);
+
+  // Lazy-load Conquistadores (27 verified routes) when entering Explorers tab for Spain
+  useEffect(() => {
+    if (!historicalMode || !explorersMode) {
+      sceneRef.current?.setExplorersOverlay(null, null, null, 0, worldId);
+      return;
+    }
+    if (worldId === 'espana') {
+      if (!conqData) {
+        void loadSpainConquistadores().then((d) => {
+          if (d) {
+            setConqData(d);
+            setActiveConqRouteId((cur) => cur ?? d.routes[0]?.id ?? null);
+          }
+        });
+        return;
+      }
+      const { lines, points } = buildConqGeoJSON(conqData.routes, explorerYear, activeConqRouteId);
+      const activeR = conqData.routes.find((r) => r.id === activeConqRouteId) ?? conqData.routes[0];
+      const animCoords = activeR
+        ? activeR.waypoints.filter((w) => Array.isArray(w.coordinates)).map((w) => w.coordinates!)
+        : null;
+      sceneRef.current?.setExplorersOverlay(lines, points, animCoords, Math.min(1, Math.max(0.05, segmentProgress)), 'espana');
+      if (animCoords && animCoords.length >= 2) {
+        const mid = animCoords[Math.floor(animCoords.length / 2)];
+        sceneRef.current?.flyTo(mid[1], mid[0], 3.3, 34, -8, 1100);
+      }
+    } else {
+      const list = OTHER_EMPIRE_EXPEDITIONS.filter((e) => e.worldId === worldId || (worldId === 'reino-unido' && e.worldId === 'holanda'));
+      const active = list.find((e) => e.id === activeConqRouteId) ?? list[0] ?? null;
+      const lines: GeoJSON.FeatureCollection<GeoJSON.LineString> = {
+        type: 'FeatureCollection',
+        features: list.map((e) => ({
+          type: 'Feature',
+          properties: { routeId: e.id, certainty: 'alta' },
+          geometry: { type: 'LineString', coordinates: e.coords },
+        })),
+      };
+      sceneRef.current?.setExplorersOverlay(lines, { type: 'FeatureCollection', features: [] }, active?.coords ?? null, Math.min(1, Math.max(0.15, segmentProgress || 0.4)), worldId);
+      if (active) {
+        const mid = active.coords[Math.floor(active.coords.length / 2)];
+        sceneRef.current?.flyTo(mid[1], mid[0], 2.7, 28, -4, 1100);
+      }
+    }
+  }, [historicalMode, explorersMode, worldId, conqData, activeConqRouteId, explorerYear, segmentProgress]);
 
   // Push smooth 60fps campaign vector progress & spearhead pulse into WebGL MapLibre source
   useEffect(() => {
@@ -769,6 +963,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     const meta = HISTORICAL_WORLDS[targetWorld];
     const idx = meta.defaultExploreIndex;
     const ep = meta.epochs[idx];
+    setSimLoadingKey(targetWorld);
     setWorldId(targetWorld);
     setPickingCompareSlot(null);
     setSelectedWork(null);
@@ -787,6 +982,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const enterHistoricalDocumentary = (targetWorld: HistoricalWorldId = worldId) => {
     const meta = HISTORICAL_WORLDS[targetWorld];
     const ep = meta.epochs[0];
+    setSimLoadingKey(targetWorld);
     setWorldId(targetWorld);
     setPickingCompareSlot(null);
     setSelectedWork(null);
@@ -863,11 +1059,25 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     setEraFilter('ALL');
     setCategoryFilter('ALL');
     setArchitectFilter('ALL');
+    setCityFilter('ALL');
     setDistinctionFilter('ALL');
     setStatusFilter('ALL');
     setTimelineYear(2026);
     setWorldEraId('present');
   };
+
+  const dailySnapshot = useMemo(() => {
+    const today = getTodayDateKey();
+    const modeId = getModeForDate(today);
+    const state = loadDailyState();
+    return {
+      mode: DAILY_MODE_META[modeId],
+      streak: state.currentStreak,
+      done: Boolean(state.history[today]?.completed),
+    };
+    // Refresh badge whenever returning to the Globe screen from another screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [suspended]);
 
   const focusWork = (w: WorkItem) => {
     setSelectedWork(w);
@@ -968,23 +1178,33 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         {historicalMode ? (
           /* ═══════════════ TIME-TRAVEL HISTORICAL WORLD & DOCUMENTARY HUD ═══════════════ */
           <>
-            {/* Unified Top Stack: Header Bar + Telemetry HUD (left) + Zoom Controls (right) — ZERO overlap on any width! */}
-            <div className="absolute top-3.5 left-4 right-4 z-30 pointer-events-none flex flex-col gap-2.5">
+            {/* Unified Top Stack: clears fixed 62px TitleBar completely so Atlas Actual is always clickable */}
+            <div className="absolute top-[68px] left-4 right-4 z-30 pointer-events-none flex flex-col gap-2.5">
               <TimeTravelHeaderBar
                 lang={lang}
                 dark={dark}
                 world={activeWorld}
                 docMode={docMode}
+                explorersMode={explorersMode}
                 layers={histLayers}
                 onSelectWorld={switchHistoricalWorld}
-                onExitTimeTravel={exitHistoricalMode}
+                onExitTimeTravel={() => { setExplorersMode(false); exitHistoricalMode(); }}
                 onSetDocMode={(nextDoc) => {
                   setDocMode(nextDoc);
+                  segmentProgressRef.current = 0;
                   setSegmentProgress(0);
                   if (nextDoc) {
                     setIsPlaying(true);
                   } else {
                     setIsPlaying(false);
+                  }
+                }}
+                onSetExplorersMode={(on) => {
+                  setExplorersMode(on);
+                  setExplorerYear(1565);
+                  if (on && worldId !== 'espana') {
+                    const match = OTHER_EMPIRE_EXPEDITIONS.find((e) => e.worldId === worldId);
+                    if (match) setActiveConqRouteId(match.id);
                   }
                 }}
                 onToggleLayer={(key) => setHistLayers((prev) => ({ ...prev, [key]: !prev[key] }))}
@@ -1001,6 +1221,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   interpolatedAreaSqKm={interpolatedAreaSqKm}
                   docMode={docMode}
                   isPlaying={isPlaying}
+                  audioMuted={romanAudioMuted}
+                  onToggleAudio={() => setRomanAudioMuted((v) => !v)}
                   onSelectPower={(power) => {
                     setSelectedCity(null);
                     setSelectedPower(power);
@@ -1084,9 +1306,207 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             <button type="button" onClick={() => sceneRef.current?.resetGlobalView()} title={t(UI_TEXT.resetView, lang)}><Globe2 size={16}/></button>
           </div>
         ) : (
-          /* ═══════════════ HARQ GLOBO 360° · ORGANIC GLASS WINGS + LIVE GOLDEN TIMELINE ═══════════════ */
+          /* ═══════════════ HARQ GLOBO 360° · HORIZONTAL FILTER BAR + ORGANIC GAME WINGS + LIVE TIMELINE ═══════════════ */
           <>
-            {/* LEFT ORGANIC GLASS WING: FILTROS DE ÉPOCAS, CIUDADES, OBRAS & VOLVER */}
+            {/* HORIZONTAL COLLAPSIBLE FILTER STRIP RIGHT UNDER TOP HEADER */}
+            <div
+              role="search"
+              data-harq-filter-bar
+              className="hq-gfilter-bar"
+              dir={rtl ? 'rtl' : 'ltr'}
+            >
+              <div className="hq-gfilter-search">
+                <Search className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-[#e4c587]/80 pointer-events-none" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={query}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => window.setTimeout(() => setSearchFocused(false), 180)}
+                  onChange={(e) => { setQuery(e.target.value); setSearchFocused(true); }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && query.trim() && filteredWorks.length) {
+                      setSearchFocused(false);
+                      focusWork(filteredWorks[0]);
+                    }
+                  }}
+                  placeholder={L(lang, { es: 'Buscar obra, ciudad, arquitecto…', en: 'Search work, city, architect…', fr: 'Rechercher…', pt: 'Buscar…', de: 'Suchen…', ar: 'بحث…', zh: '搜索…' })}
+                  className="hq-gf-input"
+                />
+                {query && (
+                  <button type="button" onClick={() => setQuery('')} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-white" aria-label={t(UI_TEXT.closeLabel, lang)}>
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
+
+              <span className="hq-gf-sep" aria-hidden="true" />
+
+              <div className="hq-gf-selects">
+                {/* Arquitectos (Glass custom popover — zero white native select!) */}
+                <GlassFilterDropdown
+                  testId="architects"
+                  label={L(lang, { es: 'Arquitectos', en: 'Architects', fr: 'Architectes', pt: 'Arquitetos', de: 'Architekten', ar: 'المعماريون', zh: '建筑师' })}
+                  value={architectFilter}
+                  allLabel={L(lang, { es: 'Todos los arquitectos', en: 'All architects', fr: 'Tous les architectes', pt: 'Todos os arquitetos', de: 'Alle Architekten', ar: 'جميع المعماريين', zh: '所有建筑师' })}
+                  searchPlaceholder={L(lang, { es: 'Buscar arquitecto…', en: 'Search architect…', fr: 'Rechercher…', pt: 'Procurar…', de: 'Suchen…', ar: 'بحث…', zh: '搜索…' })}
+                  options={architectOptions.map((a) => ({ value: a, label: a }))}
+                  onChange={setArchitectFilter}
+                />
+
+                {/* Ciudades (Glass custom popover with instant search!) */}
+                <GlassFilterDropdown
+                  testId="cities"
+                  label={t(UI_TEXT.navCities, lang)}
+                  value={cityFilter}
+                  allLabel={L(lang, { es: 'Todas las ciudades', en: 'All cities', fr: 'Toutes les villes', pt: 'Todas as cidades', de: 'Alle Städte', ar: 'جميع المدن', zh: '所有城市' })}
+                  searchPlaceholder={L(lang, { es: 'Buscar ciudad…', en: 'Search city…', fr: 'Rechercher…', pt: 'Procurar…', de: 'Suchen…', ar: 'بحث…', zh: '搜索…' })}
+                  options={cityOptions.map((c) => ({ value: c.value, label: c.label, meta: String(c.count) }))}
+                  onChange={(next) => {
+                    setCityFilter(next);
+                    if (next !== 'ALL') {
+                      const cw = WORKS.filter((w) => w.city.es === next);
+                      if (cw.length > 0) {
+                        setSelectedCityCluster({
+                          key: `filter-${next.toLowerCase()}`,
+                          label: t(cw[0].city, lang),
+                          country: t(cw[0].country, lang),
+                          lat: cw[0].lat,
+                          lng: cw[0].lng,
+                          works: cw,
+                        });
+                        sceneRef.current?.fitWorksBounds(cw, { maxZoom: 14.3, pitch: 34, bearing: -6 });
+                      }
+                    } else {
+                      setSelectedCityCluster(null);
+                    }
+                  }}
+                />
+
+                {/* Épocas */}
+                <GlassFilterDropdown
+                  testId="eras"
+                  label={L(lang, { es: 'Épocas', en: 'Eras', fr: 'Époques', pt: 'Épocas', de: 'Epochen', ar: 'العصور', zh: '时代' })}
+                  value={eraFilter}
+                  allLabel={L(lang, { es: 'Todas las épocas', en: 'All eras', fr: 'Toutes les époques', pt: 'Todas as épocas', de: 'Alle Epochen', ar: 'جميع العصور', zh: '所有时代' })}
+                  options={ERAS.map((era) => ({ value: era.id, label: `${era.code} · ${t(era.name, lang)}` }))}
+                  onChange={(v) => {
+                    const nextEra = v as 'ALL' | EraId;
+                    setEraFilter(nextEra);
+                    const mapped = ERA_TO_SNAPSHOT[nextEra] ?? ERA_TO_SNAPSHOT.ALL;
+                    setTimelinePlaying(false);
+                    setWorldEraId(mapped.snapshotId);
+                    setTimelineYear(mapped.year);
+                    if (mapped.snapshotId !== 'present') {
+                      setSelectedCountry(null);
+                      sceneRef.current?.setSelectedCountryIso(null);
+                    }
+                  }}
+                />
+
+                {/* Tipología */}
+                <GlassFilterDropdown
+                  testId="typology"
+                  label={L(lang, { es: 'Tipología', en: 'Typology', fr: 'Typologie', pt: 'Tipologia', de: 'Typologie', ar: 'النوع', zh: '类型' })}
+                  value={categoryFilter}
+                  allLabel={L(lang, { es: 'Todas las tipologías', en: 'All typologies', fr: 'Toutes les tipologies', pt: 'Todas as tipologias', de: 'Alle Typologien', ar: 'جميع الأنواع', zh: '所有类型' })}
+                  options={(Object.keys(CATEGORY_LABELS) as ('ALL' | ArchCategoryId)[])
+                    .filter((c) => c !== 'ALL')
+                    .map((cat) => ({ value: cat, label: t(CATEGORY_LABELS[cat], lang) }))}
+                  onChange={(v) => setCategoryFilter(v as 'ALL' | ArchCategoryId)}
+                />
+
+                {/* Distinciones */}
+                <GlassFilterDropdown
+                  testId="distinctions"
+                  label={L(lang, { es: 'Distinciones', en: 'Distinctions', fr: 'Distinctions', pt: 'Distinções', de: 'Auszeichnungen', ar: 'التصنيفات', zh: '荣誉' })}
+                  value={distinctionFilter}
+                  allLabel={L(lang, { es: 'Todas las distinciones', en: 'All distinctions', fr: 'Toutes les distinctions', pt: 'Todas as distinções', de: 'Alle Auszeichnungen', ar: 'جميع التصنيفات', zh: '所有荣誉' })}
+                  options={[
+                    { value: 'WONDERS', label: `★ ${t({ es: 'Maravillas (14)', en: 'Wonders (14)' }, lang)}` },
+                    { value: 'WONDERS_MODERN', label: `★ ${t({ es: 'Modernas', en: 'Modern' }, lang)}` },
+                    { value: 'WONDERS_ANCIENT', label: `◇ ${t({ es: 'Antiguas', en: 'Ancient' }, lang)}` },
+                    { value: 'UNESCO', label: 'UNESCO' },
+                    { value: 'PRITZKER', label: 'Pritzker' },
+                    { value: 'DOCOMOMO', label: 'DOCOMOMO' },
+                  ]}
+                  onChange={(v) => setDistinctionFilter(v as DistinctionFilter)}
+                />
+              </div>
+
+              <span className="hq-gf-sep" aria-hidden="true" />
+
+              {/* Right side quick scope tabs: Todas · 3D · UNI · Archivo */}
+              <div className="hq-gf-status" role="group" aria-label={lang === 'es' ? 'Estado de las obras' : 'Works filter'}>
+                {(
+                  [
+                    { id: 'ALL', label: `${lang === 'es' ? 'Todas' : 'All'} (${filteredWorks.length})`, dot: null },
+                    { id: 'READY', label: '3D', dot: '#22c55e' },
+                    { id: 'UNI', label: `UNI (${uniTotal})`, dot: '#a855f7' },
+                    { id: 'PENDING', label: lang === 'es' ? 'Archivo' : 'Archive', dot: '#ef4444' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    data-status-pill={opt.id}
+                    onClick={() => setStatusFilter(opt.id)}
+                    className={`hq-gf-tab ${statusFilter === opt.id ? 'is-active' : ''}`}
+                    title={opt.id === 'ALL' && ALL_CATALOG_WORKS.length > WORKS.length
+                      ? (lang === 'es'
+                          ? `${WORKS.length} obras geolocalizadas en el globo de ${ALL_CATALOG_WORKS.length} totales en el catálogo (${ALL_CATALOG_WORKS.length - WORKS.length} sin coordenadas).`
+                          : `${WORKS.length} mapped works on globe out of ${ALL_CATALOG_WORKS.length} catalog records (${ALL_CATALOG_WORKS.length - WORKS.length} without coordinates).`)
+                      : undefined}
+                  >
+                    {opt.dot && <span className="hq-gf-dot" style={{ background: opt.dot }} />}
+                    <span>{opt.label}</span>
+                  </button>
+                ))}
+                {(hasActiveFilters || timelineYear < TIMELINE_MAX || dataDensity < 3) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearFilters();
+                      setSelectedCityCluster(null);
+                      setDataDensity(3);
+                      setTimelinePlaying(false);
+                    }}
+                    className="hq-gf-tab"
+                    title={lang === 'es' ? 'Limpiar filtros' : 'Reset filters'}
+                  >
+                    <X size={11} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Live Search Results Panel below horizontal strip */}
+            {searchFocused && query.trim().length > 0 && (
+              <div className="hq-gf-results">
+                {filteredWorks.length === 0 ? (
+                  <div className="px-3 py-3 text-center text-xs text-slate-300/70">
+                    {L(lang, { es: 'Sin resultados.', en: 'No matches.', fr: 'Aucun résultat.', pt: 'Sem resultados.', de: 'Keine Treffer.', ar: 'لا نتائج', zh: '无结果' })}
+                  </div>
+                ) : (
+                  filteredWorks.slice(0, 8).map((w) => (
+                    <button
+                      key={w.id}
+                      type="button"
+                      onMouseDown={(e) => { e.preventDefault(); focusWork(w); }}
+                      className="w-full px-2.5 py-1.5 text-left hover:bg-[#e4c587]/15 transition flex items-center justify-between gap-2 border-b border-white/5 last:border-b-0"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[11.5px] font-medium truncate text-white">{t(w.title, lang)}</div>
+                        <div className="text-[10px] opacity-65 truncate">{t(w.city, lang)} · {t(w.dateLabel, lang)}</div>
+                      </div>
+                      <ArrowUpRight size={12} className="text-[#e4c587] shrink-0" />
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+
+            {/* LEFT ORGANIC GLASS WING: VIAJE EN EL TIEMPO (9 CIVILIZACIONES + BANDERA + CAPITAL) */}
             <div className="hq-gwing-wrap is-left">
               {!leftRailOpen ? (
                 <button
@@ -1095,221 +1515,189 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   onClick={() => setLeftRailOpen(true)}
                   className="hq-gwing-toggle"
                 >
-                  <SlidersHorizontal size={13} />
-                  <span>{L(lang, { es: 'Épocas', en: 'Eras', fr: 'Époques', pt: 'Épocas', de: 'Epochen', ar: 'العصور', zh: '时代' })}</span>
-                  {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-[#e4c587]" />}
+                  <Globe2 size={13} />
+                  <span>{t(UI_TEXT.timeTravelTitle, lang)}</span>
                 </button>
-              ) : (
-                <aside
-                  dir={rtl ? 'rtl' : 'ltr'}
-                  data-harq-left-rail
-                  className="hq-gwing is-left"
-                >
-                  <OrganicWingSvg side="left" />
-                  <div className="hq-gwing-glass" aria-hidden="true" />
+              ) : (() => {
+                const capInfo = getHistoricalWorldCapital(worldId, activeWorld.epochs[activeWorld.defaultExploreIndex]?.year ?? 0);
+                return (
+                  <aside
+                    dir={rtl ? 'rtl' : 'ltr'}
+                    data-harq-left-rail
+                    className="hq-gwing is-left"
+                  >
+                    <OrganicWingSvg side="left" />
+                    <div className="hq-gwing-glass" aria-hidden="true" />
 
-                  <div className="hq-gwing-inner">
-                    <div className="hq-gwing-head-row">
-                      <span className="hq-gwing-label">
-                        {L(lang, { es: 'Filtros', en: 'Filters', fr: 'Filtres', pt: 'Filtros', de: 'Filter', ar: 'المرشحات', zh: '筛选' })}
-                      </span>
-                      <button
-                        type="button"
-                        className="hq-gwing-collapse"
-                        onClick={() => setLeftRailOpen(false)}
-                        aria-label={t(UI_TEXT.closeLabel, lang)}
-                      >
-                        <X size={12} />
-                      </button>
-                    </div>
-
-                    <select
-                      value={categoryFilter}
-                      onChange={(e) => setCategoryFilter(e.target.value as 'ALL' | ArchCategoryId)}
-                      className="hq-gwing-select"
-                      aria-label={lang === 'es' ? 'Tipología arquitectónica' : 'Architectural typology'}
-                    >
-                      {(Object.keys(CATEGORY_LABELS) as ('ALL' | ArchCategoryId)[]).map((cat) => (
-                        <option key={cat} value={cat} className="bg-[#0b121f]">{t(CATEGORY_LABELS[cat], lang)}</option>
-                      ))}
-                    </select>
-
-                    <div className="relative">
-                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#e4c587]/75 pointer-events-none" />
-                      <input
-                        ref={searchInputRef}
-                        type="text"
-                        value={query}
-                        onFocus={() => setSearchFocused(true)}
-                        onChange={(e) => { setQuery(e.target.value); setSearchFocused(true); }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && query.trim() && filteredWorks.length) {
-                            setSearchFocused(false);
-                            focusWork(filteredWorks[0]);
-                          }
-                        }}
-                        placeholder={L(lang, { es: 'Buscar obra o ciudad…', en: 'Search work or city…', fr: 'Chercher…', pt: 'Buscar…', de: 'Suchen…', ar: 'بحث…', zh: '搜索…' })}
-                        className="hq-gwing-search"
-                      />
-                      {query && (
-                        <button type="button" onClick={() => setQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-300">
+                    <div className="hq-gwing-inner">
+                      <div className="hq-gwing-head-row">
+                        <span className="hq-gwing-label">
+                          {t(UI_TEXT.timeTravelTitle, lang)}
+                        </span>
+                        <button
+                          type="button"
+                          className="hq-gwing-collapse"
+                          onClick={() => setLeftRailOpen(false)}
+                          aria-label={t(UI_TEXT.closeLabel, lang)}
+                        >
                           <X size={12} />
                         </button>
-                      )}
-                      {searchFocused && query.trim().length > 0 && filteredWorks.length > 0 && (
-                        <div className="mt-1.5 rounded-xl border border-white/15 bg-[#0c1424]/95 max-h-40 overflow-y-auto p-1 space-y-0.5">
-                          {filteredWorks.slice(0, 6).map((w) => (
-                            <button
-                              key={w.id}
-                              type="button"
-                              onClick={() => focusWork(w)}
-                              className="w-full px-2 py-1.5 rounded-lg text-left hover:bg-[#e4c587]/15 transition flex items-center justify-between gap-2"
-                            >
-                              <div className="min-w-0">
-                                <div className="text-[11px] font-medium truncate text-white">{t(w.title, lang)}</div>
-                                <div className="text-[9.5px] opacity-65 truncate">{t(w.city, lang)} · {t(w.dateLabel, lang)}</div>
-                              </div>
-                              <ArrowUpRight size={11} className="text-[#e4c587] shrink-0" />
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setEraFilter('ALL')}
-                        className={`hq-era-item ${eraFilter === 'ALL' ? 'is-active' : ''}`}
-                      >
-                        <span>{L(lang, { es: 'Todas las épocas', en: 'All eras', fr: 'Toutes', pt: 'Todas', de: 'Alle', ar: 'الكل', zh: '全部' })}</span>
-                        <span className="text-[10px] font-mono opacity-65">{filteredWorks.length}</span>
-                      </button>
-                      {ERAS.map((era) => {
-                        const active = eraFilter === era.id;
-                        return (
-                          <button
-                            key={era.id}
-                            type="button"
-                            data-era-chip={era.id}
-                            onClick={() => setEraFilter(active ? 'ALL' : era.id)}
-                            className={`hq-era-item ${active ? 'is-active' : ''}`}
-                          >
-                            <span className="truncate">{t(era.name, lang)}</span>
-                            <span className="text-[9.5px] font-mono opacity-55 shrink-0">{era.code}</span>
-                          </button>
-                        );
-                      })}
-                      <button
-                        type="button"
-                        className="hq-era-item"
-                        onClick={() => onNavigateSection?.('cities')}
-                      >
-                        <span>{t(UI_TEXT.navCities, lang)}</span>
-                        <ArrowRight size={11} className="opacity-60" />
-                      </button>
-                      <button
-                        type="button"
-                        className="hq-era-item"
-                        onClick={() => onNavigateSection?.('catalog')}
-                      >
-                        <span>{t(UI_TEXT.navWorks, lang)}</span>
-                        <ArrowRight size={11} className="opacity-60" />
-                      </button>
-                    </div>
-
-                    <div className="pt-2 border-t border-white/10 space-y-1.5">
-                      <div className="flex flex-wrap gap-1">
-                        {(
-                          [
-                            { id: 'ALL', label: lang === 'es' ? 'Todas' : 'All' },
-                            { id: 'READY', label: '3D 360°' },
-                            { id: 'PENDING', label: lang === 'es' ? 'Archivo' : 'Archive' },
-                            { id: 'UNI', label: `UNI (${uniTotal})` },
-                          ] as const
-                        ).map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setStatusFilter(opt.id)}
-                            className={`hq-gpill ${statusFilter === opt.id ? 'is-active' : ''}`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                        {(hasActiveFilters || timelineYear < TIMELINE_MAX || dataDensity < 3) && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              clearFilters();
-                              setDataDensity(3);
-                              setTimelinePlaying(false);
-                            }}
-                            className="hq-gpill"
-                          >
-                            {lang === 'es' ? 'Limpiar' : 'Reset'}
-                          </button>
-                        )}
                       </div>
-                    </div>
 
-                    <div className="pt-2 border-t border-white/10 space-y-1.5">
-                      <span className="hq-gwing-label block">
-                        {t(UI_TEXT.timeTravelTitle, lang)}
-                      </span>
-                      <div className="flex flex-wrap gap-1">
-                        {(['roma', 'marruecos', 'espana', 'reino-unido', 'francia'] as HistoricalWorldId[]).map((id) => (
+                      {/* Active Civilization Emblem + Capital Readout */}
+                      <div className="hq-tt-hero">
+                        <span
+                          dangerouslySetInnerHTML={{ __html: getEmpireFlagSvg(capInfo.emblemKey, 28, 19) }}
+                        />
+                        <div className="min-w-0">
+                          <div className="hq-tt-title">{activeWorld.epigraphTitle}</div>
+                          <div className="hq-tt-meta truncate">★ {t(capInfo.name, lang)} · {activeWorld.spanLabel}</div>
+                        </div>
+                      </div>
+
+                      {/* Quick 6-Empire Grid (includes Ottoman Empire!) */}
+                      <div className="grid grid-cols-3 gap-1" role="tablist">
+                        {(['roma', 'marruecos', 'espana', 'otomano', 'reino-unido', 'francia'] as HistoricalWorldId[]).map((id) => (
                           <button
                             key={id}
                             type="button"
+                            role="tab"
+                            aria-selected={id === worldId}
+                            data-world-tab={id}
                             onClick={() => setWorldId(id)}
-                            className={`hq-gpill ${id === worldId ? 'is-active' : ''}`}
+                            className={`hq-gpill text-center ${id === worldId ? 'is-active' : ''}`}
                           >
-                            {id === 'roma' ? 'Roma' : id === 'marruecos' ? 'Marruecos' : id === 'espana' ? 'España' : id === 'reino-unido' ? 'UK' : 'Francia'}
+                            {id === 'roma' ? 'Roma' : id === 'marruecos' ? 'Marruecos' : id === 'espana' ? 'España' : id === 'otomano' ? 'Otomano' : id === 'reino-unido' ? 'UK' : 'Francia'}
                           </button>
                         ))}
                       </div>
-                      <div className="flex gap-1.5">
+
+                      {/* Full 9-World Selector */}
+                      <select
+                        value={worldId}
+                        onChange={(e) => setWorldId(e.target.value as HistoricalWorldId)}
+                        className="hq-gwing-select"
+                        aria-label={t({ es: 'Civilización histórica (9 mundos)', en: 'Historical civilization (9 worlds)' }, lang)}
+                      >
+                        {HISTORICAL_WORLD_ORDER.map((id) => {
+                          const meta = HISTORICAL_WORLDS[id];
+                          return (
+                            <option key={id} value={id} className="bg-[#09111e] text-white">
+                              {meta.code} · {t(meta.title, lang)}
+                            </option>
+                          );
+                        })}
+                      </select>
+
+                      <p className="text-[10.5px] leading-snug text-slate-300/78">
+                        {t(activeWorld.subtitle, lang)}
+                      </p>
+
+                      {/* Primary Simulation Actions */}
+                      <div className="space-y-1.5 pt-1">
                         <button
                           type="button"
                           onClick={() => enterHistoricalDocumentary(worldId)}
-                          className="flex-1 py-1.5 px-2 rounded-full bg-gradient-to-b from-[#e7cc94] to-[#b8914f] text-[#141008] text-[10.5px] font-semibold flex items-center justify-center gap-1"
+                          className="hq-tt-cta"
                         >
-                          <Play size={10} className="fill-current" />
-                          <span>{lang === 'es' ? 'Simular' : 'Play'}</span>
+                          <Play size={11} className="fill-current" />
+                          <span>{lang === 'es' ? 'Simular expansión' : 'Simulate'}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => enterHistoricalExplore(worldId)}
-                          className="flex-1 py-1.5 px-2 rounded-full border border-white/20 text-[10.5px] text-white hover:border-[#e4c587]/60"
+                          className="hq-gpill w-full py-1.5 text-center"
                         >
-                          {lang === 'es' ? 'Explorar' : 'Explore'}
+                          {lang === 'es' ? 'Explorar fronteras' : 'Explore borders'}
+                        </button>
+                      </div>
+
+                      <div className="hq-gwing-rule my-1" />
+
+                      {/* Direct Archive Jumps */}
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          className="hq-gpill inline-flex items-center justify-center gap-1"
+                          onClick={() => onNavigateSection?.('cities')}
+                        >
+                          <span>{t(UI_TEXT.navCities, lang)}</span>
+                          <ArrowRight size={10} />
+                        </button>
+                        <button
+                          type="button"
+                          className="hq-gpill inline-flex items-center justify-center gap-1"
+                          onClick={() => onNavigateSection?.('catalog')}
+                        >
+                          <span>{t(UI_TEXT.navWorks, lang)}</span>
+                          <ArrowRight size={10} />
                         </button>
                       </div>
                     </div>
-                  </div>
 
-                  <button
-                    type="button"
-                    data-harq-globe-back
-                    className="hq-gwing-back mt-2"
-                    onClick={() => {
-                      if (inlineSheetWork) {
-                        setInlineSheetWork(null);
-                        setSelectedWork(null);
-                        sceneRef.current?.setSelectedWorkId(null);
-                      } else if (selectedCityCluster) {
-                        setSelectedCityCluster(null);
-                      } else if (onBack) {
-                        onBack();
-                      } else {
-                        onNavigateSection?.('start');
-                      }
-                    }}
-                  >
-                    {lang === 'es' ? 'VOLVER' : 'BACK'}
-                  </button>
-                </aside>
+                    <button
+                      type="button"
+                      data-harq-globe-back
+                      className="hq-gwing-back mt-2"
+                      onClick={() => {
+                        if (inlineSheetWork) {
+                          setInlineSheetWork(null);
+                          setSelectedWork(null);
+                          sceneRef.current?.setSelectedWorkId(null);
+                        } else if (selectedCityCluster) {
+                          setSelectedCityCluster(null);
+                        } else if (onBack) {
+                          onBack();
+                        } else {
+                          onNavigateSection?.('start');
+                        }
+                      }}
+                    >
+                      {lang === 'es' ? 'VOLVER' : 'BACK'}
+                    </button>
+                  </aside>
+                );
+              })()}
+
+              {/* DEDICATED LEFT PET PALETTE: DAILY CHALLENGE */}
+              {!suspended && (
+                <button
+                  type="button"
+                  data-globe-pet-daily
+                  data-globe-daily-btn
+                  dir={rtl ? 'rtl' : 'ltr'}
+                  onClick={() => {
+                    ambientAudio.playSubtleClick();
+                    onNavigateSection?.('daily');
+                  }}
+                  className="hq-pet-palette is-daily"
+                >
+                  <div className="hq-pet-top">
+                    <span className="hq-pet-kicker">
+                      <Flame size={12} className="hq-pet-ico" />
+                      <span>{lang === 'es' ? 'RETO DIARIO' : 'DAILY CHALLENGE'}</span>
+                    </span>
+                    <span className={`hq-pet-badge ${dailySnapshot.done ? 'is-done' : ''}`}>
+                      {dailySnapshot.streak > 0
+                        ? `🔥 ${dailySnapshot.streak}d`
+                        : dailySnapshot.done
+                          ? (lang === 'es' ? 'Hecho' : 'Done')
+                          : (lang === 'es' ? 'Hoy' : 'Today')}
+                    </span>
+                  </div>
+                  <div className="hq-pet-title">
+                    {lang === 'es' ? dailySnapshot.mode.labelEs : dailySnapshot.mode.labelEn}
+                  </div>
+                  <div className="hq-pet-foot">
+                    <span className="hq-pet-sub">{dailySnapshot.mode.code}</span>
+                    <span className="hq-pet-go">
+                      {dailySnapshot.done
+                        ? (lang === 'es' ? 'Ver resultado' : 'View result')
+                        : (lang === 'es' ? 'Jugar' : 'Play')}
+                      <ArrowRight size={11} />
+                    </span>
+                  </div>
+                </button>
               )}
             </div>
 
@@ -1352,6 +1740,29 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                     ambientAudio.playSubtleClick();
                   }}
                   onClose={() => setSelectedCityCluster(null)}
+                />
+              ) : !suspended && selectedCountry ? (
+                <CountryPetPalette
+                  country={selectedCountry}
+                  works={WORKS}
+                  lang={lang}
+                  onClose={() => {
+                    setSelectedCountry(null);
+                    sceneRef.current?.setSelectedCountryIso(null);
+                  }}
+                  onOpenWork={(w) => {
+                    setSelectedCountry(null);
+                    sceneRef.current?.setSelectedCountryIso(null);
+                    focusWork(w);
+                  }}
+                  onFilterByCountry={(iso) => {
+                    const list = WORKS.filter((w) => w.countryCode.toUpperCase() === iso.toUpperCase());
+                    if (list.length > 0) {
+                      setSelectedCountry(null);
+                      sceneRef.current?.setSelectedCountryIso(null);
+                      sceneRef.current?.fitWorksBounds(list, { maxZoom: 6.2, pitch: 18, duration: 1050 });
+                    }
+                  }}
                 />
               ) : !rightRailOpen ? (
                 <button
@@ -1514,6 +1925,20 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                       </button>
                       <button
                         type="button"
+                        data-toggle-peaks
+                        aria-pressed={showPeaks}
+                        onClick={() => {
+                          const next = !showPeaks;
+                          setShowPeaks(next);
+                          sceneRef.current?.setPeaksVisible(next);
+                        }}
+                        className={`hq-gpill ${showPeaks ? 'is-active' : ''}`}
+                        title={lang === 'es' ? 'Mostrar cumbres más altas (capa sutil)' : 'Show highest peaks (subtle layer)'}
+                      >
+                        ▲ {lang === 'es' ? 'Cumbres' : 'Peaks'}
+                      </button>
+                      <button
+                        type="button"
                         data-open-comparator
                         onClick={() => {
                           setPickingCompareSlot(null);
@@ -1604,6 +2029,70 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   </div>
                 </aside>
               )}
+
+              {/* DEDICATED RIGHT PET PALETTES: LIVING TIMELINE & WORLDS */}
+              {!suspended && !inlineSheetWork && !syncedCityCluster && !selectedCountry && (
+                <>
+                  <button
+                    type="button"
+                    data-globe-pet-timeline
+                    dir={rtl ? 'rtl' : 'ltr'}
+                    onClick={() => {
+                      ambientAudio.playSubtleClick();
+                      onNavigateSection?.('timeline');
+                    }}
+                    className="hq-pet-palette is-timeline"
+                  >
+                    <div className="hq-pet-top">
+                      <span className="hq-pet-kicker">
+                        <Clock size={12} className="hq-pet-ico" />
+                        <span>{lang === 'es' ? 'LÍNEA DE TIEMPO' : 'LIVING TIMELINE'}</span>
+                      </span>
+                      <span className="hq-pet-badge">
+                        {timelineYear < 0
+                          ? `${Math.abs(timelineYear)} ${lang === 'es' ? 'a.C.' : 'BC'}`
+                          : timelineYear}
+                      </span>
+                    </div>
+                    <div className="hq-pet-foot">
+                      <span className="hq-pet-sub">
+                        {lang === 'es' ? '-3000 → 2026 · Imperios y HARTE' : '-3000 → 2026 · Empires & HARTE'}
+                      </span>
+                      <ArrowRight size={11} className="hq-pet-arrow" />
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-globe-pet-worlds
+                    dir={rtl ? 'rtl' : 'ltr'}
+                    onClick={() => {
+                      ambientAudio.playSubtleClick();
+                      onNavigateSection?.('worlds');
+                    }}
+                    className="hq-pet-palette is-worlds"
+                  >
+                    <div className="hq-pet-top">
+                      <span className="hq-pet-kicker">
+                        <Globe2 size={12} className="hq-pet-ico" />
+                        <span>{lang === 'es' ? 'MUNDOS HARQ' : 'HARQ WORLDS'}</span>
+                      </span>
+                      <span className="hq-pet-badge">{HARQ_WORLDS.length}</span>
+                    </div>
+                    <div className="hq-pet-swatches" aria-hidden="true">
+                      {HARQ_WORLDS.map((w) => (
+                        <i key={w.id} style={{ background: w.accent }} />
+                      ))}
+                    </div>
+                    <div className="hq-pet-foot">
+                      <span className="hq-pet-sub">
+                        {lang === 'es' ? 'Capítulos · Nuevo Mundo (27)' : 'Chapters · New World (27)'}
+                      </span>
+                      <ArrowRight size={11} className="hq-pet-arrow" />
+                    </div>
+                  </button>
+                </>
+              )}
             </div>
 
             {/* CLEAN GOLDEN BOTTOM LIVE TIMELINE (2000 a.C. — 2000) */}
@@ -1617,6 +2106,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                 { y: 2000, label: '2000' },
               ];
               return (
+                <>
                 <div
                   data-harq-live-timeline
                   className="hq-gtimeline"
@@ -1684,22 +2174,47 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   <span className="hq-gtimeline-meta">
                     {timelineYear < 0 ? `${Math.abs(timelineYear)} a.C.` : timelineYear} · {filteredWorks.length} {lang === 'es' ? 'obras' : 'works'}
                   </span>
+                  <button
+                    type="button"
+                    data-hud-guide-btn
+                    onClick={() => setHudGuideOpen(true)}
+                    className="hq-gt-btn"
+                    title={lang === 'es' ? 'Guía rápida del HUD' : 'HUD quick guide'}
+                    aria-label={lang === 'es' ? 'Abrir guía del HUD' : 'Open HUD guide'}
+                  >
+                    <HelpCircle size={13} />
+                  </button>
                 </div>
+                {!selectedCountry && !inlineSheetWork && !syncedCityCluster && (
+                  <div className="fixed bottom-[64px] left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+                    <MagicMouseHint mode="orbit" lang={lang} />
+                  </div>
+                )}
+                </>
               );
             })()}
           </>
         )}
       </div>
 
-      {/* ─────────────── RIGHT DRAWER: HISTORICAL POWER / CITY (WHEN IN TIME TRAVEL) ─────────────── */}
-      {historicalMode && (selectedPower || selectedCity) && (
+      {/* ─────────────── RIGHT IMPERIAL DOSSIER WING (ZERO EMPTY SPACE IN HISTORICAL MODE!) ─────────────── */}
+      {historicalMode && (
         <HistoricalDetailDrawer
           lang={lang}
           dark={dark}
+          world={activeWorld}
           epoch={currentEpoch}
+          displayYear={displayYear}
           selectedPower={selectedPower}
           selectedCity={selectedCity}
           linkedHarqWork={linkedCityHarqWork}
+          audioMuted={romanAudioMuted}
+          explorersMode={explorersMode}
+          conqRoutes={conqData?.routes ?? []}
+          activeConqRouteId={activeConqRouteId}
+          foreignExpeditions={OTHER_EMPIRE_EXPEDITIONS.filter((e) => e.worldId === worldId || (worldId === 'reino-unido' && e.worldId === 'holanda'))}
+          onSelectConqRoute={(id) => { setActiveConqRouteId(id); civAudio.playTransitionHorn(worldId); }}
+          onToggleAudio={() => setRomanAudioMuted((v) => !v)}
           onClose={() => {
             setSelectedPower(null);
             setSelectedCity(null);
@@ -1710,6 +2225,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             setSelectedPower(power);
             sceneRef.current?.setHistoricalSelection(power.id, null);
             sceneRef.current?.flyTo(power.labelLat, power.labelLng, 3.6, 30, 0, 950);
+          }}
+          onFocusCoords={(lat, lng, zoom = 5.4) => {
+            sceneRef.current?.flyTo(lat, lng, zoom, 42, 0, 950);
           }}
           onOpenWork3D={onOpenWork3D}
           onInspectWorkInModernAtlas={handleInspectCityInModernAtlas}
@@ -1746,6 +2264,51 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         onClose={() => setCompareOpen(false)}
         onOpenWork3D={onOpenWork3D}
       />
+
+      {simLoadingKey && (
+        <LivingLoadingScreen
+          config={getLoadingConfig(simLoadingKey)}
+          lang={lang}
+          onComplete={() => setSimLoadingKey(null)}
+        />
+      )}
+
+      {hudGuideOpen && (
+        <div
+          className="fixed inset-0 z-[80] bg-black/70 backdrop-blur-xl grid place-items-center p-5"
+          role="dialog"
+          aria-modal="true"
+          data-harq-hud-guide
+          onClick={() => setHudGuideOpen(false)}
+        >
+          <div
+            className="max-w-xl w-full p-6 text-[#f4f1ea] space-y-4"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: 'linear-gradient(155deg, rgba(8,16,28,0.96), rgba(4,9,18,0.97))',
+              border: '1px solid rgba(238,202,128,0.52)',
+              clipPath: 'polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px)',
+            }}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#8ccaff]">HARQ · {lang === 'es' ? 'TUTORIAL INTERACTIVO' : 'HUD GUIDE'}</div>
+                <h2 className="font-serif text-[22px] text-[#fff6df] m-0">{lang === 'es' ? 'Domina el Globo 360°' : 'Master the 360° Globe'}</h2>
+              </div>
+              <button type="button" onClick={() => setHudGuideOpen(false)} className="hq-gwing-collapse" aria-label="Close"><X size={13} /></button>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3 text-[11.5px] leading-snug">
+              <div className="p-3 bg-white/[0.04] border-l-2 border-[#f0cf88]"><strong className="block text-[#fff4d8] mb-1">1 · {lang === 'es' ? 'Navegación 3D' : '3D Navigation'}</strong>{lang === 'es' ? 'Arrastra para orbitar el globo, rueda para zoom y clic en cualquier país para ver su ficha y edificio emblemático.' : 'Drag to orbit, scroll to zoom, and click any country for its dossier and standing landmark.'}</div>
+              <div className="p-3 bg-white/[0.04] border-l-2 border-[#7ec4f8]"><strong className="block text-[#fff4d8] mb-1">2 · {lang === 'es' ? 'Viaje en el Tiempo' : 'Time Travel'}</strong>{lang === 'es' ? 'Elige Roma, Marruecos, España, Otomano, UK, Francia o Grecia y pulsa Simular para ver conquistas recortadas a costa.' : 'Choose any empire and hit Simulate to watch coastline-clipped expansion.'}</div>
+              <div className="p-3 bg-white/[0.04] border-l-2 border-[#54dca2]"><strong className="block text-[#fff4d8] mb-1">3 · {lang === 'es' ? 'Pet Palettes' : 'Side Pet Palettes'}</strong>{lang === 'es' ? 'Izquierda: Reto Diario. Derecha: Línea de Tiempo Viva (-3000→2026) y Mundos HARQ (incl. Nuevo Mundo con 27 rutas).' : 'Left: Daily Challenge. Right: Living Timeline and HARQ Worlds (New World · 27 routes).'}</div>
+              <div className="p-3 bg-white/[0.04] border-l-2 border-[#e09a56]"><strong className="block text-[#fff4d8] mb-1">4 · {lang === 'es' ? 'Menú HARQ y Teclas' : 'HARQ Menu & Keys'}</strong>{lang === 'es' ? 'En HARQ encuentras Obras, Ciudades, Arquitectos, Quiz, Campaña y Civilizaciones. Pulsa Esc para cerrar paneles.' : 'HARQ holds Works, Cities, Architects, Quiz, Campaign & Civilizations. Press Esc to close panels.'}</div>
+            </div>
+            <button type="button" onClick={() => setHudGuideOpen(false)} className="hq-tt-cta w-full">
+              {lang === 'es' ? 'Entendido · Explorar' : 'Got it · Explore'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

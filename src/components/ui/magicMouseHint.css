@@ -1,0 +1,40 @@
+.hq-mm-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: rgba(6, 12, 22, 0.56);
+  border: 1px solid rgba(154, 206, 255, 0.22);
+  border-bottom-color: rgba(238, 202, 128, 0.36);
+  backdrop-filter: blur(12px);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.82;
+}
+.hq-mm-label {
+  font-family: var(--at-mono);
+  font-size: 9px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(230, 238, 250, 0.82);
+  white-space: nowrap;
+}
+@keyframes mmOrbit {
+  0%, 100% { transform: translateX(-3px); opacity: 0.55; }
+  50% { transform: translateX(3px); opacity: 1; }
+}
+@keyframes mmSwipe {
+  0%, 100% { transform: translateY(-2.5px); opacity: 0.45; }
+  50% { transform: translateY(3px); opacity: 1; }
+}
+.hq-mm-device.is-orbit { animation: mmOrbit 2.6s ease-in-out infinite; }
+.hq-mm-device.is-swipe .hq-mm-dot { animation: mmSwipe 1.9s ease-in-out infinite; }
+.hq-mm-device.is-swipe { animation: mmOrbit 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hq-mm-device,
+  .hq-mm-dot { animation: none !important; }
+}
+@media (max-width: 720px) {
+  .hq-mm-hint { display: none; }
+}

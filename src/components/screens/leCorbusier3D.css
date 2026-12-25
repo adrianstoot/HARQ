@@ -1,0 +1,309 @@
+/* ============================================================================
+ * HARQ · LE CORBUSIER ARCHVIZ PRO STUDIO (ORGANIC OBSIDIAN & GOLD HUD)
+ * ============================================================================ */
+
+.lc3d-root {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #0a1018;
+  color: #f4f1ea;
+}
+
+.lc3d-mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.lc3d-mount:active { cursor: grabbing; }
+
+/* Top-left floating organic title card */
+.lc3d-title {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  z-index: 20;
+  padding: 13px 20px;
+  border-radius: 24px 30px 44px 22px;
+  border: 1px solid rgba(232, 198, 132, 0.44);
+  background: linear-gradient(155deg, rgba(14, 20, 28, 0.72) 0%, rgba(9, 13, 19, 0.8) 100%);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 24px rgba(228, 197, 135, 0.14);
+  pointer-events: auto;
+  max-width: min(500px, 48vw);
+}
+.lc3d-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 9.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f0cf88;
+}
+.lc3d-title h1 {
+  margin: 2px 0 3px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(22px, 2vw, 29px);
+  font-weight: 500;
+  line-height: 1.08;
+  color: #fffaf0;
+}
+.lc3d-title small {
+  display: block;
+  font-size: 11px;
+  color: rgba(226, 232, 240, 0.76);
+}
+
+/* Right floating sun / walkthrough pill strip */
+.lc3d-top-right {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lc3d-sun-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(232, 198, 132, 0.36);
+  background: rgba(12, 18, 26, 0.72);
+  backdrop-filter: blur(18px);
+  font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #f7e7c0;
+}
+.lc3d-sun-pill input[type='range'] {
+  width: 96px;
+  accent-color: #e4c587;
+  cursor: pointer;
+}
+html .hq-shell .lc3d-root button {
+  border-radius: 9999px !important;
+}
+html .hq-shell .lc3d-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid rgba(232, 198, 132, 0.42);
+  background: rgba(12, 18, 26, 0.74);
+  color: #f4f1ea;
+  font-size: 11.5px;
+  backdrop-filter: blur(18px);
+  cursor: pointer;
+}
+html .hq-shell .lc3d-top-btn.is-active,
+html .hq-shell .lc3d-top-btn:hover {
+  border-color: #f2cf88;
+  background: rgba(228, 197, 135, 0.24);
+  color: #fff6de;
+}
+
+/* Floating translucent inspector card when an element is clicked */
+.lc3d-inspector {
+  position: absolute;
+  left: 18px;
+  bottom: 84px;
+  z-index: 22;
+  width: min(338px, calc(100vw - 36px));
+  padding: 15px 18px;
+  border-radius: 24px;
+  border: 1px solid rgba(232, 198, 132, 0.48);
+  background: rgba(11, 16, 24, 0.86);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.56);
+}
+.lc3d-ins-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+}
+.lc3d-ins-head span {
+  font: 700 9.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f0cf88;
+}
+.lc3d-ins-head h3 {
+  margin: 3px 0 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+}
+.lc3d-ins-head button {
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.lc3d-inspector p {
+  margin: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: rgba(234, 238, 244, 0.86);
+}
+.lc3d-ins-specs {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font: 10.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(242, 214, 152, 0.9);
+}
+
+/* Right frosted drawer (Views, Section 6D, Operables, Layers, Roadmap) */
+.lc3d-drawer {
+  position: absolute;
+  top: 64px;
+  right: 18px;
+  bottom: 84px;
+  width: min(350px, calc(100vw - 36px));
+  z-index: 25;
+  border-radius: 26px;
+  border: 1px solid rgba(232, 198, 132, 0.4);
+  background: linear-gradient(170deg, rgba(12, 18, 26, 0.86) 0%, rgba(8, 12, 18, 0.92) 100%);
+  backdrop-filter: blur(24px);
+  box-shadow: -16px 24px 60px rgba(0, 0, 0, 0.56);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lc3d-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(232, 198, 132, 0.22);
+  font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #f0cf88;
+}
+.lc3d-drawer-head button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.lc3d-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lc3d-chip-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+html .hq-shell .lc3d-drawer-body button.lc3d-item {
+  padding: 9px 12px;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f0ede6;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+html .hq-shell .lc3d-drawer-body button.lc3d-item.is-on,
+html .hq-shell .lc3d-drawer-body button.lc3d-item:hover {
+  border-color: rgba(240, 206, 132, 0.78);
+  background: rgba(228, 197, 135, 0.18);
+  color: #fff6de;
+}
+.lc3d-slider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.lc3d-slider-row input {
+  flex: 1;
+  accent-color: #e4c587;
+}
+.lc3d-road-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 11.5px;
+}
+.lc3d-road-row small {
+  font: 700 9px ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(226, 232, 240, 0.55);
+}
+.lc3d-road-row.is-ready small { color: #34d399; }
+
+/* Bottom floating champagne-gold dock */
+.lc3d-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(232, 198, 132, 0.42);
+  background: linear-gradient(180deg, rgba(16, 22, 30, 0.78) 0%, rgba(9, 13, 19, 0.88) 100%);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56), 0 0 24px rgba(228, 197, 135, 0.14);
+}
+html .hq-shell .lc3d-dock button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(242, 238, 230, 0.85);
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+html .hq-shell .lc3d-dock button:hover,
+html .hq-shell .lc3d-dock button[aria-pressed='true'] {
+  border-color: rgba(240, 206, 132, 0.78);
+  background: rgba(228, 197, 135, 0.2);
+  color: #fff6de;
+}

@@ -379,9 +379,9 @@ export const BRITAIN_HISTORICAL_WORLD: HistoricalWorldMeta = {
 
 export function buildBritainRoutesGeoJSON(year: number): FeatureCollection<LineString> {
   const routes: { id: string; kind: 'via' | 'limes' | 'silk'; minYear: number; maxYear?: number; coords: [number, number][] }[] = [
-    { id: 'uk-rt-atl', kind: 'via', minYear: 1607, maxYear: 1960, coords: [[-4.1, 50.4], [-35.0, 46.0], [-71.2, 46.8]] },
-    { id: 'uk-rt-cape', kind: 'silk', minYear: 1608, maxYear: 1955, coords: [[-1.1, 50.8], [-17.5, 14.5], [18.4, -33.9], [72.8, 19.0], [103.8, 1.3], [151.2, -33.8]] },
-    { id: 'uk-rt-suez', kind: 'limes', minYear: 1869, maxYear: 1970, coords: [[-1.1, 50.8], [-5.3, 36.1], [14.5, 35.9], [32.3, 31.2], [45.0, 12.8], [72.8, 19.0]] },
+    { id: 'uk-rt-atl', kind: 'via', minYear: 1607, maxYear: 1960, coords: [[-5.8, 49.4], [-28.0, 48.0], [-48.0, 45.5], [-57.0, 43.0], [-64.0, 42.5], [-68.0, 41.0]] },
+    { id: 'uk-rt-cape', kind: 'silk', minYear: 1608, maxYear: 1955, coords: [[-5.8, 49.4], [-11.5, 42.0], [-22.0, 14.0], [-14.0, -14.0], [18.5, -36.5], [27.0, -35.5], [40.0, -22.0], [56.0, 4.0], [72.0, 15.0], [79.5, 5.2], [93.5, 6.2], [98.5, 5.0], [103.5, 1.15], [118.0, -8.5], [153.2, -33.8]] },
+    { id: 'uk-rt-suez', kind: 'limes', minYear: 1869, maxYear: 1970, coords: [[-5.8, 49.4], [-10.8, 41.5], [-9.8, 36.2], [-5.4, 35.95], [-1.8, 36.1], [1.5, 37.8], [6.5, 38.4], [11.4, 38.0], [14.0, 36.2], [29.5, 33.4], [32.35, 31.3], [32.56, 29.85], [32.75, 29.2], [33.8, 27.6], [38.5, 21.0], [43.4, 12.6], [56.0, 12.0], [71.0, 15.0]] },
   ];
   return {
     type: 'FeatureCollection',
@@ -639,10 +639,10 @@ export const FRANCE_HISTORICAL_WORLD: HistoricalWorldMeta = {
 
 export function buildFranceRoutesGeoJSON(year: number): FeatureCollection<LineString> {
   const routes: { id: string; kind: 'via' | 'limes' | 'silk'; minYear: number; maxYear?: number; coords: [number, number][] }[] = [
-    { id: 'fr-rt-atl', kind: 'via', minYear: 1534, maxYear: 1763, coords: [[-2.0, 48.6], [-45.0, 47.0], [-71.2, 46.8], [-90.0, 30.0]] },
-    { id: 'fr-rt-med', kind: 'limes', minYear: 1830, maxYear: 1962, coords: [[5.4, 43.3], [3.05, 36.75], [-17.4, 14.7]] },
-    { id: 'fr-rt-asia', kind: 'silk', minYear: 1858, maxYear: 1954, coords: [[5.4, 43.3], [32.3, 31.2], [45.0, 12.8], [106.7, 10.8]] },
-    { id: 'fr-rt-guiana', kind: 'via', minYear: 1643, coords: [[-2.0, 47.2], [-30.0, 26.0], [-52.3, 4.9]] },
+    { id: 'fr-rt-atl', kind: 'via', minYear: 1534, maxYear: 1763, coords: [[-5.2, 48.2], [-28.0, 48.0], [-48.5, 45.2], [-59.0, 46.8], [-61.5, 48.4], [-63.2, 48.7], [-64.0, 49.6], [-66.5, 49.6]] },
+    { id: 'fr-rt-med', kind: 'limes', minYear: 1830, maxYear: 1962, coords: [[5.4, 42.5], [3.5, 38.2], [3.05, 36.85], [-5.4, 35.95], [-10.5, 35.5], [-18.5, 27.0], [-18.0, 14.8]] },
+    { id: 'fr-rt-asia', kind: 'silk', minYear: 1858, maxYear: 1954, coords: [[5.4, 42.5], [7.2, 40.5], [7.0, 38.6], [11.6, 37.8], [13.5, 35.4], [26.0, 33.8], [31.2, 32.1], [32.35, 31.3], [32.56, 29.85], [32.75, 29.2], [33.8, 27.6], [38.5, 21.0], [43.35, 12.6], [43.6, 12.0], [56.0, 12.0], [72.0, 10.0], [80.0, 5.2], [93.5, 6.2], [98.5, 5.0], [100.8, 2.8], [103.5, 1.15], [104.3, 1.2], [104.8, 1.6], [107.6, 9.2]] },
+    { id: 'fr-rt-guiana', kind: 'via', minYear: 1643, coords: [[-5.2, 47.2], [-30.0, 26.0], [-52.3, 5.2]] },
   ];
   return {
     type: 'FeatureCollection',
