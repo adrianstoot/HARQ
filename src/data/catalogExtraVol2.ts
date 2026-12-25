@@ -216,6 +216,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: 'Pórtico hexástilo dórico · bloque cúbico con torreones de esquina macizos', en: 'Hexastyle Doric portico · cubic block with solid corner pylons' },
     materials: { es: 'Arenisca de Silesia, ladrillo estucado y cubierta metálica con óculo (reforma Tessenow 1931)', en: 'Silesian sandstone, stuccoed brick and oculus ceiling (Tessenow 1931)' },
     img: 'neue-wache.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Primera gran obra urbana de Schinkel sobre la avenida Unter den Linden. Combina la pureza geométrica de un castrum romano con la austeridad de un pórtico dórico griego enmarcado por pilares de esquina ciegos.',
       en: 'Schinkel’s first major urban work on Unter den Linden. Combines the geometric solidity of a Roman castrum with a restrained Greek Doric portico framed by bold blind corner pylons.',

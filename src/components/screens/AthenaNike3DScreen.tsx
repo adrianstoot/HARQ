@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Footprints, Layers, Ruler, ScanLine, Scissors } from 'lucide-react';
+import { WORKS } from '@/data/catalog';
 import type { AppSettings, Work3DId } from '@/types/harq';
 import { AthenaNikeScene, NIKE_HOTSPOTS, type NikeHotspot } from '@/three/athenaNike/AthenaNikeScene';
 import type { SectionBoxBounds, SectionBoxState } from '@/modules/monument/SectionBox';
@@ -21,6 +22,9 @@ const LAYER_LABELS: Array<{ key: 'bastion' | 'crepidoma' | 'columns' | 'cella' |
 
 export const AthenaNike3DScreen: React.FC<Props> = ({ settings, onBackToCatalog }) => {
   const es = settings.lang === 'es';
+  const uniMand = WORKS.filter((w) => w.isMandatoryRecognition);
+  const uniDone = uniMand.filter((w) => w.hasInteractive3D).length;
+  const uniPending = uniMand.length - uniDone;
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<AthenaNikeScene | null>(null);
 
@@ -57,7 +61,9 @@ export const AthenaNike3DScreen: React.FC<Props> = ({ settings, onBackToCatalog 
           <button type="button" onClick={onBackToCatalog} className="text-[#c48a5a] hover:text-[#eae3d2] flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-wider">
             <ArrowLeft size={12} /> {es ? 'Obras' : 'Works'}
           </button>
-          <span className="text-[#8c887e] font-mono text-[9px]">· TRACK UNI (143)</span>
+          <span className="text-[#8c887e] font-mono text-[9px]" data-uni-progress>
+            · UNI {uniDone}/{uniMand.length} ({uniPending} {es ? 'pend.' : 'left'})
+          </span>
         </div>
         <h1 className="font-serif text-[18px] text-[#eae3d2] m-0 leading-tight">
           {es ? 'Templo de Atenea Niké' : 'Temple of Athena Nike'}

@@ -225,6 +225,15 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
           <button onClick={() => switchTo('maravillas')} aria-pressed={!q && collection==='maravillas'}>
             <ModernWonderIcon />{ui('wonders')} <small>{wonders.length}</small>
           </button>
+          <span
+            className="inline-flex items-center gap-1 px-2 py-1 font-mono text-[9.5px] uppercase tracking-wider text-[#c48a5a] whitespace-nowrap"
+            style={{ borderLeft: '1px solid rgba(235,228,214,0.14)', marginLeft: 4 }}
+            data-catalog-uni-progress
+            title={lang === 'es' ? 'Progreso 3D sobre las obras de reconocimiento obligado (Track UNI)' : '3D progress on mandatory recognition works (UNI Track)'}
+          >
+            UNI 3D <small className="text-[#eae3d2]">{WORKS.filter(w => w.isMandatoryRecognition && w.hasInteractive3D).length}/{WORKS.filter(w => w.isMandatoryRecognition).length}</small>
+            <small className="text-[#8c887e]">· {WORKS.filter(w => w.isMandatoryRecognition && !w.hasInteractive3D).length} {lang === 'es' ? 'pend.' : 'left'}</small>
+          </span>
         </div>
         <div className="hq-find">
           <label>

@@ -5,6 +5,7 @@ export type AppScreen = 'start' | 'globe' | 'ancient-globe' | 'catalog' | 'citie
 export type Work3DId =
   | 'partenon'
   | 'atenea-nike'
+  | 'neue-wache'
   | 'panteon'
   | 'coliseo'
   | 'domus'

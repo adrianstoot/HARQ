@@ -26,6 +26,7 @@ const CatalogScreen = lazy(() => import('@/components/screens/CatalogScreen').th
 const CitiesScreen = lazy(() => import('@/components/screens/CitiesScreen').then((m) => ({ default: m.CitiesScreen })));
 const CodexScreen = lazy(() => import('@/components/screens/CodexScreen').then((m) => ({ default: m.CodexScreen })));
 const AthenaNike3DScreen = lazy(() => import('@/components/screens/AthenaNike3DScreen').then((m) => ({ default: m.AthenaNike3DScreen })));
+const NeueWache3DScreen = lazy(() => import('@/components/screens/NeueWache3DScreen').then((m) => ({ default: m.NeueWache3DScreen })));
 const AncientWondersGlobe = lazy(() => import('@/components/screens/AncientWondersGlobe').then((m) => ({ default: m.AncientWondersGlobe })));
 const DownloadsScreen = lazy(() => import('@/components/screens/DownloadsScreen').then((m) => ({ default: m.DownloadsScreen })));
 const Work3DScreen = lazy(() => import('@/components/screens/Work3DScreen').then((m) => ({ default: m.Work3DScreen })));
@@ -77,6 +78,7 @@ const sites = new Map(MAPPED_WORKS.map(work => [work.id, work]));
 const studioScreens = {
   'santa-sofia': Hagia3DScreen, termas: Thermae3DScreen, partenon: Parthenon3DScreen,
   'atenea-nike': AthenaNike3DScreen,
+  'neue-wache': NeueWache3DScreen,
   panteon: Work3DScreen, coliseo: Colosseum3DScreen, domus: Domus3DScreen, teatro: Theatre3DScreen,
   'villa-savoye': VillaSavoye3DScreen,
   'cabanon-roquebrune-cap-martin': LeCorbusier3DScreen,
