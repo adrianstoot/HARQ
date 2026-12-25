@@ -320,6 +320,8 @@ export class RedHouseScene implements ArchvizSceneController {
     this.camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...(target ?? [-0.8, 4.4, -0.5])) };
   }
 
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
+
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(-20.5, 10.2, 24.8), target: new THREE.Vector3(0.5, 4.2, 0.2) };
   }

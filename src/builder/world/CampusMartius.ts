@@ -31,6 +31,8 @@ export class CampusMartius {
     [-53, 4.4, 42],
   ];
   private npcs: ArticulatedRomanNPC[] = [];
+  private crewGroup = new THREE.Group();
+  private cartsGroup = new THREE.Group();
   private grassUniforms = { uTime: { value: 0 } };
   private fountainDrops: THREE.Points | null = null;
   private movingCarts: Array<{ group: THREE.Group; curve: THREE.CatmullRomCurve3; t: number; speed: number }> = [];
@@ -570,8 +572,11 @@ export class CampusMartius {
       npc.angle = r.angle ?? 0;
       npc.speed = r.speed ?? 0;
       this.npcs.push(npc);
-      this.group.add(npc.group);
+      this.crewGroup.add(npc.group);
     });
+    this.group.add(this.crewGroup);
+    // Clean Museum Default: hide primitive procedural crew until user toggles "Obra viva"
+    this.crewGroup.visible = false;
   }
 
   /** Wooden Roman supply carts & oxen travelling along Campus Martius CatmullRom splines! */
@@ -627,7 +632,7 @@ export class CampusMartius {
 
     const c1 = buildCartMesh(mats.opusTestaceumFine);
     const c2 = buildCartMesh(mats.travertine);
-    this.group.add(c1, c2);
+    this.cartsGroup.add(c1, c2);
     this.movingCarts.push(
       { group: c1, curve: routeA, t: 0.12, speed: 0.018 },
       { group: c2, curve: routeB, t: 0.56, speed: 0.015 },
@@ -637,7 +642,16 @@ export class CampusMartius {
     const parked = buildCartMesh(mats.opusCaementicium);
     parked.position.set(25.5, 0, 32.0);
     parked.rotation.y = 0.42;
-    this.group.add(parked);
+    this.cartsGroup.add(parked);
+    this.group.add(this.cartsGroup);
+    // Clean Museum Default: hide simplified box-oxen carts until user toggles "Obra viva"
+    this.cartsGroup.visible = false;
+  }
+
+  /** Toggle primitive Roman crew & supply carts (off by default for museum-grade architectural view). */
+  setCrewAndCartsVisible(visible: boolean) {
+    this.crewGroup.visible = visible;
+    this.cartsGroup.visible = visible;
   }
 
   /** Culls outer Campus Martius moving carts, fountain drops & distant LODs when strictly inside the rotunda. */

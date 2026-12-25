@@ -319,6 +319,8 @@ export class PropileosScene implements ArchvizSceneController {
     this.camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...(target ?? [-1.5, 5.2, 4.0])) };
   }
 
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
+
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(28, 13.5, 38), target: new THREE.Vector3(-1.5, 5.2, 4.0) };
   }

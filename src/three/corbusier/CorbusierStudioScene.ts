@@ -396,6 +396,7 @@ export class CorbusierStudioScene {
     (this.skyDome.material as THREE.Material).dispose();
     this.envRT?.dispose();
     this.pmrem.dispose();
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();
     el.remove();
   }

@@ -322,6 +322,8 @@ export class CasaSteinerScene implements ArchvizSceneController {
     this.camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...(target ?? [0, 4.4, -0.5])) };
   }
 
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
+
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(20.5, 8.2, 14.5), target: new THREE.Vector3(0, 4.4, -0.5) };
   }

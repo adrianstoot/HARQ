@@ -511,6 +511,7 @@ export class AthenaNikeScene {
   setSectionInverted(inv: boolean) { this.sectionBox.setInverted(inv); }
   resetSection() { this.sectionBox.reset(); }
   getSectionState(): SectionBoxState { return this.sectionBox.getState(); }
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
 
   private onKeyDown = (e: KeyboardEvent) => { this.keys.add(e.code); };
   private onKeyUp = (e: KeyboardEvent) => { this.keys.delete(e.code); };

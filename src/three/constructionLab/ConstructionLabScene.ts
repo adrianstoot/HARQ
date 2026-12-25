@@ -439,6 +439,7 @@ export class ConstructionLabScene {
     this.envRT.dispose();
     this.pmrem.dispose();
     this.controls.dispose();
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }

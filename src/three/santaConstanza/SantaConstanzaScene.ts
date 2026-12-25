@@ -361,6 +361,8 @@ export class SantaConstanzaScene implements ArchvizSceneController {
     this.camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...(target ?? [0, 6.2, 1.5])) };
   }
 
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
+
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(27.5, 13.8, 33.0), target: new THREE.Vector3(0, 6.2, 1.5) };
   }

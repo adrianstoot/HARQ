@@ -384,6 +384,8 @@ export class SezessionScene implements ArchvizSceneController {
     this.camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...(target ?? [0, 6.8, 1.5])) };
   }
 
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
+
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(22.5, 11.4, 38.0), target: new THREE.Vector3(0, 8.6, 1.5) };
   }

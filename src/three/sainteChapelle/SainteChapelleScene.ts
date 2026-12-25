@@ -206,14 +206,6 @@ export class SainteChapelleScene implements ArchvizSceneController {
     const plaza = pbrStonePlaza({ base: '#69645b', repeatX: 12, repeatY: 12, seed: 1204 });
     const gold = pbrGildedGold(0xdfba58);
     const lancetTex = createLancetGlassTexture();
-    const glassMat = new THREE.MeshStandardMaterial({
-      map: lancetTex,
-      emissiveMap: lancetTex,
-      emissive: 0xffffff,
-      emissiveIntensity: 0.65,
-      roughness: 0.22,
-      metalness: 0.14,
-    });
     const roseTex = createRoseTexture();
     const roseMat = new THREE.MeshStandardMaterial({
       map: roseTex,
@@ -245,13 +237,74 @@ export class SainteChapelleScene implements ArchvizSceneController {
     // Stone belt gallery cornice separating Lower & Upper Chapels
     addBox(this.layerGroups.lower, naveW + 0.8, 0.65, naveL + 0.6, 0, lowerH + 0.32, 0, lime);
 
-    // 3. Soaring Upper Stained-Glass Cage (15 m tall luminous lancet walls!)
+    // 3. Soaring Upper Stained-Glass Cage (15 m tall luminous lancet walls — hollow DoubleSide for real interior walkthrough!)
     const upperY = lowerH + 0.65;
     const upperH = 14.2;
-    addBox(this.layerGroups.glass, naveW - 0.6, upperH, naveL - 0.4, 0, upperY + upperH / 2, 0, glassMat);
-    const apseUpper = new THREE.Mesh(new THREE.CylinderGeometry(naveW / 2 - 0.3, naveW / 2 - 0.3, upperH, 7), glassMat);
+    const glassInteriorMat = new THREE.MeshStandardMaterial({
+      map: lancetTex,
+      emissiveMap: lancetTex,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.78,
+      roughness: 0.2,
+      metalness: 0.1,
+      side: THREE.DoubleSide,
+    });
+    // Four perimeter stained-glass planes (leaving real hollow nave inside!)
+    const gSideGeo = new THREE.PlaneGeometry(naveL - 0.5, upperH);
+    for (const sx of [-1, 1]) {
+      const sidePane = new THREE.Mesh(gSideGeo, glassInteriorMat);
+      sidePane.rotation.y = Math.PI / 2;
+      sidePane.position.set(sx * (naveW / 2 - 0.3), upperY + upperH / 2, 0);
+      this.layerGroups.glass.add(sidePane);
+    }
+    const apseUpper = new THREE.Mesh(
+      new THREE.CylinderGeometry(naveW / 2 - 0.3, naveW / 2 - 0.3, upperH, 7, 1, true, Math.PI * 0.5, Math.PI),
+      glassInteriorMat,
+    );
     apseUpper.position.set(0, upperY + upperH / 2, -naveL / 2);
     this.layerGroups.glass.add(apseUpper);
+
+    // Real Gothic Upper Chapel Interior: royal blue & gold star-vaulted ceiling, floor mosaic, clustered piers & stained-glass floor pools!
+    const vaultC = document.createElement('canvas'); vaultC.width = 256; vaultC.height = 256;
+    const vCtx = vaultC.getContext('2d')!;
+    vCtx.fillStyle = '#14295e'; vCtx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 42; i++) {
+      const sx = (i * 59) % 256, sy = (i * 97) % 256;
+      vCtx.fillStyle = '#e8c45a';
+      vCtx.beginPath(); vCtx.arc(sx, sy, (i % 3) + 1.5, 0, Math.PI * 2); vCtx.fill();
+    }
+    const vaultTex = new THREE.CanvasTexture(vaultC);
+    vaultTex.colorSpace = THREE.SRGBColorSpace;
+    vaultTex.wrapS = vaultTex.wrapT = THREE.RepeatWrapping; vaultTex.repeat.set(4, 2);
+    const starryVaultMat = new THREE.MeshStandardMaterial({ map: vaultTex, roughness: 0.72, side: THREE.DoubleSide });
+    const vaultArch = new THREE.Mesh(new THREE.CylinderGeometry(naveW / 2 - 0.5, naveW / 2 - 0.5, naveL - 0.8, 16, 1, true, 0, Math.PI), starryVaultMat);
+    vaultArch.rotation.z = Math.PI / 2; vaultArch.rotation.y = Math.PI / 2;
+    // Euler XYZ: local X -> world Y (vault rise), local Y -> world Z (nave length), local Z -> world X (width)
+    vaultArch.scale.set(0.68, 1.0, 1.0);
+    vaultArch.position.set(0, upperY + upperH - 0.35, 0);
+    this.layerGroups.glass.add(vaultArch);
+    // Interior stone floor & glowing ruby/sapphire projected light pools across the nave
+    const innerFloor = new THREE.Mesh(new THREE.BoxGeometry(naveW - 0.7, 0.28, naveL - 0.8), lime);
+    innerFloor.position.set(0, upperY + 0.14, 0); innerFloor.receiveShadow = true;
+    this.layerGroups.glass.add(innerFloor);
+    for (let bz = -10; bz <= 10; bz += 5) {
+      const poolCol = Math.abs(bz) % 10 === 0 ? 0xe03a52 : 0x3a70f0;
+      const pool = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.6, 2.2),
+        new THREE.MeshBasicMaterial({ color: poolCol, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false }),
+      );
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(bz % 10 === 0 ? -1.4 : 1.4, upperY + 0.3, bz);
+      this.layerGroups.glass.add(pool);
+      // Interior slender gilded rib arches framing every bay (matching vaultArch rise)
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(naveW / 2 - 0.56, 0.15, 6, 24, Math.PI), gold);
+      rib.scale.set(1.0, 0.68, 1.0);
+      rib.position.set(0, upperY + upperH - 0.35, bz);
+      this.layerGroups.glass.add(rib);
+    }
+    const innerGlow = new THREE.PointLight(0xffb470, 26, 36, 1.3);
+    innerGlow.position.set(0, upperY + 7.5, 0);
+    this.layerGroups.glass.add(innerGlow);
 
     // Upper stone parapet gallery & delicate crowning cornice
     addBox(this.layerGroups.lower, naveW + 0.9, 1.35, naveL + 0.8, 0, upperY + upperH + 0.68, 0, lime);
@@ -404,6 +457,8 @@ export class SainteChapelleScene implements ArchvizSceneController {
   focusHotspot(pos: [number, number, number], target?: [number, number, number]) {
     this.camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...(target ?? [0, 14.5, 0])) };
   }
+
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
 
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(58, 26, 72), target: new THREE.Vector3(0, 21.5, 0) };

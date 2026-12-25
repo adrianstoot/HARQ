@@ -28,7 +28,40 @@ function makeCanvasTex(
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/** Synthesizes a real tangent-space Normal Map DataTexture from any greyscale height Canvas. */
+function canvasToNormalTex(
+  heightCanvas: HTMLCanvasElement,
+  strength: number,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.DataTexture {
+  const w = heightCanvas.width;
+  const h = heightCanvas.height;
+  const src = heightCanvas.getContext('2d')!.getImageData(0, 0, w, h).data;
+  const out = new Uint8Array(w * h * 4);
+  const sample = (x: number, y: number) => src[((((y % h) + h) % h) * w + (((x % w) + w) % w)) * 4] / 255;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const dx = (sample(x - 1, y) - sample(x + 1, y)) * strength;
+      const dy = (sample(x, y - 1) - sample(x, y + 1)) * strength;
+      const inv = 1 / Math.hypot(dx, dy, 1);
+      const i = (y * w + x) * 4;
+      out[i] = Math.round((dx * inv * 0.5 + 0.5) * 255);
+      out[i + 1] = Math.round((dy * inv * 0.5 + 0.5) * 255);
+      out[i + 2] = Math.round((inv * 0.5 + 0.5) * 255);
+      out[i + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(out, w, h, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
   return tex;
 }
 
@@ -86,12 +119,14 @@ export function pbrSandstone(opts: { base?: string; repeatX?: number; repeatY?: 
   }
 
   const map = makeCanvasTex(c, repeatX, repeatY, true);
-  const bump = makeCanvasTex(b, repeatX, repeatY, false);
+  const normalMap = canvasToNormalTex(b, 3.2, repeatX, repeatY);
+  const roughMap = makeCanvasTex(b, repeatX, repeatY, false);
   return new THREE.MeshStandardMaterial({
     map,
-    bumpMap: bump,
-    bumpScale: 0.035,
-    roughness: 0.78,
+    normalMap,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughnessMap: roughMap,
+    roughness: 0.84,
     metalness: 0.02,
   });
 }
@@ -160,8 +195,16 @@ export function pbrBrick(opts: { base?: string; mortar?: string; repeatX?: numbe
     }
   }
   const map = makeCanvasTex(c, repeatX, repeatY, true);
-  const bump = makeCanvasTex(b, repeatX, repeatY, false);
-  return new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 0.04, roughness: 0.86, metalness: 0.02 });
+  const normalMap = canvasToNormalTex(b, 3.8, repeatX, repeatY);
+  const roughMap = makeCanvasTex(b, repeatX, repeatY, false);
+  return new THREE.MeshStandardMaterial({
+    map,
+    normalMap,
+    normalScale: new THREE.Vector2(0.95, 0.95),
+    roughnessMap: roughMap,
+    roughness: 0.88,
+    metalness: 0.02,
+  });
 }
 
 export function pbrStucco(opts: { color?: string; repeatX?: number; repeatY?: number; roughness?: number; seed?: number } = {}): THREE.MeshStandardMaterial {
@@ -218,7 +261,14 @@ export function pbrStonePlaza(opts: { repeatX?: number; repeatY?: number; base?:
     }
   }
   const map = makeCanvasTex(c, repeatX, repeatY, true);
-  return new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 0.025, roughness: 0.85, metalness: 0.03 });
+  const normalMap = canvasToNormalTex(c, 1.4, repeatX, repeatY);
+  return new THREE.MeshStandardMaterial({
+    map,
+    normalMap,
+    normalScale: new THREE.Vector2(0.45, 0.45),
+    roughness: 0.88,
+    metalness: 0.03,
+  });
 }
 
 export function pbrBronze(color = 0x5c4b36, roughness = 0.36): THREE.MeshStandardMaterial {
@@ -286,7 +336,7 @@ export function buildSkyDome(preset: SkyPreset): THREE.Mesh {
   };
   const p = palettes[preset];
   return new THREE.Mesh(
-    new THREE.SphereGeometry(140, 32, 18),
+    new THREE.SphereGeometry(180, 32, 20),
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
@@ -300,8 +350,15 @@ export function buildSkyDome(preset: SkyPreset): THREE.Mesh {
         uniform vec3 uHigh;
         varying vec3 vP;
         void main(){
-          float h = clamp(normalize(vP).y, 0.0, 1.0);
-          vec3 col = mix(uLow, uHigh, pow(h, 0.55));
+          vec3 dir = normalize(vP);
+          float h = clamp(dir.y, 0.0, 1.0);
+          vec3 col = mix(uLow, uHigh, pow(h, 0.48));
+          // Subtle Mie horizon scattering haze + soft solar aureole
+          vec3 sunDir = normalize(vec3(0.58, 0.34, 0.48));
+          float sunGlow = pow(max(dot(dir, sunDir), 0.0), 14.0);
+          col += vec3(0.28, 0.20, 0.12) * sunGlow * (1.0 - h * 0.6);
+          float haze = exp(-abs(dir.y) * 9.0);
+          col = mix(col, uLow * vec3(1.12, 1.06, 0.98), haze * 0.32);
           gl_FragColor = vec4(col, 1.0);
         }
       `,

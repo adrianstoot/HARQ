@@ -365,6 +365,8 @@ export class BauakademieScene implements ArchvizSceneController {
     this.camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...(target ?? [0, 10.5, 0])) };
   }
 
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
+
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(52, 22, 58), target: new THREE.Vector3(0, 10.5, 0) };
   }

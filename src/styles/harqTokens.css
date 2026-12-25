@@ -347,3 +347,80 @@ body.hq-presentation-mode .hq-secbox-panel {
   border-color: var(--hq-accent);
   background: rgba(196, 138, 90, 0.16);
 }
+
+/* ============================================================================
+ * GLOBAL ANTI-TEMPLATE CAD HARMONIZATION PASS
+ * Overrides legacy rounded AI cards, excessive yellow-gold glows & soft template
+ * chrome across older screens into a unified architectural instrument aesthetic.
+ * ============================================================================ */
+.hq-header.at-header,
+.hq-header .at-nav-pill,
+.hq-header .at-tools-pill,
+.hq-catalog-bar,
+.hq-gtimeline,
+.hq-cmp-card,
+.hq-cmp-hero,
+.hq-dc-card,
+.hq-world-card,
+.hq-dl-card,
+.hq-harte-card,
+.hq-quizz-card,
+.cb-dialogue,
+.cb-objectives,
+.cb-role-card {
+  border-radius: 3px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42) !important;
+}
+
+.hq-catalog button,
+.hq-work-record button,
+.hq-cmp button,
+.hq-dc button,
+.hq-dl button,
+.cb-root button {
+  transition: border-color 140ms var(--hq-ease-cad), background 140ms var(--hq-ease-cad), color 140ms var(--hq-ease-cad);
+}
+
+/* Discipline runaway rounded Tailwind utility cards inside dark HARQ screens */
+html.dark .hq-page .rounded-2xl,
+html.dark .hq-page .rounded-3xl,
+html.dark .hq-page .rounded-xl {
+  border-radius: 4px !important;
+}
+
+/* Subdue oversaturated legacy yellow-gold borders to disciplined architectural bronze */
+html.dark .hq-header .at-nav-pill,
+html.dark .hq-header .at-tools-pill {
+  border-color: var(--hq-hairline) !important;
+  background: rgba(9, 10, 12, 0.84) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+html.dark .hq-header .at-nav-link[aria-current='page'],
+html.dark .hq-header .at-nav-link.is-active {
+  border-color: var(--hq-accent) !important;
+  background: rgba(196, 138, 90, 0.16) !important;
+  color: var(--hq-ink) !important;
+}
+
+/* Quiet museum-grade framing for Constructor side widgets so >=88% stays pure 3D canvas */
+.cb-root .cb-objectives,
+.cb-root .cb-hints {
+  background: rgba(9, 10, 12, 0.72) !important;
+  border: 1px solid rgba(235, 228, 214, 0.14) !important;
+  backdrop-filter: blur(8px) !important;
+  font-size: 10.5px;
+}
+
+.cb-root .cb-topstrip {
+  background: rgba(9, 10, 12, 0.86) !important;
+  border: 1px solid rgba(235, 228, 214, 0.16) !important;
+  border-radius: 2px !important;
+  padding: 4px 10px !important;
+}
+
+/* Crisp focus-visible accessibility ring in architectural bronze */
+:focus-visible {
+  outline: 1px solid var(--hq-accent) !important;
+  outline-offset: 2px;
+}

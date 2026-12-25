@@ -614,6 +614,7 @@ export class ConcreteLabEngine {
     this.envRT.dispose();
     this.pmrem.dispose();
     this.controls.dispose();
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentNode === this.container) {
       this.container.removeChild(this.renderer.domElement);

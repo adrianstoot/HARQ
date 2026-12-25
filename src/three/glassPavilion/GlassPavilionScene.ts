@@ -359,6 +359,8 @@ export class GlassPavilionScene implements ArchvizSceneController {
     this.camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...(target ?? [0, 5.2, 0])) };
   }
 
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
+
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(14.5, 9.2, 20.5), target: new THREE.Vector3(0, 5.2, 0) };
   }

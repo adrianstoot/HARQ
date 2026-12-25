@@ -338,6 +338,8 @@ export class CasaSchroderScene implements ArchvizSceneController {
     this.camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...(target ?? [0.2, 3.3, 0.5])) };
   }
 
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
+
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(13.8, 5.8, 15.6), target: new THREE.Vector3(0.2, 3.3, 0.5) };
   }

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Footprints, Layers, RotateCcw, Ruler, ScanLine, Scissors } from 'lucide-react';
+import { ArrowLeft, Footprints, Layers, RotateCcw, Ruler, ScanLine, Scissors, Sun } from 'lucide-react';
 import { WORKS } from '@/data/catalog';
 import type { AppSettings, Work3DId } from '@/types/harq';
 import type { SectionBoxBounds, SectionBoxState } from '@/modules/monument/SectionBox';
@@ -35,6 +35,7 @@ export interface ArchvizSceneController {
   getSectionState(): SectionBoxState;
   resetView(): void;
   focusHotspot?(pos: [number, number, number], target?: [number, number, number]): void;
+  setSunAngle?(hourNorm: number): void;
   dispose(): void;
 }
 
@@ -84,6 +85,8 @@ export const ArchvizStudioShell: React.FC<ShellProps> = ({
   const [walking, setWalking] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
   const [secOpen, setSecOpen] = useState(false);
+  const [sunOpen, setSunOpen] = useState(false);
+  const [sunHour, setSunHour] = useState(0.68);
   const [activeSpot, setActiveSpot] = useState<ArchvizHotspot | null>(hotspots[initialHotspotIndex] ?? hotspots[0] ?? null);
   const [vis, setVis] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(layers.map((l) => [l.key, true])),
@@ -307,6 +310,29 @@ export const ArchvizStudioShell: React.FC<ShellProps> = ({
         </div>
       )}
 
+      {/* Live Solar Path Dial (optional per scene env handle) */}
+      {sunOpen && (
+        <aside className="hq-cad-frame px-3 py-2 w-[210px]" style={{ position: 'absolute', bottom: 72, left: '50%', transform: 'translateX(-50%)', zIndex: 22 }}>
+          <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.12em] text-[#c48a5a] mb-1">
+            <span>{es ? 'Línea solar' : 'Solar angle'}</span>
+            <span className="text-[#eae3d2]">{Math.round(6 + sunHour * 13)}:00</span>
+          </div>
+          <input
+            type="range"
+            min={0.08}
+            max={0.92}
+            step={0.02}
+            value={sunHour}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setSunHour(v);
+              sceneRef.current?.setSunAngle?.(v);
+            }}
+            className="w-full accent-[#c48a5a]"
+          />
+        </aside>
+      )}
+
       {/* Bottom Center CAD Tool Dock */}
       <nav
         className="hq-cad-frame flex items-center gap-1.5 px-2.5 py-1.5"
@@ -351,6 +377,15 @@ export const ArchvizStudioShell: React.FC<ShellProps> = ({
           style={dockBtnStyle(walking)}
         >
           <Footprints size={12} /> {es ? 'Recorrer' : 'Walk'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setSunOpen((o) => !o)}
+          className="flex items-center gap-1 px-2.5 py-1 font-mono text-[9.5px] rounded-[2px] border whitespace-nowrap"
+          style={dockBtnStyle(sunOpen)}
+          title={es ? 'Control solar en tiempo real' : 'Real-time solar angle'}
+        >
+          <Sun size={12} /> {es ? 'Sol' : 'Sun'}
         </button>
         <button
           type="button"

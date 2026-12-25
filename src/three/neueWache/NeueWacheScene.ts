@@ -474,6 +474,8 @@ export class NeueWacheScene implements ArchvizSceneController {
     };
   }
 
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
+
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(16.5, 6.8, 22.8), target: new THREE.Vector3(0, 4.2, 1.0) };
   }

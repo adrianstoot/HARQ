@@ -313,19 +313,19 @@ export class PantheonBuilder {
     this.mortarBedMesh.visible = false;
     this.phase2Group.add(this.mortarBedMesh);
 
-    // Glowing golden/green ghost brick slot!
+    // Delicate architectural drafting ghost brick slot (zero neon glare)
     const gGeo = new THREE.BoxGeometry(0.58, 0.095, 0.46);
     this.brickGhostMat = new THREE.MeshBasicMaterial({
-      color: 0xf4bf57,
+      color: 0xc48a5a,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.22,
       depthWrite: false,
     });
     this.brickGhostMesh = new THREE.Mesh(gGeo, this.brickGhostMat);
     this.brickGhostMesh.position.set(-1.4, 14.28, 24.4);
     this.brickGhostWire = new THREE.LineSegments(
       new THREE.EdgesGeometry(gGeo),
-      new THREE.LineBasicMaterial({ color: 0xffe084 }),
+      new THREE.LineBasicMaterial({ color: 0xc48a5a, transparent: true, opacity: 0.52 }),
     );
     this.brickGhostMesh.add(this.brickGhostWire);
     this.phase2Group.add(this.brickGhostMesh);
@@ -367,7 +367,7 @@ export class PantheonBuilder {
     molding.position.y = 0.62;
     const glow = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(2.44, 1.62, 1.74)),
-      new THREE.LineBasicMaterial({ color: 0xffd56e }),
+      new THREE.LineBasicMaterial({ color: 0xc48a5a, transparent: true, opacity: 0.4 }),
     );
     const tongs = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.06, 8, 18, Math.PI), this.mats.ironForged);
     tongs.position.y = 0.98;
@@ -410,7 +410,7 @@ export class PantheonBuilder {
     joint.position.copy(this.anchorCentering);
     this.centeringGlowWire = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(1.06, 0.82, 0.76)),
-      new THREE.LineBasicMaterial({ color: 0xffda75 }),
+      new THREE.LineBasicMaterial({ color: 0xc48a5a, transparent: true, opacity: 0.42 }),
     );
     joint.add(this.centeringGlowWire);
     this.phase4CenteringGroup.add(joint);
@@ -435,7 +435,7 @@ export class PantheonBuilder {
     this.marbleSlabMesh.position.set(0.2, 2.45, 0.04);
     this.marbleGlowWire = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(2.3, 1.48, 0.16)),
-      new THREE.LineBasicMaterial({ color: 0xffe082 }),
+      new THREE.LineBasicMaterial({ color: 0xc48a5a, transparent: true, opacity: 0.45 }),
     );
     this.marbleSlabMesh.add(this.marbleGlowWire);
 

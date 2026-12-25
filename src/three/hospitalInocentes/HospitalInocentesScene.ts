@@ -379,6 +379,8 @@ export class HospitalInocentesScene implements ArchvizSceneController {
     this.camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...(target ?? [0, 6.2, 0])) };
   }
 
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
+
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(34, 13.5, 48), target: new THREE.Vector3(0, 6.2, 0) };
   }

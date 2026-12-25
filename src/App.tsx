@@ -69,7 +69,7 @@ function DeferredFallback({ es }: { es: boolean }) {
       aria-live="polite"
       data-harq-deferred-loader
     >
-      {es ? 'Cargando módulo 3D…' : 'Loading 3D module…'}
+      {es ? 'Cargando vista…' : 'Loading view…'}
     </div>
   );
 }

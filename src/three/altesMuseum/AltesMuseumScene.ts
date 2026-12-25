@@ -341,6 +341,8 @@ export class AltesMuseumScene implements ArchvizSceneController {
     this.camGoal = { pos: new THREE.Vector3(...pos), target: new THREE.Vector3(...(target ?? [0, 11.5, 0])) };
   }
 
+  setSunAngle(hourNorm: number) { this.env.setSunAngle(hourNorm); }
+
   resetView() {
     this.camGoal = { pos: new THREE.Vector3(66, 26, 94), target: new THREE.Vector3(0, 11.5, 0) };
   }

@@ -166,6 +166,7 @@ export class AtelierScene {
     });
     this.model.materials.forEach(m=>m.dispose());this.clay.dispose();
     (this.ground.material as THREE.Material).dispose();
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();this.renderer.domElement.remove();
   }
 }
