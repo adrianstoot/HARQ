@@ -824,6 +824,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: 'Planta tetradecagonal (14 lados) · cúpula romboidal de doble vidrio coloreado', en: '14-sided polygon plan · double-layered coloured rhombic glass dome' },
     materials: { es: 'Zócalo de hormigón armado, ladrillos de vidrio Luxfer, vidrio coloreado y cascada interior', en: 'Reinforced concrete base, Luxfer glass blocks, coloured glazing and interior cascade' },
     img: 'pabellon-vidrio.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Manifiesto del «expresionismo cristalino» dedicado al poeta Paul Scheerbart («La luz busca el cristal»). Sobre un tambor de hormigón armado, una cúpula facetada de doble vidrio irradia color y luz sobre escaleras translúcidas y una fuente en cascada.',
       en: 'Manifesto of “crystalline Expressionism” dedicated to poet Paul Scheerbart (“Light wants crystal”). Above a reinforced-concrete drum, a double-layered faceted glass dome floods translucent glass-block stairs and a cascading waterfall with coloured light.',

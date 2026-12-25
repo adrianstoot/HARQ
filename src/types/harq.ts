@@ -10,6 +10,7 @@ export type Work3DId =
   | 'sezession-viena'
   | 'bauakademie'
   | 'altes-museum'
+  | 'pabellon-vidrio-colonia'
   | 'panteon'
   | 'coliseo'
   | 'domus'
