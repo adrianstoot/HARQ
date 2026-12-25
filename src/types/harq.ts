@@ -6,6 +6,7 @@ export type Work3DId =
   | 'partenon'
   | 'atenea-nike'
   | 'neue-wache'
+  | 'casa-schroder'
   | 'panteon'
   | 'coliseo'
   | 'domus'

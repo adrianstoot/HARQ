@@ -878,6 +878,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: '125 m² en 2 plantas · planta superior diáfana divisible mediante tabiques correderos', en: '125 m² on 2 floors · open upper floor subdivided by sliding partitions' },
     materials: { es: 'Ladrillo revocado, losas de hormigón, perfiles de acero y madera pintada en colores primarios y neutros', en: 'Rendered brick, concrete slabs, steel I-beams and wood in primary and neutral colours' },
     img: 'casa-schroder.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Traducción tridimensional más pura de los principios del movimiento De Stijl (Theo van Doesburg y Piet Mondrian). La caja cerrada se descompone en planos deslizantes independientes, líneas estructurales en rojo, azul y amarillo y una ventana de esquina que al abrirse hace desaparecer el ángulo del edificio.',
       en: 'Purest three-dimensional translation of De Stijl principles (Theo van Doesburg and Piet Mondrian). The closed box dissolves into independent sliding planes, linear steel accents in primary colours and a corner window that erases the building’s corner when opened.',
