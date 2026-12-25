@@ -2323,6 +2323,38 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   </div>
 
                   <div className="hq-gtimeline-track-wrap">
+                    <div
+                      className="flex items-end gap-[1px] h-[14px] px-0.5 relative z-[2]"
+                      style={{ marginTop: -8, marginBottom: 6 }}
+                      aria-label={lang === 'es' ? 'Histograma de densidad histórica' : 'Historical density histogram'}
+                      data-timeline-histogram
+                    >
+                      {Array.from({ length: 40 }, (_, i) => {
+                        const y0 = TIMELINE_MIN + ((TIMELINE_MAX - TIMELINE_MIN) * i) / 40;
+                        const y1 = TIMELINE_MIN + ((TIMELINE_MAX - TIMELINE_MIN) * (i + 1)) / 40;
+                        const count = WORKS.filter((w) => w.yearSort >= y0 && w.yearSort < y1).length;
+                        const hPct = count === 0 ? 12 : Math.min(100, 18 + Math.round(Math.sqrt(count) * 14));
+                        const passed = y0 <= timelineYear;
+                        return (
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => { setTimelinePlaying(false); setTimelineYear(Math.round(y1)); }}
+                            title={`${Math.round(y0)}–${Math.round(y1)}: ${count} ${lang === 'es' ? 'obras' : 'works'}`}
+                            className="flex-1 transition-opacity hover:opacity-100"
+                            style={{
+                              height: `${hPct}%`,
+                              background: passed ? 'rgba(196,138,90,0.72)' : 'rgba(235,228,214,0.18)',
+                              borderRadius: '1px 1px 0 0',
+                              minWidth: 2,
+                              padding: 0,
+                              border: 0,
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                    <div style={{ position: 'relative', paddingBottom: 14 }}>
                     <div className="hq-gtimeline-rail">
                       <div className="hq-gtimeline-fill" style={{ width: `${pct}%` }} />
                       <div className="hq-gtimeline-ticks" aria-hidden="true">
@@ -2351,6 +2383,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                           {tk.label}
                         </span>
                       ))}
+                    </div>
                     </div>
                   </div>
 

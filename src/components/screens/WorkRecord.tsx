@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowUpRight,
   BookOpen,
@@ -43,6 +44,15 @@ import { RESTAURACION_POR_OBRA } from '@/data/restorationData';
 import { computeWorkLenses } from '@/data/civilizationsLenses';
 import { useHarqSpringEntrance } from '@/hooks/useHarqSpring';
 import { exportEditorialSheetPdf } from '@/utils/exportEditorialSheet';
+import {
+  addStudyNote,
+  buildClassRouteUrl,
+  exportNotesPack,
+  importNotesPackJson,
+  loadStudyNotes,
+  removeStudyNote,
+  type StudyNote,
+} from '@/utils/studyNotes';
 import '@/styles/eraThemes.css';
 import './workRecord.css';
 import './workRecordOrganic.css';
@@ -83,6 +93,13 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
   const [planTrigger, setPlanTrigger] = useState(0);
   const [compareOpen, setCompareOpen] = useState(false);
   const [restorationOpen, setRestorationOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [noteDraft, setNoteDraft] = useState('');
+  const [notesList, setNotesList] = useState<StudyNote[]>(() => loadStudyNotes().filter((n) => n.workId === work.id));
+  const [routeCopied, setRouteCopied] = useState(false);
+  useEffect(() => {
+    setNotesList(loadStudyNotes().filter((n) => n.workId === work.id));
+  }, [work.id]);
   const titleCardRef = useRef<HTMLDivElement>(null);
   useHarqSpringEntrance(titleCardRef, [work.id], { y: 12, scale: 0.97, delay: 20, stiffness: 290, damping: 26 });
   const linkedHarte = harteForBuilding(work.id);
@@ -944,6 +961,17 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
             <button
               type="button"
               className="wrh-dock-util"
+              data-dock-notes
+              onClick={() => setNotesOpen((v) => !v)}
+              title={es ? 'Notas de estudio (.harqnotes.json) y Ruta de Clase' : 'Study notes & Class Route'}
+            >
+              <BookOpen size={14} />
+              <span>{es ? `Notas${notesList.length ? ` (${notesList.length})` : ''}` : 'Notes'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="wrh-dock-util"
               onClick={() => setCompareOpen(true)}
               title={es ? 'Comparar a escala' : 'Compare scale'}
             >
@@ -965,6 +993,104 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
           </div>
         </nav>
       </div>
+
+      {/* Collaborative Zero-Backend Study Notes (.harqnotes.json) & Class Route */}
+      {notesOpen &&
+        createPortal(
+          <aside
+            className="hq-cad-frame"
+            data-study-notes-panel
+            style={{
+              position: 'fixed',
+              bottom: 84,
+              right: 24,
+              width: 308,
+              padding: 12,
+              zIndex: 95,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+            }}
+          >
+            <div className="flex items-center justify-between border-b border-[var(--hq-hairline)] pb-1.5">
+              <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#c48a5a]">
+                + {es ? 'Notas y Ruta de Clase' : 'Notes & Class Route'}
+              </span>
+              <button type="button" onClick={() => setNotesOpen(false)} className="text-[#8c887e] hover:text-[#eae3d2]">
+                <X size={13} />
+              </button>
+            </div>
+            <div className="flex gap-1.5">
+              <input
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && noteDraft.trim()) {
+                    setNotesList(addStudyNote(work.id, noteDraft).filter((n) => n.workId === work.id));
+                    setNoteDraft('');
+                  }
+                }}
+                placeholder={es ? 'Añadir apunte propio…' : 'Add study note…'}
+                className="flex-1 bg-[#090a0c] border border-[var(--hq-hairline)] px-2 py-1 text-[11px] font-mono text-[#eae3d2] rounded-[2px] outline-none"
+              />
+              <button
+                type="button"
+                className="hq-secbox-btn"
+                onClick={() => {
+                  if (!noteDraft.trim()) return;
+                  setNotesList(addStudyNote(work.id, noteDraft).filter((n) => n.workId === work.id));
+                  setNoteDraft('');
+                }}
+              >
+                +
+              </button>
+            </div>
+            <div className="max-h-[140px] overflow-y-auto space-y-1">
+              {notesList.length === 0 ? (
+                <p className="font-mono text-[9.5px] text-[#8c887e] m-0">{es ? 'Sin notas aún en esta obra.' : 'No notes yet.'}</p>
+              ) : (
+                notesList.map((n) => (
+                  <div key={n.id} className="flex items-start justify-between gap-2 px-2 py-1 bg-[#090a0c]/70 border border-[var(--hq-hairline)] rounded-[2px]">
+                    <span className="text-[10.5px] text-[#eae3d2] leading-snug">{n.text}</span>
+                    <button type="button" onClick={() => setNotesList(removeStudyNote(n.id).filter((x) => x.workId === work.id))} className="text-[#8c887e] hover:text-[#c44d3a] text-[10px]">×</button>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-1 pt-1.5 border-t border-[var(--hq-hairline)]">
+              <button type="button" className="hq-secbox-btn" onClick={() => exportNotesPack(work.id)}>{es ? 'Exportar' : 'Export'}</button>
+              <label className="hq-secbox-btn text-center cursor-pointer">
+                {es ? 'Importar' : 'Import'}
+                <input
+                  type="file"
+                  accept=".json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    void file.text().then((txt) => {
+                      importNotesPackJson(txt);
+                      setNotesList(loadStudyNotes().filter((n) => n.workId === work.id));
+                    }).catch(() => undefined);
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                className="hq-secbox-btn"
+                onClick={() => {
+                  const url = buildClassRouteUrl([work.id, 'panteon', 'partenon', 'villa-savoye']);
+                  void navigator.clipboard?.writeText(url).catch(() => undefined);
+                  setRouteCopied(true);
+                  window.setTimeout(() => setRouteCopied(false), 1800);
+                }}
+              >
+                {routeCopied ? '✓' : (es ? 'Ruta URL' : 'Route')}
+              </button>
+            </div>
+          </aside>,
+          document.body,
+        )}
 
       {/* Full-Screen HARQ · COMPARADOR launched directly from any work */}
       <ComparatorOverlay

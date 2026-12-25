@@ -5,12 +5,9 @@ import { ambientAudio } from '@/utils/ambientAudio';
 import { TitleBar } from '@/components/layout/TitleBar';
 import { SettingsModal } from '@/components/layout/SettingsModal';
 import { StartScreen } from '@/components/screens/StartScreen';
-import { GlobeLaunchIntent, GlobeScreen } from '@/components/screens/GlobeScreen';
-import { CatalogScreen } from '@/components/screens/CatalogScreen';
-import { CitiesScreen } from '@/components/screens/CitiesScreen';
-import { CodexScreen } from '@/components/screens/CodexScreen';
-import { HarteScreen } from '@/components/screens/HarteScreen';
+import type { GlobeLaunchIntent } from '@/components/screens/GlobeScreen';
 import { PortalScreen } from '@/components/screens/PortalScreen';
+import { HarteScreen } from '@/components/screens/HarteScreen';
 import { ConcreteSteelScreen } from '@/components/screens/ConcreteSteelScreen';
 import { AlarifeScreen } from '@/components/screens/AlarifeScreen';
 import { QuizzScreen } from '@/components/screens/QuizzScreen';
@@ -24,6 +21,11 @@ import { useMedia } from '@/components/ui/archiveUI';
 
 // Fase 5 performance: defer all heavy 3D studios, Rhodes ancient globe & GLB/OBJ/STL/USDZ exporters
 // so nothing 3D blocks the main globe on load.
+const GlobeScreen = lazy(() => import('@/components/screens/GlobeScreen').then((m) => ({ default: m.GlobeScreen })));
+const CatalogScreen = lazy(() => import('@/components/screens/CatalogScreen').then((m) => ({ default: m.CatalogScreen })));
+const CitiesScreen = lazy(() => import('@/components/screens/CitiesScreen').then((m) => ({ default: m.CitiesScreen })));
+const CodexScreen = lazy(() => import('@/components/screens/CodexScreen').then((m) => ({ default: m.CodexScreen })));
+const AthenaNike3DScreen = lazy(() => import('@/components/screens/AthenaNike3DScreen').then((m) => ({ default: m.AthenaNike3DScreen })));
 const AncientWondersGlobe = lazy(() => import('@/components/screens/AncientWondersGlobe').then((m) => ({ default: m.AncientWondersGlobe })));
 const DownloadsScreen = lazy(() => import('@/components/screens/DownloadsScreen').then((m) => ({ default: m.DownloadsScreen })));
 const Work3DScreen = lazy(() => import('@/components/screens/Work3DScreen').then((m) => ({ default: m.Work3DScreen })));
@@ -74,6 +76,7 @@ const works = new Map(WORKS.map(work => [work.id, work]));
 const sites = new Map(MAPPED_WORKS.map(work => [work.id, work]));
 const studioScreens = {
   'santa-sofia': Hagia3DScreen, termas: Thermae3DScreen, partenon: Parthenon3DScreen,
+  'atenea-nike': AthenaNike3DScreen,
   panteon: Work3DScreen, coliseo: Colosseum3DScreen, domus: Domus3DScreen, teatro: Theatre3DScreen,
   'villa-savoye': VillaSavoye3DScreen,
   'cabanon-roquebrune-cap-martin': LeCorbusier3DScreen,
@@ -278,19 +281,27 @@ export const App: React.FC = () => {
   function renderPage(frame: Frame, suspended: boolean) {
     switch (frame.page) {
       case 'catalog':
-        return <CatalogScreen settings={settings} reduced={reduced} suspended={suspended}
-          onOpenRecord={openRecord} onOpenWork3D={openWork3D}
-          onNavigate={navigate}
-          onLaunchRomanTimeTravel={({documentary,epochId}) => push({
-            page:'globe', mode:documentary?'historical-documentary':'historical-explore', epochId,
-          })} />;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <CatalogScreen settings={settings} reduced={reduced} suspended={suspended}
+              onOpenRecord={openRecord} onOpenWork3D={openWork3D}
+              onNavigate={navigate}
+              onLaunchRomanTimeTravel={({documentary,epochId}) => push({
+                page:'globe', mode:documentary?'historical-documentary':'historical-explore', epochId,
+              })} />
+          </Suspense>
+        );
       case 'globe': {
         const intent: GlobeLaunchIntent | null = frame.mode ? {
           mode:frame.mode, epochId:frame.epochId, snapshotId:frame.snapshotId as GlobeLaunchIntent['snapshotId'], work:sites.get(frame.workId ?? ''), nonce:frame.key
         } : null;
-        return <GlobeScreen settings={settings} launchIntent={intent} suspended={suspended}
-          onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords}
-          onBack={() => navigate('start')} onNavigateSection={(s) => navigate(s)} />;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <GlobeScreen settings={settings} launchIntent={intent} suspended={suspended}
+              onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords}
+              onBack={() => navigate('start')} onNavigateSection={(s) => navigate(s)} />
+          </Suspense>
+        );
       }
       case 'ancient-globe':
         return (
@@ -300,13 +311,21 @@ export const App: React.FC = () => {
           </Suspense>
         );
       case 'cities':
-        return <CitiesScreen settings={settings} initialWork={sites.get(frame.workId ?? '')}
-          reduced={reduced} onOpenRecord={openRecord} suspended={suspended}/>;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <CitiesScreen settings={settings} initialWork={sites.get(frame.workId ?? '')}
+              reduced={reduced} onOpenRecord={openRecord} suspended={suspended}/>
+          </Suspense>
+        );
       case 'record': {
         const recordWork = works.get(frame.workId);
         if (!recordWork) {
-          return <GlobeScreen settings={settings} launchIntent={null} suspended={suspended}
-            onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords} />;
+          return (
+            <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+              <GlobeScreen settings={settings} launchIntent={null} suspended={suspended}
+                onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords} />
+            </Suspense>
+          );
         }
         return <WorkRecord settings={settings} work={recordWork} reduced={reduced}
           onAuthor={openAuthor} onStudio={openWork3D}
@@ -390,10 +409,14 @@ export const App: React.FC = () => {
       case 'admin':
         return <PortalScreen mode="admin" settings={settings} onSwitchMode={(m) => navigate(m)} />;
       case 'codex':
-        return <CodexScreen settings={settings} reduced={reduced} suspended={suspended}
-          initialAuthorId={frame.authorId} initialChingPlateId={frame.chingPlateId} onAuthor={openAuthor}
-          onOpenWork={workId => push({page:'record',workId})} onOpenWork3D={openWork3D}
-          onOpenGlobeCut={(snapshotId, workId) => push({page:'globe', mode:'world-snapshot', snapshotId, workId})} />;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <CodexScreen settings={settings} reduced={reduced} suspended={suspended}
+              initialAuthorId={frame.authorId} initialChingPlateId={frame.chingPlateId} onAuthor={openAuthor}
+              onOpenWork={workId => push({page:'record',workId})} onOpenWork3D={openWork3D}
+              onOpenGlobeCut={(snapshotId, workId) => push({page:'globe', mode:'world-snapshot', snapshotId, workId})} />
+          </Suspense>
+        );
       case 'concrete':
         return <ConcreteSteelScreen settings={settings} suspended={suspended} />;
       case 'alarife':

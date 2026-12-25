@@ -431,6 +431,8 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
     let fpsFrames = 0;
     let fpsTimer = 0;
     let measuredFps = 60;
+    let lowFpsStreak = 0;
+    let lowFpsWarned = false;
     let uiTimer = 0;
     const elapsedStart = performance.now();
 
@@ -447,6 +449,15 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
         measuredFps = Math.round(fpsFrames / fpsTimer);
         fpsFrames = 0;
         fpsTimer = 0;
+        if (!lowFpsWarned && elapsed > 6 && measuredFps > 0 && measuredFps < 20) {
+          lowFpsStreak += 1;
+          if (lowFpsStreak >= 8) {
+            lowFpsWarned = true;
+            pushToast('GPU ajustada detectada (<20 fps). Usa [TAB] → Ajustes → Ligera.');
+          }
+        } else {
+          lowFpsStreak = 0;
+        }
       }
 
       const st = stateRef.current;

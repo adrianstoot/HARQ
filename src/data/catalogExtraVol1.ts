@@ -31,8 +31,8 @@ export const EXTRA_WORKS_VOL1: WorkItem[] = [
     dimensions: { es: '8,27 × 5,44 m · cella ≈ 4,19 × 3,78 m · columnas H 4,07 m', en: '8.27 × 5.44 m · cella ≈ 4.19 × 3.78 m · columns H 4.07 m' },
     materials: { es: 'Mármol pentélico en sillería isódoma sobre bastión de piedra caliza', en: 'Pentelic marble ashlar masonry over limestone bastion' },
     image: A + 'atenea-nike.jpg',
-    hasInteractive3D: false,
-    hasFull3DStudio: false,
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     isMandatoryRecognition: true,
     summary: {
       es: 'Primer edificio completamente jónico levantado en la Acrópolis de Atenas, emplazado sobre el bastión suroeste que domina el acceso a los Propileos. Su escala íntima y su friso esculpido continuo celebran la victoria ateniense en las Guerras Médicas.',
