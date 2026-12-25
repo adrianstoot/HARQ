@@ -1,0 +1,226 @@
+{
+  "catedral-colonia": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/K%C3%B6lner_Dom_-_Westfassade_2022_ohne_Ger%C3%BCst-0968_b.jpg/1920px-K%C3%B6lner_Dom_-_Westfassade_2022_ohne_Ger%C3%BCst-0968_b.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 1600,
+    "height": 2596,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Cologne Cathedral"
+  },
+  "catedral-reims": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Exterior_view_of_the_west_facade_of_Notre-Dame_Cathedral_in_Reims.jpg/1920px-Exterior_view_of_the_west_facade_of_Notre-Dame_Cathedral_in_Reims.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 1600,
+    "height": 2489,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Reims Cathedral"
+  },
+  "catedral-milan": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Milan_Cathedral_from_Piazza_del_Duomo.jpg/1920px-Milan_Cathedral_from_Piazza_del_Duomo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 1600,
+    "height": 1202,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Milan Cathedral"
+  },
+  "catedral-burgos": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Burgos_city_view_facing_south_east.jpg/1920px-Burgos_city_view_facing_south_east.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 1600,
+    "height": 1067,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Burgos"
+  },
+  "catedral-sevilla": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Sevilla_Cathedral_-_Southeast.jpg/1920px-Sevilla_Cathedral_-_Southeast.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 1600,
+    "height": 1193,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Seville Cathedral"
+  },
+  "catedral-toledo": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Rosary_Cathedral_%28Toledo_Ohio%29.jpg/1920px-Rosary_Cathedral_%28Toledo_Ohio%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 1600,
+    "height": 900,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Rosary Cathedral (Toledo, Ohio)"
+  },
+  "catedral-leon": {
+    "image": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Catedral_G%C3%B3tica_de_Le%C3%B3n.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "width": 813,
+    "height": 1200,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "León Cathedral"
+  },
+  "catedral-san-pablo-londres": {
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/St_Pauls_aerial_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "width": 1833,
+    "height": 1259,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "St Paul's Cathedral"
+  },
+  "gran-mezquita-kairouan": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Great_Mosque_of_Kairouan_%28Okba_Mosque%29%2C_the_main_dome_3.jpg/1920px-Great_Mosque_of_Kairouan_%28Okba_Mosque%29%2C_the_main_dome_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 3022,
+    "height": 1653,
+    "author": "IssamBarhoumi",
+    "license": "CC BY-SA 4.0",
+    "title": "File:Great Mosque of Kairouan (Okba Mosque), the main dome 3.jpg"
+  },
+  "mezquita-badshahi": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Badshahi_Mosqu_-_Mughal_Art_in_an_Ocean_of_Concrete.jpg/1920px-Badshahi_Mosqu_-_Mughal_Art_in_an_Ocean_of_Concrete.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 1600,
+    "height": 1161,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Walled City of Lahore"
+  },
+  "mezquita-al-haram": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/The_Ka%27ba%2C_Great_Mosque_of_Mecca%2C_Saudi_Arabia_%284%29.jpg/1920px-The_Ka%27ba%2C_Great_Mosque_of_Mecca%2C_Saudi_Arabia_%284%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 1600,
+    "height": 1200,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Kaaba"
+  },
+  "mezquita-al-aqsa": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Al-Aqsa_Mosque_Summer_Pulpit_%28Minbar_al-Sayf%29_on_the_Temple_Mount_%28Jerusalem%2C_2008%29.jpg/1920px-Al-Aqsa_Mosque_Summer_Pulpit_%28Minbar_al-Sayf%29_on_the_Temple_Mount_%28Jerusalem%2C_2008%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 3279,
+    "height": 2579,
+    "author": "Godot13",
+    "license": "CC BY-SA 4.0",
+    "title": "File:Al-Aqsa Mosque Summer Pulpit (Minbar al-Sayf) on the Temple Mount (Jerusalem, 2008).jpg"
+  },
+  "mezquita-ibn-tulun": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Kairo_Ibn_Tulun_Moschee_BW_0.jpg/1920px-Kairo_Ibn_Tulun_Moschee_BW_0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 7190,
+    "height": 2161,
+    "author": "Berthold Werner",
+    "license": "CC BY 3.0",
+    "title": "File:Kairo Ibn Tulun Moschee BW 0.jpg"
+  },
+  "mezquita-sheikh-zayed": {
+    "image": "https://upload.wikimedia.org/wikipedia/en/7/7d/Sheikh_Zayed_Mosque_view.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "width": 900,
+    "height": 900,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Sheikh Zayed Grand Mosque"
+  },
+  "sinagoga-santa-maria-blanca": {
+    "image": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Arches_-_Santa_Mar%C3%ADa_la_Blanca_-_Toledo_%282%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "width": 1360,
+    "height": 2048,
+    "author": "José Luiz",
+    "license": "CC BY-SA 3.0",
+    "title": "File:Arches - Santa María la Blanca - Toledo (2).JPG"
+  },
+  "sinagoga-del-transito": {
+    "image": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Toledo_-_Sinagoga_El_Transito_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "width": 3020,
+    "height": 2000,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Synagogue of El Tránsito"
+  },
+  "sinagoga-dohany": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Dohany-Street-Synagogue-Budapest.jpg/1920px-Dohany-Street-Synagogue-Budapest.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 3648,
+    "height": 2736,
+    "author": "Acediscovery",
+    "license": "CC BY 4.0",
+    "title": "File:Dohany-Street-Synagogue-Budapest.jpg"
+  },
+  "sinagoga-vieja-nueva-praga": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Old-New_Synagogue%2C_Prague_-_8283.jpg/1920px-Old-New_Synagogue%2C_Prague_-_8283.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 4368,
+    "height": 2821,
+    "author": "Jorge Royan",
+    "license": "CC BY-SA 3.0",
+    "title": "File:Old-New Synagogue, Prague - 8283.jpg"
+  },
+  "sinagoga-bevis-marks": {
+    "image": "https://upload.wikimedia.org/wikipedia/commons/9/98/Bevis_Marks_Synagogue_P6110044.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "width": 1712,
+    "height": 2288,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Bevis Marks Synagogue"
+  },
+  "sinagoga-touro": {
+    "image": "https://upload.wikimedia.org/wikipedia/commons/7/71/Touro_Synagogue%2C_Newport%2C_Rhode_Island.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "width": 3000,
+    "height": 2084,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Touro Synagogue"
+  },
+  "brihadisvara-thanjavur": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_%28edit%29.jpg/3840px-Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_%28edit%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 5849,
+    "height": 3655,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Brihadisvara Temple"
+  },
+  "meenakshi-madurai": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Madurai%2C_India.jpg/1920px-Madurai%2C_India.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 2589,
+    "height": 1598,
+    "author": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "title": "File:Madurai, India.jpg"
+  },
+  "kandariya-mahadeva": {
+    "image": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Khajuraho.KandariyaMahadeva.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "width": 3072,
+    "height": 2304,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Kandariya Mahadeva Temple"
+  },
+  "konark-sol": {
+    "image": "https://upload.wikimedia.org/wikipedia/commons/4/47/Konarka_Temple.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "width": 2048,
+    "height": 1366,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Konark Sun Temple"
+  },
+  "kailasa-ellora": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Ellora_Caves%2C_India%2C_Pillars_at_Kailasa_Temple.jpg/1920px-Ellora_Caves%2C_India%2C_Pillars_at_Kailasa_Temple.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 3072,
+    "height": 2048,
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "title": "File:Ellora Caves, India, Pillars at Kailasa Temple.jpg"
+  },
+  "shwedagon-yangon": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Shwedagon_Pagoda_2017.jpg/3840px-Shwedagon_Pagoda_2017.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 5184,
+    "height": 3328,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Shwedagon Pagoda"
+  },
+  "prambanan": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg/3840px-Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 5703,
+    "height": 2658,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Prambanan"
+  },
+  "harmandir-sahib": {
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/The_Golden_Temple_of_Amrithsar_7.jpg/3840px-The_Golden_Temple_of_Amrithsar_7.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 4176,
+    "height": 2784,
+    "author": "Wikimedia Commons",
+    "license": "CC BY-SA / PD",
+    "title": "Golden Temple"
+  }
+}

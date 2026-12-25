@@ -14,6 +14,8 @@ import { RABAT_TREATISE_WORKS } from './rabatTreatiseWorks';
 import { LE_CORBUSIER_WORKS } from './leCorbusierWorks';
 import { WRIGHT_WORKS } from './wrightWorks';
 import { CHING_LANDMARK_WORKS } from './chingLandmarkWorks';
+import { SACRED_WORKS } from './sacredWorks';
+import { GRAND_HERITAGE_WORKS } from './grandHeritageWorks';
 import { applyV4Enrichment, CAC_BUILT_WORKS } from './v4Enrichment';
 import { enrichWorkWithDistinctions } from './distinctions';
 import architecturePhotos from './architecturePhotos.json';
@@ -1085,6 +1087,8 @@ const original: WorkItem[] = [
   ...LE_CORBUSIER_WORKS,
   ...WRIGHT_WORKS,
   ...CHING_LANDMARK_WORKS,
+  ...SACRED_WORKS,
+  ...GRAND_HERITAGE_WORKS,
   ...CAC_BUILT_WORKS,
 ];
 

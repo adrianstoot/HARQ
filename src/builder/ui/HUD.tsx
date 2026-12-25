@@ -57,6 +57,11 @@ interface HUDProps {
   onOpenPantheonRecord: () => void;
   onBack: () => void;
   onCopyUe5Launcher: () => void;
+  xrayActive: boolean;
+  onToggleXRay: () => void;
+  scaleVisible: boolean;
+  onToggleScale: () => void;
+  onTestAcoustics: (preset: 'pantheon' | 'basilica' | 'plaza') => void;
 }
 
 type TabKey = 'planos' | 'economia' | 'plantilla' | 'campana' | 'cinematicas' | 'ajustes';
@@ -146,6 +151,15 @@ export const HUD: React.FC<HUDProps> = (props) => {
           </button>
           <button type="button" className="cb-chip-btn" onClick={props.onTogglePause} aria-label="Pausa y ajustes">
             {snap.paused ? <Play size={11} /> : <Pause size={11} />}
+          </button>
+          <button type="button" className="cb-chip-btn" data-active={props.xrayActive} onClick={props.onToggleXRay} title="Rayos X de compresión / tracción">
+            Rayos X
+          </button>
+          <button type="button" className="cb-chip-btn" data-active={props.scaleVisible} onClick={props.onToggleScale} title="Silueta humana de escala universal (1,75 m)">
+            1,75 m
+          </button>
+          <button type="button" className="cb-chip-btn" onClick={() => props.onTestAcoustics('pantheon')} title="Escuchar reverberación de la rotonda (Web Audio API)">
+            Acústica
           </button>
           <button type="button" className="cb-chip-btn" onClick={props.onToggleSound} aria-label="Audio de obra">
             {snap.soundOn ? <Volume2 size={11} /> : <VolumeX size={11} />}

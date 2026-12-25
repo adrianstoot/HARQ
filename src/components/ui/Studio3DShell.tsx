@@ -25,6 +25,7 @@ import { ARCHITECTURAL_DRAWINGS } from '@/data/architecturalDrawings';
 import { extractMaterialSwatches } from '@/components/ui/EraMotif';
 import { StudioLoader } from '@/components/ui/StudioLoader';
 import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
+import { readViewerParams, updateViewerParams } from '@/utils/deepLink';
 import { EXPORT_FORMAT_META, exportObject3D, type ExportFormat3D } from '@/three/exportModel3D';
 import './studio3DShell.css';
 
@@ -144,11 +145,18 @@ export const Studio3DShell: React.FC<Studio3DShellProps> = ({
   openPanelTrigger,
 }) => {
   const es = lang === 'es';
-  const [panel, setPanel] = useState<StudioDockPanel>('none');
+  const [panel, setPanel] = useState<StudioDockPanel>(() => {
+    const p = readViewerParams().capa;
+    return p === 'plans' || p === 'layers' || p === 'construction' || p === 'history' || p === 'info' ? p : 'none';
+  });
   const [sunOpen, setSunOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [exporting, setExporting] = useState<ExportFormat3D | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
+
+  useEffect(() => {
+    updateViewerParams({ capa: panel === 'none' ? '' : panel, corte: Boolean(cutEnabled) });
+  }, [panel, cutEnabled]);
 
   useEffect(() => {
     if (openPanelTrigger && openPanelTrigger.nonce > 0) {

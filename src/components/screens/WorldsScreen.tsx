@@ -17,7 +17,8 @@ import type { AppSettings, ArchiveWork } from '@/types/harq';
 import { WORKS } from '@/data/catalog';
 import { HARQ_WORLDS, type HarqWorldSlug } from '@/data/harqWorlds';
 import { loadClippedWorld } from '@/geo/clippedEmpires';
-import { buildConqGeoJSON, loadSpainConquistadores, type ConqDataset, type ConqRoute } from '@/data/explorersData';
+import { buildConqGeoJSON, loadSpainConquistadores, parseStartYear, type ConqDataset, type ConqRoute } from '@/data/explorersData';
+import { buildSeaSafeTrack, computeTrackDistanceKm, FLEET_METADATA } from '@/data/conqMaritimeFixes';
 import { getCivShipSvg } from '@/data/civilizationThemes';
 import { sampleRouteAt } from '@/data/tacticalInvasions';
 import { LivingLoadingScreen } from '@/components/ui/LivingLoadingScreen';
@@ -61,15 +62,16 @@ function computeRouteStats(route: ConqRoute) {
     (w): w is typeof w & { coordinates: [number, number] } =>
       Array.isArray(w.coordinates) && w.coordinates.length === 2,
   );
-  let totalKm = 0;
+  const rawPts = validWps.map((w) => w.coordinates);
+  const isMar = /mar|global/i.test(route.type);
+  const seaTrack = buildSeaSafeTrack(rawPts, isMar);
+  const totalKm = computeTrackDistanceKm(seaTrack);
   const legKm: number[] = [];
   for (let i = 0; i < validWps.length; i++) {
     if (i === 0) {
       legKm.push(0);
     } else {
-      const d = haversineKm(validWps[i - 1].coordinates, validWps[i].coordinates);
-      legKm.push(Math.round(d));
-      totalKm += d;
+      legKm.push(computeTrackDistanceKm(buildSeaSafeTrack([validWps[i - 1].coordinates, validWps[i].coordinates], isMar)));
     }
   }
   const hasPartial = validWps.length < route.waypoints.length;
@@ -95,6 +97,8 @@ function computeRouteStats(route: ConqRoute) {
     totalKm: Math.round(totalKm),
     legKm,
     validWps,
+    seaTrack,
+    isMar,
     hasPartial,
     durationLabel,
   };
@@ -303,15 +307,21 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
         markers.push(new maplibregl.Marker({ element: el, anchor: 'left', offset: [-5, 0] }).setLngLat(wp.coordinates).addTo(map));
       });
 
-      // Smoothly fit the expedition route inside the open globe center
+      // Smoothly fit route — for global circumnavigations (>180° longitude span) frame Atlantic/Equator instead of Antarctica!
       if (activeStats.validWps.length >= 2) {
-        const bounds = new maplibregl.LngLatBounds(activeStats.validWps[0].coordinates, activeStats.validWps[0].coordinates);
-        activeStats.validWps.forEach((wp) => bounds.extend(wp.coordinates));
-        map.fitBounds(bounds, {
-          padding: { top: 96, bottom: 175, left: 325, right: 345 },
-          maxZoom: 5.2,
-          duration: 1150,
-        });
+        const lngs = activeStats.validWps.map((wp) => wp.coordinates[0]);
+        const spanLng = Math.max(...lngs) - Math.min(...lngs);
+        if (spanLng > 180) {
+          map.flyTo({ center: [-36, 12], zoom: 1.58, pitch: 18, bearing: 0, duration: 1150 });
+        } else {
+          const bounds = new maplibregl.LngLatBounds(activeStats.validWps[0].coordinates, activeStats.validWps[0].coordinates);
+          activeStats.validWps.forEach((wp) => bounds.extend(wp.coordinates));
+          map.fitBounds(bounds, {
+            padding: { top: 96, bottom: 175, left: 325, right: 345 },
+            maxZoom: 5.2,
+            duration: 1150,
+          });
+        }
       }
     } else {
       map.flyTo({
@@ -336,9 +346,14 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
         (map.getSource('wd-emp') as maplibregl.GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: [] });
       }
 
-      if (chapter.showConquistadores && conqData && activeConq) {
-        const built = buildConqGeoJSON([activeConq], 1825, activeConq.id);
-        (map.getSource('wd-conq') as maplibregl.GeoJSONSource | undefined)?.setData(built.lines);
+      if (chapter.showConquistadores && conqData && activeConq && activeStats) {
+        const seaFeatures = activeStats.seaTrack.length >= 2
+          ? {
+              type: 'FeatureCollection' as const,
+              features: [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: activeStats.seaTrack } }],
+            }
+          : buildConqGeoJSON([activeConq], 1825, activeConq.id).lines;
+        (map.getSource('wd-conq') as maplibregl.GeoJSONSource | undefined)?.setData(seaFeatures);
       } else {
         (map.getSource('wd-conq') as maplibregl.GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: [] });
       }
@@ -361,10 +376,13 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !chapter?.showConquistadores || !activeStats || activeStats.validWps.length < 2) return;
-    const pts = activeStats.validWps.map((w) => w.coordinates);
+    const pts = activeStats.seaTrack;
+    const isMar = activeStats.isMar;
 
     const el = document.createElement('div');
-    el.innerHTML = getCivShipSvg('espana', 46, 32);
+    el.innerHTML = isMar
+      ? getCivShipSvg('espana', 46, 32)
+      : `<div style="width:26px;height:26px;border-radius:50%;background:#1e1610;border:2px solid #f0cf88;display:grid;place-items:center;font-size:13px;box-shadow:0 0 14px rgba(240,207,136,0.65);">⚔</div>`;
     const ship = new maplibregl.Marker({ element: el, anchor: 'center' })
       .setLngLat(pts[0])
       .addTo(map);
@@ -696,6 +714,41 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
           </div>
 
           <p className="text-[11px] text-slate-200/86 leading-relaxed m-0">{activeConq.summary}</p>
+
+          {/* Documented fleet / crew & civilizations already standing on arrival */}
+          {(() => {
+            const fleet = FLEET_METADATA[activeConq.id];
+            const yr = parseStartYear(activeConq.dates);
+            const standing = WORKS.filter((w) => w.yearSort <= yr && w.lat !== null && Math.abs(w.lng ?? 0) > 55 && (w.lng ?? 0) < -30).slice(0, 4);
+            return (
+              <>
+                {fleet && (
+                  <div className="hq-wd2-conq-note" style={{ background: 'rgba(20,38,62,0.45)', border: '1px solid rgba(140,202,255,0.28)' }}>
+                    <strong style={{ color: '#8ccaff' }}>{es ? 'Flota y tripulación' : 'Fleet & crew'}</strong>
+                    <div>{fleet.ships}</div>
+                    <div className="text-[9.5px] text-amber-200/90 mt-0.5">{fleet.crewEstimate} · {fleet.tonnageNote}</div>
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {fleet.regionCivs.map((cv) => (
+                        <span key={cv} className="hq-wd2-chip">{cv}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {standing.length > 0 && (
+                  <div className="hq-wd2-conq-note" style={{ background: 'rgba(38,28,16,0.45)', border: '1px solid rgba(240,207,136,0.28)' }}>
+                    <strong style={{ color: '#f0cf88' }}>{es ? `Ya en pie en América (${yr})` : `Standing in ${yr}`}</strong>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {standing.map((sw) => (
+                        <button key={sw.id} type="button" className="hq-wd2-chip" style={{ cursor: 'pointer' }} onClick={() => onOpenRecord(sw)}>
+                          {t(sw.title, settings.lang).split('(')[0].trim()}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            );
+          })()}
 
           <div className="hq-wd2-conq-note is-indig">
             <strong>{es ? 'Perspectiva indígena' : 'Indigenous perspective'}</strong>

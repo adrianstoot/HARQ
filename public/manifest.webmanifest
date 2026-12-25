@@ -1,0 +1,25 @@
+{
+  "name": "HARQ — Let's rebuild the world",
+  "short_name": "HARQ",
+  "description": "Atlas interactivo 3D de historia de la arquitectura, globo geopolítico por épocas y constructor del Panteón.",
+  "start_url": "./#/bienvenida",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070605",
+  "theme_color": "#070605",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "assets/architool-emblem.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/architool-emblem.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

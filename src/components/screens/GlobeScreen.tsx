@@ -43,6 +43,7 @@ import {
 import { getWorkHeightMeters } from '@/data/architecturalDrawings';
 import type { TacticalBattle } from '@/data/tacticalInvasions';
 import { WORLD_ERA_SNAPSHOTS, type WorldEraSnapshot, type WorldEraSnapshotId } from '@/data/worldChronology';
+import { exportUnifiedCatalogEnvelope } from '@/data/monumentSchema';
 import { DAILY_MODE_META, getModeForDate, getTodayDateKey, loadDailyState } from '@/data/dailyChallenge';
 import { HARQ_WORLDS } from '@/data/harqWorlds';
 import { GlobeComparatorPalette } from '@/components/ui/GlobeComparatorPalette';
@@ -299,6 +300,11 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [mapToolsOpen, setMapToolsOpen] = useState(false);
   const [showCapitals, setShowCapitals] = useState(true);
   const [showPeaks, setShowPeaks] = useState(false);
+  const [showPolar, setShowPolar] = useState(false);
+  const [showInfluence, setShowInfluence] = useState(false);
+  const [showRomanRoads, setShowRomanRoads] = useState(true);
+  const [sliceMode, setSliceMode] = useState(false);
+  const [sliceBounds, setSliceBounds] = useState<{ minLat: number; maxLat: number; minLng: number; maxLng: number } | null>(null);
   const [capitalQuery, setCapitalQuery] = useState('');
   const capitalsLabel = L(lang, { es: 'Capitales', en: 'Capitals', fr: 'Capitales', pt: 'Capitais', de: 'Hauptstädte', ar: 'العواصم', zh: '首都' });
   const matchingCapitals = useMemo(() => {
@@ -461,6 +467,18 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   }, [query, eraFilter, categoryFilter, architectFilter, cityFilter, distinctionFilter, statusFilter, dataDensity, timelineYear, activeWorldEra, lang]);
 
   const readyTotal = useMemo(() => filteredWorks.filter((w) => w.hasFull3DStudio).length, [filteredWorks]);
+  const slicedWorks = useMemo(() => {
+    if (!sliceBounds) return [];
+    return WORKS.filter(
+      (w) =>
+        w.lat !== null &&
+        w.lng !== null &&
+        w.lat >= sliceBounds.minLat &&
+        w.lat <= sliceBounds.maxLat &&
+        w.lng >= sliceBounds.minLng &&
+        w.lng <= sliceBounds.maxLng,
+    ).sort((a, b) => a.yearSort - b.yearSort);
+  }, [sliceBounds]);
   const pendingTotal = filteredWorks.length - readyTotal;
   const uniTotal = useMemo(() => WORKS.filter((w) => w.isMandatoryRecognition).length, []);
   const modernWondersCount = useMemo(
@@ -559,6 +577,12 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       },
       onClearCountry: () => {
         setSelectedCountry(null);
+      },
+      onSliceComplete: (bounds) => {
+        setSliceMode(false);
+        setSliceBounds(bounds);
+        setRightRailOpen(true);
+        ambientAudio.playSubtleClick();
       },
       onCameraMove: (cam) => {
         orbitalCameraRef.current = cam;
@@ -1939,6 +1963,69 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                       </button>
                       <button
                         type="button"
+                        data-toggle-polar
+                        aria-pressed={showPolar}
+                        onClick={() => {
+                          const next = !showPolar;
+                          setShowPolar(next);
+                          sceneRef.current?.setPolarStationsVisible(next);
+                          if (next) sceneRef.current?.flyToCoord(0, -76, 1.9);
+                        }}
+                        className={`hq-gpill ${showPolar ? 'is-active' : ''}`}
+                        title={lang === 'es' ? 'Estaciones científicas Antártida y Ártico' : 'Polar research stations'}
+                      >
+                        ❄ {lang === 'es' ? 'Polos' : 'Poles'}
+                      </button>
+                      <button
+                        type="button"
+                        data-toggle-influence
+                        aria-pressed={showInfluence}
+                        onClick={() => {
+                          const next = !showInfluence;
+                          setShowInfluence(next);
+                          sceneRef.current?.setInfluenceGraphVisible(next);
+                        }}
+                        className={`hq-gpill ${showInfluence ? 'is-active' : ''}`}
+                        title={lang === 'es' ? 'Grafo de influencias arquitectónicas' : 'Architectural influence graph'}
+                      >
+                        ◈ {lang === 'es' ? 'Linajes' : 'Lineage'}
+                      </button>
+                      <button
+                        type="button"
+                        data-toggle-roads
+                        aria-pressed={showRomanRoads}
+                        onClick={() => {
+                          const next = !showRomanRoads;
+                          setShowRomanRoads(next);
+                          sceneRef.current?.setRomanRoadsVisible(next);
+                        }}
+                        className={`hq-gpill ${showRomanRoads ? 'is-active' : ''}`}
+                        title={lang === 'es' ? 'Calzadas romanas (Viae Romanae) en Roma 117 d.C.' : 'Roman roads network'}
+                      >
+                        ═ {lang === 'es' ? 'Calzadas' : 'Roads'}
+                      </button>
+                      <button
+                        type="button"
+                        data-toggle-slice
+                        aria-pressed={sliceMode || Boolean(sliceBounds)}
+                        onClick={() => {
+                          if (sliceBounds) {
+                            setSliceBounds(null);
+                            sceneRef.current?.clearSlice();
+                            setSliceMode(false);
+                          } else {
+                            const next = !sliceMode;
+                            setSliceMode(next);
+                            sceneRef.current?.setSliceMode(next);
+                          }
+                        }}
+                        className={`hq-gpill ${sliceMode || sliceBounds ? 'is-active' : ''}`}
+                        title={lang === 'es' ? 'Recortar región (2 clics) y listar obras por orden cronológico' : 'Slice region chronologically'}
+                      >
+                        ⬡ {lang === 'es' ? (sliceMode ? '2 clics…' : sliceBounds ? 'Limpiar zona' : 'Zona') : (sliceMode ? '2 clicks…' : sliceBounds ? 'Clear' : 'Slice')}
+                      </button>
+                      <button
+                        type="button"
                         data-open-comparator
                         onClick={() => {
                           setPickingCompareSlot(null);
@@ -1978,6 +2065,77 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                         <RotateCcw size={11} />
                       </button>
                     </div>
+
+                    {sliceMode && (
+                      <div
+                        className="mt-1.5 px-2.5 py-1.5 rounded-lg font-mono text-[9.5px] text-[#ffe5a3]"
+                        style={{ background: 'rgba(240,207,136,0.12)', border: '1px solid rgba(240,207,136,0.35)' }}
+                      >
+                        {lang === 'es'
+                          ? 'Pulsa 2 esquinas opuestas en el globo para recortar la región.'
+                          : 'Click 2 opposite corners on the globe to slice a region.'}
+                      </div>
+                    )}
+
+                    {sliceBounds && (
+                      <div
+                        data-slice-results
+                        className="mt-1.5 p-2 rounded-xl space-y-1.5"
+                        style={{ background: 'rgba(10,14,24,0.82)', border: '1px solid rgba(240,207,136,0.36)', maxHeight: 220, overflowY: 'auto' }}
+                      >
+                        <div className="flex items-center justify-between gap-1 font-mono text-[9px] text-[#f0cf88]">
+                          <span>⬡ {slicedWorks.length} {lang === 'es' ? 'obras en zona' : 'works in slice'}</span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              className="hq-gpill"
+                              style={{ padding: '2px 6px', fontSize: 8.5 }}
+                              onClick={() => {
+                                const blob = new Blob([JSON.stringify(exportUnifiedCatalogEnvelope(slicedWorks), null, 2)], { type: 'application/json' });
+                                const a = document.createElement('a');
+                                a.href = URL.createObjectURL(blob);
+                                a.download = 'harq-zona-schema-v1.json';
+                                a.click();
+                                URL.revokeObjectURL(a.href);
+                              }}
+                            >
+                              JSON
+                            </button>
+                            <button
+                              type="button"
+                              className="hq-gpill"
+                              style={{ padding: '2px 5px', fontSize: 8.5 }}
+                              onClick={() => {
+                                setSliceBounds(null);
+                                sceneRef.current?.clearSlice();
+                              }}
+                              aria-label="Cerrar recorte"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        </div>
+                        {slicedWorks.length === 0 ? (
+                          <div className="font-mono text-[9px] text-slate-400">
+                            {lang === 'es' ? 'Sin obras en este rectángulo.' : 'No works inside this slice.'}
+                          </div>
+                        ) : (
+                          slicedWorks.map((sw) => (
+                            <button
+                              key={sw.id}
+                              type="button"
+                              onClick={() => focusWork(sw)}
+                              className="w-full text-left flex items-center justify-between gap-2 px-2 py-1 rounded-md hover:bg-white/10 transition-colors"
+                            >
+                              <span className="truncate text-[10px] text-[#f6efe2]">{t(sw.title, lang).split('(')[0].trim()}</span>
+                              <span className="font-mono text-[8.5px] text-[#e4c587] shrink-0">
+                                {sw.yearSort < 0 ? `${Math.abs(sw.yearSort)} a.C.` : sw.yearSort}
+                              </span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Timeline transport controls matching reference image */}

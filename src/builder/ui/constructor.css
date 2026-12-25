@@ -9,8 +9,8 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #070605;
-  color: #f4ece0;
+  background: #0b0c0e;
+  color: #ebe4d6;
   font-family: 'Inter', system-ui, sans-serif;
   user-select: none;
 }
@@ -22,17 +22,16 @@
   cursor: crosshair;
 }
 
-/* ── Shared Frosted Obsidian-Bronze Surface ── */
+/* ── Shared Graphite-Bone CAD Surface (anti-neon, 1px hairline border) ── */
 .cb-glass {
-  background: rgba(14, 11, 9, 0.72);
-  border: 1px solid rgba(228, 197, 135, 0.34);
+  background: rgba(11, 12, 14, 0.78);
+  border: 1px solid rgba(235, 228, 214, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(255, 240, 204, 0.08),
-    0 14px 36px rgba(0, 0, 0, 0.48),
-    0 2px 8px rgba(0, 0, 0, 0.32);
-  backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
-  border-radius: 10px;
+    inset 0 1px 0 rgba(235, 228, 214, 0.06),
+    0 12px 28px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(14px) saturate(110%);
+  -webkit-backdrop-filter: blur(14px) saturate(110%);
+  border-radius: 4px;
 }
 
 .cb-serif {
@@ -66,13 +65,13 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #f3e9d6;
+  color: #ebe4d6;
 }
 
 .cb-sep {
   width: 1px;
   height: 14px;
-  background: rgba(228, 197, 135, 0.24);
+  background: rgba(235, 228, 214, 0.2);
 }
 
 .cb-speed-group {
@@ -81,10 +80,10 @@
 }
 
 .cb-chip-btn {
-  border: 1px solid rgba(228, 197, 135, 0.28);
-  background: rgba(24, 19, 14, 0.65);
-  color: #dfd2b9;
-  border-radius: 6px;
+  border: 1px solid rgba(235, 228, 214, 0.22);
+  background: rgba(15, 16, 19, 0.72);
+  color: rgba(235, 228, 214, 0.84);
+  border-radius: 3px;
   padding: 3px 7px;
   font-size: 10px;
   cursor: pointer;
@@ -92,14 +91,14 @@
 }
 
 .cb-chip-btn:hover {
-  border-color: rgba(228, 197, 135, 0.72);
-  color: #fff6e4;
+  border-color: rgba(196, 138, 90, 0.78);
+  color: #f7f1e6;
 }
 
 .cb-chip-btn[data-active='true'] {
-  background: rgba(228, 197, 135, 0.24);
-  border-color: #e4c587;
-  color: #ffe8b3;
+  background: rgba(196, 138, 90, 0.22);
+  border-color: #c48a5a;
+  color: #fff4e6;
   font-weight: 600;
 }
 

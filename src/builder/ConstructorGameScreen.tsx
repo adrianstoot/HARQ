@@ -8,6 +8,7 @@ import { PantheonBuilder } from './world/PantheonBuilder';
 import { PlayerController } from './gameplay/PlayerController';
 import { VFXSystem } from './gameplay/VFXSystem';
 import { AudioEngine } from './gameplay/AudioEngine';
+import { playAcousticClapTest } from './gameplay/AcousticsEngine';
 import { CinematicDirector, CINEMATICS } from './gameplay/Cinematics';
 import { PhysicsLoop } from './gameplay/PhysicsLoop';
 import { TimeSystem } from './gameplay/TimeSystem';
@@ -119,6 +120,8 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
   const [loadProgress, setLoadProgress] = useState(0.08);
   const [loadLabel, setLoadLabel] = useState('Inicializando motor Three.js PBR…');
   const [tabulaeOpen, setTabulaeOpen] = useState(false);
+  const [xrayActive, setXrayActive] = useState(false);
+  const [scaleVisible, setScaleVisible] = useState(false);
 
   // Imperative simulation refs (zero React re-renders per WebGL frame!)
   const stateRef = useRef({
@@ -779,6 +782,24 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
         onCopyUe5Launcher={() => {
           void navigator.clipboard?.writeText('D:\\JALAL\\ETSA\\HarqBuilder\\Abrir_HARQ_Builder_UE5.bat').catch(() => undefined);
           pushToast('Ruta UE 5.9 copiada al portapapeles.');
+        }}
+        xrayActive={xrayActive}
+        onToggleXRay={() => {
+          const next = !xrayActive;
+          setXrayActive(next);
+          engineRef.current?.builder.setStructuralXRay(next);
+          pushToast(next ? 'Escáner GLSL activo: terracota=compresión · pizarra=cúpula · hueso=anillos (rejilla 2 m)' : 'Vista PBR restaurada');
+        }}
+        scaleVisible={scaleVisible}
+        onToggleScale={() => {
+          const next = !scaleVisible;
+          setScaleVisible(next);
+          engineRef.current?.builder.setScaleFigureVisible(next);
+          pushToast(next ? 'Escala humana universal activa (1,75 m + regla métrica)' : 'Escala humana oculta');
+        }}
+        onTestAcoustics={(preset) => {
+          playAcousticClapTest(preset);
+          pushToast('Reverberación espacial simulada: rotonda de mármol (~5,8 s RT60)');
         }}
       />
     </div>

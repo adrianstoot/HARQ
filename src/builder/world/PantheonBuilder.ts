@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { disposeObject } from '@/utils/disposeScene';
+import { createArchitecturalScanMaterial } from '@/shaders/ScanMaterial';
 import type { BuilderMaterials } from '../engine/MaterialLibrary';
 import type { AssetBridge, SurveyedPantheonLayers } from '../engine/AssetBridge';
 import type { BuilderPhaseId } from '../types';
@@ -52,6 +54,12 @@ export class PantheonBuilder {
   private centeringGlowWire!: THREE.LineSegments;
   private scaffoldLod: THREE.LOD;
   private foundationMortarPlane!: THREE.Mesh;
+  private xrayActive = false;
+  private xrayOrigMats = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  private xrayCompressionMat = createArchitecturalScanMaterial('#c48a5a', 0.65, 0, 44);
+  private xrayTensionMat = createArchitecturalScanMaterial('#8eb8c8', 0.65, 0, 44);
+  private xrayHoopMat = createArchitecturalScanMaterial('#ebe4d6', 0.65, 0, 44);
+  private scaleFigure = new THREE.Group();
 
   // Work world anchor coordinates for VFX bursts
   readonly anchorBrick = new THREE.Vector3(-1.4, 14.3, 24.4);
@@ -88,6 +96,7 @@ export class PantheonBuilder {
 
     // 5. Phase-specific interactive stations
     this.buildPhase0Replanteo();
+    this.buildScaleFigure175();
     this.buildPhase1Foundation();
     this.buildPhase2BrickStation();
     this.buildPhase3CraneStation();
@@ -532,12 +541,87 @@ export class PantheonBuilder {
       const ok = Math.abs(opts.marbleJointMm - 2.0) <= 0.4;
       (this.marbleGlowWire.material as THREE.LineBasicMaterial).color.setHex(ok ? 0x8ff0a4 : 0xffe082);
     }
+
+    // Drive GLSL architectural scanline shader uniformly at 60 FPS (zero React re-renders)
+    if (this.xrayActive) {
+      this.xrayCompressionMat.uniforms.uTime.value = opts.elapsed;
+      this.xrayTensionMat.uniforms.uTime.value = opts.elapsed;
+      this.xrayHoopMat.uniforms.uTime.value = opts.elapsed;
+    }
+  }
+
+  /**
+   * Real-time Structural Load X-Ray / Stress Heatmap toggle (Compression / Hoop Tension / Relieving Arches).
+   */
+  setStructuralXRay(active: boolean) {
+    if (this.xrayActive === active) return;
+    this.xrayActive = active;
+    if (active) {
+      this.surveyed.root.traverse((obj) => {
+        const m = obj as THREE.Mesh;
+        if (!m.isMesh) return;
+        this.xrayOrigMats.set(m, m.material);
+        const parent = m.parent;
+        if (parent === this.surveyed.dome) {
+          // Upper dome cap = compression (red-amber), lower haunches / hoop ring = cyan tension
+          m.material = this.xrayTensionMat;
+        } else if (parent === this.surveyed.upperDrum) {
+          m.material = this.xrayHoopMat;
+        } else {
+          m.material = this.xrayCompressionMat;
+        }
+      });
+    } else {
+      for (const [m, orig] of this.xrayOrigMats.entries()) {
+        m.material = orig;
+      }
+      this.xrayOrigMats.clear();
+    }
+  }
+
+  private buildScaleFigure175() {
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xf4cf7c,
+      emissive: 0x4d340d,
+      emissiveIntensity: 0.45,
+      roughness: 0.45,
+      metalness: 0.2,
+      transparent: true,
+      opacity: 0.88,
+    });
+    // Exact 1.75 m architectural scale silhouette (feet at y=0, crown at y=1.75)
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 1.38, 12), mat);
+    body.position.y = 0.72;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.125, 14, 12), mat);
+    head.position.y = 1.625;
+    const shoulders = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.28, 6, 10), mat);
+    shoulders.rotation.z = Math.PI / 2;
+    shoulders.position.y = 1.36;
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.46, 0.52, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffe49e, side: THREE.DoubleSide, transparent: true, opacity: 0.78 }),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.03;
+    // Vertical 1.75 m ruler tick bar
+    const ruler = new THREE.Mesh(new THREE.BoxGeometry(0.025, 1.75, 0.025), mat);
+    ruler.position.set(0.38, 0.875, 0);
+    this.scaleFigure.add(body, head, shoulders, ring, ruler);
+    this.scaleFigure.position.set(4.2, 0.0, 12.0);
+    this.scaleFigure.visible = false;
+    this.group.add(this.scaleFigure);
+  }
+
+  setScaleFigureVisible(active: boolean) {
+    this.scaleFigure.visible = active;
   }
 
   dispose() {
+    this.setStructuralXRay(false);
+    this.xrayCompressionMat.dispose();
+    this.xrayTensionMat.dispose();
+    this.xrayHoopMat.dispose();
     this.craneRopeMesh?.geometry.dispose();
-    this.group.traverse((o) => {
-      if ((o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose();
-    });
+    disposeObject(this.group);
   }
 }

@@ -57,6 +57,9 @@ import {
   WORLD_ERA_CITIES,
   WORLD_REALM_CAPITALS,
 } from '@/geo/empireEmblems';
+import { buildRomanRoadsGeoJSON } from '@/data/romanRoads';
+import { buildPolarStationsGeoJSON } from '@/data/polarStations';
+import { buildInfluenceGraphGeoJSON } from '@/data/influenceGraph';
 import {
   buildHadriansWallGeoJSON,
 } from '@/data/romanSimulationAssets';
@@ -228,6 +231,7 @@ export interface GlobeSceneOptions {
   onSelectBattle?: (battle: TacticalBattle) => void;
   onSelectCountry?: (country: { iso: string; name: string; continent: string }) => void;
   onClearCountry?: () => void;
+  onSliceComplete?: (bounds: { minLat: number; maxLat: number; minLng: number; maxLng: number }) => void;
   onCameraMove?: (cam: { lng: number; lat: number; zoom: number; bearing: number; pitch: number }) => void;
 }
 
@@ -493,6 +497,14 @@ export class GlobeScene {
   private worldEraMarkers: maplibregl.Marker[] = [];
   private capitalsVisible = true;
   private peaksVisible = false;
+  private polarVisible = false;
+  private influenceVisible = false;
+  private romanRoadsVisible = true;
+  private sliceMode = false;
+  private sliceAnchor: [number, number] | null = null;
+  private sliceAnchorMarker?: maplibregl.Marker;
+  private sliceBounds: { minLat: number; maxLat: number; minLng: number; maxLng: number } | null = null;
+  private polarPopup: maplibregl.Popup | null = null;
   private capitalPopup?: maplibregl.Popup;
   private selectedCountryIso: string | null = null;
   private countriesPickGeo: GeoJSON.FeatureCollection | null = null;
@@ -589,6 +601,9 @@ export class GlobeScene {
         this.installAncientGhostLayers();
         installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
         installPeaksLayers(this.map, this.peaksVisible && !this.historicalMode);
+        this.syncRomanRoadsLayer();
+        this.syncPolarStationsLayer();
+        this.syncInfluenceGraphLayer();
         this.rebuildEditorialMarkers(true);
         this.rebuildWorldEraMarkers();
         this.rebuildMarkers(true);
@@ -639,6 +654,9 @@ export class GlobeScene {
         this.installAncientGhostLayers();
         installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
         installPeaksLayers(this.map, this.peaksVisible && !this.historicalMode);
+        this.syncRomanRoadsLayer();
+        this.syncPolarStationsLayer();
+        this.syncInfluenceGraphLayer();
         this.rebuildEditorialMarkers(true);
         this.rebuildWorldEraMarkers();
         this.rebuildMarkers(true);
@@ -647,6 +665,33 @@ export class GlobeScene {
 
     // Click handler for Contemporary Powers polygons in Historical Mode
     this.map.on('click', (e) => {
+      if (this.sliceMode && !this.historicalMode && !this.disposed) {
+        const { lat, lng } = e.lngLat.wrap();
+        if (!this.sliceAnchor) {
+          this.sliceAnchor = [lng, lat];
+          this.sliceAnchorMarker?.remove();
+          const el = document.createElement('div');
+          el.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#f6d98e;border:2px solid #090b10;box-shadow:0 0 14px rgba(246,217,142,0.9);';
+          this.sliceAnchorMarker = new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(this.map);
+        } else {
+          const [lng0, lat0] = this.sliceAnchor;
+          this.sliceAnchor = null;
+          this.sliceAnchorMarker?.remove();
+          this.sliceAnchorMarker = undefined;
+          const bounds = {
+            minLat: Math.min(lat0, lat),
+            maxLat: Math.max(lat0, lat),
+            minLng: Math.min(lng0, lng),
+            maxLng: Math.max(lng0, lng),
+          };
+          this.sliceBounds = bounds;
+          this.sliceMode = false;
+          this.map.getCanvas().style.cursor = '';
+          this.syncSliceLayer();
+          this.opts.onSliceComplete?.(bounds);
+        }
+        return;
+      }
       if (this.reference && !this.historicalMode && !this.disposed) {
         // A click in space can be projected to the horizon by globe unprojection.
         if (this.map.project(e.lngLat).dist(e.point) > 2) return;
@@ -656,6 +701,34 @@ export class GlobeScene {
         const { lat, lng } = work ?? e.lngLat.wrap();
         if (validPoint({ lat, lng })) this.opts.onCoordinate?.({ lat, lng }, work ?? undefined);
         return;
+      }
+      if (this.polarVisible && this.map.getLayer('harq-polar-dots')) {
+        const hitBox: [maplibregl.PointLike, maplibregl.PointLike] = [
+          [e.point.x - 14, e.point.y - 14],
+          [e.point.x + 14, e.point.y + 14],
+        ];
+        const f = this.map.queryRenderedFeatures(hitBox, { layers: ['harq-polar-dots'] })[0];
+        if (f && f.geometry && f.geometry.type === 'Point') {
+          const p = f.properties ?? {};
+          this.polarPopup?.remove();
+          const div = document.createElement('div');
+          div.className = 'harq-capital-popup';
+          const title = document.createElement('strong');
+          title.style.color = '#7dd3fc';
+          title.textContent = String(p.name ?? '');
+          const meta = document.createElement('div');
+          meta.style.cssText = 'font-size:11px;opacity:0.9';
+          meta.textContent = `${String(p.country ?? '')} · ${String(p.founded ?? '')} · ${String(p.elevationM ?? '')} m`;
+          const note = document.createElement('div');
+          note.style.cssText = 'font-size:10.5px;margin-top:4px;line-height:1.35';
+          note.textContent = String(p.note ?? '');
+          div.append(title, meta, note);
+          this.polarPopup = new maplibregl.Popup({ offset: 10 })
+            .setLngLat(f.geometry.coordinates as [number, number])
+            .setDOMContent(div)
+            .addTo(this.map);
+          return;
+        }
       }
       if (this.shouldShowCapitals() && this.map.getLayer(CAPITAL_DOTS)) {
         const hit = this.map.queryRenderedFeatures(e.point, { layers: [CAPITAL_DOTS, CAPITAL_LABELS] })[0];
@@ -973,6 +1046,7 @@ export class GlobeScene {
     }
 
     this.updateHistoricalSelectionPaint();
+    this.syncRomanRoadsLayer();
   }
 
   private updateHistoricalSelectionPaint() {
@@ -1522,6 +1596,9 @@ export class GlobeScene {
     this.rebuildWorldEraMarkers();
     if (this.map.isStyleLoaded() || this.map.getSource('world-era-realms')) {
       this.installWorldEraLayers();
+      this.syncRomanRoadsLayer();
+      this.syncPolarStationsLayer();
+      this.syncInfluenceGraphLayer();
       this.rebuildEditorialMarkers(true);
     } else {
       this.map.once('style.load', () => {
@@ -1555,6 +1632,192 @@ export class GlobeScene {
     if (this.disposed) return;
     const isPast = Boolean(this.worldEraSnapshot && this.worldEraSnapshot.id !== 'present');
     setPeaksVisibility(this.map, visible && !this.historicalMode && !isPast);
+  }
+
+  public setPolarStationsVisible(visible: boolean) {
+    this.polarVisible = visible;
+    if (this.disposed || !this.map.isStyleLoaded()) return;
+    this.syncPolarStationsLayer();
+  }
+
+  public flyToCoord(lng: number, lat: number, zoom = 2.2) {
+    if (this.disposed) return;
+    this.map.flyTo({ center: [lng, lat], zoom, duration: 1100, essential: true });
+  }
+
+  public setInfluenceGraphVisible(visible: boolean) {
+    this.influenceVisible = visible;
+    if (this.disposed || !this.map.isStyleLoaded()) return;
+    this.syncInfluenceGraphLayer();
+  }
+
+  public setRomanRoadsVisible(visible: boolean) {
+    this.romanRoadsVisible = visible;
+    if (this.disposed || !this.map.isStyleLoaded()) return;
+    this.syncRomanRoadsLayer();
+  }
+
+  public setSliceMode(active: boolean) {
+    this.sliceMode = active;
+    this.sliceAnchor = null;
+    this.sliceAnchorMarker?.remove();
+    this.sliceAnchorMarker = undefined;
+    if (!this.disposed) {
+      this.map.getCanvas().style.cursor = active ? 'crosshair' : '';
+    }
+  }
+
+  public clearSlice() {
+    this.sliceMode = false;
+    this.sliceAnchor = null;
+    this.sliceBounds = null;
+    this.sliceAnchorMarker?.remove();
+    this.sliceAnchorMarker = undefined;
+    if (!this.disposed) {
+      this.map.getCanvas().style.cursor = '';
+      this.syncSliceLayer();
+    }
+  }
+
+  private syncSliceLayer() {
+    const srcId = 'harq-slice-rect';
+    const b = this.sliceBounds;
+    const data: GeoJSON.FeatureCollection = b
+      ? {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: {},
+              geometry: {
+                type: 'Polygon',
+                coordinates: [[
+                  [b.minLng, b.minLat],
+                  [b.maxLng, b.minLat],
+                  [b.maxLng, b.maxLat],
+                  [b.minLng, b.maxLat],
+                  [b.minLng, b.minLat],
+                ]],
+              },
+            },
+          ],
+        }
+      : { type: 'FeatureCollection', features: [] };
+    const src = this.map.getSource(srcId) as maplibregl.GeoJSONSource | undefined;
+    if (src) {
+      src.setData(data);
+    } else if (this.map.isStyleLoaded()) {
+      this.map.addSource(srcId, { type: 'geojson', data });
+      this.map.addLayer({
+        id: 'harq-slice-fill',
+        type: 'fill',
+        source: srcId,
+        paint: { 'fill-color': '#f0cf88', 'fill-opacity': 0.14 },
+      });
+      this.map.addLayer({
+        id: 'harq-slice-line',
+        type: 'line',
+        source: srcId,
+        paint: { 'line-color': '#ffe49e', 'line-width': 2.2, 'line-dasharray': [2.5, 1.5], 'line-opacity': 0.95 },
+      });
+    }
+  }
+
+  private syncRomanRoadsLayer() {
+    const srcId = 'harq-roman-roads';
+    const isRomanEra =
+      (this.historicalMode && this.historicalWorldId === 'roma') ||
+      (this.worldEraSnapshot?.id === 'y117');
+    const vis = this.romanRoadsVisible && isRomanEra ? 'visible' : 'none';
+    if (!this.map.getSource(srcId)) {
+      this.map.addSource(srcId, { type: 'geojson', data: buildRomanRoadsGeoJSON() });
+      this.map.addLayer({
+        id: 'harq-roman-roads-glow',
+        type: 'line',
+        source: srcId,
+        layout: { visibility: vis, 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#f5c76e', 'line-width': 4.8, 'line-blur': 3.5, 'line-opacity': 0.34 },
+      });
+      this.map.addLayer({
+        id: 'harq-roman-roads-core',
+        type: 'line',
+        source: srcId,
+        layout: { visibility: vis, 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#ffebb8',
+          'line-width': ['match', ['get', 'tier'], 1, 1.9, 1.15],
+          'line-opacity': 0.88,
+        },
+      });
+    } else {
+      for (const lid of ['harq-roman-roads-glow', 'harq-roman-roads-core']) {
+        if (this.map.getLayer(lid)) this.map.setLayoutProperty(lid, 'visibility', vis);
+      }
+    }
+  }
+
+  private syncPolarStationsLayer() {
+    const srcId = 'harq-polar-stations';
+    const vis = this.polarVisible ? 'visible' : 'none';
+    if (!this.map.getSource(srcId)) {
+      this.map.addSource(srcId, { type: 'geojson', data: buildPolarStationsGeoJSON() });
+      this.map.addLayer({
+        id: 'harq-polar-halo',
+        type: 'circle',
+        source: srcId,
+        layout: { visibility: vis },
+        paint: { 'circle-radius': 11, 'circle-color': '#38bdf8', 'circle-opacity': 0.25 },
+      });
+      this.map.addLayer({
+        id: 'harq-polar-dots',
+        type: 'circle',
+        source: srcId,
+        layout: { visibility: vis },
+        paint: {
+          'circle-radius': 5,
+          'circle-color': ['match', ['get', 'region'], 'antarctica', '#7dd3fc', '#a7f3d0'],
+          'circle-stroke-color': '#091522',
+          'circle-stroke-width': 1.5,
+        },
+      });
+      this.map.on('mouseenter', 'harq-polar-dots', () => {
+        if (this.polarVisible) this.map.getCanvas().style.cursor = 'pointer';
+      });
+      this.map.on('mouseleave', 'harq-polar-dots', () => {
+        this.map.getCanvas().style.cursor = '';
+      });
+    } else {
+      for (const lid of ['harq-polar-halo', 'harq-polar-dots']) {
+        if (this.map.getLayer(lid)) this.map.setLayoutProperty(lid, 'visibility', vis);
+      }
+      if (!this.polarVisible) this.polarPopup?.remove();
+    }
+  }
+
+  private syncInfluenceGraphLayer() {
+    const srcId = 'harq-influence-graph';
+    const vis = this.influenceVisible ? 'visible' : 'none';
+    if (!this.map.getSource(srcId)) {
+      this.map.addSource(srcId, { type: 'geojson', data: buildInfluenceGraphGeoJSON(this.works as unknown as Parameters<typeof buildInfluenceGraphGeoJSON>[0]) });
+      this.map.addLayer({
+        id: 'harq-influence-glow',
+        type: 'line',
+        source: srcId,
+        layout: { visibility: vis },
+        paint: { 'line-color': ['get', 'color'], 'line-width': 6, 'line-blur': 4, 'line-opacity': 0.28 },
+      });
+      this.map.addLayer({
+        id: 'harq-influence-core',
+        type: 'line',
+        source: srcId,
+        layout: { visibility: vis },
+        paint: { 'line-color': ['get', 'color'], 'line-width': 1.8, 'line-dasharray': [2.2, 1.8], 'line-opacity': 0.92 },
+      });
+    } else {
+      for (const lid of ['harq-influence-glow', 'harq-influence-core']) {
+        if (this.map.getLayer(lid)) this.map.setLayoutProperty(lid, 'visibility', vis);
+      }
+    }
   }
 
   // ═══════════════════ EDITORIAL GRAPHIC-DESIGN OVERLAY (GRATICULE + HAIRLINE BORDERS + MINIMALIST TYPE) ═══════════════════
@@ -3213,6 +3476,7 @@ export class GlobeScene {
     if (this.loadShowTimer !== null) window.clearTimeout(this.loadShowTimer);
     if (this.loadSafetyTimer !== null) window.clearTimeout(this.loadSafetyTimer);
     this.reference?.pin.remove();
+    this.sliceAnchorMarker?.remove();
     this.capitalPopup?.remove();
     this.disposed = true;
     this.clearMarkers();
