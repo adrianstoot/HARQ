@@ -402,6 +402,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: 'Planta en L en torno a patio con pozo · 2 plantas + buhardilla', en: 'L-plan wrapping a well-court · 2 storeys + attic' },
     materials: { es: 'Ladrillo rojo visto sin revestir, teja cerámica empinada y carpintería artesanal de roble', en: 'Unrendered red brick, steep clay tile roofs and handcrafted oak joinery' },
     img: 'red-house.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Vivienda proyectada por Philip Webb para William Morris e hito fundacional del movimiento Arts & Crafts. Rechaza la simetría académica y proyecta «desde dentro hacia fuera», disponiendo ventanas, chimeneas y volúmenes según las necesidades funcionales reales de cada estancia.',
       en: 'House designed by Philip Webb for William Morris and founding landmark of the Arts & Crafts movement. Rejecting academic symmetry, it is planned “from the inside out,” placing windows, chimneys and roofs according to each room’s real functional needs.',

@@ -14,6 +14,7 @@ export type Work3DId =
   | 'santa-constanza'
   | 'propileos'
   | 'hospital-inocentes'
+  | 'red-house'
   | 'panteon'
   | 'coliseo'
   | 'domus'
