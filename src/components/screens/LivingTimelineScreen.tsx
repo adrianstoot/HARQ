@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { ArrowLeft, ArrowUpRight, Compass, Pause, Play, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Compass, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import type { AppSettings, ArchiveWork, WorkItem } from '@/types/harq';
 import {
   formatTimelineYear,
@@ -14,6 +14,8 @@ import { LivingLoadingScreen } from '@/components/ui/LivingLoadingScreen';
 import { getLoadingConfig } from '@/data/loadingScreens';
 import { t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
+import { GlobeThreeOverlay, inferMonumentKind, type OverlayArcInput, type OverlayMonumentInput } from '@/three/globe3d/GlobeThreeOverlay';
+import { voiceGuide } from '@/utils/voiceGuide';
 import './livingTimeline.css';
 
 interface LivingTimelineScreenProps {
@@ -42,9 +44,11 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
   const [pickedWork, setPickedWork] = useState<WorkItem | null>(null);
   const [showLoader, setShowLoader] = useState(true);
   const [deckExpanded, setDeckExpanded] = useState(true);
+  const [voiceOn, setVoiceOn] = useState(false);
 
   const mapHostRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const overlay3dRef = useRef<GlobeThreeOverlay | null>(null);
   const lastSnapIdRef = useRef<string>('');
   const syncDataRef = useRef<() => void>(() => {});
   const sliceRef = useRef<ReturnType<typeof getSynchronizedSlice> | null>(null);
@@ -126,6 +130,7 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
       canvasContextAttributes: { antialias: true },
     });
     mapRef.current = map;
+    overlay3dRef.current = new GlobeThreeOverlay(map);
 
     map.on('load', () => {
       try {
@@ -248,6 +253,9 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
     });
 
     return () => {
+      voiceGuide.stop();
+      overlay3dRef.current?.dispose();
+      overlay3dRef.current = null;
       map.remove();
       mapRef.current = null;
     };
@@ -299,6 +307,34 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
       });
     }
 
+    // Push TRUE 3D pop-up miniature monuments & active elevated expedition arcs into Three.js overlay!
+    const o3 = overlay3dRef.current;
+    if (o3) {
+      const miniList: OverlayMonumentInput[] = [];
+      for (const w of slice.builtWorks) {
+        if (miniList.length >= 16) break;
+        const k = inferMonumentKind(`${w.id} ${t(w.title, settings.lang)}`);
+        if (k) miniList.push({ id: w.id, lng: w.lng, lat: w.lat, kind: k, accent: '#c48a5a', scale: 0.85 });
+      }
+      o3.setMonuments(miniList);
+
+      const arcs: OverlayArcInput[] = [];
+      if (conqData && year >= 1492 && year <= 1830) {
+        const built = buildConqGeoJSON(conqData.routes, year);
+        built.lines.features.slice(0, 6).forEach((ft, i) => {
+          arcs.push({
+            id: `lt-arc-${i}`,
+            coords: ft.geometry.coordinates as [number, number][],
+            progress: 0.72,
+            color: '#c48a5a',
+            heightScale: 24,
+            isMaritime: true,
+          });
+        });
+      }
+      o3.setArcs(arcs);
+    }
+
     if (lastSnapIdRef.current !== slice.snapshot.id) {
       lastSnapIdRef.current = slice.snapshot.id;
       const empSrc = map.getSource('lt-empires') as maplibregl.GeoJSONSource | undefined;
@@ -332,9 +368,30 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
           <button type="button" className="hq-lt2-btn" onClick={onBack}>
             <ArrowLeft size={11} /> {es ? 'Volver' : 'Back'}
           </button>
-          <span className="hq-lt2-kicker">
-            <Compass size={11} /> {es ? 'GLOBO 3D · TIEMPO' : '3D GLOBE · TIME'}
-          </span>
+          <div className="flex items-center gap-1.5">
+            {voiceGuide.isSupported() && (
+              <button
+                type="button"
+                className="hq-lt2-btn"
+                title={es ? 'Narrador HARQ' : 'HARQ Voice Narrator'}
+                onClick={() => {
+                  if (voiceOn) {
+                    voiceGuide.stop();
+                    setVoiceOn(false);
+                  } else {
+                    const txt = `${formatTimelineYear(year, es)}. ${es ? slice.politics.labelEs : slice.politics.labelEn}. ${slice.builtWorks.length} ${es ? 'obras construidas en pie' : 'built works standing'}.`;
+                    setVoiceOn(true);
+                    voiceGuide.speak(txt, es ? 'es' : 'en');
+                  }
+                }}
+              >
+                {voiceOn ? <VolumeX size={11} /> : <Volume2 size={11} />}
+              </button>
+            )}
+            <span className="hq-lt2-kicker" style={{ whiteSpace: 'nowrap' }}>
+              <Compass size={11} /> {es ? 'TIEMPO 3D' : '3D TIME'}
+            </span>
+          </div>
         </div>
         <div className="hq-lt2-year" data-lt-year-display>{formatTimelineYear(year, es)}</div>
         <div className="hq-lt2-era">{es ? slice.politics.labelEs : slice.politics.labelEn}</div>

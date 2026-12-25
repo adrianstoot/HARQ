@@ -72,6 +72,15 @@ import {
   getCivArmySvg,
   getCivShipSvg,
 } from '@/data/civilizationThemes';
+import {
+  GlobeThreeOverlay,
+  inferMonumentKind,
+  type GlobeUnitKind,
+  type OverlayArcInput,
+  type OverlayBattleInput,
+  type OverlayMonumentInput,
+  type OverlayUnitInput,
+} from '@/three/globe3d/GlobeThreeOverlay';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -490,6 +499,7 @@ export class GlobeScene {
   private lastMonumentCountForYear = -1;
 
   // Strategy-game live moving fleets/armies & global World Era overlay
+  private overlay3d?: GlobeThreeOverlay;
   private tacticalUnitMarkers: { route: TacticalUnitRoute; marker: maplibregl.Marker; phaseOffset: number }[] = [];
   private explorerShipMarker?: maplibregl.Marker;
   private lastCampaignCameraFlyAt = 0;
@@ -559,6 +569,7 @@ export class GlobeScene {
     emitCamera();
 
     this.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+    this.overlay3d = new GlobeThreeOverlay(this.map);
 
     // Track MapLibre style & tile loading cleanly with debounce + safety timeout
     this.setLoadingState(true, true);
@@ -1383,41 +1394,119 @@ export class GlobeScene {
   private clearTacticalUnitMarkers() {
     for (const item of this.tacticalUnitMarkers) item.marker.remove();
     this.tacticalUnitMarkers = [];
+    this.overlay3d?.setUnits([]);
+    this.overlay3d?.setArcs([]);
+    this.overlay3d?.setBattles([]);
+    this.overlay3d?.setMonuments([]);
+  }
+
+  private resolveUnitKind(route: TacticalUnitRoute): GlobeUnitKind {
+    if (route.kind === 'fleet') {
+      if (this.historicalWorldId === 'espana' || this.historicalWorldId === 'portugal' || this.historicalWorldId === 'francia' || this.historicalWorldId === 'reino-unido') {
+        return 'caravel';
+      }
+      return 'trireme';
+    }
+    if (this.historicalWorldId === 'marruecos' || this.historicalWorldId === 'egipto') return 'caravan';
+    return 'legion';
   }
 
   private rebuildTacticalUnitMarkers() {
     this.clearTacticalUnitMarkers();
     if (this.disposed || !this.historicalMode) return;
     const routes = getActiveUnitsForWorldYear(this.historicalWorldId, this.historicalDisplayYear);
+    const activeBattles = getActiveBattlesForWorldYear(this.historicalWorldId, this.historicalDisplayYear);
+    const activeTheme = CIV_THEMES[this.historicalWorldId];
+    const units3d: OverlayUnitInput[] = [];
+    const arcs3d: OverlayArcInput[] = [];
     routes.forEach((route, idx) => {
       const phaseOffset = (idx * 0.31) % 1;
       const t01 = (this.historicalCampaignProgress * 0.85 + phaseOffset) % 1;
       const pt = sampleRouteAt(route.coords, t01);
+      const ahead = sampleRouteAt(route.coords, Math.min(1, t01 + 0.02));
+      const headingDeg = (Math.atan2(ahead.lng - pt.lng, ahead.lat - pt.lat) * 180) / Math.PI;
       const isFleet = route.kind === 'fleet';
+      // True 3D unit & elevated route arc (zero flat yellow dashed stickers!)
+      units3d.push({
+        id: `tac-${idx}`,
+        kind: this.resolveUnitKind(route),
+        lng: pt.lng,
+        lat: pt.lat,
+        headingDeg,
+        scale: isFleet ? 1.15 : 0.95,
+        accent: activeTheme?.gold ?? '#c48a5a',
+      });
+      arcs3d.push({
+        id: `tac-arc-${idx}`,
+        coords: route.coords,
+        progress: t01,
+        color: isFleet ? (activeTheme?.gold ?? '#c48a5a') : '#c45a44',
+        heightScale: isFleet ? 26 : 12,
+        isMaritime: isFleet,
+      });
+      // Keep only a delicate passive floating HTML caption (3D piece renders above!)
       const root = document.createElement('div');
       root.className = 'hq-marker-anchor is-passive hq-tac-unit is-free';
       root.setAttribute('data-harq-tactical-unit', route.kind);
-      const iconSvg = isFleet
-        ? getCivShipSvg(this.historicalWorldId, 56, 40)
-        : getCivArmySvg(this.historicalWorldId, 42, 42);
-      root.innerHTML = `
-        <span class="hq-free-piece ${isFleet ? 'is-fleet' : 'is-army'}">
-          ${iconSvg}
-          <span class="hq-free-lbl">${t(route.label, this.lang).split('(')[0].trim()}</span>
-        </span>
-      `;
-      const marker = new maplibregl.Marker({ element: root, anchor: 'center' })
+      root.innerHTML = `<span class="hq-free-piece ${isFleet ? 'is-fleet' : 'is-army'}"><span class="hq-free-lbl">${t(route.label, this.lang).split('(')[0].trim()}</span></span>`;
+      const marker = new maplibregl.Marker({ element: root, anchor: 'top', offset: [0, 12] })
         .setLngLat([pt.lng, pt.lat])
         .addTo(this.map);
       this.tacticalUnitMarkers.push({ route, marker, phaseOffset });
     });
+    const battles3d: OverlayBattleInput[] = activeBattles.map((b) => ({
+      id: b.id,
+      lng: b.lng,
+      lat: b.lat,
+      kind: b.kind === 'naval' ? 'naval' : b.kind === 'siege' ? 'siege' : 'land',
+      color: b.kind === 'naval' ? '#6cb2ff' : '#d65b45',
+    }));
+    // Pop-up miniature monuments constructed <= historicalDisplayYear
+    const monuments3d: OverlayMonumentInput[] = [];
+    for (const w of this.works) {
+      if (monuments3d.length >= 14) break;
+      if (w.lat === null || w.lng === null || w.yearSort > this.historicalDisplayYear) continue;
+      const k = inferMonumentKind(`${w.id} ${t(w.title, this.lang)}`);
+      if (k) monuments3d.push({ id: w.id, lng: w.lng, lat: w.lat, kind: k, accent: activeTheme?.gold ?? '#c48a5a', scale: 0.85 });
+    }
+    this.overlay3d?.setUnits(units3d);
+    this.overlay3d?.setArcs(arcs3d);
+    this.overlay3d?.setBattles(battles3d);
+    this.overlay3d?.setMonuments(monuments3d);
   }
 
   private updateTacticalUnitPositions(progress01: number) {
-    for (const item of this.tacticalUnitMarkers) {
+    const activeTheme = CIV_THEMES[this.historicalWorldId];
+    const units3d: OverlayUnitInput[] = [];
+    const arcs3d: OverlayArcInput[] = [];
+    this.tacticalUnitMarkers.forEach((item, idx) => {
       const t01 = (progress01 * 0.9 + item.phaseOffset) % 1;
       const pt = sampleRouteAt(item.route.coords, t01);
+      const ahead = sampleRouteAt(item.route.coords, Math.min(1, t01 + 0.02));
+      const headingDeg = (Math.atan2(ahead.lng - pt.lng, ahead.lat - pt.lat) * 180) / Math.PI;
       item.marker.setLngLat([pt.lng, pt.lat]);
+      const isFleet = item.route.kind === 'fleet';
+      units3d.push({
+        id: `tac-${idx}`,
+        kind: this.resolveUnitKind(item.route),
+        lng: pt.lng,
+        lat: pt.lat,
+        headingDeg,
+        scale: isFleet ? 1.15 : 0.95,
+        accent: activeTheme?.gold ?? '#c48a5a',
+      });
+      arcs3d.push({
+        id: `tac-arc-${idx}`,
+        coords: item.route.coords,
+        progress: t01,
+        color: isFleet ? (activeTheme?.gold ?? '#c48a5a') : '#c45a44',
+        heightScale: isFleet ? 26 : 12,
+        isMaritime: isFleet,
+      });
+    });
+    if (this.tacticalUnitMarkers.length > 0) {
+      this.overlay3d?.setUnits(units3d);
+      this.overlay3d?.setArcs(arcs3d);
     }
   }
 
@@ -3485,6 +3574,8 @@ export class GlobeScene {
     this.explorerShipMarker = undefined;
     this.clearWorldEraMarkers();
     this.clearEditorialMarkers();
+    this.overlay3d?.dispose();
+    this.overlay3d = undefined;
     this.map.remove();
   }
 }
