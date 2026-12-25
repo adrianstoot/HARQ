@@ -128,6 +128,10 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
   const [secBoxState, setSecBoxState] = useState<SectionBoxState>({
     enabled: false, inverted: false, minX: -30, maxX: 30, minY: -2, maxY: 46, minZ: -30, maxZ: 30,
   });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const moveFadeTimerRef = useRef<number | null>(null);
+  const secBoxOpenRef = useRef(false);
+  secBoxOpenRef.current = secBoxOpen;
 
   // Imperative simulation refs (zero React re-renders per WebGL frame!)
   const stateRef = useRef({
@@ -532,6 +536,8 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
         sceneMgr.camera.getWorldDirection(fwd);
         const compassDeg = ((Math.atan2(fwd.x, -fwd.z) * 180) / Math.PI + 360) % 360;
         const distCenter = Math.hypot(sceneMgr.camera.position.x, sceneMgr.camera.position.z);
+        // LOD interior culling: hide outer Campus Martius carts/LODs when strictly inside closed rotunda
+        campus.setInteriorCulling(distCenter < 20.5 && p >= 3 && !secBoxOpenRef.current);
 
         let alignment: AlignmentReadout = { visible: false, title: '', rows: [] };
         let activePrompt = '[CLICK / E] Ejecutar acción de obra';
@@ -701,8 +707,26 @@ export const ConstructorGameScreen: React.FC<ConstructorGameScreenProps> = ({
     };
   }, [handlePrimaryAction, pushToast]);
 
+  const triggerAutoFade = useCallback(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    el.classList.add('is-moving');
+    if (moveFadeTimerRef.current !== null) window.clearTimeout(moveFadeTimerRef.current);
+    moveFadeTimerRef.current = window.setTimeout(() => {
+      el.classList.remove('is-moving');
+    }, 650);
+  }, []);
+
   return (
-    <div className="cb-root" data-constructor-root>
+    <div
+      ref={rootRef}
+      className="cb-root"
+      data-constructor-root
+      onPointerMove={(e) => { if (e.buttons > 0) triggerAutoFade(); }}
+      onKeyDown={(e) => {
+        if (/^(Key[WASD]|Arrow)/.test(e.code)) triggerAutoFade();
+      }}
+    >
       <canvas ref={canvasRef} className="cb-canvas" />
       <HUD
         snap={snap}

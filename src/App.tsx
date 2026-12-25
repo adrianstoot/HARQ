@@ -18,6 +18,7 @@ import { ATELIER_MODEL_IDS } from '@/three/atelier/atelierIds';
 import { useArchiveNavigation, markWelcomeSeen, type Frame } from '@/components/layout/useArchiveNavigation';
 import { GlobeEscapeMenu } from '@/components/ui/GlobeEscapeMenu';
 import { SkyDropTransition } from '@/components/ui/SkyDropTransition';
+import { CommandPalette, recordRecentWork } from '@/components/ui/CommandPalette';
 import { WorkRecord } from '@/components/screens/WorkRecord';
 import { useMedia } from '@/components/ui/archiveUI';
 
@@ -96,6 +97,8 @@ export const App: React.FC = () => {
   const screen = top.page === 'record' ? 'catalog' : top.page;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [escapeMenuOpen, setEscapeMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [presentationMode, setPresentationMode] = useState(false);
   const [skyDrop, setSkyDrop] = useState<{ title: string; coords?: string; key: number } | null>(null);
   const [entering, setEntering] = useState(false);
   const [globeCoords, setGlobeCoords] = useState('41.359°N · 12.477°E');
@@ -204,6 +207,56 @@ export const App: React.FC = () => {
       push({page:'work3d', workId:id as Work3DId});
     }
   };
+
+  // Record recent viewed monuments & sync native View Transitions / Presentation Mode
+  useEffect(() => {
+    if (top.page === 'record' && top.workId) recordRecentWork(top.workId);
+  }, [top]);
+
+  useEffect(() => {
+    document.body.classList.toggle('hq-presentation-mode', presentationMode);
+    return () => { document.body.classList.remove('hq-presentation-mode'); };
+  }, [presentationMode]);
+
+  // Global Ctrl+K Command Palette & F Presentation Mode shortcut
+  useEffect(() => {
+    const onGlobalKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+        return;
+      }
+      if (e.key === 'Escape' && presentationMode) {
+        e.preventDefault();
+        setPresentationMode(false);
+        return;
+      }
+      if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tg = e.target as HTMLElement | null;
+        if (tg?.closest('input,textarea,select,[contenteditable="true"]')) return;
+        if (paletteOpen || settingsOpen || escapeMenuOpen) return;
+        if (top.page === 'globe' || top.page === 'catalog' || top.page === 'record' || top.page === 'work3d' || top.page === 'constructor') {
+          setPresentationMode((v) => !v);
+        }
+      }
+    };
+    const onCmdEvent = () => setPaletteOpen(true);
+    window.addEventListener('keydown', onGlobalKey);
+    window.addEventListener('harq:open-command-palette', onCmdEvent);
+    return () => {
+      window.removeEventListener('keydown', onGlobalKey);
+      window.removeEventListener('harq:open-command-palette', onCmdEvent);
+    };
+  }, [presentationMode, paletteOpen, settingsOpen, escapeMenuOpen, top.page]);
+
+  const navigateWithTransition = React.useCallback((next: Parameters<typeof navigate>[0]) => {
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
+    if (!reduced && typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(() => navigate(next));
+    } else {
+      navigate(next);
+    }
+  }, [navigate, reduced]);
 
   // Escape handling: close record/codex drawers first, or toggle the Globe Escape menu
   useEffect(() => {
@@ -403,7 +456,7 @@ export const App: React.FC = () => {
       {!entering && top.page !== 'start' && (
         <TitleBar
           screen={screen}
-          onNavigate={navigate}
+          onNavigate={navigateWithTransition}
           onBack={trail.length > 1 ? back : undefined}
           settings={settings}
           onSetLang={(lang) => updateSettings({ lang })}
@@ -468,6 +521,29 @@ export const App: React.FC = () => {
         settings={settings}
         onUpdate={updateSettings}
       />
+
+      <CommandPalette
+        open={paletteOpen}
+        lang={settings.lang}
+        activeWork={top.page === 'record' ? works.get(top.workId) ?? null : top.page === 'constructor' ? works.get('panteon') ?? null : null}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={navigateWithTransition}
+        onOpenRecord={(w) => {
+          recordRecentWork(w.id);
+          openRecord(w);
+        }}
+        onTogglePresentation={() => setPresentationMode((v) => !v)}
+      />
+
+      {presentationMode && (
+        <button
+          type="button"
+          className="hq-cinema-badge"
+          onClick={() => setPresentationMode(false)}
+        >
+          {settings.lang === 'es' ? 'MODO PRESENTACIÓN · PULSA F O ESC PARA SALIR' : 'PRESENTATION MODE · PRESS F OR ESC TO EXIT'}
+        </button>
+      )}
 
       {skyDrop && (
         <SkyDropTransition

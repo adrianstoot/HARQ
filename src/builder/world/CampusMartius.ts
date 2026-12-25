@@ -36,6 +36,7 @@ export class CampusMartius {
   private movingCarts: Array<{ group: THREE.Group; curve: THREE.CatmullRomCurve3; t: number; speed: number }> = [];
   private torches: Array<{ light: THREE.PointLight; flame: THREE.Mesh; phase: number }> = [];
   private lodGroups: THREE.LOD[] = [];
+  private interiorCulled = false;
   private baseEarthColor = new THREE.Color(0xffffff);
   private earthMatRef: THREE.MeshStandardMaterial;
 
@@ -637,6 +638,15 @@ export class CampusMartius {
     parked.position.set(25.5, 0, 32.0);
     parked.rotation.y = 0.42;
     this.group.add(parked);
+  }
+
+  /** Culls outer Campus Martius moving carts, fountain drops & distant LODs when strictly inside the rotunda. */
+  setInteriorCulling(inside: boolean) {
+    if (this.interiorCulled === inside) return;
+    this.interiorCulled = inside;
+    for (const mc of this.movingCarts) mc.group.visible = !inside;
+    for (const lod of this.lodGroups) lod.visible = !inside;
+    if (this.fountainDrops) this.fountainDrops.visible = !inside;
   }
 
   applyEnvironmentState(isNight: boolean, mudDarkness: number, lodBias: 'ultra' | 'balanced' | 'performance') {

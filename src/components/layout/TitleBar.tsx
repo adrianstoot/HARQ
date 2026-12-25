@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   BookOpen,
@@ -11,6 +12,7 @@ import {
   Lightbulb,
   Lock,
   Maximize2,
+  Menu,
   Minimize2,
   Minus,
   Moon,
@@ -59,6 +61,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   const isGlobe = screen === 'globe';
   const [langOpen, setLangOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<OpenMenuId>('none');
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const leaveTimer = useRef<number | null>(null);
   const openedByHoverAt = useRef<{ id: OpenMenuId; at: number }>({ id: 'none', at: 0 });
@@ -157,6 +160,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
 
   const go = (s: AppScreen) => {
     closeMenuNow();
+    setMobileDrawerOpen(false);
     onNavigate(s);
   };
 
@@ -581,6 +585,14 @@ export const TitleBar: React.FC<TitleBarProps> = ({
       <div className="hq-tools at-tools-pill app-no-drag">
         <button
           type="button"
+          data-harq-cmdk-btn
+          title={es ? 'Buscar / Comandos (Ctrl+K)' : 'Search / Commands (Ctrl+K)'}
+          onClick={() => window.dispatchEvent(new CustomEvent('harq:open-command-palette'))}
+        >
+          <Search size={15} />
+        </button>
+        <button
+          type="button"
           data-harq-mute
           onClick={onToggleSound}
           aria-pressed={soundEnabled}
@@ -588,16 +600,18 @@ export const TitleBar: React.FC<TitleBarProps> = ({
         >
           {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
         </button>
+        <button
+          type="button"
+          className="hq-mobile-menu-btn"
+          data-harq-mobile-menu
+          aria-expanded={mobileDrawerOpen}
+          aria-label={es ? 'Menú de navegación' : 'Navigation menu'}
+          onClick={() => setMobileDrawerOpen((v) => !v)}
+        >
+          {mobileDrawerOpen ? <X size={16} /> : <Menu size={16} />}
+        </button>
         {isGlobe && (
           <>
-            <button
-              type="button"
-              data-harq-globe-search-icon
-              title={es ? 'Buscar obra o ciudad' : 'Search work or city'}
-              onClick={() => window.dispatchEvent(new CustomEvent('harq:globe-focus-search'))}
-            >
-              <Search size={15} />
-            </button>
             <button
               type="button"
               data-harq-fullscreen
@@ -668,6 +682,41 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           </div>
         )}
       </div>
+
+      {mobileDrawerOpen &&
+        createPortal(
+          <>
+            <div className="hq-mobile-drawer-backdrop" onClick={() => setMobileDrawerOpen(false)} />
+            <aside className="hq-cad-frame hq-mobile-drawer" data-mobile-drawer-panel aria-label={es ? 'Menú móvil HARQ' : 'HARQ mobile menu'}>
+              {([
+                ['start', es ? 'Inicio' : 'Start'],
+                ['globe', 'Globo 360°'],
+                ['catalog', es ? 'Obras (487)' : 'Works (487)'],
+                ['cities', es ? 'Ciudades' : 'Cities'],
+                ['codex', es ? 'Arquitectos' : 'Architects'],
+                ['harte', 'HARTE'],
+                ['quizz', 'Quiz 143'],
+                ['constructor', 'Constructor 3D'],
+                ['geo', 'GEO · True Size'],
+                ['daily', es ? 'Reto Diario' : 'Daily Challenge'],
+                ['downloads', es ? 'Descargas' : 'Downloads'],
+                ['community', es ? 'Portal comunidad' : 'Community Portal'],
+                ['admin', 'Back office'],
+              ] as [AppScreen, string][]).map(([id, lbl]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="hq-mobile-drawer-item"
+                  aria-current={screen === id ? 'page' : undefined}
+                  onClick={() => go(id)}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </aside>
+          </>,
+          document.body,
+        )}
     </header>
   );
 };

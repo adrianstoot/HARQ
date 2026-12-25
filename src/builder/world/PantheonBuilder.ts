@@ -60,6 +60,10 @@ export class PantheonBuilder {
   private xrayTensionMat = createArchitecturalScanMaterial('#8eb8c8', 0.65, 0, 44, THREE.DoubleSide);
   private xrayHoopMat = createArchitecturalScanMaterial('#ebe4d6', 0.65, 0, 44, THREE.FrontSide);
   private scaleFigure = new THREE.Group();
+  private oculusRayMat: THREE.ShaderMaterial | null = null;
+  private oculusDust: THREE.Points | null = null;
+  private oculusGroup = new THREE.Group();
+  private xrayStartElapsed = 0;
 
   // Work world anchor coordinates for VFX bursts
   readonly anchorBrick = new THREE.Vector3(-1.4, 14.3, 24.4);
@@ -97,6 +101,7 @@ export class PantheonBuilder {
     // 5. Phase-specific interactive stations
     this.buildPhase0Replanteo();
     this.buildScaleFigure175();
+    this.buildOculusGodRay();
     this.buildPhase1Foundation();
     this.buildPhase2BrickStation();
     this.buildPhase3CraneStation();
@@ -542,11 +547,26 @@ export class PantheonBuilder {
       (this.marbleGlowWire.material as THREE.LineBasicMaterial).color.setHex(ok ? 0x8ff0a4 : 0xffe082);
     }
 
-    // Drive GLSL architectural scanline shader uniformly at 60 FPS (zero React re-renders)
+    // Show volumetric sunlight cone + dust motes through open oculus in interior phases
+    this.oculusGroup.visible = opts.activePhase >= 3;
+    if (this.oculusRayMat && this.oculusGroup.visible) {
+      this.oculusRayMat.uniforms.uTime.value = opts.elapsed;
+    }
+    if (this.oculusDust && this.oculusGroup.visible) {
+      this.oculusDust.rotation.y = opts.elapsed * 0.04;
+    }
+
+    // Drive GLSL architectural scanline shader uniformly at 60 FPS (animated wipe from floor to oculus on enable)
     if (this.xrayActive) {
-      this.xrayCompressionMat.uniforms.uTime.value = opts.elapsed;
-      this.xrayTensionMat.uniforms.uTime.value = opts.elapsed;
-      this.xrayHoopMat.uniforms.uTime.value = opts.elapsed;
+      if (this.xrayStartElapsed === 0) this.xrayStartElapsed = opts.elapsed;
+      const tLocal = opts.elapsed - this.xrayStartElapsed;
+      // Fast upward sweep (0 -> 1 in 0.9s), then continuous calm pulse
+      const wipeTime = tLocal < 0.9 ? (tLocal / 0.9) * 4.5 : 4.5 + (tLocal - 0.9);
+      this.xrayCompressionMat.uniforms.uTime.value = wipeTime;
+      this.xrayTensionMat.uniforms.uTime.value = wipeTime;
+      this.xrayHoopMat.uniforms.uTime.value = wipeTime;
+    } else {
+      this.xrayStartElapsed = 0;
     }
   }
 
@@ -610,6 +630,92 @@ export class PantheonBuilder {
     this.scaleFigure.position.set(4.2, 0.0, 12.0);
     this.scaleFigure.visible = false;
     this.group.add(this.scaleFigure);
+  }
+
+  /** Volumetric sunlight shaft (GLSL Fresnel god-ray) + drifting dust motes through Pantheon oculus. */
+  private buildOculusGodRay() {
+    const geo = new THREE.CylinderGeometry(4.25, 11.4, 43.2, 32, 1, true);
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uColor: { value: new THREE.Color('#ffe2aa') },
+      },
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          vUv = uv;
+          vNormal = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vViewDir = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform vec3 uColor;
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          float edge = pow(abs(dot(normalize(vNormal), normalize(vViewDir))), 1.65);
+          float vertFade = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.82, vUv.y);
+          float shimmer = 0.92 + sin(uTime * 0.6 + vUv.y * 9.0) * 0.08;
+          float alpha = edge * vertFade * shimmer * 0.24;
+          gl_FragColor = vec4(uColor, alpha);
+        }
+      `,
+    });
+    const shaft = new THREE.Mesh(geo, mat);
+    shaft.position.set(2.4, 21.6, 3.8);
+    shaft.rotation.z = -0.11;
+    shaft.rotation.x = 0.16;
+    this.oculusRayMat = mat;
+
+    // 90 sunlit dust motes suspended strictly inside the oculus column
+    const count = 90;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const h = Math.random() * 38 + 2;
+      const r = Math.random() * (3.2 + (40 - h) * 0.14);
+      const a = Math.random() * Math.PI * 2;
+      positions[i * 3] = Math.cos(a) * r + (40 - h) * 0.08;
+      positions[i * 3 + 1] = h;
+      positions[i * 3 + 2] = Math.sin(a) * r + (40 - h) * 0.1;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const pCanvas = document.createElement('canvas');
+    pCanvas.width = 64;
+    pCanvas.height = 64;
+    const pCtx = pCanvas.getContext('2d');
+    if (pCtx) {
+      const grad = pCtx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      grad.addColorStop(0, 'rgba(255,244,210,1)');
+      grad.addColorStop(0.45, 'rgba(255,232,175,0.55)');
+      grad.addColorStop(1, 'rgba(255,232,175,0)');
+      pCtx.fillStyle = grad;
+      pCtx.fillRect(0, 0, 64, 64);
+    }
+    const dustMap = new THREE.CanvasTexture(pCanvas);
+    const pMat = new THREE.PointsMaterial({
+      color: 0xffefc9,
+      map: dustMap,
+      size: 0.34,
+      transparent: true,
+      opacity: 0.62,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.oculusDust = new THREE.Points(pGeo, pMat);
+    this.oculusGroup.add(shaft, this.oculusDust);
+    this.oculusGroup.visible = false;
+    this.group.add(this.oculusGroup);
   }
 
   setScaleFigureVisible(active: boolean) {

@@ -305,6 +305,14 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [showRomanRoads, setShowRomanRoads] = useState(true);
   const [sliceMode, setSliceMode] = useState(false);
   const [sliceBounds, setSliceBounds] = useState<{ minLat: number; maxLat: number; minLng: number; maxLng: number } | null>(null);
+  const [hintVisible, setHintVisible] = useState(() => {
+    try { return localStorage.getItem('harq_globe_hint_seen_v1') !== '1'; } catch { return false; }
+  });
+  const dismissHint = () => {
+    if (!hintVisible) return;
+    setHintVisible(false);
+    try { localStorage.setItem('harq_globe_hint_seen_v1', '1'); } catch { /* ignore */ }
+  };
   const [capitalQuery, setCapitalQuery] = useState('');
   const capitalsLabel = L(lang, { es: 'Capitales', en: 'Capitals', fr: 'Capitales', pt: 'Capitais', de: 'Hauptstädte', ar: 'العواصم', zh: '首都' });
   const matchingCapitals = useMemo(() => {
@@ -1162,7 +1170,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const compDistKm = compWorkA && compWorkB ? haversineKm(compWorkA, compWorkB) : 0;
 
   return (
-    <div className="at-globe-ui relative flex-1 flex overflow-hidden select-none">
+    <div className="at-globe-ui relative flex-1 flex overflow-hidden select-none" onPointerDown={dismissHint}>
       {/* ─────────────── 360° GLOBE CANVAS + FLOATING LUXURY GLASS HUD ─────────────── */}
       <div className="relative flex-1 min-w-0 h-full overflow-hidden bg-[#03060c]">
         <OrbitalSpaceBackdrop
@@ -1172,6 +1180,23 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
           suspended={suspended}
         />
         <div ref={mountRef} className="relative z-10 w-full h-full overflow-hidden bg-transparent" />
+
+        {hintVisible && !historicalMode && !suspended && (
+          <div
+            data-globe-onboarding-hint
+            className="pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-[74px] z-30 px-3 py-1 rounded-sm font-mono text-[9.5px] tracking-[0.12em] uppercase text-[#eae3d2]"
+            style={{
+              background: 'rgba(9,10,12,0.78)',
+              border: '1px solid rgba(196,138,90,0.45)',
+              backdropFilter: 'blur(8px)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {lang === 'es'
+              ? 'Arrastra · Zoom a Roma · ⬡ Zona · Ctrl+K · F cine'
+              : 'Drag · Zoom Rome · ⬡ Slice · Ctrl+K · F cinema'}
+          </div>
+        )}
 
         {/* FUTURISTIC MAP LOADING INDICATOR */}
         {mapLoading && !suspended && (

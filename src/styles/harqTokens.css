@@ -200,3 +200,150 @@ html.dark body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Native View Transitions API (0 kB editorial cross-fade/lift) ── */
+::view-transition-old(root) {
+  animation: hq-vt-out 160ms var(--hq-ease-cad) both;
+}
+::view-transition-new(root) {
+  animation: hq-vt-in 210ms var(--hq-ease-cad) both;
+}
+@keyframes hq-vt-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes hq-vt-in {
+  from { opacity: 0; transform: scale(1.012); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ── Modo Presentación / Cine (F key: 100% pure canvas for teaching & 20s clips) ── */
+body.hq-presentation-mode .hq-header,
+body.hq-presentation-mode .hq-gwing-wrap,
+body.hq-presentation-mode .hq-gfilter-bar,
+body.hq-presentation-mode .hq-gtimeline,
+body.hq-presentation-mode .hq-s3d-topright,
+body.hq-presentation-mode .hq-s3d-bottomright,
+body.hq-presentation-mode .hq-s3d-dock,
+body.hq-presentation-mode .cb-topstrip,
+body.hq-presentation-mode .cb-project-card,
+body.hq-presentation-mode .cb-role-card,
+body.hq-presentation-mode .cb-hints,
+body.hq-presentation-mode .cb-objectives,
+body.hq-presentation-mode .cb-wheel,
+body.hq-presentation-mode .hq-secbox-panel {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 220ms var(--hq-ease-cad) !important;
+}
+
+.hq-cinema-badge {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 110;
+  padding: 5px 14px;
+  font-family: var(--hq-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hq-ink);
+  background: rgba(9, 10, 12, 0.72);
+  border: 1px solid var(--hq-hairline);
+  border-radius: 2px;
+  backdrop-filter: blur(8px);
+}
+
+/* ── Constructor Auto-Fade HUD while actively walking/orbiting ── */
+.cb-root .cb-role-card,
+.cb-root .cb-hints,
+.cb-root .cb-objectives {
+  transition: opacity 240ms var(--hq-ease-cad);
+}
+.cb-root.is-moving .cb-role-card,
+.cb-root.is-moving .cb-hints,
+.cb-root.is-moving .cb-objectives {
+  opacity: 0.28;
+}
+.cb-root.is-moving .cb-role-card:hover,
+.cb-root.is-moving .cb-hints:hover,
+.cb-root.is-moving .cb-objectives:hover {
+  opacity: 1;
+}
+
+/* ── Mobile Native Drawer Button & Panel (<= 640px) ── */
+.hq-tools .hq-mobile-menu-btn,
+.hq-mobile-menu-btn {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .hq-header.at-header nav.at-nav-pill {
+    display: none !important;
+  }
+  .hq-header.at-header .at-brand-text-col {
+    display: flex !important;
+  }
+  .hq-header.at-header .at-brand-subline-btn,
+  .hq-header.at-header .at-brand-row span[aria-hidden='true'] {
+    display: none !important;
+  }
+  .hq-header.at-header {
+    justify-content: space-between !important;
+    padding: 0 10px !important;
+  }
+  .hq-tools .hq-mobile-menu-btn,
+  .hq-mobile-menu-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 4px;
+    border: 1px solid var(--hq-hairline);
+    background: rgba(14, 16, 19, 0.9);
+    color: var(--hq-ink);
+  }
+}
+
+.hq-mobile-drawer-backdrop {
+  position: fixed;
+  inset: 48px 0 0 0;
+  z-index: 95;
+  background: rgba(5, 6, 8, 0.65);
+  backdrop-filter: blur(6px);
+}
+
+.hq-mobile-drawer {
+  position: fixed;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  width: min(290px, 86vw);
+  z-index: 96;
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hq-mobile-drawer-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  font-family: var(--hq-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hq-ink);
+  background: rgba(14, 16, 19, 0.62);
+  border: 1px solid var(--hq-hairline);
+  border-radius: 3px;
+}
+
+.hq-mobile-drawer-item[aria-current='page'] {
+  border-color: var(--hq-accent);
+  background: rgba(196, 138, 90, 0.16);
+}

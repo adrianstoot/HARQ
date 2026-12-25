@@ -12,6 +12,7 @@ import {
   Compass,
   Crosshair,
   DraftingCompass,
+  FileDown,
   Globe2,
   Hammer,
   Layers,
@@ -41,6 +42,7 @@ import { harteForBuilding } from '@/data/harteCatalog';
 import { RESTAURACION_POR_OBRA } from '@/data/restorationData';
 import { computeWorkLenses } from '@/data/civilizationsLenses';
 import { useHarqSpringEntrance } from '@/hooks/useHarqSpring';
+import { exportEditorialSheetPdf } from '@/utils/exportEditorialSheet';
 import '@/styles/eraThemes.css';
 import './workRecord.css';
 import './workRecordOrganic.css';
@@ -927,6 +929,17 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                 <span>{es ? 'Misión Restauración' : 'Restoration Mission'}</span>
               </button>
             )}
+
+            <button
+              type="button"
+              className="wrh-dock-util"
+              data-dock-export-pdf
+              onClick={() => { void exportEditorialSheetPdf(work, lang); }}
+              title={es ? 'Exportar lámina editorial A3 (PDF)' : 'Export A3 editorial plate (PDF)'}
+            >
+              <FileDown size={14} />
+              <span>{es ? 'Lámina PDF' : 'PDF Plate'}</span>
+            </button>
 
             <button
               type="button"
