@@ -1,0 +1,123 @@
+{
+  "autoplayMs": 8500,
+  "transitionMs": 1900,
+  "slides": [
+    {
+      "id": "villa-savoye",
+      "workId": "villa-savoye",
+      "era": { "es": "Movimiento Moderno", "en": "Modern Movement" },
+      "title": { "es": "Villa Savoye", "en": "Villa Savoye" },
+      "place": { "es": "Poissy, Francia · 1928–1931", "en": "Poissy, France · 1928–1931" },
+      "image": "assets/harq-inicio-hero.webp",
+      "coolTint": [0.16, 0.21, 0.30],
+      "warmTint": [0.95, 0.67, 0.36],
+      "gradeStrength": 0.40,
+      "brightness": 0.72,
+      "focus": [0.50, 0.50]
+    },
+    {
+      "id": "panteon",
+      "workId": "panteon",
+      "era": { "es": "Roma Imperial", "en": "Imperial Rome" },
+      "title": { "es": "Panteón de Roma", "en": "Pantheon of Rome" },
+      "place": { "es": "Roma, Italia · c. 118–125 d.C.", "en": "Rome, Italy · c. 118–125 AD" },
+      "image": "assets/hero-pantheon-dusk.jpg",
+      "coolTint": [0.10, 0.14, 0.22],
+      "warmTint": [0.92, 0.68, 0.38],
+      "gradeStrength": 0.28,
+      "brightness": 0.86,
+      "focus": [0.50, 0.45]
+    },
+    {
+      "id": "partenon",
+      "workId": "partenon",
+      "era": { "es": "Grecia Clásica", "en": "Classical Greece" },
+      "title": { "es": "Partenón · Acrópolis", "en": "Parthenon · Acropolis" },
+      "place": { "es": "Atenas, Grecia · 447–432 a.C.", "en": "Athens, Greece · 447–432 BC" },
+      "image": "assets/eras/era-grecia.jpg",
+      "coolTint": [0.14, 0.18, 0.26],
+      "warmTint": [0.96, 0.72, 0.40],
+      "gradeStrength": 0.34,
+      "brightness": 0.85,
+      "focus": [0.50, 0.46]
+    },
+    {
+      "id": "edad-media",
+      "workId": "notre-dame",
+      "era": { "es": "Edad Media", "en": "Middle Ages" },
+      "title": { "es": "Arquitectura Gótica", "en": "Gothic Architecture" },
+      "place": { "es": "Europa · s. XII–XV", "en": "Europe · 12th–15th c." },
+      "image": "assets/eras/era-edad-media.jpg",
+      "coolTint": [0.12, 0.16, 0.24],
+      "warmTint": [0.92, 0.64, 0.34],
+      "gradeStrength": 0.36,
+      "brightness": 0.82,
+      "focus": [0.50, 0.44]
+    },
+    {
+      "id": "renacimiento",
+      "workId": "santa-maria-fiore",
+      "era": { "es": "Renacimiento", "en": "Renaissance" },
+      "title": { "es": "Santa Maria del Fiore", "en": "Santa Maria del Fiore" },
+      "place": { "es": "Florencia, Italia · 1420–1436", "en": "Florence, Italy · 1420–1436" },
+      "image": "assets/eras/era-renacimiento.jpg",
+      "coolTint": [0.14, 0.18, 0.26],
+      "warmTint": [0.96, 0.70, 0.40],
+      "gradeStrength": 0.30,
+      "brightness": 0.84,
+      "focus": [0.50, 0.45]
+    },
+    {
+      "id": "barroco",
+      "workId": "san-carlo",
+      "era": { "es": "Barroco", "en": "Baroque" },
+      "title": { "es": "Geometría y Luz Barroca", "en": "Baroque Geometry & Light" },
+      "place": { "es": "Roma, Italia · s. XVII", "en": "Rome, Italy · 17th c." },
+      "image": "assets/eras/era-barroco.jpg",
+      "coolTint": [0.11, 0.14, 0.21],
+      "warmTint": [0.94, 0.68, 0.36],
+      "gradeStrength": 0.32,
+      "brightness": 0.82,
+      "focus": [0.50, 0.46]
+    },
+    {
+      "id": "industrial",
+      "workId": "torre-eiffel",
+      "era": { "es": "Industrial y Vanguardias", "en": "Industrial & Avant-Garde" },
+      "title": { "es": "Hierro, Vidrio y Estructura", "en": "Iron, Glass & Structure" },
+      "place": { "es": "Europa · s. XIX–XX", "en": "Europe · 19th–20th c." },
+      "image": "assets/eras/era-industrial.jpg",
+      "coolTint": [0.12, 0.17, 0.25],
+      "warmTint": [0.95, 0.66, 0.34],
+      "gradeStrength": 0.34,
+      "brightness": 0.82,
+      "focus": [0.50, 0.44]
+    },
+    {
+      "id": "contemporanea",
+      "workId": "guggenheim-bilbao",
+      "era": { "es": "Contemporánea", "en": "Contemporary" },
+      "title": { "es": "Guggenheim Bilbao", "en": "Guggenheim Bilbao" },
+      "place": { "es": "Bilbao, España · 1991–1997", "en": "Bilbao, Spain · 1991–1997" },
+      "image": "assets/eras/era-contemporanea.jpg",
+      "coolTint": [0.10, 0.15, 0.24],
+      "warmTint": [0.92, 0.68, 0.38],
+      "gradeStrength": 0.32,
+      "brightness": 0.86,
+      "focus": [0.50, 0.48]
+    },
+    {
+      "id": "antiguedad",
+      "workId": "piramide-guiza",
+      "era": { "es": "Antigüedad y Maravillas", "en": "Antiquity & Wonders" },
+      "title": { "es": "Orígenes Monumentales", "en": "Monumental Origins" },
+      "place": { "es": "Guiza · Mesopotamia · Mediterráneo", "en": "Giza · Mesopotamia · Mediterranean" },
+      "image": "assets/eras/era-maravillas.jpg",
+      "coolTint": [0.12, 0.15, 0.22],
+      "warmTint": [0.97, 0.72, 0.38],
+      "gradeStrength": 0.32,
+      "brightness": 0.84,
+      "focus": [0.50, 0.50]
+    }
+  ]
+}

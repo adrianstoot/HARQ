@@ -1033,7 +1033,7 @@ export const UI_TEXT = {
     zh: '穿越时空探索物质、光线与结构。',
   },
   heroDescription: {
-    es: 'Archivo interactivo de arquitectura en 3D para educación e investigación, con análisis constructivo multicapa y Códex de maestros.',
+    es: 'Archivo interactivo de arquitectura en 3D para educación e investigación, con análisis constructivo multicapa y Códice de maestros.',
     en: 'Interactive 3D architecture archive for education and research, featuring multi-layer tectonic analysis and a Codex of masters.',
     fr: 'Archives architecturales 3D dédiées à l’étude et à la recherche : analyse constructive multicouche, globe historique et index des grands maîtres.',
     pt: 'Arquivo interativo de arquitetura em 3D para ensino e investigação, com análise construtiva multicamada e Códice de mestres.',
@@ -1141,7 +1141,7 @@ export const UI_TEXT = {
     zh: '3D 工作室',
   },
   navCodex: {
-    es: 'Códex',
+    es: 'Códice',
     en: 'Codex',
     fr: 'Codex',
     pt: 'Códice',
@@ -1177,10 +1177,10 @@ export const UI_TEXT = {
     zh: 'Alarife',
   },
   navQuizz: {
-    es: 'Quizz',
-    en: 'Quizz',
-    fr: 'Quizz',
-    pt: 'Quizz',
+    es: 'Quiz',
+    en: 'Quiz',
+    fr: 'Quiz',
+    pt: 'Quiz',
     de: 'Quiz',
     ar: 'اختبار',
     zh: '建筑问答',

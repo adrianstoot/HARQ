@@ -8,7 +8,17 @@
  *    pour-gravel, pour-water, mixer-start, vibrate, demold.
  */
 
-export type AudioScene = 'menu' | 'lab' | 'factory' | 'details' | 'silent';
+export type AudioScene =
+  | 'menu'
+  | 'lab'
+  | 'factory'
+  | 'details'
+  | 'era-antiquity'
+  | 'era-classical'
+  | 'era-medieval'
+  | 'era-modern'
+  | 'era-contemporary'
+  | 'silent';
 export type AudioSfxKind =
   | 'click'
   | 'hover'
@@ -128,38 +138,72 @@ class AmbientAudioEngine {
     if (!ctx) return;
     const master = ctx.createGain();
     master.gain.setValueAtTime(0.0001, ctx.currentTime);
-    const level = this.targetVolume * (kind === 'factory' ? 0.22 : kind === 'lab' ? 0.14 : 0.06);
+    const isEra = kind.startsWith('era-');
+    const level = this.targetVolume * (
+      kind === 'factory' ? 0.22
+        : kind === 'lab' ? 0.14
+          : isEra ? 0.085
+            : 0.06
+    );
     master.gain.linearRampToValueAtTime(level, ctx.currentTime + 0.9);
     master.connect(ctx.destination);
     this.ambMaster = master;
 
     const nodes: AudioNode[] = [];
 
-    // 1. Ventilation / electrical hum drone
+    // 1. Ventilation / electrical hum drone (or soft harmonic drone for historical eras)
     const osc1 = ctx.createOscillator();
-    osc1.type = kind === 'factory' ? 'sawtooth' : 'triangle';
-    osc1.frequency.setValueAtTime(kind === 'factory' ? 48 : 58, ctx.currentTime);
+    osc1.type = kind === 'factory' ? 'sawtooth' : kind === 'era-antiquity' || kind === 'era-medieval' ? 'sine' : 'triangle';
+    const baseFreq =
+      kind === 'factory' ? 48
+        : kind === 'lab' ? 58
+          : kind === 'era-antiquity' ? 73.42 // D2 desert resonant drone
+            : kind === 'era-classical' ? 110.0 // A2 Mediterranean warm fifth
+              : kind === 'era-medieval' ? 98.0 // G2 stone nave resonance
+                : kind === 'era-modern' ? 130.81 // C3 crisp studio tone
+                  : kind === 'era-contemporary' ? 146.83 // D3 subtle glassy bed
+                    : 58;
+    osc1.frequency.setValueAtTime(baseFreq, ctx.currentTime);
     const f1 = ctx.createBiquadFilter();
     f1.type = 'lowpass';
-    f1.frequency.setValueAtTime(kind === 'factory' ? 145 : 120, ctx.currentTime);
+    f1.frequency.setValueAtTime(kind === 'factory' ? 145 : isEra ? 240 : 120, ctx.currentTime);
     const g1 = ctx.createGain();
-    g1.gain.value = kind === 'factory' ? 0.36 : 0.22;
+    g1.gain.value = kind === 'factory' ? 0.36 : isEra ? 0.32 : 0.22;
     osc1.connect(f1);
     f1.connect(g1);
     g1.connect(master);
     osc1.start();
     nodes.push(osc1, f1, g1);
 
-    // 2. Bandpass room air / conveyor bed
+    // Subtle fifth harmonic shimmer for historical era ambience
+    if (isEra) {
+      const osc2 = ctx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(baseFreq * (kind === 'era-antiquity' ? 1.5 : 2.0), ctx.currentTime);
+      const gH = ctx.createGain();
+      gH.gain.value = kind === 'era-medieval' ? 0.14 : 0.09;
+      osc2.connect(gH);
+      gH.connect(master);
+      osc2.start();
+      nodes.push(osc2, gH);
+    }
+
+    // 2. Bandpass room air / wind bed
     const src = ctx.createBufferSource();
     src.buffer = this.ensureNoiseBuffer(ctx);
     src.loop = true;
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.frequency.value = kind === 'factory' ? 320 : kind === 'lab' ? 480 : 280;
-    bp.Q.value = kind === 'factory' ? 0.9 : 0.65;
+    bp.frequency.value =
+      kind === 'factory' ? 320
+        : kind === 'lab' ? 480
+          : kind === 'era-antiquity' ? 360 // warm desert wind
+            : kind === 'era-classical' ? 540 // coastal Mediterranean breeze
+              : kind === 'era-medieval' ? 280 // stone reverberant air
+                : 300;
+    bp.Q.value = kind === 'factory' ? 0.9 : kind === 'era-antiquity' ? 1.4 : 0.65;
     const g2 = ctx.createGain();
-    g2.gain.value = kind === 'factory' ? 0.55 : kind === 'lab' ? 0.34 : 0.14;
+    g2.gain.value = kind === 'factory' ? 0.55 : kind === 'lab' ? 0.34 : isEra ? 0.38 : 0.14;
     src.connect(bp);
     bp.connect(g2);
     g2.connect(master);

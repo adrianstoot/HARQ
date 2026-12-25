@@ -5,11 +5,9 @@ import {
   Award,
   CheckCircle2,
   Clock,
-  Compass,
   Crown,
   Flame,
   GraduationCap,
-  Hammer,
   Image as ImageIcon,
   Layers,
   Lock,
@@ -23,17 +21,14 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
-import type { AppSettings, ArchiveWork, EraId } from '@/types/harq';
+import type { AppSettings, ArchiveWork } from '@/types/harq';
 import { ERAS, WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY, LE_CORBUSIER_PROFILE } from '@/data/codex';
 import { PORTRAITS } from '@/data/architectMedia';
-import { CONSTRUCTION_CODEX } from '@/data/constructionCodex';
-import { ROMAN_DYNASTIES } from '@/data/romanTimeline';
-import { HISTORICAL_WORLDS } from '@/data/moroccoWorld';
-import { CITY_STUDIES } from '@/data/cities';
 import { isRtlLanguage, L, t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
 import './quizz.css';
+import './quizzOrganic.css';
 
 interface QuizzScreenProps {
   settings: AppSettings;
@@ -41,7 +36,7 @@ interface QuizzScreenProps {
   onOpenRecord: (work: ArchiveWork) => void;
 }
 
-type QuizCategory = 'all' | 'works-photo' | 'works-plan' | 'architects' | 'techniques' | 'history';
+type QuizCategory = 'all' | 'works-photo' | 'works-plan' | 'architects';
 type QuizzView = 'arena' | 'album';
 
 interface QuizOption {
@@ -55,7 +50,7 @@ interface QuizQuestion {
   category: Exclude<QuizCategory, 'all'>;
   prompt: string;
   visualSrc: string;
-  visualKind: 'photo' | 'plan' | 'tool3d' | 'bust';
+  visualKind: 'photo' | 'plan';
   badge: string;
   hint?: string;
   options: QuizOption[];
@@ -87,38 +82,11 @@ interface ArchitectSetDef {
 const STORAGE_KEY = 'harq_quizz_collection_v1';
 const QUESTION_DURATION_MS = 10000;
 
-const ERA_TOOL_THUMBS: Partial<Record<EraId, string>> = {
-  'antiguedad-oriental': 'assets/codex/tools3d/I1_antiguedad.webp',
-  grecia: 'assets/codex/tools3d/I2_grecia.webp',
-  roma: 'assets/codex/tools3d/I3_roma.webp',
-  'edad-media': 'assets/codex/tools3d/I4_edad_media.webp',
-  renacimiento: 'assets/codex/tools3d/I5_renacimiento.webp',
-  barroco: 'assets/codex/tools3d/I6_barroco.webp',
-  'industrial-vanguardias': 'assets/codex/tools3d/I7_industrial.webp',
-  'movimiento-moderno': 'assets/codex/tools3d/I8_siglo_xx.webp',
-  contemporanea: 'assets/codex/tools3d/I9_digital.webp',
-};
-
-const ROMAN_BUST_QUESTIONS: {
-  id: string;
-  bust: string;
-  emperor: string;
-  reign: string;
-  legacyEs: string;
-  legacyEn: string;
-  dynastyEs: string;
-  dynastyEn: string;
-}[] = [
-  { id: 'emp-augusto', bust: 'assets/roman-busts/augusto.webp', emperor: 'Augusto', reign: '27 a.C. – 14 d.C.', legacyEs: 'Foro de Augusto, Ara Pacis, Teatro de Marcelo y «encontré Roma de ladrillo y la dejé de mármol»', legacyEn: 'Forum of Augustus, Ara Pacis, Theatre of Marcellus', dynastyEs: 'Dinastía Julio-Claudia', dynastyEn: 'Julio-Claudian Dynasty' },
-  { id: 'emp-vespasiano', bust: 'assets/roman-busts/vespasiano.webp', emperor: 'Vespasiano', reign: '69 – 79 d.C.', legacyEs: 'Inicio del Anfiteatro Flavio (Coliseo) sobre la Domus Aurea y Templo de la Paz', legacyEn: 'Initiated the Flavian Amphitheatre (Colosseum) & Temple of Peace', dynastyEs: 'Dinastía Flavia', dynastyEn: 'Flavian Dynasty' },
-  { id: 'emp-tito', bust: 'assets/roman-busts/tito.webp', emperor: 'Tito', reign: '79 – 81 d.C.', legacyEs: 'Inauguración del Coliseo (80 d.C.), Termas de Tito y Arco de Tito en el Foro', legacyEn: 'Inauguration of the Colosseum (80 AD) & Arch of Titus', dynastyEs: 'Dinastía Flavia', dynastyEn: 'Flavian Dynasty' },
-  { id: 'emp-trajano', bust: 'assets/roman-busts/trajano.webp', emperor: 'Trajano', reign: '98 – 117 d.C.', legacyEs: 'Foro, Mercados y Columna de Trajano (Apolodoro de Damasco), Timgad y máxima expansión del Imperio', legacyEn: 'Trajan’s Forum, Markets & Column, Timgad, peak Empire extent', dynastyEs: 'Dinastía Antonina', dynastyEn: 'Nerva-Antonine Dynasty' },
-  { id: 'emp-adriano', bust: 'assets/roman-busts/adriano.webp', emperor: 'Adriano', reign: '117 – 138 d.C.', legacyEs: 'Panteón de Roma (cúpula de 43,3 m), Villa Adriana en Tívoli y Muro de Adriano en Britania', legacyEn: 'Pantheon of Rome (43.3 m dome), Villa Adriana & Hadrian’s Wall', dynastyEs: 'Dinastía Antonina', dynastyEn: 'Nerva-Antonine Dynasty' },
-  { id: 'emp-septimio', bust: 'assets/roman-busts/septimio-severo.webp', emperor: 'Septimio Severo', reign: '193 – 211 d.C.', legacyEs: 'Monumentalización de Leptis Magna (Libia), Arco de Septimio Severo y esplendor africano', legacyEn: 'Monumentalization of Leptis Magna (Libya) & Severan Arch', dynastyEs: 'Dinastía Severa', dynastyEn: 'Severan Dynasty' },
-  { id: 'emp-caracalla', bust: 'assets/roman-busts/caracalla.webp', emperor: 'Caracalla', reign: '211 – 217 d.C.', legacyEs: 'Termas de Caracalla (212–216 d.C.), gran complejo abovedado simétrico con hipocausto', legacyEn: 'Baths of Caracalla (212–216 AD), monumental vaulted thermal complex', dynastyEs: 'Dinastía Severa', dynastyEn: 'Severan Dynasty' },
-  { id: 'emp-diocleciano', bust: 'assets/roman-busts/diocleciano.webp', emperor: 'Diocleciano', reign: '284 – 305 d.C.', legacyEs: 'Palacio fortificado de Split (Croacia), Termas de Diocleciano y reforma de la Tetrarquía', legacyEn: 'Fortified Palace of Split (Croatia), Baths & Tetrarchy reform', dynastyEs: 'Tetrarquía', dynastyEn: 'Tetrarchy' },
-  { id: 'emp-constantino', bust: 'assets/roman-busts/constantino.webp', emperor: 'Constantino I', reign: '306 – 337 d.C.', legacyEs: 'Fundación de Constantinopla (330 d.C.), culminación de la Basílica de Majencio y Arco de Constantino', legacyEn: 'Founding of Constantinople (330 AD), Basilica of Maxentius & Arch', dynastyEs: 'Imperio Tardío / Cristiano', dynastyEn: 'Late / Christian Empire' },
-];
+// Regla de Jalal: el Quiz solo usa obras de obligado reconocimiento del
+// programa docente (143). Ni herramientas/técnicas, ni emperadores/imperios/
+// ciudades, ni edificios fuera del programa, ni siquiera como distractores.
+const MANDATORY_WORKS = WORKS.filter((w) => w.isMandatoryRecognition && Boolean(w.image));
+const MANDATORY_PLAN_WORKS = MANDATORY_WORKS.filter((w) => Boolean(w.planImage));
 
 function loadSavedState(): SavedQuizzState {
   try {
@@ -172,8 +140,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
   // View & Game Config
   const [view, setView] = useState<QuizzView>('arena');
   const [category, setCategory] = useState<QuizCategory>('all');
-  const [uniOnly, setUniOnly] = useState(false);
-  const [timed5s, setTimed5s] = useState(true);
+  const [timed, setTimed] = useState(true);
   const [focusedArchitectId, setFocusedArchitectId] = useState<string | null>(null);
 
   // Persistent Collectible Card & Highscore State
@@ -186,6 +153,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
   const [roundNum, setRoundNum] = useState(1);
   const [correctInRun, setCorrectInRun] = useState(0);
   const [question, setQuestion] = useState<QuizQuestion | null>(null);
+  const [imageReady, setImageReady] = useState(false);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [timedOut, setTimedOut] = useState(false);
   const [remainingMs, setRemainingMs] = useState(QUESTION_DURATION_MS);
@@ -205,7 +173,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
   const architectSets = useMemo<ArchitectSetDef[]>(() => {
     const codexById = new Map(CODEX_DIRECTORY.map((c) => [c.id, c]));
     return ARCHITECT_DECK_CONFIG.map((cfg) => {
-      const matched = WORKS.filter(
+      const matched = MANDATORY_WORKS.filter(
         (w) => w.architectId === cfg.id || cfg.pattern.test(w.architect.es) || cfg.pattern.test(w.architect.en),
       )
         .sort((a, b) => Number(Boolean(b.isMandatoryRecognition)) - Number(Boolean(a.isMandatoryRecognition)) || a.yearSort - b.yearSort)
@@ -243,31 +211,23 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
 
   // Filtered work pools
   const photoPool = useMemo(() => {
-    let base = WORKS.filter((w) => Boolean(w.image));
     if (focusedArchitectId) {
       const set = architectSets.find((a) => a.id === focusedArchitectId);
       if (set && set.works.length > 0) return set.works;
     }
-    if (uniOnly) {
-      const uni = base.filter((w) => w.isMandatoryRecognition);
-      if (uni.length >= 4) base = uni;
-    }
-    return base;
-  }, [uniOnly, focusedArchitectId, architectSets]);
+    return MANDATORY_WORKS;
+  }, [focusedArchitectId, architectSets]);
 
+  // Hoy ninguna obra de obligado reconocimiento tiene planImage, así que la
+  // categoría de plantas queda oculta hasta que el programa docente las tenga.
   const planPool = useMemo(() => {
-    let base = WORKS.filter((w) => Boolean(w.planImage));
     if (focusedArchitectId) {
       const set = architectSets.find((a) => a.id === focusedArchitectId);
       const archPlans = set?.works.filter((w) => Boolean(w.planImage)) ?? [];
       if (archPlans.length >= 1) return archPlans;
     }
-    if (uniOnly) {
-      const uni = base.filter((w) => w.isMandatoryRecognition);
-      if (uni.length >= 4) base = uni;
-    }
-    return base;
-  }, [uniOnly, focusedArchitectId, architectSets]);
+    return MANDATORY_PLAN_WORKS;
+  }, [focusedArchitectId, architectSets]);
 
   const eraById = useMemo(() => new Map(ERAS.map((e) => [e.id, e])), []);
 
@@ -279,21 +239,26 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
     return chosen;
   }, []);
 
-  // Generate dynamic interactive question across all 5 categories
+  // Generate dynamic interactive question (mandatory-recognition works only)
   const generateQuestion = useCallback(
     (cat: QuizCategory): QuizQuestion => {
+      const availableCats: Exclude<QuizCategory, 'all'>[] = [
+        'works-photo',
+        'architects',
+        ...(planPool.length >= 4 ? (['works-plan'] as const) : []),
+      ];
       const resolvedCat: Exclude<QuizCategory, 'all'> =
-        focusedArchitectId
+        focusedArchitectId || (cat === 'works-plan' && planPool.length < 4)
           ? 'works-photo'
           : cat === 'all'
-            ? (['works-photo', 'works-plan', 'architects', 'techniques', 'history'] as const)[Math.floor(Math.random() * 5)]
+            ? availableCats[Math.floor(Math.random() * availableCats.length)]
             : cat;
 
       // 1. PHOTO RECOGNITION
       if (resolvedCat === 'works-photo') {
         const target = pickNonRecent(photoPool);
-        const sameEra = WORKS.filter((w) => w.id !== target.id && w.eraId === target.eraId);
-        const other = WORKS.filter((w) => w.id !== target.id && w.eraId !== target.eraId);
+        const sameEra = MANDATORY_WORKS.filter((w) => w.id !== target.id && w.eraId === target.eraId);
+        const other = MANDATORY_WORKS.filter((w) => w.id !== target.id && w.eraId !== target.eraId);
         const distractors = shuffle([...shuffle(sameEra).slice(0, 2), ...shuffle(other)]).slice(0, 3);
         const options = shuffle([target, ...distractors]).map((w) => ({
           id: w.id,
@@ -325,7 +290,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
       if (resolvedCat === 'works-plan') {
         const target = pickNonRecent(planPool);
         const sameEra = planPool.filter((w) => w.id !== target.id && w.eraId === target.eraId);
-        const other = WORKS.filter((w) => w.id !== target.id && w.planImage);
+        const other = MANDATORY_PLAN_WORKS.filter((w) => w.id !== target.id);
         const distractors = shuffle([...shuffle(sameEra).slice(0, 2), ...shuffle(other).filter((w) => !sameEra.some((s) => s.id === w.id))]).slice(0, 3);
         const options = shuffle([target, ...distractors]).map((w) => ({
           id: w.id,
@@ -353,8 +318,8 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
         };
       }
 
-      // 3. ARCHITECT ATTRIBUTION
-      if (resolvedCat === 'architects') {
+      // 3. ARCHITECT ATTRIBUTION (only mandatory-recognition works)
+      {
         const namedWorks = photoPool.filter(
           (w) => !/anónimo|desconocid|escuela|talleres|varios|unknown|anonymous/i.test(w.architect.es),
         );
@@ -362,7 +327,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
         const targetArch = t(target.architect, lang);
         const allArchNames = Array.from(
           new Set(
-            WORKS.map((w) => t(w.architect, lang)).filter(
+            MANDATORY_WORKS.map((w) => t(w.architect, lang)).filter(
               (name) => name !== targetArch && !/anónimo|desconocid|unknown|anonymous/i.test(name),
             ),
           ),
@@ -390,120 +355,6 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
           linkedWork: target,
         };
       }
-
-      // 4. CONSTRUCTION TECHNIQUES
-      if (resolvedCat === 'techniques') {
-        const chapter = CONSTRUCTION_CODEX[Math.floor(Math.random() * CONSTRUCTION_CODEX.length)];
-        const items = [...chapter.tools, ...chapter.machines, ...chapter.systems];
-        const chosenItem = items[Math.floor(Math.random() * items.length)];
-        const wrongEras = shuffle(CONSTRUCTION_CODEX.filter((c) => c.eraId !== chapter.eraId)).slice(0, 3);
-        const options = shuffle([chapter, ...wrongEras]).map((c) => ({
-          id: c.eraId,
-          label: `${c.code} · ${t(c.name, lang)}`,
-          sublabel: c.materials[0] ?? '',
-        }));
-        return {
-          id: `q-tech-${chapter.eraId}-${Date.now()}`,
-          category: 'techniques',
-          prompt: es
-            ? `¿A qué época constructiva pertenece «${chosenItem.name}»?`
-            : `Which construction era introduced “${chosenItem.name}”?`,
-          visualSrc: ERA_TOOL_THUMBS[chapter.eraId] ?? 'assets/codex/tools3d/I3_roma.webp',
-          visualKind: 'tool3d',
-          badge: es ? 'TÉCNICAS Y SISTEMAS CONSTRUCTIVOS' : 'CONSTRUCTION TECHNIQUES',
-          hint: chosenItem.detail,
-          options,
-          correctId: chapter.eraId,
-          debriefTitle: `${chosenItem.name} (${chapter.code} · ${t(chapter.name, lang)})`,
-          debriefMeta: chapter.materials.slice(0, 2).join(' · '),
-          debriefSummary: chosenItem.detail,
-        };
-      }
-
-      // 5. CITIES, EMPIRES & ROMAN EMPERORS
-      const modeRoll = Math.random();
-      if (modeRoll < 0.5) {
-        const emp = ROMAN_BUST_QUESTIONS[Math.floor(Math.random() * ROMAN_BUST_QUESTIONS.length)];
-        const distractors = shuffle(ROMAN_BUST_QUESTIONS.filter((e) => e.id !== emp.id)).slice(0, 3);
-        const options = shuffle([emp, ...distractors]).map((e) => ({
-          id: e.id,
-          label: e.emperor,
-          sublabel: `${e.reign} · ${es ? e.dynastyEs : e.dynastyEn}`,
-        }));
-        return {
-          id: `q-emp-${emp.id}-${Date.now()}`,
-          category: 'history',
-          prompt: es
-            ? `Identifica al emperador romano vinculado a: ${emp.legacyEs}`
-            : `Identify the Roman Emperor behind: ${emp.legacyEn}`,
-          visualSrc: emp.bust,
-          visualKind: 'bust',
-          badge: es ? 'EMPERADORES ROMANOS' : 'ROMAN EMPERORS',
-          hint: es ? `${emp.dynastyEs} (${emp.reign})` : `${emp.dynastyEn} (${emp.reign})`,
-          options,
-          correctId: emp.id,
-          debriefTitle: `${emp.emperor} (${emp.reign})`,
-          debriefMeta: es ? emp.dynastyEs : emp.dynastyEn,
-          debriefSummary: es ? emp.legacyEs : emp.legacyEn,
-        };
-      } else if (modeRoll < 0.78) {
-        // Historical Empires expansion question
-        const flagshipIds = ['roma', 'marruecos', 'espana', 'reino-unido', 'francia'] as const;
-        const wId = flagshipIds[Math.floor(Math.random() * flagshipIds.length)];
-        const world = HISTORICAL_WORLDS[wId];
-        const epoch = world.epochs[Math.floor(Math.random() * world.epochs.length)];
-        const coverWorkId =
-          wId === 'roma' ? 'coliseo' : wId === 'marruecos' ? 'torre-hassan' : wId === 'espana' ? 'alhambra' : wId === 'reino-unido' ? 'crystal-palace' : 'torre-eiffel';
-        const coverWork = WORKS.find((w) => w.id === coverWorkId) ?? WORKS[0];
-        const otherWorlds = shuffle(flagshipIds.filter((id) => id !== wId)).slice(0, 3);
-        const options = shuffle([wId, ...otherWorlds]).map((id) => ({
-          id,
-          label: t(HISTORICAL_WORLDS[id].title, lang),
-          sublabel: HISTORICAL_WORLDS[id].spanLabel,
-        }));
-        return {
-          id: `q-imp-${epoch.id}-${Date.now()}`,
-          category: 'history',
-          prompt: es
-            ? `¿A qué imperio o potencia histórica corresponde la etapa «${t(epoch.phaseTitle, lang)}» (${t(epoch.yearLabel, lang)})?`
-            : `Which historical empire corresponds to “${t(epoch.phaseTitle, lang)}” (${t(epoch.yearLabel, lang)})?`,
-          visualSrc: coverWork.image,
-          visualKind: 'photo',
-          badge: es ? 'IMPERIOS Y EXPANSIÓN HISTÓRICA' : 'EMPIRES & EXPANSION',
-          hint: `${es ? 'Extensión' : 'Extent'}: ${epoch.areaSqKm}`,
-          options,
-          correctId: wId,
-          debriefTitle: `${t(world.title, lang)} · ${t(epoch.phaseTitle, lang)}`,
-          debriefMeta: `${t(epoch.yearLabel, lang)} · ${epoch.areaSqKm}`,
-          debriefSummary: t(epoch.summary, lang),
-        };
-      } else {
-        // Cities Urban Evolution (Rabat, Valencia, Barcelona)
-        const city = CITY_STUDIES[Math.floor(Math.random() * CITY_STUDIES.length)];
-        const dist = city.districts[Math.floor(Math.random() * city.districts.length)];
-        const coverId = city.periods[city.periods.length - 1]?.cover;
-        const coverWork = WORKS.find((w) => w.id === coverId) ?? WORKS[0];
-        const options = shuffle([
-          ...CITY_STUDIES.map((c) => ({ id: c.id, label: c.name, sublabel: c.localName })),
-          { id: 'roma-city', label: es ? 'Roma' : 'Rome', sublabel: 'URBS · 753 a.C.' },
-        ]);
-        return {
-          id: `q-city-${dist.id}-${Date.now()}`,
-          category: 'history',
-          prompt: es
-            ? `¿En qué ciudad histórica se encuentra el barrio/traza «${dist.name}» (${t(dist.eraTag, lang)})?`
-            : `In which historic city is the district “${dist.name}” (${t(dist.eraTag, lang)}) located?`,
-          visualSrc: coverWork.image,
-          visualKind: 'photo',
-          badge: es ? 'ATLAS DE CIUDADES HISTÓRICAS' : 'HISTORIC CITIES ATLAS',
-          hint: t(dist.character, lang),
-          options,
-          correctId: city.id,
-          debriefTitle: `${city.name} · ${dist.name}`,
-          debriefMeta: `${t(dist.eraTag, lang)} · ${t(dist.character, lang)}`,
-          debriefSummary: t(dist.summary, lang),
-        };
-      }
     },
     [photoPool, planPool, focusedArchitectId, pickNonRecent, lang, es, eraById],
   );
@@ -512,6 +363,11 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
   const dealNext = useCallback(
     (nextCat: QuizCategory = category, bumpRound = false) => {
       const next = generateQuestion(nextCat);
+      setImageReady(false);
+      // Preload/decode the question image before the countdown can start.
+      const preload = new Image();
+      preload.src = next.visualSrc;
+      preload.decode?.().then(() => setImageReady(true)).catch(() => setImageReady(true));
       setQuestion(next);
       setPickedId(null);
       setTimedOut(false);
@@ -524,12 +380,12 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
   useEffect(() => {
     dealNext(category, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, uniOnly, focusedArchitectId]);
+  }, [category, focusedArchitectId]);
 
-  // 5-Second Precision Countdown Loop
+  // 10-Second Precision Countdown Loop (starts after image decode)
   const answered = pickedId !== null || timedOut;
   useEffect(() => {
-    if (!timed5s || answered || view !== 'arena' || suspended || !question) return;
+    if (!timed || answered || view !== 'arena' || suspended || !question || !imageReady) return;
     let raf = 0;
     let last = performance.now();
     const step = (now: number) => {
@@ -548,7 +404,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [timed5s, answered, view, suspended, question]);
+  }, [timed, answered, view, suspended, question, imageReady]);
 
   // Handle Answer Selection + Unlock Collectible Work Cards & Golden Architect Cards!
   const handlePick = (optId: string) => {
@@ -558,7 +414,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
     ambientAudio.playSubtleClick();
 
     if (isCorrect) {
-      const speedBonus = timed5s ? Math.round((remainingMs / QUESTION_DURATION_MS) * 60) : 20;
+      const speedBonus = timed ? Math.round((remainingMs / QUESTION_DURATION_MS) * 60) : 20;
       const nextStreak = streak + 1;
       const gained = 100 + speedBonus + Math.min(100, (nextStreak - 1) * 20);
       const nextScore = score + gained;
@@ -640,18 +496,17 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
     handleRestartMatch();
   };
 
-  const pctTime = timed5s ? (remainingMs / QUESTION_DURATION_MS) * 100 : 100;
+  const pctTime = timed ? (remainingMs / QUESTION_DURATION_MS) * 100 : 100;
   const timerColor = pctTime > 52 ? '#34d399' : pctTime > 26 ? '#f59e0b' : '#ef4444';
-  const uniCount = useMemo(() => WORKS.filter((w) => w.isMandatoryRecognition).length, []);
-  const romanDynastyCount = ROMAN_DYNASTIES.length;
+  const uniCount = MANDATORY_WORKS.length;
 
   const categories: { id: QuizCategory; label: string; icon: React.ComponentType<{ size?: number | string }> }[] = [
     { id: 'all', label: L(lang, { es: 'Mix Total', en: 'All Mix', fr: 'Mix Total', pt: 'Mix Total', de: 'Alle', ar: 'الكل', zh: '全类综合' }), icon: Sparkles },
     { id: 'works-photo', label: L(lang, { es: 'Obras (Foto)', en: 'Works (Photo)', fr: 'Œuvres (Photo)', pt: 'Obras (Foto)', de: 'Werke (Foto)', ar: 'المعالم (صور)', zh: '实景识图' }), icon: ImageIcon },
-    { id: 'works-plan', label: L(lang, { es: 'Plantas CAD', en: 'CAD Plans', fr: 'Plans CAD', pt: 'Plantas CAD', de: 'Grundrisse', ar: 'المخططات', zh: '平面识图' }), icon: Layers },
+    ...(planPool.length >= 4
+      ? [{ id: 'works-plan' as QuizCategory, label: L(lang, { es: 'Plantas CAD', en: 'CAD Plans', fr: 'Plans CAD', pt: 'Plantas CAD', de: 'Grundrisse', ar: 'المخططات', zh: '平面识图' }), icon: Layers }]
+      : []),
     { id: 'architects', label: L(lang, { es: 'Arquitectos', en: 'Architects', fr: 'Architectes', pt: 'Arquitetos', de: 'Architekten', ar: 'المعماريون', zh: '建筑大师' }), icon: UserCheck },
-    { id: 'techniques', label: L(lang, { es: 'Técnicas', en: 'Techniques', fr: 'Techniques', pt: 'Técnicas', de: 'Techniken', ar: 'التقنيات', zh: '建造技术' }), icon: Hammer },
-    { id: 'history', label: L(lang, { es: 'Imperios y Ciudades', en: 'Empires & Cities', fr: 'Empires & Villes', pt: 'Impérios e Cidades', de: 'Reiche & Städte', ar: 'الإمبراطوريات والمدن', zh: '帝国与城市' }), icon: Compass },
   ];
 
   return (
@@ -667,11 +522,11 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
       <header className="hq-qz-header">
         <div className="hq-qz-brand">
           <span className="hq-qz-kicker">
-            <Zap size={12} /> ARCHITOOL · {es ? 'DESAFÍO ARQUITECTÓNICO & EXAMEN UNI' : 'ARCHITECTURAL QUIZ & EXAM ARENA'}
+            <Zap size={12} /> HARQ · {es ? 'DESAFÍO ARQUITECTÓNICO & EXAMEN UNI' : 'ARCHITECTURAL QUIZ & EXAM ARENA'}
           </span>
           <h1>
             {view === 'arena'
-              ? (es ? 'Quizz Interactivo 10 s' : '10-Second Interactive Quizz')
+              ? (es ? 'Quiz Interactivo 10 s' : '10-Second Interactive Quiz')
               : (es ? 'Álbum de Cartas y Maestros Dorados' : 'Collectible Card Album & Golden Masters')}
           </h1>
         </div>
@@ -709,7 +564,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
               data-quizz-tab="arena"
             >
               <Play size={13} />
-              <span>{es ? 'Jugar Quizz' : 'Play Quizz'}</span>
+              <span>{es ? 'Jugar Quiz' : 'Play Quiz'}</span>
             </button>
             <button
               type="button"
@@ -752,29 +607,26 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
         <div className="hq-qz-switches">
           <button
             type="button"
-            className={`hq-qz-pill${uniOnly ? ' is-uni-on' : ''}`}
-            onClick={() => {
-              setFocusedArchitectId(null);
-              setUniOnly((v) => !v);
-            }}
+            className="hq-qz-pill is-uni-on"
+            aria-pressed="true"
             data-quizz-uni-toggle
-            title={es ? `Filtrar estrictamente las ${uniCount} obras de examen universitario` : `Strictly filter ${uniCount} mandatory exam works`}
+            title={es ? `El Quiz solo usa las ${uniCount} obras de obligado reconocimiento del programa docente` : `The Quiz only uses the ${uniCount} mandatory-recognition works from the teaching programme`}
           >
             <GraduationCap size={14} />
-            <span>{es ? `Solo Obras UNI (${uniCount})` : `UNI Exam Only (${uniCount})`}</span>
+            <span>{es ? `Solo obligado reconocimiento (${uniCount})` : `Mandatory recognition only (${uniCount})`}</span>
           </button>
 
           <button
             type="button"
-            className={`hq-qz-pill${timed5s ? ' is-timer-on' : ''}`}
+            className={`hq-qz-pill${timed ? ' is-timer-on' : ''}`}
             onClick={() => {
-              setTimed5s((v) => !v);
+              setTimed((v) => !v);
               setRemainingMs(QUESTION_DURATION_MS);
             }}
             data-quizz-timer-toggle
           >
             <Clock size={14} />
-            <span>{timed5s ? (es ? 'Contrarreloj 10 s' : '10s Blitz') : (es ? 'Modo Estudio' : 'Study Mode')}</span>
+            <span>{timed ? (es ? 'Contrarreloj 10 s' : '10s Blitz') : (es ? 'Modo Estudio' : 'Study Mode')}</span>
           </button>
 
           <button type="button" className="hq-qz-action" onClick={handleRestartMatch} data-quizz-restart>
@@ -822,21 +674,37 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
               </span>
             </div>
 
-            {/* 5-SECOND NEON COUNTDOWN BAR */}
+            {/* 10-SECOND CYAN WAVE COUNTDOWN BAR */}
             <div className="hq-qz-timer-wrap">
               <div className="hq-qz-timer-track">
                 <div
                   className="hq-qz-timer-fill"
-                  style={{ width: `${pctTime}%`, background: timerColor }}
+                  style={{ width: `${pctTime}%`, background: timerColor, color: timerColor }}
                 />
+                <svg className="hq-qz-timer-wave" viewBox="0 0 360 18" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    d="M0 9 Q 30 2, 60 9 T 120 9 T 180 9 T 240 9 T 300 9 T 360 9"
+                    fill="none"
+                    stroke={timerColor}
+                    strokeWidth="1.2"
+                    strokeOpacity="0.65"
+                  />
+                  <path
+                    d="M0 9 Q 30 16, 60 9 T 120 9 T 180 9 T 240 9 T 300 9 T 360 9"
+                    fill="none"
+                    stroke="#d8fff9"
+                    strokeWidth="0.9"
+                    strokeOpacity="0.5"
+                  />
+                </svg>
               </div>
               <span className="hq-qz-timer-num" style={{ color: timerColor }}>
-                {timed5s ? `${(remainingMs / 1000).toFixed(1)} s` : '∞'}
+                {timed ? `${(remainingMs / 1000).toFixed(1)} s / 10 s` : '∞'}
               </span>
             </div>
 
             <div className="hq-qz-media-frame">
-              <img src={question.visualSrc} alt="" draggable={false} />
+              <img src={question.visualSrc} alt="" draggable={false} onLoad={() => setImageReady(true)} onError={() => setImageReady(true)} />
               {question.visualKind === 'plan' && !answered && (
                 <div className="hq-qz-plan-mask" aria-hidden="true">
                   <span>{es ? 'CAJETÍN CAD OCULTO HASTA RESPONDER' : 'CAD TITLE BLOCK HIDDEN UNTIL ANSWERED'}</span>
@@ -888,19 +756,23 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
                   <button
                     key={opt.id}
                     type="button"
-                    disabled={answered}
+                    disabled={answered || !imageReady}
                     className={`hq-qz-opt ${stateCls}`}
                     onClick={() => handlePick(opt.id)}
                     data-quizz-option={idx}
-                    data-quizz-correct={isRight ? 'true' : 'false'}
                   >
-                    <span className="hq-qz-opt-key">{String.fromCharCode(65 + idx)}</span>
+                    <span className="hq-qz-opt-key">{idx + 1}</span>
                     <span className="hq-qz-opt-text">
                       <strong>{opt.label}</strong>
                       {opt.sublabel && <small>{opt.sublabel}</small>}
                     </span>
-                    {answered && isRight && <CheckCircle2 size={18} className="hq-qz-ico-ok" />}
-                    {answered && isPicked && !isRight && <XCircle size={18} className="hq-qz-ico-bad" />}
+                    {answered && isRight ? (
+                      <CheckCircle2 size={18} className="hq-qz-ico-ok" />
+                    ) : answered && isPicked && !isRight ? (
+                      <XCircle size={18} className="hq-qz-ico-bad" />
+                    ) : (
+                      <span className="hq-qz-opt-dot" aria-hidden="true" />
+                    )}
                   </button>
                 );
               })}
@@ -946,8 +818,8 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
               <div className="hq-qz-run-footer">
                 <span>
                   {es
-                    ? `Aciertos en partida: ${correctInRun} · Récord histórico: ${saved.bestScore} pts · ${romanDynastyCount} dinastías romanas y ${WORKS.length} obras indexadas`
-                    : `Run hits: ${correctInRun} · All-time high: ${saved.bestScore} pts · ${WORKS.length} indexed works`}
+                    ? `Aciertos en partida: ${correctInRun} · Récord histórico: ${saved.bestScore} pts · ${uniCount} obras de obligado reconocimiento`
+                    : `Run hits: ${correctInRun} · All-time high: ${saved.bestScore} pts · ${uniCount} mandatory-recognition works`}
                 </span>
               </div>
             )}

@@ -1,7 +1,7 @@
 export type Language = 'es' | 'en' | 'fr' | 'pt' | 'de' | 'ar' | 'zh';
 export type ThemeMode = 'dark' | 'light';
 export type GraphicsQuality = 'ultra' | 'balanced';
-export type AppScreen = 'start' | 'globe' | 'ancient-globe' | 'catalog' | 'cities' | 'work3d' | 'codex' | 'concrete' | 'alarife' | 'downloads' | 'quizz';
+export type AppScreen = 'start' | 'globe' | 'ancient-globe' | 'catalog' | 'cities' | 'work3d' | 'codex' | 'harte' | 'community' | 'admin' | 'concrete' | 'alarife' | 'downloads' | 'quizz';
 export type Work3DId =
   | 'partenon'
   | 'panteon'
@@ -115,6 +115,49 @@ export type ArchiveWork = WorkItem | (Omit<WorkItem, 'lat' | 'lng' | 'coordinate
   lat: null; lng: null; coordinates: null;
 });
 
+export type ValenciaCapa =
+  | 'romana'
+  | 'arabe'
+  | 'gotica'
+  | 'barroca'
+  | 'modernista'
+  | 'cac'
+  | 'no-construido';
+
+export interface InscripcionInfo {
+  texto: string | null;
+  nota: string;
+  verificadoSinInscripcionFija?: boolean;
+}
+
+export interface RestauracionCita {
+  cita: string;
+  url: string;
+}
+
+export interface ImagenCredito {
+  archivo: string;
+  autor: string;
+  licencia: string;
+  licenciaUrl?: string;
+  fuente?: string | null;
+  tituloCommons?: string | null;
+  anchoOriginal?: number;
+  altoOriginal?: number;
+}
+
+export interface Modelo3DRegistro {
+  titulo: string;
+  autor?: string;
+  fuente: string;
+  url?: string;
+  licencia: string;
+  decision: 'usar' | 'usar_con_cautela' | 'enlazar' | 'no_usar';
+  formato?: string;
+  calidad?: string;
+  nota?: string;
+}
+
 export interface WorkItem {
   study?: WorkStudy;
   id: string;
@@ -159,6 +202,20 @@ export interface WorkItem {
   majorAward?: BilingualText;
   /** Physical conservation status when not fully standing as originally built. */
   conservationState?: ConservationState;
+  /** Verified inscription metadata (never invented). */
+  inscripcion?: InscripcionInfo;
+  /** Verified restoration/pathology notes & official citations. */
+  restauracion?: RestauracionCita[];
+  /** Audited external 3D model / license traffic-light registry (no 3D files added here). */
+  modelo3d?: Modelo3DRegistro[];
+  /** Per-image license & author credits for attached licensed media. */
+  creditosImagen?: ImagenCredito[];
+  /** Verified conservation/status note from v4 scientific dossier. */
+  estadoConservacionDetalle?: string;
+  /** Urban-historical layer tag for Valencia monuments. */
+  valenciaCapa?: ValenciaCapa;
+  /** Explicit source discrepancies preserved transparently. */
+  discrepancias?: string[];
   summary: BilingualText;
   highlights: BilingualText[];
   sources: string[];

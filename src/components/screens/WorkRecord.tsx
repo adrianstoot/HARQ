@@ -5,6 +5,9 @@ import {
   Box,
   Building2,
   Calendar,
+  Check,
+  ChevronDown,
+  ChevronUp,
   Columns,
   Compass,
   Crosshair,
@@ -14,6 +17,8 @@ import {
   Layers,
   MapPin,
   Ruler,
+  Share2,
+  Sparkles,
   User,
   X,
 } from 'lucide-react';
@@ -27,11 +32,16 @@ import { L, t, UI_TEXT } from '@/data/translations';
 import { DistinctionPanel } from '@/components/ui/DistinctionBadges';
 import { WorkStage } from '@/components/ui/WorkStage';
 import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
+import { RestorationMission } from '@/components/ui/RestorationMission';
 import { recordText } from '@/components/ui/recordText';
 import { EraMotif, extractMaterialSwatches } from '@/components/ui/EraMotif';
 import { getChingEnrichmentForWork } from '@/data/chingWorkEnrichment';
+import { VALENCIA_CAPA_LABELS } from '@/data/v4Enrichment';
+import { harteForBuilding } from '@/data/harteCatalog';
+import { RESTAURACION_POR_OBRA } from '@/data/restorationData';
 import '@/styles/eraThemes.css';
 import './workRecord.css';
+import './workRecordOrganic.css';
 
 interface WorkRecordProps {
   work: ArchiveWork;
@@ -42,11 +52,12 @@ interface WorkRecordProps {
   onCity: () => void;
   onGlobe: (mode: 'atlas' | 'reference') => void;
   onOpenChingPlate?: (plateId: string) => void;
+  onOpenHarte?: () => void;
 }
 
 type PetTab = 'none' | 'history' | 'materials' | 'context' | 'location';
 
-export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity, onGlobe, onOpenChingPlate }: WorkRecordProps) {
+export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity, onGlobe, onOpenChingPlate, onOpenHarte }: WorkRecordProps) {
   const { lang, theme } = settings;
   const dark = theme === 'dark';
   const es = lang === 'es';
@@ -63,23 +74,39 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
 
   // Game-HUD uncluttered entry: Pet Palette drawer starts CLOSED until user selects a chip
   const [activeTab, setActiveTab] = useState<PetTab>('none');
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
   const [planTrigger, setPlanTrigger] = useState(0);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [restorationOpen, setRestorationOpen] = useState(false);
+  const linkedHarte = harteForBuilding(work.id);
+  const restorationLayer = RESTAURACION_POR_OBRA[work.id];
+  const isRuinOrRestored =
+    work.conservationState === 'ruin' ||
+    work.conservationState === 'reconstructed' ||
+    work.conservationState === 'lost' ||
+    Boolean(restorationLayer) ||
+    Boolean(work.restauracion?.length) ||
+    VANISHED_WONDER_IDS.has(work.id);
+  const isHypothetical = VANISHED_WONDER_IDS.has(work.id) || work.conservationState === 'lost';
 
   useEffect(() => {
     setActiveTab('none');
+    setSummaryOpen(false);
   }, [work.id]);
 
   useEffect(() => {
     if (activeTab === 'none') return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         e.stopPropagation();
+        e.stopImmediatePropagation();
         setActiveTab('none');
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [activeTab]);
 
   const toggleTab = (tab: Exclude<PetTab, 'none'>) => {
@@ -127,7 +154,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
         <WorkStage work={work} settings={settings} reduced={reduced} planTrigger={planTrigger} />
       </div>
 
-      {/* 2. TOP-LEFT FLOATING MONUMENTAL TITLE HUD (MINIMAL GAME-LIKE OVERLAY) */}
+      {/* 2. TOP-LEFT FLOATING MONUMENTAL TITLE HUD (LAYER 0: HEADLINE + 3 FACTS + EXPAND) */}
       <header className="wrh-title-hud">
         <div className="wrh-title-glass">
           <EraMotif eraId={work.eraId} className="wrh-motif" />
@@ -141,6 +168,15 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                 <span className="wrh-kind-tag">{ui(study.kind)}</span>
               </>
             )}
+            {isHypothetical && (
+              <>
+                <i />
+                <span className="wrh-kind-tag" style={{ borderStyle: 'dashed', color: '#f3dfb0' }}>
+                  <Sparkles size={10} style={{ display: 'inline', marginRight: 3 }} />
+                  {es ? 'Hipotética' : 'Hypothetical'}
+                </span>
+              </>
+            )}
           </div>
           <h1 className="hq-display">{t(work.title, lang)}</h1>
           <div className="wrh-meta-row">
@@ -150,10 +186,75 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
             <span>
               <Calendar size={12} /> {t(work.dateLabel, lang)}
             </span>
-            <span>{t(work.architect, lang)}</span>
+            <span>{t(work.typology, lang).split('·')[0].split('/')[0].trim()}</span>
+          </div>
+          <p className={`wrh-summary-preview${summaryOpen ? ' is-expanded' : ''}`}>
+            {t(work.summary, lang)}
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+            <button
+              type="button"
+              onClick={() => setSummaryOpen((v) => !v)}
+              data-record-expand-layer
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '4px 10px',
+                borderRadius: 9999,
+                border: '1px solid rgba(228,197,135,0.45)',
+                background: 'rgba(228,197,135,0.12)',
+                color: '#f5e2b5',
+                fontSize: 10.5,
+                cursor: 'pointer',
+              }}
+            >
+              <span>{summaryOpen ? (es ? 'Ocultar resumen' : 'Hide summary') : (es ? 'Desplegar resumen' : 'Expand summary')}</span>
+              {summaryOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            </button>
+
+            {isRuinOrRestored && (
+              <button
+                type="button"
+                data-entry-restoration-mission
+                onClick={() => setRestorationOpen(true)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  padding: '4px 11px',
+                  borderRadius: 9999,
+                  border: '1px solid rgba(228,197,135,0.85)',
+                  background: 'rgba(228,197,135,0.22)',
+                  color: '#fff4d6',
+                  fontSize: 10.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <Sparkles size={11} />
+                <span>{es ? 'Misión Restauración' : 'Restoration Mission'}</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
+
+      {/* Top-right Share Pill (copies real hash URL) */}
+      <div className="wrh-top-share">
+        <button
+          type="button"
+          className="wrh-share-pill"
+          onClick={() => {
+            navigator.clipboard?.writeText(window.location.href).catch(() => {});
+            setCopiedShare(true);
+            window.setTimeout(() => setCopiedShare(false), 1800);
+          }}
+        >
+          {copiedShare ? <Check size={14} /> : <Share2 size={14} />}
+          <span>{copiedShare ? (es ? 'Copiado' : 'Copied') : (es ? 'Compartir' : 'Share')}</span>
+        </button>
+      </div>
 
       {/* 3. RIGHT-EDGE TRANSLUCENT FROSTED PET PALETTE DRAWER (HIDDEN ON ENTRY!) */}
       <aside
@@ -212,6 +313,135 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
               )}
 
               <DistinctionPanel work={work} lang={lang} dark={dark} />
+
+              {work.valenciaCapa && (
+                <div className="wrh-block" data-record-valencia-capa={work.valenciaCapa}>
+                  <h3>{es ? 'Capa histórica de Valencia' : 'Valencia historical layer'}</h3>
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      padding: '3px 10px',
+                      borderRadius: 9999,
+                      border: `1px solid ${VALENCIA_CAPA_LABELS[work.valenciaCapa].color}`,
+                      color: VALENCIA_CAPA_LABELS[work.valenciaCapa].color,
+                      fontSize: 11,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {es ? VALENCIA_CAPA_LABELS[work.valenciaCapa].es : VALENCIA_CAPA_LABELS[work.valenciaCapa].en}
+                  </span>
+                </div>
+              )}
+
+              {work.estadoConservacionDetalle && (
+                <div className="wrh-block" data-record-estado>
+                  <h3>{es ? 'Estado y conservación' : 'Status & conservation'}</h3>
+                  <p className="wrh-note">{work.estadoConservacionDetalle}</p>
+                </div>
+              )}
+
+              {work.inscripcion && (
+                <div className="wrh-block" data-record-inscripcion>
+                  <h3>{es ? 'Inscripción verificada' : 'Verified inscription'}</h3>
+                  {work.inscripcion.texto && <p className="wrh-mono">{work.inscripcion.texto}</p>}
+                  <p className="wrh-note">{work.inscripcion.nota}</p>
+                </div>
+              )}
+
+              {work.restauracion && work.restauracion.length > 0 && (
+                <div className="wrh-block" data-record-restauracion>
+                  <h3>{es ? 'Restauración y patologías' : 'Restoration & pathology'}</h3>
+                  <ul className="wrh-bullets">
+                    {work.restauracion.map((r, i) => (
+                      <li key={i}>
+                        {r.cita}{' '}
+                        {r.url && (
+                          <a
+                            href={r.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ color: '#e4c587', textDecoration: 'underline' }}
+                          >
+                            [{es ? 'Fuente' : 'Source'}]
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {restorationLayer && (
+                <div className="wrh-block" data-record-vida-posterior>
+                  <h3>{es ? 'Vida posterior · Restauración documentada' : 'Afterlife · Documented restoration'}</h3>
+                  <ul className="wrh-bullets">
+                    {restorationLayer.intervenciones.map((it, i) => (
+                      <li key={i}>
+                        <strong>{it.fechas} · {it.autor}</strong> ({it.accion} · {it.corriente}): {it.descripcion}{' '}
+                        {it.fuentes[0] && (
+                          <a href={it.fuentes[0].url} target="_blank" rel="noreferrer" style={{ color: '#e4c587', textDecoration: 'underline' }}>
+                            [Fuente]
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="wrh-block">
+                <button
+                  type="button"
+                  data-open-restoration-mission
+                  onClick={() => setRestorationOpen(true)}
+                  className="wrh-pill-btn"
+                  style={{ width: '100%', justifyContent: 'center', borderColor: 'rgba(228,197,135,0.6)', color: '#f6e2b4' }}
+                >
+                  <Sparkles size={13} />
+                  <span>{es ? 'Comparar corrientes · Misión Ruinas (7 s)' : 'Compare currents · Ruins Mission (7 s)'}</span>
+                </button>
+              </div>
+
+              {linkedHarte.length > 0 && (
+                <div className="wrh-block" data-record-harte-links>
+                  <h3>{es ? `Obras de HARTE vinculadas (${linkedHarte.length})` : `Linked HARTE artworks (${linkedHarte.length})`}</h3>
+                  <ul className="wrh-bullets">
+                    {linkedHarte.map((h) => (
+                      <li key={h.id}>
+                        <button
+                          type="button"
+                          onClick={() => onOpenHarte?.()}
+                          style={{ background: 'transparent', border: 0, padding: 0, color: '#e4c587', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}
+                        >
+                          {es ? h.nombreEs : h.nombreEn} ({h.tipo}) →
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {work.discrepancias && work.discrepancias.length > 0 && (
+                <div className="wrh-block" data-record-discrepancias>
+                  <h3>{es ? 'Discrepancias en fuentes (no ocultadas)' : 'Source discrepancies'}</h3>
+                  <ul className="wrh-bullets">
+                    {work.discrepancias.map((d, i) => (
+                      <li key={i}>{d}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {work.sources.length > 0 && (
+                <div className="wrh-block" data-record-sources>
+                  <h3>{es ? `Fuentes documentales (${work.sources.length})` : `Documentary sources (${work.sources.length})`}</h3>
+                  <ul className="wrh-bullets" style={{ fontSize: 11, opacity: 0.85 }}>
+                    {work.sources.map((src, i) => (
+                      <li key={i} style={{ wordBreak: 'break-word' }}>{src}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 
@@ -257,9 +487,9 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                   const ch = getChingEnrichmentForWork(work);
                   return (
                     <>
-                      <div className="wrh-spec wrh-wide" style={{ borderColor: 'rgba(34,211,238,0.28)' }}>
-                        <span style={{ color: '#22d3ee' }}>
-                          {es ? `Síntesis Universal Ching · Corte ${ch.cutLabel}` : `Ching Universal Synthesis · Cut ${ch.cutLabel}`}
+                      <div className="wrh-spec wrh-wide" style={{ borderColor: 'rgba(228,197,135,0.34)' }}>
+                        <span style={{ color: '#e4c587' }}>
+                          {es ? `Síntesis constructiva · Corte ${ch.cutLabel}` : `Structural synthesis · Cut ${ch.cutLabel}`}
                         </span>
                         <p>{ch.structuralSystem}</p>
                       </div>
@@ -272,7 +502,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                         <p>{ch.climateStrategy}</p>
                       </div>
                       <div className="wrh-spec wrh-wide">
-                        <span>{es ? 'Regla / Proporción (Base IA)' : 'Proportion / Design rule'}</span>
+                        <span>{es ? 'Regla / Proporción' : 'Proportion / Design rule'}</span>
                         <p>{ch.proportionRule}</p>
                         {onOpenChingPlate && (
                           <button
@@ -281,16 +511,16 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                             style={{
                               marginTop: 8,
                               padding: '7px 12px',
-                              border: '1px solid #22d3ee',
-                              background: 'rgba(34,211,238,0.16)',
-                              color: '#e0f6ff',
+                              border: '1px solid rgba(228,197,135,0.6)',
+                              background: 'rgba(228,197,135,0.14)',
+                              color: '#f5e4bc',
                               font: '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace',
                               letterSpacing: '0.08em',
                               textTransform: 'uppercase',
                               cursor: 'pointer',
                             }}
                           >
-                            {es ? 'Ver lámina técnica (Rayos-X / Empujes) →' : 'Open technical X-Ray plate →'}
+                            {es ? 'Ver lámina técnica (Rayos-X / Empujes) →' : 'Open technical plate →'}
                           </button>
                         )}
                       </div>
@@ -298,6 +528,61 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                   );
                 })()}
               </div>
+
+              {work.modelo3d && work.modelo3d.length > 0 && (
+                <div className="wrh-block" data-record-modelo3d style={{ marginTop: 12 }}>
+                  <h3>
+                    {es
+                      ? `Registro de modelos 3D y licencias (${work.modelo3d.length})`
+                      : `3D model & license registry (${work.modelo3d.length})`}
+                  </h3>
+                  <p className="wrh-note" style={{ marginBottom: 8 }}>
+                    {es
+                      ? 'Auditoría interna de licencias. Enlaces externos tipo Sketchfab retirados: solo activos descargados legalmente y alojados en HARQ.'
+                      : 'Internal license audit. External 3D marketplace links removed: only legally downloaded assets hosted inside HARQ.'}
+                  </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {work.modelo3d.map((m, i) => {
+                      const color =
+                        m.decision === 'usar'
+                          ? '#34d399'
+                          : m.decision === 'usar_con_cautela'
+                            ? '#fbbf24'
+                            : '#f87171';
+                      const label =
+                        m.decision === 'usar'
+                          ? (es ? 'VERDE · LICENCIA APTA' : 'GREEN · LICENSE OK')
+                          : m.decision === 'usar_con_cautela'
+                            ? (es ? 'ÁMBAR · CAUTELA' : 'AMBER · CAUTION')
+                            : (es ? 'ROJO · NO ALOJAR' : 'RED · DO NOT HOST');
+                      return (
+                        <div
+                          key={i}
+                          style={{
+                            border: '1px solid rgba(255,255,255,0.12)',
+                            borderLeft: `3px solid ${color}`,
+                            padding: '6px 8px',
+                            fontSize: 11,
+                            background: 'rgba(255,255,255,0.03)',
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap' }}>
+                            <strong>{m.titulo}</strong>
+                            <span style={{ color, fontWeight: 700, fontSize: 10 }}>{label}</span>
+                          </div>
+                          <div style={{ opacity: 0.78, marginTop: 2 }}>
+                            {m.fuente}
+                            {m.autor ? ` · ${m.autor}` : ''}
+                            {m.licencia ? ` · ${m.licencia}` : ''}
+                          </div>
+                          {m.calidad && <div style={{ opacity: 0.68, marginTop: 2 }}>{m.calidad}</div>}
+                          {m.nota && <div style={{ opacity: 0.68, marginTop: 2 }}>{m.nota}</div>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -326,11 +611,35 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                     </p>
                   </div>
                 )}
-                <div className="wrh-spec wrh-wide">
-                  <span>{es ? 'Bloque temático' : 'Topic'}</span>
-                  <p>{t(work.syllabusTopic, lang)}</p>
-                </div>
               </div>
+
+              {work.creditosImagen && work.creditosImagen.length > 0 && (
+                <div className="wrh-block" data-record-image-credits style={{ marginTop: 12 }}>
+                  <h3>
+                    {es
+                      ? `Créditos y licencias de imagen (${work.creditosImagen.length})`
+                      : `Image credits & licenses (${work.creditosImagen.length})`}
+                  </h3>
+                  <ul className="wrh-bullets" style={{ fontSize: 10.5, opacity: 0.85 }}>
+                    {work.creditosImagen.map((c, i) => (
+                      <li key={i}>
+                        <strong>{c.archivo}</strong> — {c.autor} · {c.licencia}
+                        {c.anchoOriginal && c.altoOriginal ? ` · ${c.anchoOriginal}×${c.altoOriginal}px` : ''}
+                        {c.fuente ? (
+                          <>
+                            {' '}
+                            <a href={c.fuente} target="_blank" rel="noreferrer" style={{ color: '#e4c587', textDecoration: 'underline' }}>
+                              [Commons]
+                            </a>
+                          </>
+                        ) : (
+                          <span style={{ opacity: 0.65 }}> ({es ? 'URL pendiente por HTTP 429 en Commons' : 'URL pending Commons 429'})</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 
@@ -388,78 +697,147 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                   </>
                 )}
               </div>
+
+              {work.creditosImagen && work.creditosImagen.length > 0 && (
+                <div className="wrh-block" data-record-image-credits style={{ marginTop: 12 }}>
+                  <h3>
+                    {es
+                      ? `Créditos y licencias de imagen (${work.creditosImagen.length})`
+                      : `Image credits & licenses (${work.creditosImagen.length})`}
+                  </h3>
+                  <ul className="wrh-bullets" style={{ fontSize: 10.5, opacity: 0.85 }}>
+                    {work.creditosImagen.map((c, i) => (
+                      <li key={i}>
+                        <strong>{c.archivo}</strong> — {c.autor} · {c.licencia}
+                        {c.anchoOriginal && c.altoOriginal ? ` · ${c.anchoOriginal}×${c.altoOriginal}px` : ''}
+                        {c.fuente ? (
+                          <>
+                            {' '}
+                            <a href={c.fuente} target="_blank" rel="noreferrer" style={{ color: '#e4c587', textDecoration: 'underline' }}>
+                              [Commons]
+                            </a>
+                          </>
+                        ) : (
+                          <span style={{ opacity: 0.65 }}> ({es ? 'URL pendiente por HTTP 429 en Commons' : 'URL pending Commons 429'})</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
         </div>
       </aside>
 
-      {/* 4. BOTTOM-CENTER FLOATING TRANSLUCENT PET PALETTE DOCK (GAME-LIKE HUD) */}
-      <nav className="wrh-dock" aria-label={ui('record')}>
-        <div className="wrh-dock-group">
-          {tabMeta.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              data-pet-tab={tab.id}
-              aria-pressed={activeTab === tab.id}
-              onClick={() => toggleTab(tab.id)}
-            >
-              <span className="wrh-dock-num">{tab.num}</span>
-              {tab.icon}
-              <span>{tab.label}</span>
-            </button>
-          ))}
-        </div>
+      {/* 4. BOTTOM SWEEPING ORGANIC WAVE DOCK */}
+      <div className="wrh-wave-dock-wrap">
+        <svg className="wrh-wave-svg" viewBox="0 0 1440 84" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="wrhWaveFill" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgba(14,16,20,0.72)" />
+              <stop offset="100%" stopColor="rgba(8,10,14,0.9)" />
+            </linearGradient>
+            <linearGradient id="wrhWaveRim" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#e4c587" stopOpacity="0" />
+              <stop offset="18%" stopColor="#e4c587" stopOpacity="0.45" />
+              <stop offset="50%" stopColor="#f5d996" stopOpacity="0.9" />
+              <stop offset="82%" stopColor="#e4c587" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#e4c587" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,78 C210,76 280,26 420,24 C560,22 610,12 720,12 C830,12 880,22 1020,24 C1160,26 1230,76 1440,78 L1440,84 L0,84 Z"
+            fill="url(#wrhWaveFill)"
+          />
+          <path
+            d="M0,78 C210,76 280,26 420,24 C560,22 610,12 720,12 C830,12 880,22 1020,24 C1160,26 1230,76 1440,78"
+            fill="none"
+            stroke="url(#wrhWaveRim)"
+            strokeWidth="1.5"
+          />
+        </svg>
+        <nav className="wrh-dock" aria-label={ui('record')}>
+          <div className="wrh-dock-group">
+            {tabMeta.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                data-pet-tab={tab.id}
+                aria-pressed={activeTab === tab.id}
+                onClick={() => toggleTab(tab.id)}
+              >
+                <span className="wrh-dock-num">{tab.num}</span>
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
 
-        <span className="wrh-dock-sep" aria-hidden />
+          <span className="wrh-dock-sep" aria-hidden />
 
-        <div className="wrh-dock-actions">
-          {work.hasInteractive3D ? (
-            <button
-              type="button"
-              className="wrh-dock-3d is-ready"
-              data-record-studio
-              onClick={() => onStudio(work.id)}
-            >
-              <Box size={14} />
-              <span>{work.id === 'coloso-rodas' ? (es ? 'Recorrer Rodas 3D' : 'Tour Rhodes in 3D') : work.hasFull3DStudio ? '3D 360°' : '3D'}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="wrh-dock-3d is-soon"
-              disabled
-              aria-disabled="true"
-              title={es ? 'Modelo 3D y capas en preparación' : '3D model & layers coming soon'}
-            >
-              <Layers size={14} />
-              <span>{es ? '3D · Próx.' : '3D · Soon'}</span>
-            </button>
-          )}
+          <div className="wrh-dock-actions">
+            {work.hasInteractive3D ? (
+              <button
+                type="button"
+                className="wrh-dock-3d is-ready"
+                data-record-studio
+                onClick={() => onStudio(work.id)}
+              >
+                <Box size={14} />
+                <span>{work.id === 'coloso-rodas' ? (es ? 'Recorrer Rodas 3D' : 'Tour Rhodes in 3D') : work.hasFull3DStudio ? '3D 360°' : '3D'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="wrh-dock-3d is-soon"
+                disabled
+                aria-disabled="true"
+                title={es ? 'Modelo 3D y capas en preparación' : '3D model & layers coming soon'}
+              >
+                <Layers size={14} />
+                <span>{es ? '3D · Próx.' : '3D · Soon'}</span>
+              </button>
+            )}
 
-          <button
-            type="button"
-            className="wrh-dock-util"
-            onClick={() => setCompareOpen(true)}
-            title={es ? 'Comparar a escala' : 'Compare scale'}
-          >
-            <Columns size={14} />
-            <span>{es ? 'Comparar' : 'Compare'}</span>
-          </button>
+            {isRuinOrRestored && (
+              <button
+                type="button"
+                className="wrh-dock-util"
+                data-dock-restoration-mission
+                onClick={() => setRestorationOpen(true)}
+                style={{ borderColor: 'rgba(228,197,135,0.6)', color: '#f6e2b4' }}
+                title={es ? 'Misión Restauración' : 'Restoration Mission'}
+              >
+                <Sparkles size={14} />
+                <span>{es ? 'Misión Restauración' : 'Restoration Mission'}</span>
+              </button>
+            )}
 
-          {work.lat !== null && (
             <button
               type="button"
               className="wrh-dock-util"
-              onClick={() => onGlobe('atlas')}
-              title={ui('map')}
+              onClick={() => setCompareOpen(true)}
+              title={es ? 'Comparar a escala' : 'Compare scale'}
             >
-              <Globe2 size={14} />
-              <span>{es ? 'Globo' : 'Globe'}</span>
+              <Columns size={14} />
+              <span>{es ? 'Comparar' : 'Compare'}</span>
             </button>
-          )}
-        </div>
-      </nav>
+
+            {work.lat !== null && (
+              <button
+                type="button"
+                className="wrh-dock-util"
+                onClick={() => onGlobe('atlas')}
+                title={ui('map')}
+              >
+                <Globe2 size={14} />
+                <span>{es ? 'Globo' : 'Globe'}</span>
+              </button>
+            )}
+          </div>
+        </nav>
+      </div>
 
       {/* Full-Screen HARQ · COMPARADOR launched directly from any work */}
       <ComparatorOverlay
@@ -469,6 +847,10 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
         onClose={() => setCompareOpen(false)}
         onOpenWork3D={onStudio}
       />
+
+      {restorationOpen && (
+        <RestorationMission work={work} es={es} onClose={() => setRestorationOpen(false)} />
+      )}
     </main>
   );
 }

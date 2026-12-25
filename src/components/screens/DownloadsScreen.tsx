@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Box, Check, Columns, Download, Loader2 } from 'lucide-react';
+import { Box, Check, Columns, Download, Loader2, ShieldCheck, X } from 'lucide-react';
 import type { AppSettings, ArchiveWork, Work3DId } from '@/types/harq';
 import { WORKS } from '@/data/catalog';
+import v4EnrichmentData from '@/data/v4EnrichmentData.json';
 import { isRtlLanguage, L, t } from '@/data/translations';
 import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { useAdvance } from '@/components/ui/archiveUI';
@@ -12,6 +13,17 @@ import {
   type ExportFormat3D,
 } from '@/three/exportModel3D';
 import './downloads.css';
+
+type AuditDecisionFilter = 'ALL' | 'usar' | 'usar_con_cautela' | 'no_usar';
+type ModelAuditEntry = {
+  titulo?: string;
+  fuente?: string;
+  autor?: string;
+  licencia?: string;
+  calidad?: string;
+  decision?: string;
+  nota?: string;
+};
 
 interface DownloadsScreenProps {
   settings: AppSettings;
@@ -62,6 +74,35 @@ export const DownloadsScreen: React.FC<DownloadsScreenProps> = ({
   const [lastExported, setLastExported] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
+  const [auditFilter, setAuditFilter] = useState<AuditDecisionFilter>('usar');
+
+  const auditRows = useMemo(() => {
+    const map = v4EnrichmentData.modelMap as Record<string, ModelAuditEntry[]>;
+    const rows: Array<ModelAuditEntry & { workId: string; workTitle: string }> = [];
+    for (const [workId, entries] of Object.entries(map)) {
+      const w = WORKS.find((item) => item.id === workId);
+      const workTitle = w ? t(w.title, lang) : workId;
+      for (const m of entries) {
+        rows.push({ ...m, workId, workTitle });
+      }
+    }
+    return rows;
+  }, [lang]);
+
+  const auditCounts = useMemo(() => ({
+    works: Object.keys(v4EnrichmentData.modelMap).length,
+    total: auditRows.length,
+    verde: auditRows.filter((r) => r.decision === 'usar').length,
+    ambar: auditRows.filter((r) => r.decision === 'usar_con_cautela').length,
+    rojo: auditRows.filter((r) => r.decision !== 'usar' && r.decision !== 'usar_con_cautela').length,
+  }), [auditRows]);
+
+  const filteredAuditRows = useMemo(() => {
+    if (auditFilter === 'ALL') return auditRows;
+    if (auditFilter === 'no_usar') return auditRows.filter((r) => r.decision !== 'usar' && r.decision !== 'usar_con_cautela');
+    return auditRows.filter((r) => r.decision === auditFilter);
+  }, [auditRows, auditFilter]);
 
   const visibleWorks = useMemo(() => {
     if (tier === 'flagship') return MODEL_WORKS.filter((w) => w.hasFull3DStudio);
@@ -157,13 +198,13 @@ export const DownloadsScreen: React.FC<DownloadsScreenProps> = ({
         <div className="hq-dl-heading">
           <span className="hq-dl-kicker">
             {L(lang, {
-              es: 'LIBRERÍA ABIERTA 3D · ARCHITOOL',
-              en: 'OPEN 3D LIBRARY · ARCHITOOL',
-              fr: 'BIBLIOTHÈQUE 3D OUVERTE · ARCHITOOL',
-              pt: 'BIBLIOTECA 3D ABERTA · ARCHITOOL',
-              de: 'OFFENE 3D-BIBLIOTHEK · ARCHITOOL',
-              ar: 'مكتبة النماذج ثلاثية الأبعاد · ARCHITOOL',
-              zh: 'ARCHITOOL 开源三维建筑模型库',
+              es: 'LIBRERÍA ABIERTA 3D · HARQ',
+              en: 'OPEN 3D LIBRARY · HARQ',
+              fr: 'BIBLIOTHÈQUE 3D OUVERTE · HARQ',
+              pt: 'BIBLIOTECA 3D ABERTA · HARQ',
+              de: 'OFFENE 3D-BIBLIOTHEK · HARQ',
+              ar: 'مكتبة النماذج ثلاثية الأبعاد · HARQ',
+              zh: 'HARQ 开源三维建筑模型库',
             })}
           </span>
           <h1 className="hq-display">
@@ -217,14 +258,25 @@ export const DownloadsScreen: React.FC<DownloadsScreenProps> = ({
           </button>
         </div>
 
-        <button
-          type="button"
-          className="hq-dl-compare-btn"
-          onClick={() => setCompareOpen(true)}
-        >
-          <Columns size={14} />
-          <span>{es ? 'Comparar escalas' : 'Compare scales'}</span>
-        </button>
+        <div className="hq-dl-actions-right">
+          <button
+            type="button"
+            className="hq-dl-compare-btn"
+            data-fase5-toggle
+            onClick={() => setAuditOpen((v) => !v)}
+          >
+            <ShieldCheck size={14} />
+            <span>{es ? `Fase 5 · Licencias (${auditCounts.verde}/${auditCounts.total})` : `Phase 5 · Licenses (${auditCounts.verde}/${auditCounts.total})`}</span>
+          </button>
+          <button
+            type="button"
+            className="hq-dl-compare-btn"
+            onClick={() => setCompareOpen(true)}
+          >
+            <Columns size={14} />
+            <span>{es ? 'Comparar escalas' : 'Compare scales'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Rotating Dynamic 3D Models Carousel */}
@@ -328,6 +380,67 @@ export const DownloadsScreen: React.FC<DownloadsScreenProps> = ({
         onClose={() => setCompareOpen(false)}
         onOpenWork3D={onOpenWork3D}
       />
+
+      {auditOpen && (
+        <div
+          className="hq-dl-audit-backdrop"
+          role="dialog"
+          aria-modal="true"
+          data-fase5-registry
+          onClick={() => setAuditOpen(false)}
+        >
+          <div className="hq-dl-audit-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="hq-dl-audit-head">
+              <div>
+                <span className="hq-dl-kicker">FASE 5 · 3D CLAVE Y LICENCIAS</span>
+                <h2>{es ? 'Auditoría de modelos 3D (solo activos locales)' : '3D Model License Audit (local assets only)'}</h2>
+                <p>
+                  {es
+                    ? `Solo obras clave elegidas por Jalal (nada de 3D para las ${WORKS.length} obras). Carga diferida activa (no bloquea el globo). Cero enlaces externos tipo Sketchfab: ${auditCounts.works} obras auditadas (${auditCounts.total} registros).`
+                    : `Key works selected by Jalal only (no 3D for all ${WORKS.length}). Lazy-loaded. Zero external Sketchfab links: ${auditCounts.works} audited works (${auditCounts.total} entries).`}
+                </p>
+              </div>
+              <button type="button" className="hq-dl-audit-close" onClick={() => setAuditOpen(false)} aria-label={es ? 'Cerrar' : 'Close'}>
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="hq-dl-audit-tabs">
+              <button type="button" aria-pressed={auditFilter === 'usar'} onClick={() => setAuditFilter('usar')} className="is-green">
+                VERDE · {auditCounts.verde}
+              </button>
+              <button type="button" aria-pressed={auditFilter === 'usar_con_cautela'} onClick={() => setAuditFilter('usar_con_cautela')} className="is-amber">
+                ÁMBAR · {auditCounts.ambar}
+              </button>
+              <button type="button" aria-pressed={auditFilter === 'no_usar'} onClick={() => setAuditFilter('no_usar')} className="is-red">
+                ROJO · {auditCounts.rojo}
+              </button>
+              <button type="button" aria-pressed={auditFilter === 'ALL'} onClick={() => setAuditFilter('ALL')}>
+                {es ? 'Todas' : 'All'} · {auditCounts.total}
+              </button>
+            </div>
+
+            <div className="hq-dl-audit-list">
+              {filteredAuditRows.map((row, i) => {
+                const cls = row.decision === 'usar' ? 'is-green' : row.decision === 'usar_con_cautela' ? 'is-amber' : 'is-red';
+                const badge = row.decision === 'usar' ? 'VERDE · LIBRE' : row.decision === 'usar_con_cautela' ? 'ÁMBAR · CAUTELA' : 'ROJO · NO ENTRA';
+                return (
+                  <article key={`${row.workId}-${i}`} className={`hq-dl-audit-card ${cls}`}>
+                    <div className="hq-dl-audit-top">
+                      <strong>{row.workTitle} — {row.titulo || row.workId}</strong>
+                      <span>{badge}</span>
+                    </div>
+                    <small>
+                      {row.autor || 'Autor pendiente'} · {row.fuente || 'Fuente auditoría'} · {row.licencia || 'Sin licencia libre verificada'}
+                    </small>
+                    {row.calidad && <small>{es ? 'Calidad:' : 'Quality:'} {row.calidad}</small>}
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 };

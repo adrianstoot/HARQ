@@ -1,28 +1,30 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
   Building2,
   Check,
+  ChevronDown,
   LayoutGrid,
+  Lock,
   Maximize2,
+  Minimize2,
   Minus,
   Moon,
+  Search,
   Settings,
   Sun,
   Trophy,
+  Users,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
 import type { AppScreen, AppSettings, Language } from '@/types/harq';
-import { ERAS } from '@/data/catalog';
 import { L, t, UI_TEXT } from '@/data/translations';
 import { LANGUAGE_OPTIONS, LanguageFlag } from '@/components/ui/Flags';
 import { recordText } from '@/components/ui/recordText';
-import { archiveUI } from '@/components/ui/archiveUI';
 import { ArchitoolEmblem } from '@/components/ui/ArchitoolEmblem';
-import { AntiqueGlobeIcon } from '@/components/ui/AntiqueGlobeIcon';
 
 interface TitleBarProps {
   screen: AppScreen;
@@ -36,8 +38,7 @@ interface TitleBarProps {
   coordsLabel?: string;
 }
 
-type DropdownId = 'none' | 'globe';
-const erasCount = ERAS.filter((e) => e.id !== 'maravillas').length;
+type OpenMenuId = 'none' | 'globe' | 'harq';
 
 export const TitleBar: React.FC<TitleBarProps> = ({
   screen,
@@ -48,37 +49,70 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   onToggleTheme,
   onToggleSound,
   onOpenSettings,
-  coordsLabel = '41.359°N · 12.477°E',
 }) => {
   const desktop = window.harqDesktop?.isDesktop;
-  const ui = archiveUI(lang);
+  const es = lang === 'es';
+  const isGlobe = screen === 'globe';
   const [langOpen, setLangOpen] = useState(false);
-  const [hoverMenu, setHoverMenu] = useState<DropdownId>('none');
+  const [openMenu, setOpenMenu] = useState<OpenMenuId>('none');
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const leaveTimer = useRef<number | null>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
+  const openedByHoverAt = useRef<{ id: OpenMenuId; at: number }>({ id: 'none', at: 0 });
+  const lastPointerType = useRef<string>('mouse');
 
-  const openMenu = (id: DropdownId) => {
+  const langMenuRef = useRef<HTMLDivElement>(null);
+  const langToggleRef = useRef<HTMLButtonElement>(null);
+  const globeDropRef = useRef<HTMLDivElement>(null);
+  const globeTriggerRef = useRef<HTMLButtonElement>(null);
+  const globeMenuRef = useRef<HTMLDivElement>(null);
+  const harqDropRef = useRef<HTMLDivElement>(null);
+  const harqTriggerRef = useRef<HTMLButtonElement>(null);
+  const harqMenuRef = useRef<HTMLDivElement>(null);
+
+  const clearCloseTimer = () => {
     if (leaveTimer.current !== null) {
       window.clearTimeout(leaveTimer.current);
       leaveTimer.current = null;
     }
-    setHoverMenu(id);
   };
+
+  const showMenu = useCallback((id: Exclude<OpenMenuId, 'none'>, byHover = false) => {
+    clearCloseTimer();
+    setOpenMenu((prev) => {
+      if (byHover && prev !== id) openedByHoverAt.current = { id, at: Date.now() };
+      return id;
+    });
+  }, []);
+
+  const closeMenuNow = useCallback(() => {
+    clearCloseTimer();
+    setOpenMenu('none');
+  }, []);
+
   const scheduleClose = () => {
-    if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
-    leaveTimer.current = window.setTimeout(() => setHoverMenu('none'), 160);
+    clearCloseTimer();
+    leaveTimer.current = window.setTimeout(() => setOpenMenu('none'), 180);
   };
+
+  useEffect(() => () => clearCloseTimer(), []);
+
+  useEffect(() => {
+    const syncFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', syncFs);
+    return () => document.removeEventListener('fullscreenchange', syncFs);
+  }, []);
 
   useEffect(() => {
     if (!langOpen) return;
     const dismiss = (e: Event) => {
-      if (!menu.current?.contains(e.target as Node)) setLangOpen(false);
+      if (!langMenuRef.current?.contains(e.target as Node)) setLangOpen(false);
     };
     const close = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
         setLangOpen(false);
-        toggle.current?.focus();
+        langToggleRef.current?.focus();
       }
     };
     window.addEventListener('pointerdown', dismiss);
@@ -91,18 +125,98 @@ export const TitleBar: React.FC<TitleBarProps> = ({
     };
   }, [langOpen]);
 
-  const globeChildActive = ['globe', 'catalog', 'cities', 'codex', 'quizz'].includes(screen);
+  useEffect(() => {
+    if (openMenu === 'none') return;
+    const activeDrop = openMenu === 'globe' ? globeDropRef.current : harqDropRef.current;
+    const activeTrigger = openMenu === 'globe' ? globeTriggerRef.current : harqTriggerRef.current;
+    const dismiss = (e: Event) => {
+      if (!activeDrop?.contains(e.target as Node)) setOpenMenu('none');
+    };
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpenMenu('none');
+        activeTrigger?.focus();
+      }
+    };
+    window.addEventListener('pointerdown', dismiss);
+    window.addEventListener('keydown', onEscape, true);
+    return () => {
+      window.removeEventListener('pointerdown', dismiss);
+      window.removeEventListener('keydown', onEscape, true);
+    };
+  }, [openMenu]);
+
+  const globeActive = ['globe', 'ancient-globe', 'community', 'admin'].includes(screen);
+  const harqActive = ['catalog', 'cities', 'codex', 'quizz'].includes(screen);
 
   const go = (s: AppScreen) => {
-    setHoverMenu('none');
+    closeMenuNow();
     onNavigate(s);
+  };
+
+  const makeKeyHandler = (
+    id: Exclude<OpenMenuId, 'none'>,
+    menuRef: React.RefObject<HTMLDivElement | null>,
+    triggerRef: React.RefObject<HTMLButtonElement | null>,
+  ) => (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const isOpen = openMenu === id;
+    if (e.key === 'Escape' && isOpen) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeMenuNow();
+      triggerRef.current?.focus();
+      return;
+    }
+    const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+    const activeIdx = items.indexOf(document.activeElement as HTMLButtonElement);
+    const focusAt = (idx: number) => {
+      if (!items.length) return;
+      items[((idx % items.length) + items.length) % items.length]?.focus();
+    };
+    if (!isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      showMenu(id, false);
+      window.requestAnimationFrame(() => {
+        const nextItems = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+        nextItems[0]?.focus();
+      });
+      return;
+    }
+    if (!isOpen || !items.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      focusAt(activeIdx === -1 ? 0 : activeIdx + 1);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      focusAt(activeIdx === -1 ? items.length - 1 : activeIdx - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      focusAt(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      focusAt(items.length - 1);
+    }
+  };
+
+  const handleDropBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      closeMenuNow();
+    }
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenEnabled) return;
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen().catch(() => undefined);
   };
 
   const emblemVariant = screen === 'globe' || screen === 'ancient-globe' || theme === 'dark' ? 'gold' : 'dark';
 
   return (
     <header
-      className="app-drag hq-header at-header"
+      className={`app-drag hq-header at-header ${isGlobe ? 'is-globe-hud' : ''}`}
       data-home={screen === 'start'}
       data-screen={screen}
       data-native={!!desktop}
@@ -114,106 +228,261 @@ export const TitleBar: React.FC<TitleBarProps> = ({
         </button>
       ) : (
         <div className="at-brand-stack app-no-drag">
-          <button
-            className="hq-brand at-brand"
-            onClick={() => go('start')}
-            title="ARCHITOOL · Architecture & Engineering OS"
-          >
-            <ArchitoolEmblem size={26} variant={emblemVariant} className="at-brand-emblem" />
-            <span className="at-brand-wordmark">ARCHITOOL</span>
-          </button>
-          {screen === 'globe' && (
+          <div className="at-brand-row">
             <button
               type="button"
-              data-harq-nav="ancient-globe"
-              className="at-ancient-subbtn"
-              onClick={() => go('ancient-globe')}
-              title={L(lang, {
-                es: 'Explorar las 7 Maravillas del Mundo Antiguo en el globo histórico',
-                en: 'Explore the 7 Wonders of the Ancient World on the historical globe',
-                fr: 'Explorer les 7 Merveilles du Monde Antique',
-                pt: 'Explorar as 7 Maravilhas do Mundo Antigo',
-                de: 'Die 7 Weltwunder der Antike erkunden',
-                ar: 'استكشاف عجائب الدنيا السبع القديمة',
-                zh: '探索世界七大古代奇迹',
-              })}
+              className="hq-brand at-brand"
+              onClick={() => go('globe')}
+              title="HARQ · Let's rebuild the world"
             >
-              <AntiqueGlobeIcon size={18} />
-              <span>
-                {L(lang, {
-                  es: 'Mundo Antiguo',
-                  en: 'Ancient World',
-                  fr: 'Monde Antique',
-                  pt: 'Mundo Antigo',
-                  de: 'Antike Welt',
-                  ar: 'العالم القديم',
-                  zh: '古代世界',
-                })}
-              </span>
+              <ArchitoolEmblem size={isGlobe ? 30 : 26} variant={emblemVariant} className="at-brand-emblem" />
             </button>
-          )}
+            <span className="at-brand-text-col">
+              <button
+                type="button"
+                className="at-brand-wordmark-btn"
+                onClick={() => go('globe')}
+              >
+                <span className="at-brand-wordmark">HARQ</span>
+              </button>
+              {isGlobe && (
+                <button
+                  type="button"
+                  data-harq-nav="ancient-globe"
+                  className="at-brand-subline-btn"
+                  onClick={() => go('ancient-globe')}
+                  title={es ? 'Abrir Globo del Mundo Antiguo' : 'Open Ancient World Globe'}
+                >
+                  <span className="at-brand-subline">
+                    {L(lang, {
+                      es: 'MUNDO ANTIGUO',
+                      en: 'ANCIENT WORLD',
+                      fr: 'MONDE ANTIQUE',
+                      pt: 'MUNDO ANTIGO',
+                      de: 'ANTIKE WELT',
+                      ar: 'العالم القديم',
+                      zh: '古代世界',
+                    })}
+                  </span>
+                </button>
+              )}
+            </span>
+          </div>
         </div>
       )}
 
-      {/* Center floating frosted glass navigation capsule */}
-      <nav className="app-no-drag at-nav-pill" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <button data-harq-nav="start" aria-current={screen === 'start' ? 'page' : undefined} onClick={() => go('start')}>
+      {/* Center navigation: Inicio · Globo 360° ▾ · HARQ ▾ · HARTE · Descargas */}
+      <nav className="app-no-drag at-nav-pill" dir={lang === 'ar' ? 'rtl' : 'ltr'} aria-label={es ? 'Navegación principal' : 'Primary navigation'}>
+        <button
+          type="button"
+          data-harq-nav="start"
+          aria-current={screen === 'start' ? 'page' : undefined}
+          onClick={() => go('start')}
+        >
           <span>{t(UI_TEXT.navStart, lang)}</span>
         </button>
 
-        {/* Globo 360° with hover submenu (Obras · Ciudades · Códex · Quizz) */}
-        <div className="hq-nav-drop" onMouseEnter={() => openMenu('globe')} onMouseLeave={scheduleClose}>
-          <button
-            data-harq-nav="globe"
-            aria-current={globeChildActive ? 'page' : undefined}
-            aria-expanded={hoverMenu === 'globe'}
-            onClick={() => go('globe')}
-          >
-            <span>{t(UI_TEXT.navGlobe, lang)}</span>
-          </button>
-          {hoverMenu === 'globe' && (
-            <div className="hq-nav-menu hq-popover" role="menu">
-              <button
-                data-harq-nav="catalog"
-                aria-current={screen === 'catalog' ? 'page' : undefined}
-                onClick={() => go('catalog')}
-              >
-                <LayoutGrid size={14} />
-                <span>{t(UI_TEXT.navWorks, lang)}</span>
-                <em>01</em>
-              </button>
-              <button
-                data-harq-nav="cities"
-                aria-current={screen === 'cities' ? 'page' : undefined}
-                onClick={() => go('cities')}
-              >
-                <Building2 size={14} />
-                <span>{t(UI_TEXT.navCities, lang)}</span>
-                <em>02</em>
-              </button>
-              <button
-                data-harq-nav="codex"
-                aria-current={screen === 'codex' ? 'page' : undefined}
-                onClick={() => go('codex')}
-              >
-                <BookOpen size={14} />
-                <span>{t(UI_TEXT.navCodex, lang)}</span>
-                <em>03</em>
-              </button>
-              <button
-                data-harq-nav="quizz"
-                aria-current={screen === 'quizz' ? 'page' : undefined}
-                onClick={() => go('quizz')}
-              >
-                <Trophy size={14} />
-                <span>{t(UI_TEXT.navQuizz, lang)}</span>
-                <em>04</em>
-              </button>
+        {/* Dedicated Globo 360° tab between Inicio and HARQ (dropdown: ONLY Portal comunidad & Back office) */}
+        <div
+          ref={globeDropRef}
+          className="hq-nav-drop at-harq-drop"
+          data-open={openMenu === 'globe'}
+          onMouseEnter={() => showMenu('globe', true)}
+          onMouseLeave={scheduleClose}
+          onKeyDown={makeKeyHandler('globe', globeMenuRef, globeTriggerRef)}
+          onBlur={handleDropBlur}
+        >
+          <div className="at-harq-trigger-group">
+            <button
+              ref={globeTriggerRef}
+              type="button"
+              data-harq-nav="globe"
+              aria-current={globeActive ? 'page' : undefined}
+              aria-haspopup="menu"
+              aria-expanded={openMenu === 'globe'}
+              aria-controls="globe-primary-menu"
+              onPointerDown={(e) => {
+                lastPointerType.current = e.pointerType || 'mouse';
+              }}
+              onClick={() => {
+                if (lastPointerType.current === 'touch' && openMenu !== 'globe') {
+                  showMenu('globe', false);
+                  return;
+                }
+                go('globe');
+              }}
+            >
+              <span>{t(UI_TEXT.navGlobe, lang)}</span>
+            </button>
+            <button
+              type="button"
+              className="at-harq-caret"
+              data-harq-menu-toggle="globe"
+              aria-label={es ? 'Desplegar menú Globo 360°' : 'Toggle Globe 360° menu'}
+              aria-expanded={openMenu === 'globe'}
+              aria-controls="globe-primary-menu"
+              onClick={(e) => {
+                if (e.detail > 0 && openMenu === 'globe' && openedByHoverAt.current.id === 'globe' && Date.now() - openedByHoverAt.current.at < 400) {
+                  return;
+                }
+                openMenu === 'globe' ? closeMenuNow() : showMenu('globe', false);
+              }}
+            >
+              <ChevronDown size={13} strokeWidth={2.2} style={{ flexShrink: 0 }} />
+            </button>
+          </div>
+
+          {openMenu === 'globe' && (
+            <div
+              ref={globeMenuRef}
+              id="globe-primary-menu"
+              className="hq-nav-menu hq-popover at-harq-dropdown at-globe-only-dropdown"
+              role="menu"
+              data-harq-dropdown="globe"
+              aria-label={t(UI_TEXT.navGlobe, lang)}
+            >
+              <div className="at-harq-menu-row">
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="community"
+                  aria-current={screen === 'community' ? 'page' : undefined}
+                  onClick={() => go('community')}
+                >
+                  <Users size={13} />
+                  <span>{es ? 'Portal comunidad' : 'Community portal'}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="admin"
+                  aria-current={screen === 'admin' ? 'page' : undefined}
+                  onClick={() => go('admin')}
+                >
+                  <Lock size={13} />
+                  <span>{es ? 'Back office' : 'Back office'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Primary HARQ tab (sibling of HARTE) — dropdown: Obras · Ciudades · Códice · Quiz */}
+        <div
+          ref={harqDropRef}
+          className="hq-nav-drop at-harq-drop"
+          data-open={openMenu === 'harq'}
+          onMouseEnter={() => showMenu('harq', true)}
+          onMouseLeave={scheduleClose}
+          onKeyDown={makeKeyHandler('harq', harqMenuRef, harqTriggerRef)}
+          onBlur={handleDropBlur}
+        >
+          <div className="at-harq-trigger-group">
+            <button
+              ref={harqTriggerRef}
+              type="button"
+              data-harq-nav="harq"
+              aria-current={harqActive ? 'page' : undefined}
+              aria-haspopup="menu"
+              aria-expanded={openMenu === 'harq'}
+              aria-controls="harq-primary-menu"
+              onPointerDown={(e) => {
+                lastPointerType.current = e.pointerType || 'mouse';
+              }}
+              onClick={() => {
+                if (lastPointerType.current === 'touch' && openMenu !== 'harq') {
+                  showMenu('harq', false);
+                  return;
+                }
+                go('catalog');
+              }}
+            >
+              <span>HARQ</span>
+            </button>
+            <button
+              type="button"
+              className="at-harq-caret"
+              data-harq-menu-toggle="harq"
+              aria-label={es ? 'Desplegar menú HARQ' : 'Toggle HARQ menu'}
+              aria-expanded={openMenu === 'harq'}
+              aria-controls="harq-primary-menu"
+              onClick={(e) => {
+                if (e.detail > 0 && openMenu === 'harq' && openedByHoverAt.current.id === 'harq' && Date.now() - openedByHoverAt.current.at < 400) {
+                  return;
+                }
+                openMenu === 'harq' ? closeMenuNow() : showMenu('harq', false);
+              }}
+            >
+              <ChevronDown size={13} strokeWidth={2.2} style={{ flexShrink: 0 }} />
+            </button>
+          </div>
+
+          {openMenu === 'harq' && (
+            <div
+              ref={harqMenuRef}
+              id="harq-primary-menu"
+              className="hq-nav-menu hq-popover at-harq-dropdown"
+              role="menu"
+              data-harq-dropdown="harq"
+              aria-label="HARQ"
+            >
+              <div className="at-harq-menu-row">
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="catalog"
+                  aria-current={screen === 'catalog' ? 'page' : undefined}
+                  onClick={() => go('catalog')}
+                >
+                  <LayoutGrid size={13} />
+                  <span>{t(UI_TEXT.navWorks, lang)}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="cities"
+                  aria-current={screen === 'cities' ? 'page' : undefined}
+                  onClick={() => go('cities')}
+                >
+                  <Building2 size={13} />
+                  <span>{t(UI_TEXT.navCities, lang)}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="codex"
+                  aria-current={screen === 'codex' ? 'page' : undefined}
+                  onClick={() => go('codex')}
+                >
+                  <BookOpen size={13} />
+                  <span>{t(UI_TEXT.navCodex, lang)}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="quizz"
+                  aria-current={screen === 'quizz' ? 'page' : undefined}
+                  onClick={() => go('quizz')}
+                >
+                  <Trophy size={13} />
+                  <span>{t(UI_TEXT.navQuizz, lang)}</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
 
         <button
+          type="button"
+          data-harq-nav="harte"
+          aria-current={screen === 'harte' ? 'page' : undefined}
+          onClick={() => go('harte')}
+        >
+          <span>HARTE</span>
+        </button>
+
+        <button
+          type="button"
           data-harq-nav="downloads"
           aria-current={screen === 'downloads' ? 'page' : undefined}
           onClick={() => go('downloads')}
@@ -222,23 +491,46 @@ export const TitleBar: React.FC<TitleBarProps> = ({
         </button>
 
         {screen === 'work3d' && (
-          <button data-harq-nav="work3d" aria-current="page" onClick={() => go('work3d')}>
+          <button type="button" data-harq-nav="work3d" aria-current="page" onClick={() => go('work3d')}>
             <span>{t(UI_TEXT.navStudio3D, lang)}</span>
           </button>
         )}
       </nav>
 
-      {/* Right floating frosted glass utility capsule */}
+      {/* Right minimal utility icons */}
       <div className="hq-tools at-tools-pill app-no-drag">
         <button
+          type="button"
+          data-harq-mute
           onClick={onToggleSound}
           aria-pressed={soundEnabled}
           title={t(soundEnabled ? UI_TEXT.soundOn : UI_TEXT.soundOff, lang)}
         >
           {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
         </button>
-        {screen !== 'start' && (
+        {isGlobe && (
+          <>
+            <button
+              type="button"
+              data-harq-globe-search-icon
+              title={es ? 'Buscar obra o ciudad' : 'Search work or city'}
+              onClick={() => window.dispatchEvent(new CustomEvent('harq:globe-focus-search'))}
+            >
+              <Search size={15} />
+            </button>
+            <button
+              type="button"
+              data-harq-fullscreen
+              title={es ? 'Pantalla completa' : 'Fullscreen'}
+              onClick={toggleFullscreen}
+            >
+              {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={14} />}
+            </button>
+          </>
+        )}
+        {!isGlobe && screen !== 'start' && (
           <button
+            type="button"
             className="hq-theme"
             onClick={onToggleTheme}
             title={t(theme === 'dark' ? UI_TEXT.lightMode : UI_TEXT.darkMode, lang)}
@@ -246,47 +538,51 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
         )}
-        <div ref={menu} className="hq-lang">
-          <button
-            ref={toggle}
-            aria-expanded={langOpen}
-            onClick={() => setLangOpen((v) => !v)}
-            title={t(UI_TEXT.languageLabel, lang)}
-          >
-            <span>{lang.toUpperCase()}</span>
-          </button>
-          {langOpen && (
-            <div className="hq-lang-list hq-popover">
-              {LANGUAGE_OPTIONS.map((opt) => (
-                <button
-                  key={opt.code}
-                  aria-pressed={lang === opt.code}
-                  onClick={() => {
-                    onSetLang(opt.code);
-                    setLangOpen(false);
-                    toggle.current?.focus();
-                  }}
-                >
-                  <LanguageFlag lang={opt.code} />
-                  <span lang={opt.code}>{opt.nativeName}</span>
-                  {lang === opt.code && <Check size={14} />}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <button className="hq-cog" title={t(UI_TEXT.settingsButton, lang)} onClick={onOpenSettings}>
+        {!isGlobe && (
+          <div ref={langMenuRef} className="hq-lang">
+            <button
+              ref={langToggleRef}
+              type="button"
+              aria-expanded={langOpen}
+              onClick={() => setLangOpen((v) => !v)}
+              title={t(UI_TEXT.languageLabel, lang)}
+            >
+              <span>{lang.toUpperCase()}</span>
+            </button>
+            {langOpen && (
+              <div className="hq-lang-list hq-popover">
+                {LANGUAGE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    aria-pressed={lang === opt.code}
+                    onClick={() => {
+                      onSetLang(opt.code);
+                      setLangOpen(false);
+                      langToggleRef.current?.focus();
+                    }}
+                  >
+                    <LanguageFlag lang={opt.code} />
+                    <span lang={opt.code}>{opt.nativeName}</span>
+                    {lang === opt.code && <Check size={14} />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        <button type="button" className="hq-cog" title={t(UI_TEXT.settingsButton, lang)} onClick={onOpenSettings}>
           <Settings size={15} />
         </button>
         {desktop && (
           <div className="hq-window">
-            <button onClick={() => window.harqDesktop?.minimize()} aria-label="Minimize">
+            <button type="button" onClick={() => window.harqDesktop?.minimize()} aria-label="Minimize">
               <Minus size={14} />
             </button>
-            <button onClick={() => window.harqDesktop?.maximize()} aria-label="Maximize">
+            <button type="button" onClick={() => window.harqDesktop?.maximize()} aria-label="Maximize">
               <Maximize2 size={13} />
             </button>
-            <button onClick={() => window.harqDesktop?.close()} aria-label="Close">
+            <button type="button" onClick={() => window.harqDesktop?.close()} aria-label="Close">
               <X size={14} />
             </button>
           </div>

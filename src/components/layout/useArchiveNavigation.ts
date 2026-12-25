@@ -1,70 +1,260 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AppScreen, Work3DId } from '@/types/harq';
 
+export const WELCOME_SEEN_KEY = 'harq_welcome_seen_v1';
+
 export type Visit =
-  | { page: 'start' | 'catalog' | 'concrete' | 'alarife' | 'downloads' | 'quizz' }
+  | { page: 'start'; welcome?: boolean }
+  | { page: 'catalog' | 'concrete' | 'alarife' | 'downloads' | 'quizz' | 'harte' | 'community' | 'admin' }
   | { page: 'ancient-globe'; rhodes?: 'city' | 'tour' }
   | { page: 'codex'; authorId?: string; chingPlateId?: string }
   | { page: 'record'; workId: string }
   | { page: 'work3d'; workId: Work3DId }
   | { page: 'cities'; workId?: string }
   | { page: 'globe'; mode?: 'atlas' | 'reference' | 'historical-explore' | 'historical-documentary' | 'world-snapshot'; workId?: string; epochId?: string; snapshotId?: string };
-export type Frame = Visit & { key: number };
-const first: Frame[] = new URLSearchParams(location.search).get('ciudad') === 'rodas'
-  ? [{page:'ancient-globe', rhodes:'city', key:0}]
-  : [{page:'start', key:0}];
 
-// Store just route identifiers in history. Live frames retain their own selection,
-// camera and scroll position while a record or study is on top.
+export type Frame = Visit & { key: number };
+
+export function hasSeenWelcome(): boolean {
+  try {
+    return localStorage.getItem(WELCOME_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markWelcomeSeen(): void {
+  try {
+    localStorage.setItem(WELCOME_SEEN_KEY, '1');
+  } catch {
+    // ignore storage restrictions
+  }
+}
+
+export function visitToHash(visit: Visit): string {
+  switch (visit.page) {
+    case 'start':
+      return visit.welcome ? '#/bienvenida' : '#/inicio';
+    case 'globe':
+      if (visit.mode === 'world-snapshot' && visit.snapshotId) return `#/globo/epoca/${encodeURIComponent(visit.snapshotId)}`;
+      if (visit.mode === 'historical-documentary' || visit.mode === 'historical-explore') {
+        return `#/globo/historia${visit.epochId ? `/${encodeURIComponent(visit.epochId)}` : ''}`;
+      }
+      return visit.workId ? `#/globo/obra/${encodeURIComponent(visit.workId)}` : '#/globo';
+    case 'ancient-globe':
+      if (visit.rhodes === 'tour') return '#/mundo-antiguo/rodas/tour';
+      if (visit.rhodes === 'city') return '#/mundo-antiguo/rodas';
+      return '#/mundo-antiguo';
+    case 'catalog':
+      return '#/obras';
+    case 'record':
+      return `#/obra/${encodeURIComponent(visit.workId)}`;
+    case 'cities':
+      return visit.workId ? `#/ciudades/${encodeURIComponent(visit.workId)}` : '#/ciudades';
+    case 'codex':
+      return visit.authorId ? `#/codex/${encodeURIComponent(visit.authorId)}` : '#/codex';
+    case 'harte':
+      return '#/harte';
+    case 'community':
+      return '#/comunidad';
+    case 'admin':
+      return '#/admin';
+    case 'downloads':
+      return '#/descargas';
+    case 'quizz':
+      return '#/quizz';
+    case 'concrete':
+      return '#/hormigon';
+    case 'alarife':
+      return '#/alarife';
+    case 'work3d':
+      return `#/3d/${encodeURIComponent(visit.workId)}`;
+  }
+}
+
+export function parseHashToVisit(rawHash: string): Visit | null {
+  const clean = rawHash.replace(/^#\/?/, '').trim();
+  if (!clean) return null;
+  const parts = clean.split('/').map((p) => {
+    try { return decodeURIComponent(p); } catch { return p; }
+  });
+  const [head, arg1, arg2] = parts;
+  switch (head) {
+    case 'bienvenida':
+      return { page: 'start', welcome: true };
+    case 'inicio':
+      return { page: 'start', welcome: false };
+    case 'globo':
+      if (arg1 === 'obra' && arg2) return { page: 'globe', mode: 'atlas', workId: arg2 };
+      if (arg1 === 'epoca' && arg2) return { page: 'globe', mode: 'world-snapshot', snapshotId: arg2 };
+      if (arg1 === 'historia') return { page: 'globe', mode: 'historical-explore', epochId: arg2 };
+      return { page: 'globe' };
+    case 'mundo-antiguo':
+      if (arg1 === 'rodas' && arg2 === 'tour') return { page: 'ancient-globe', rhodes: 'tour' };
+      if (arg1 === 'rodas') return { page: 'ancient-globe', rhodes: 'city' };
+      return { page: 'ancient-globe' };
+    case 'obras':
+      return { page: 'catalog' };
+    case 'obra':
+      return arg1 ? { page: 'record', workId: arg1 } : { page: 'catalog' };
+    case 'ciudades':
+      return arg1 ? { page: 'cities', workId: arg1 } : { page: 'cities' };
+    case 'codex':
+      return arg1 ? { page: 'codex', authorId: arg1 } : { page: 'codex' };
+    case 'harte':
+      return { page: 'harte' };
+    case 'comunidad':
+      return { page: 'community' };
+    case 'admin':
+      return { page: 'admin' };
+    case 'descargas':
+      return { page: 'downloads' };
+    case 'quizz':
+      return { page: 'quizz' };
+    case 'hormigon':
+      return { page: 'concrete' };
+    case 'alarife':
+      return { page: 'alarife' };
+    case '3d':
+      return arg1 ? { page: 'work3d', workId: arg1 as Work3DId } : { page: 'globe' };
+    default:
+      return null;
+  }
+}
+
+function getInitialTrail(): Frame[] {
+  if (new URLSearchParams(location.search).get('ciudad') === 'rodas') {
+    return [{ page: 'ancient-globe', rhodes: 'city', key: 0 }];
+  }
+  const fromHash = parseHashToVisit(location.hash);
+  if (fromHash) {
+    if (fromHash.page === 'record') {
+      return [{ page: 'globe', key: 0 }, { ...fromHash, key: 1 }];
+    }
+    return [{ ...fromHash, key: 0 }];
+  }
+  if (hasSeenWelcome()) {
+    return [{ page: 'globe', key: 0 }];
+  }
+  return [{ page: 'start', welcome: true, key: 0 }];
+}
+
+// Store route identifiers in history + readable hash URLs for direct links.
+// Live frames retain their own selection, camera and scroll position while a record or study is on top.
 export function useArchiveNavigation() {
-  const [trail, show] = useState(first);
+  const [trail, show] = useState<Frame[]>(getInitialTrail);
   const latest = useRef(trail);
-  const serial = useRef(0);
+  const serial = useRef(trail.length);
   const session = useRef(Date.now());
+  const writingHash = useRef(false);
+
+  const syncHash = useCallback((frame: Frame, replace: boolean) => {
+    const targetHash = visitToHash(frame);
+    if (location.hash === targetHash) return;
+    writingHash.current = true;
+    try {
+      const entry = { harqSession: session.current, trail: latest.current };
+      if (replace) history.replaceState(entry, '', targetHash);
+      else history.pushState(entry, '', targetHash);
+    } catch {
+      try { location.hash = targetHash; } catch { /* restricted browser */ }
+    } finally {
+      window.setTimeout(() => { writingHash.current = false; }, 0);
+    }
+  }, []);
+
+  useEffect(() => {
+    const top = latest.current[latest.current.length - 1];
+    syncHash(top, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const readHistory = (event: PopStateEvent) => {
-      const restored = event.state?.harqSession === session.current ? event.state.trail : first;
-      latest.current = restored;
-      show(restored);
+      if (event.state?.harqSession === session.current && Array.isArray(event.state.trail)) {
+        latest.current = event.state.trail;
+        show(event.state.trail);
+        return;
+      }
+      const parsed = parseHashToVisit(location.hash);
+      if (parsed) {
+        const next: Frame[] = parsed.page === 'record'
+          ? [{ page: 'globe', key: ++serial.current }, { ...parsed, key: ++serial.current }]
+          : [{ ...parsed, key: ++serial.current }];
+        latest.current = next;
+        show(next);
+      }
+    };
+    const readHash = () => {
+      if (writingHash.current) return;
+      const parsed = parseHashToVisit(location.hash);
+      if (!parsed) return;
+      const curTop = latest.current[latest.current.length - 1];
+      if (visitToHash(curTop) === visitToHash(parsed)) return;
+      const next: Frame[] = parsed.page === 'record'
+        ? [{ page: 'globe', key: ++serial.current }, { ...parsed, key: ++serial.current }]
+        : [{ ...parsed, key: ++serial.current }];
+      latest.current = next;
+      show(next);
     };
     window.addEventListener('popstate', readHistory);
-    return () => window.removeEventListener('popstate', readHistory);
+    window.addEventListener('hashchange', readHash);
+    return () => {
+      window.removeEventListener('popstate', readHistory);
+      window.removeEventListener('hashchange', readHash);
+    };
   }, []);
 
   const setTrail = useCallback((next: Frame[], replace = false) => {
-    try {
-      const entry = {harqSession:session.current, trail:next};
-      if (replace) history.replaceState(entry, '');
-      else history.pushState(entry, '');
-    } catch { /* In a restricted embedded browser the in-app back button still works. */ }
     latest.current = next;
+    const top = next[next.length - 1];
+    const targetHash = visitToHash(top);
+    writingHash.current = true;
+    try {
+      const entry = { harqSession: session.current, trail: next };
+      if (replace) history.replaceState(entry, '', targetHash);
+      else history.pushState(entry, '', targetHash);
+    } catch {
+      try { location.hash = targetHash; } catch { /* ignore */ }
+    } finally {
+      window.setTimeout(() => { writingHash.current = false; }, 0);
+    }
     show(next);
   }, []);
 
   const push = useCallback((visit: Visit) => {
     const key = ++serial.current;
-    setTrail([...latest.current, {...visit, key}]);
+    setTrail([...latest.current, { ...visit, key }]);
   }, [setTrail]);
+
   const back = useCallback(() => {
     const prev = latest.current;
     if (prev.length < 2) return;
-    if (history.state?.harqSession === session.current && history.state?.trail?.length === prev.length) history.back();
-    else setTrail(prev.slice(0,-1), true);
+    if (history.state?.harqSession === session.current && history.state?.trail?.length === prev.length) {
+      history.back();
+    } else {
+      setTrail(prev.slice(0, -1), true);
+    }
   }, [setTrail]);
 
   const navigate = useCallback((page: AppScreen) => {
     if (page === 'work3d') return;
     const prev = latest.current;
     const root = prev[0];
-    if (root.page === page) {
+    const nextRoot: Frame = page === 'start'
+      ? { page: 'start', welcome: false, key: ++serial.current }
+      : { page, key: ++serial.current };
+    if (root.page === page && (root.page !== 'start' || !root.welcome)) {
       if (prev.length > 1) setTrail([root]);
-    } else setTrail([{page, key: ++serial.current}]);
+    } else {
+      setTrail([nextRoot]);
+    }
   }, [setTrail]);
 
   const switchStudio = useCallback((workId: Work3DId) => {
     const prev = latest.current;
-    setTrail([...prev.slice(0,-1), {page:'work3d', workId, key: ++serial.current}],true);
+    setTrail([...prev.slice(0, -1), { page: 'work3d', workId, key: ++serial.current }], true);
   }, [setTrail]);
-  return {trail, push, back, navigate, switchStudio};
+
+  return { trail, push, back, navigate, switchStudio };
 }

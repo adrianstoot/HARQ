@@ -371,7 +371,117 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         },
       });
 
-      // Historical Empire Polygons
+      // Real fertile river valleys & Mediterranean coastal green strips (Nile, Tigris/Euphrates, Levant, Aegean)
+      // rendered strictly over the arid desert relief and beneath semi-transparent historical empires.
+      map.addSource('awg-fertile', {
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: [
+            // Nile Valley & Delta
+            {
+              type: 'Feature',
+              properties: { kind: 'river', label: 'Nilo' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [
+                  [32.9, 24.08], [32.64, 25.7], [32.02, 26.6], [31.18, 27.18],
+                  [30.75, 28.1], [31.22, 29.85], [31.25, 30.1],
+                ],
+              },
+            },
+            {
+              type: 'Feature',
+              properties: { kind: 'delta', label: 'Delta del Nilo' },
+              geometry: {
+                type: 'Polygon',
+                coordinates: [[[31.22, 29.95], [29.92, 31.18], [30.65, 31.48], [31.65, 31.52], [32.5, 31.22], [31.22, 29.95]]],
+              },
+            },
+            // Euphrates River fertile corridor
+            {
+              type: 'Feature',
+              properties: { kind: 'river', label: 'Éufrates' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [
+                  [38.0, 36.85], [39.02, 35.95], [40.15, 35.35], [41.0, 34.45],
+                  [42.45, 34.02], [43.75, 33.3], [44.42, 32.54], [45.35, 31.3],
+                  [46.25, 31.02], [47.43, 30.98], [48.55, 29.95],
+                ],
+              },
+            },
+            // Tigris River fertile corridor
+            {
+              type: 'Feature',
+              properties: { kind: 'river', label: 'Tigris' },
+              geometry: {
+                type: 'LineString',
+                coordinates: [
+                  [40.25, 37.9], [42.08, 37.1], [43.13, 36.34], [43.35, 35.4],
+                  [43.8, 34.25], [44.36, 33.31], [45.2, 32.5], [46.25, 31.85],
+                  [47.43, 30.98],
+                ],
+              },
+            },
+            // Fertile Crescent Levant coast
+            {
+              type: 'Feature',
+              properties: { kind: 'coast', label: 'Levante' },
+              geometry: {
+                type: 'Polygon',
+                coordinates: [[[34.3, 31.4], [35.0, 33.0], [35.9, 34.8], [36.2, 36.6], [37.1, 36.8], [36.5, 34.6], [35.6, 32.6], [34.8, 31.3], [34.3, 31.4]]],
+              },
+            },
+            // Mediterranean southern/Aegean green coasts
+            {
+              type: 'Feature',
+              properties: { kind: 'coast', label: 'Egeo y Anatolia' },
+              geometry: {
+                type: 'Polygon',
+                coordinates: [[[26.3, 39.8], [27.0, 38.2], [27.4, 37.0], [29.6, 36.5], [32.8, 36.3], [35.9, 36.8], [35.3, 37.5], [31.5, 37.1], [28.3, 37.6], [27.6, 39.4], [26.3, 39.8]]],
+              },
+            },
+          ],
+        },
+      });
+      map.addLayer({
+        id: 'awg-fertile-fill',
+        type: 'fill',
+        source: 'awg-fertile',
+        filter: ['!=', ['get', 'kind'], 'river'],
+        paint: {
+          'fill-color': ['case', ['==', ['get', 'kind'], 'delta'], '#4d7a42', '#5f7e4b'],
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.34, 7, 0.24, 11, 0.14],
+        },
+      });
+      map.addLayer({
+        id: 'awg-fertile-rivers',
+        type: 'line',
+        source: 'awg-fertile',
+        filter: ['==', ['get', 'kind'], 'river'],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#4e7c44',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 2, 5.5, 5, 11, 8, 16],
+          'line-blur': 2.5,
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.42, 8, 0.28, 12, 0.08],
+        },
+      });
+      map.addLayer({
+        id: 'awg-fertile-water',
+        type: 'line',
+        source: 'awg-fertile',
+        filter: ['==', ['get', 'kind'], 'river'],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#3e8499',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 2, 1.3, 5, 2.3, 8, 3.4],
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.68, 10, 0.32],
+        },
+      });
+
+      // Historical Empire Polygons — semi-transparent with crisp clear border so deserts remain clearly visible
       map.addSource('awg-polities', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       map.addLayer({
         id: 'awg-polities-fill',
@@ -379,7 +489,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         source: 'awg-polities', maxzoom: 11,
         paint: {
           'fill-color': ['get', 'fill'],
-          'fill-opacity': ['case', ['==', ['get', 'isHost'], 1], 0.44, 0.30],
+          'fill-opacity': ['case', ['==', ['get', 'isHost'], 1], 0.22, 0.13],
         },
       });
       map.addLayer({
@@ -388,8 +498,8 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         source: 'awg-polities', maxzoom: 11,
         paint: {
           'line-color': '#18110b',
-          'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.9, 5, 1.5],
-          'line-opacity': 0.5,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 2, 1.0, 5, 1.7],
+          'line-opacity': 0.38,
         },
       });
       map.addLayer({
@@ -398,8 +508,8 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
         source: 'awg-polities', maxzoom: 11,
         paint: {
           'line-color': ['get', 'border'],
-          'line-width': ['case', ['==', ['get', 'isHost'], 1], 1.55, 0.95],
-          'line-opacity': 0.88,
+          'line-width': ['case', ['==', ['get', 'isHost'], 1], 2.1, 1.3],
+          'line-opacity': 0.92,
         },
       });
 

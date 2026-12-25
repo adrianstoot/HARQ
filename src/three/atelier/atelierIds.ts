@@ -1,0 +1,21 @@
+// Static IDs only so App.tsx can route 3D studios lazily without pulling Three.js builders upfront.
+export const ATELIER_MODEL_IDS = new Set<string>([
+  'pabellon-barcelona',
+  'villa-savoye',
+  'narkomfin',
+  'casa-cascada',
+  'villa-mairea',
+  'guggenheim-bilbao',
+  'erecteion',
+  'tempietto',
+  'villa-rotonda',
+  'majencio',
+  'mezquita-cordoba',
+  'alhambra',
+  'capitolio',
+  'crystal-palace',
+  'notre-dame',
+  'santa-maria-fiore',
+  'san-carlo',
+  'versalles',
+]);

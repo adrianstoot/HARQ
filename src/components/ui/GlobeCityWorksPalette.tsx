@@ -111,13 +111,13 @@ export const GlobeCityWorksPalette: React.FC<GlobeCityWorksPaletteProps> = ({
                 <span className="hq-city-live-dot" />
                 <span>
                   {L(lang, {
-                    es: 'ARCHITOOL · ATLAS URBANO',
-                    en: 'ARCHITOOL · URBAN ATLAS',
-                    fr: 'ARCHITOOL · ATLAS URBAIN',
-                    pt: 'ARCHITOOL · ATLAS URBANO',
-                    de: 'ARCHITOOL · STADTATLAS',
+                    es: 'HARQ · ATLAS URBANO',
+                    en: 'HARQ · URBAN ATLAS',
+                    fr: 'HARQ · ATLAS URBAIN',
+                    pt: 'HARQ · ATLAS URBANO',
+                    de: 'HARQ · STADTATLAS',
                     ar: 'أركيتول · الأطلس الحضري',
-                    zh: 'ARCHITOOL · 城市图谱',
+                    zh: 'HARQ · 城市图谱',
                   })}
                 </span>
               </div>

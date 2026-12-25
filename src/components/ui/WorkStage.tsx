@@ -17,13 +17,13 @@ interface WorkStageProps {
 }
 
 const labels = {
-  es: ['Galería', 'Planos', 'Ampliar imagen', 'Acercar', 'Alejar', 'Ajustar al marco', 'Planta esquemática en grafismo técnico unificado ARCHITOOL CAD'],
-  en: ['Gallery', 'Plans', 'Enlarge image', 'Zoom in', 'Zoom out', 'Fit to frame', 'Schematic architectural plan in unified ARCHITOOL CAD drafting style'],
-  fr: ['Galerie', 'Plans', 'Agrandir l’image', 'Zoom avant', 'Zoom arrière', 'Ajuster au cadre', 'Plan schématique au format graphique ARCHITOOL CAD'],
-  pt: ['Galeria', 'Plantas', 'Ampliar imagem', 'Aproximar', 'Afastar', 'Ajustar à janela', 'Planta esquemática no padrão gráfico ARCHITOOL CAD'],
-  de: ['Galerie', 'Pläne', 'Bild vergrößern', 'Vergrößern', 'Verkleinern', 'Einpassen', 'Schematischer Grundriss im ARCHITOOL CAD-Zeichenstil'],
-  ar: ['المعرض', 'المخططات', 'تكبير الصورة', 'تكبير', 'تصغير', 'ملاءمة الإطار', 'مخطط معماري تخطيطي بأسلوب ARCHITOOL CAD'],
-  zh: ['图集', '图纸', '放大图片', '放大', '缩小', '适应窗口', 'ARCHITOOL CAD 统一制图风格平面示意图'],
+  es: ['Galería', 'Planos', 'Ampliar imagen', 'Acercar', 'Alejar', 'Ajustar al marco', 'Planta esquemática en grafismo técnico unificado HARQ CAD'],
+  en: ['Gallery', 'Plans', 'Enlarge image', 'Zoom in', 'Zoom out', 'Fit to frame', 'Schematic architectural plan in unified HARQ CAD drafting style'],
+  fr: ['Galerie', 'Plans', 'Agrandir l’image', 'Zoom avant', 'Zoom arrière', 'Ajuster au cadre', 'Plan schématique au format graphique HARQ CAD'],
+  pt: ['Galeria', 'Plantas', 'Ampliar imagem', 'Aproximar', 'Afastar', 'Ajustar à janela', 'Planta esquemática no padrão gráfico HARQ CAD'],
+  de: ['Galerie', 'Pläne', 'Bild vergrößern', 'Vergrößern', 'Verkleinern', 'Einpassen', 'Schematischer Grundriss im HARQ CAD-Zeichenstil'],
+  ar: ['المعرض', 'المخططات', 'تكبير الصورة', 'تكبير', 'تصغير', 'ملاءمة الإطار', 'مخطط معماري تخطيطي بأسلوب HARQ CAD'],
+  zh: ['图集', '图纸', '放大图片', '放大', '缩小', '适应窗口', 'HARQ CAD 统一制图风格平面示意图'],
 };
 
 interface Slide {

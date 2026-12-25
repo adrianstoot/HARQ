@@ -389,13 +389,13 @@ export function GeoPanel({ value, label, spacing, lang, onLocate, onGrid, onCent
           <span className="block mb-1 font-medium">{credit.name}</span>
         ) : work ? (
           L(lang, {
-            es: 'Referencia · Catálogo ARCHITOOL. ',
-            en: 'Reference · ARCHITOOL catalog. ',
-            fr: 'Référence · Catalogue ARCHITOOL. ',
-            pt: 'Referência · Catálogo ARCHITOOL. ',
-            de: 'Referenz · ARCHITOOL-Katalog. ',
-            ar: 'المرجع · أرشيف ARCHITOOL. ',
-            zh: '来源 · ARCHITOOL 档案库。',
+            es: 'Referencia · Catálogo HARQ. ',
+            en: 'Reference · HARQ catalog. ',
+            fr: 'Référence · Catalogue HARQ. ',
+            pt: 'Referência · Catálogo HARQ. ',
+            de: 'Referenz · HARQ-Katalog. ',
+            ar: 'المرجع · أرشيف HARQ. ',
+            zh: '来源 · HARQ 档案库。',
           })
         ) : (
           ''

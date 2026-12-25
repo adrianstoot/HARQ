@@ -121,7 +121,7 @@ export const ChingChronologyPanel: React.FC<ChingChronologyPanelProps> = ({
         <header className="hq-ching-head">
           <div>
             <span className="hq-ching-kicker">
-              <Sparkles size={13} /> ARCHITOOL · BASE UNIVERSAL CHING ({chingKb.totalPagesAnalyzed} PÁG. · {CUTS.length} CORTES · {CONCEPT_PLATES.length} LÁMINAS · {GLOSSARY.length} TÉRMINOS)
+              <Sparkles size={13} /> HARQ · BASE UNIVERSAL CHING ({chingKb.totalPagesAnalyzed} PÁG. · {CUTS.length} CORTES · {CONCEPT_PLATES.length} LÁMINAS · {GLOSSARY.length} TÉRMINOS)
             </span>
             <h1>Historia Universal Comparada · Cronología 3D</h1>
             <p className="hq-ching-head-sub">
@@ -234,7 +234,7 @@ export const ChingChronologyPanel: React.FC<ChingChronologyPanelProps> = ({
 
                 <div className="hq-ching-card">
                   <span className="hq-ching-kicker" style={{ marginBottom: 2 }}>
-                    OBRAS DE ARCHITOOL EN ESTE CORTE ({matchedWorks.length})
+                    OBRAS DE HARQ EN ESTE CORTE ({matchedWorks.length})
                   </span>
                   <div className="hq-ching-works-list">
                     {matchedWorks.length > 0 ? matchedWorks.map((w) => (

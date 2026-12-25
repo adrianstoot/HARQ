@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Box, ChevronRight, Layers, List, Maximize2, Search, X } from 'lucide-react';
+import { ArrowUpRight, Box, ChevronRight, Layers, List, Maximize2, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { AppSettings, ArchiveVolume, CodexWorkEntry, Language, ArchiveWork } from '@/types/harq';
 import { CODEX_DIRECTORY, LE_CORBUSIER_PROFILE, type CodexDirectoryItem } from '@/data/codex';
 import { ARCHITECT_PRITZKER } from '@/data/distinctions';
@@ -13,7 +13,9 @@ import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { recordText } from '@/components/ui/recordText';
 import { UI_TEXT } from '@/data/translations';
 import { ChingChronologyPanel } from './ChingChronologyPanel';
+import { TeoriaTarPanel } from './TeoriaTarPanel';
 import './codex.css';
+import './authorProfileOrganic.css';
 
 interface CodexScreenProps {
   settings: AppSettings;
@@ -959,6 +961,7 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor,onOpenWork,on
   const [paused, pause] = useState(false);
   const [hover, setHover] = useState(false);
   const [showChing, setShowChing] = useState(Boolean(initialChingPlateId));
+  const [showTar, setShowTar] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const filteredDirectory = useMemo(() => {
     const q = searchKey(dirQuery.trim());
@@ -1004,6 +1007,16 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor,onOpenWork,on
   function open() { if (active) {pause(true);onAuthor(active.id);} }
   const projects = active ? worksByAuthor.get(active.id)! : [];
   const background = projects.find(w=>w.hasInteractive3D) ?? projects[0];
+  if (showTar) {
+    return (
+      <TeoriaTarPanel
+        lang={lang}
+        onClose={() => setShowTar(false)}
+        onOpenAuthor={(id) => { setShowTar(false); onAuthor(id); }}
+        onOpenWork={(id) => { setShowTar(false); onOpenWork(id); }}
+      />
+    );
+  }
   if (showChing) {
     return (
       <ChingChronologyPanel
@@ -1034,6 +1047,15 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor,onOpenWork,on
           showDirectory(true); dialog.current?.showModal();
           dialog.current?.querySelector('[aria-current=true]')?.scrollIntoView({block:'center'});
         }}><List size={17}/><span>{ui('index')}</span></button>
+        <button
+          type="button"
+          onClick={() => { pause(true); setShowTar(true); }}
+          data-codex-open-tar
+          style={{ borderColor: 'rgba(228,197,135,0.6)', color: '#f6e2b4' }}
+          title={lang === 'es' ? 'Teoría y pensamiento arquitectónico' : 'Architectural theory & thought'}
+        >
+          <Layers size={15}/><span>{lang === 'es' ? 'Teoría y Conceptos' : 'Theory & Concepts'}</span>
+        </button>
         <button
           type="button"
           onClick={() => { pause(true); setShowChing(true); }}
@@ -1074,6 +1096,118 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor,onOpenWork,on
 }
 
 type Chapter = 'reading'|'works'|'diagrams'|'archive';
+type TimelineSort = 'asc'|'desc'|'alpha'|'3d';
+
+function OrganicWavesBg() {
+  return (
+    <svg className="cdx-org-waves" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="cdxBlueRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#86c5ff" stopOpacity="0.62" />
+          <stop offset="55%" stopColor="#3f73b0" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#86c5ff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="cdxGoldRibbon" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#f2cf84" stopOpacity="0.58" />
+          <stop offset="55%" stopColor="#b08a49" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#f2cf84" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {/* Sweeping blue organic waves on left */}
+      <path d="M -60 120 C 160 60, 260 280, 120 480 C -10 660, 180 860, 420 930" fill="none" stroke="url(#cdxBlueRibbon)" strokeWidth="1.8" />
+      <path d="M -40 40 C 210 110, 320 350, 160 560 C 40 720, 110 860, 300 940" fill="none" stroke="url(#cdxBlueRibbon)" strokeWidth="0.9" opacity="0.65" />
+      <path d="M 10 -20 C 180 90, 480 40, 560 90 C 640 140, 920 110, 1020 -20" fill="none" stroke="url(#cdxBlueRibbon)" strokeWidth="1.1" opacity="0.45" />
+      {/* Sweeping golden organic waves on right */}
+      <path d="M 1490 90 C 1220 120, 1140 310, 1290 520 C 1410 690, 1250 860, 1030 930" fill="none" stroke="url(#cdxGoldRibbon)" strokeWidth="1.9" />
+      <path d="M 1500 -20 C 1280 80, 1080 260, 1240 450 C 1380 620, 1480 780, 1180 930" fill="none" stroke="url(#cdxGoldRibbon)" strokeWidth="0.95" opacity="0.65" />
+      <path d="M 1460 180 C 1180 220, 1090 120, 960 40" fill="none" stroke="url(#cdxGoldRibbon)" strokeWidth="0.9" opacity="0.45" />
+    </svg>
+  );
+}
+
+function OrganicPortrait({ author, lang, work, zoom }: {
+  author: CodexDirectoryItem; lang: Language; work?: ArchiveWork; zoom: (image: Zoom) => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const pictures = PORTRAITS[author.id] ?? [];
+  const pic = pictures[index];
+  const lc = author.id === LE_CORBUSIER_PROFILE.id;
+  const es = lang === 'es';
+  const name = authorName(author, lang);
+  const src = pic ? 'assets/codex/portraits/' + pic.file : lc ? LE_CORBUSIER_PROFILE.portrait : work?.image;
+  const title = pic?.subject ?? (!pic && !lc && work ? t(work.title, lang) : name);
+  const isFallbackWork = !pic && !lc;
+
+  if (!src) {
+    return (
+      <div className="cdx-org-portrait-empty" data-org-no-portrait>
+        {es ? 'Sin retrato documentado en el archivo.' : 'No documented portrait in the archive.'}
+      </div>
+    );
+  }
+
+  return (
+    <figure className="m-0 space-y-2">
+      <button
+        type="button"
+        className="cdx-org-portrait-frame"
+        onClick={() => zoom({ src, title })}
+        aria-label={(es ? 'Ampliar · ' : 'Enlarge · ') + title}
+      >
+        <img src={src} alt={title} />
+        {isFallbackWork && (
+          <span className="cdx-org-no-portrait-tag" data-org-no-portrait>
+            {es ? 'Obra de ref. · Sin retrato documentado' : 'Ref. work · No documented portrait'}
+          </span>
+        )}
+        <span className="cdx-org-portrait-zoom" aria-hidden="true">
+          <Maximize2 size={13} />
+        </span>
+      </button>
+
+      {pictures.length > 1 && (
+        <div className="cdx-org-pic-chips">
+          {pictures.map((photo, i) => (
+            <button key={photo.file} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
+              {photo.subject}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {pic ? (
+        <figcaption className="cdx-org-credit">
+          {pic.subject && <strong>{pic.subject} · </strong>}
+          {author.id === 'pierre-montreuil' && (es ? 'Estatua conmemorativa · ' : 'Memorial statue · ')}
+          {author.id === 'apolodoro-damasco' && (es ? 'Busto atribuido · ' : 'Attributed bust · ')}
+          <ExternalLink url={'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(pic.source)}>
+            {pic.credit} · {pic.license === 'Public domain' && es ? 'Dominio público' : pic.license}
+          </ExternalLink>
+        </figcaption>
+      ) : !lc && (
+        <figcaption className="cdx-org-credit">
+          {title} · {es ? 'Obra de referencia. Sin retrato documentado en el archivo.' : 'Reference work. No documented portrait in the archive.'}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+function primaryCityForWorks(works: ArchiveWork[], lang: Language): string | null {
+  if (!works.length) return null;
+  const counts = new Map<string, number>();
+  for (const w of works) {
+    const city = t(w.city, lang).trim();
+    if (!city) continue;
+    counts.set(city, (counts.get(city) ?? 0) + 1);
+  }
+  let best: string | null = null;
+  let bestCount = 0;
+  for (const [city, c] of counts.entries()) {
+    if (c > bestCount) { best = city; bestCount = c; }
+  }
+  return best;
+}
 
 function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,reduced,suspended}:CodexScreenProps & {author:CodexDirectoryItem}) {
   const ui = recordText(lang);
@@ -1083,7 +1217,7 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
   const hasDiagrams = lc || isWright;
   const es = lang === 'es';
   const dark = theme === 'dark';
-  const works = worksByAuthor.get(author.id)!;
+  const works = worksByAuthor.get(author.id) ?? [];
   const reading = READINGS[author.id];
   const quote = QUOTATIONS[author.id];
   const [chapter,setChapter] = useState<Chapter>('reading');
@@ -1092,120 +1226,290 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
   const [domino,setDomino] = useState(false);
   const [paused,pause] = useState(false);
   const [hover,setHover] = useState(false);
+  const [organizeOpen, setOrganizeOpen] = useState(false);
+  const [timelineSort, setTimelineSort] = useState<TimelineSort>('asc');
   const primary = works.find(w => w.hasInteractive3D);
-  const selected = works[index];
+  const selected = works[index] ?? works[0];
+  const mainCity = lc ? 'París' : primaryCityForWorks(works, lang);
+
+  const sortedTimelineWorks = useMemo(() => {
+    const list = [...works];
+    if (timelineSort === 'desc') return list.sort((a, b) => b.yearSort - a.yearSort);
+    if (timelineSort === 'alpha') return list.sort((a, b) => t(a.title, lang).localeCompare(t(b.title, lang)));
+    if (timelineSort === '3d') return list.filter((w) => w.hasInteractive3D).sort((a, b) => a.yearSort - b.yearSort);
+    return list.sort((a, b) => a.yearSort - b.yearSort);
+  }, [works, timelineSort, lang]);
+
+  const inlineWorks = useMemo(
+    () => (sortedTimelineWorks.length > 0 ? sortedTimelineWorks : works),
+    [sortedTimelineWorks, works],
+  );
+  const inlineEntries = useMemo<Exhibit[]>(() => inlineWorks.map((w) => ({
+    id: w.id, title: t(w.title, lang), period: t(w.dateLabel, lang), number: '#' + w.numberCode, image: w.image,
+    caption: t(w.location, lang), studio: w.hasInteractive3D ? ui(w.hasFull3DStudio ? 'studio' : 'model') : undefined,
+  })), [inlineWorks, lang]);
+  const [inlineIndex, setInlineIndex] = useState(0);
+  const safeInlineIndex = inlineWorks.length ? Math.min(inlineIndex, inlineWorks.length - 1) : 0;
+  const inlineSelected = inlineWorks[safeInlineIndex] ?? inlineWorks[0];
+
   const entries = useMemo<Exhibit[]>(()=>works.map(w=>({
     id:w.id, title:t(w.title,lang), period:t(w.dateLabel,lang), number:'#'+w.numberCode, image:w.image,
     caption:t(w.location,lang), studio:w.hasInteractive3D ? ui(w.hasFull3DStudio?'studio':'model') : undefined,
   })),[works,lang]);
-  const next = useCallback(()=>setIndex(i => (i+1)%works.length),[works]);
-  useAdvance(chapter==='works' && !reduced && !suspended && !hover && !paused && works.length>1, selected.id,9000,next);
+  const next = useCallback(()=>setIndex(i => works.length ? (i+1)%works.length : 0),[works.length]);
+  useAdvance(chapter==='works' && !reduced && !suspended && !hover && !paused && works.length>1, selected?.id ?? '',9000,next);
   const showWork = (i:number) => {setIndex(i);setDomino(false);pause(true);};
   const go = (tab:Chapter) => {setChapter(tab);setHover(false);setDomino(false);};
   const tabs:Chapter[] = ['reading','works',...(hasDiagrams ? ['diagrams' as const] : []),'archive'];
   const name = authorName(author,lang);
-  const worksLabel=t(UI_TEXT.navWorks,lang);
-  return <main className="cdx cdx-profile" data-harq-profile={author.id} dir={lang==='ar'?'rtl':'ltr'}>
-    <nav className="cdx-tabs">
-      <span className="cdx-signature">{chapter==='reading'? t(UI_TEXT.navCodex,lang) : name}</span>
-      {tabs.map(tab => <button key={tab} data-chapter={tab} aria-pressed={chapter===tab} onClick={()=>go(tab)}>
-        {tab==='works'? worksLabel+' · '+works.length:ui(tab)}
-      </button>)}
-    </nav>
-    {chapter==='works' ? <>
-      <div className="cdx-wall" style={{backgroundImage:'url("'+selected.image+'")'}}/>
-      <ArchiveOrbit items={entries} lang={lang} current={index} mode="works" onSelect={showWork}
-        onOpen={()=>{pause(true);onOpenWork(selected.id);}} onStudio={()=>{pause(true);onOpenWork3D(selected.id);}}
-        stopped={suspended} reduced={reduced} paused={paused} onPause={()=>pause(p=>!p)}
-        onHover={setHover} onInteract={()=>pause(true)}/>
-    </> : <div className="cdx-scroll" key={chapter}>
-      {chapter==='reading' && (
-        <section className="cdx-cover">
-          <div className="cdx-sidebar space-y-4">
-            <PortraitPanel author={author} lang={lang} work={works[0]} zoom={setZoomImg} />
-            <dl className="cdx-facts space-y-2.5">
-              <div>
-                <dt>{lc ? (es ? 'Nombre de nacimiento' : 'Birth name') : (es ? 'Nombre' : 'Name')}</dt>
-                <dd>{lc ? profile.legalName : authorName(author, lang)}</dd>
-              </div>
-              <div>
-                <dt>{ui('life')}</dt>
-                <dd>{lc && es ? profile.lifespan : years(author, lang)}</dd>
-              </div>
-              {reading && <div>
-                <dt>{ui('origin')}</dt>
-                <dd>{lc ? t(profile.birthPlace, lang) : reading.place}</dd>
-              </div>}
-              <div>
-                <dt>{ui('reference')}</dt>
-                <dd>{t(author.keyWork, lang)}</dd>
-              </div>
-            </dl>
-            <Prizes author={author} lang={lang} />
-          </div>
-          <div className="cdx-biography space-y-5">
-            <div className="space-y-2">
-              <span className="cdx-label">{author.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · {t(author.eraLabel,lang)} · {years(author, lang)}</span>
-              <h1 className="hq-display">{authorName(author, lang)}</h1>
-            </div>
-            {lc || quote ? (
-              <blockquote className="cdx-quote">
-                <p className="text-base lg:text-lg font-light italic leading-relaxed">
-                  {lc ? t(profile.quote, lang) : es ? '«' + quote.text.es + '»' : '“' + quote.text.en + '”'}
-                </p>
-                <footer className="text-[11px] font-mono opacity-75 mt-2">
-                  {lc ? profile.quoteSource : <ExternalLink url={quote.url}>{quote.attribution}</ExternalLink>}
-                </footer>
-              </blockquote>
-            ) : null}
-            <p className="text-sm leading-relaxed">{t(lc ? profile.overview : author.bio, lang)}</p>
-            {reading && (
-              <section className="cdx-quote">
-                <span className="cdx-label">{ui('theory')}</span>
-                <h3 className="mt-1 mb-2 text-lg font-semibold">{t(reading.concept, lang)}</h3>
-                <p className="text-sm leading-relaxed">{t(reading.impact, lang)}</p>
-              </section>
-            )}
-            <div className="cdx-links">
-              <button className="hq-primary" data-profile-works onClick={()=>go('works')}>{worksLabel} · {folio(works.length)} <ArrowUpRight/></button>
-              {primary && <button className="cdx-action" onClick={()=>onOpenWork3D(primary.id)}><Box size={16}/>{t(primary.title,lang)} · 3D</button>}
-              {hasDiagrams && <button className="cdx-action" onClick={()=>go('diagrams')}>{ui('diagrams')}<ArrowUpRight size={15}/></button>}
-            </div>
-            <h3 className="cdx-label">{ui('about')}</h3>
-            <div className="cdx-timeline">
-              {lc ? profile.chronology.map((c) => (
-                <div key={c.years} className="cdx-facts">
-                  <span className="text-[11px] opacity-70">{c.years}</span>
-                  <h3 className="my-1 font-semibold">{t(c.stage, lang)}</h3>
-                  <p>{t(c.detail, lang)}</p>
-                </div>
-              )) : works.map(work => (
-                <button key={work.id} type="button" className="cdx-facts cdx-jump text-left"
-                  onClick={() => {showWork(works.indexOf(work));go('works');}}>
-                  <span className="flex justify-between opacity-70">{t(work.dateLabel, lang)}<ArrowUpRight size={14}/></span>
-                  <strong className="block my-1">{t(work.title, lang)}</strong>
-                  {t(work.location, lang)}
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
+  const worksLabel = t(UI_TEXT.navWorks,lang);
 
-      )}
-      {chapter==='diagrams' && lc && <div className="cdx-le"><LeCorbusierDiagrams dark={dark} lang={lang}/></div>}
-      {chapter==='diagrams' && isWright && <div className="cdx-le"><WrightDiagrams dark={dark} lang={lang} zoom={setZoomImg}/></div>}
-      {chapter==='archive' && <section>
-        <div className="cdx-label">{ui('archive')} / {name}</div>
-        <div className="cdx-docs">
-          {works.map((work,i) => <button key={work.id} aria-pressed={!domino && i===index} onClick={()=>showWork(i)}>{t(work.title,lang)}</button>)}
-          {lc && <button aria-pressed={domino} onClick={()=>setDomino(true)}>Dom-Ino</button>}
+  useEffect(() => {
+    setOrganizeOpen(false);
+    setTimelineSort('asc');
+    setChapter('reading');
+    setIndex(0);
+    setInlineIndex(0);
+  }, [author.id]);
+
+  useEffect(() => {
+    setInlineIndex(0);
+  }, [timelineSort]);
+
+  return (
+    <main className="cdx cdx-profile cdx-org-mode" data-harq-profile={author.id} dir={lang==='ar'?'rtl':'ltr'}>
+      <OrganicWavesBg />
+
+      <nav className="cdx-tabs" aria-label={name}>
+        <span className="cdx-signature">{chapter==='reading' ? t(UI_TEXT.navCodex,lang) : name}</span>
+        {tabs.map(tab => (
+          <button key={tab} type="button" data-chapter={tab} aria-pressed={chapter===tab} onClick={()=>go(tab)}>
+            {tab==='works' ? `${worksLabel} · ${works.length}` : ui(tab)}
+          </button>
+        ))}
+      </nav>
+
+      {chapter==='works' && selected ? (
+        <>
+          <div className="cdx-wall" style={{backgroundImage:'url("'+selected.image+'")'}}/>
+          <ArchiveOrbit items={entries} lang={lang} current={index} mode="works" onSelect={showWork}
+            onOpen={()=>{pause(true);onOpenWork(selected.id);}} onStudio={()=>{pause(true);onOpenWork3D(selected.id);}}
+            stopped={suspended} reduced={reduced} paused={paused} onPause={()=>pause(p=>!p)}
+            onHover={setHover} onInteract={()=>pause(true)}/>
+        </>
+      ) : (
+        <div className="cdx-scroll" key={chapter}>
+          {chapter==='reading' && (
+            <section className="cdx-org-cover">
+              {/* LEFT SCULPTED ORGANIC PORTRAIT & METADATA WING */}
+              <aside className="cdx-org-left">
+                <OrganicPortrait author={author} lang={lang} work={works[0]} zoom={setZoomImg} />
+
+                <dl className="cdx-org-meta">
+                  <div>
+                    <dt>{lc ? (es ? 'Nombre de nacimiento' : 'Birth name') : (es ? 'Nombre' : 'Name')}</dt>
+                    <dd>{lc ? profile.legalName : authorName(author, lang)}</dd>
+                  </div>
+                  <div>
+                    <dt>{es ? 'Nacimiento – Muerte' : ui('life')}</dt>
+                    <dd>{lc && es ? profile.lifespan : years(author, lang)}</dd>
+                  </div>
+                  {reading && (
+                    <div>
+                      <dt>{es ? 'Lugar de nacimiento' : ui('origin')}</dt>
+                      <dd>{lc ? t(profile.birthPlace, lang) : reading.place}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>{es ? 'Obras principales' : ui('reference')}</dt>
+                    <dd>{t(author.keyWork, lang)}</dd>
+                  </div>
+                  {mainCity && (
+                    <div>
+                      <dt>{es ? 'Ciudad de trabajo principal' : 'Primary city'}</dt>
+                      <dd>{mainCity}</dd>
+                    </div>
+                  )}
+                </dl>
+
+                {(ARCHITECT_PRITZKER[author.id] || AIA_GOLD_MEDALS[author.id] || STIRLING_SHORTLIST_2014[author.id]) && (
+                  <div className="cdx-org-prizes">
+                    <Prizes author={author} lang={lang} />
+                  </div>
+                )}
+              </aside>
+
+              {/* RIGHT EDITORIAL COLUMN */}
+              <div className="cdx-org-right">
+                <div>
+                  <span className="cdx-org-kicker">
+                    {author.volume === 'VOL1' ? 'VOL. I' : 'VOL. II'} · {t(author.eraLabel, lang)} · {years(author, lang)}
+                  </span>
+                  <h1 className="cdx-org-name">{name}</h1>
+                </div>
+
+                {(lc || quote) && (
+                  <blockquote className="cdx-org-quote" data-org-quote>
+                    <p>{lc ? t(profile.quote, lang) : es ? `«${quote.text.es}»` : `“${quote.text.en}”`}</p>
+                    <footer>
+                      {lc ? profile.quoteSource : <ExternalLink url={quote.url}>{quote.attribution}</ExternalLink>}
+                    </footer>
+                  </blockquote>
+                )}
+
+                <p className="cdx-org-bio">{t(lc ? profile.overview : author.bio, lang)}</p>
+
+                {reading && (
+                  <section className="cdx-org-concepts" data-org-concepts>
+                    <span className="cdx-org-section-label">
+                      {es ? 'Conceptos y aportes' : ui('theory')}
+                    </span>
+                    <div className="cdx-org-concept-body">
+                      <h3>{t(reading.concept, lang)}</h3>
+                      <p>{t(reading.impact, lang)}</p>
+                    </div>
+                  </section>
+                )}
+
+                <div className="cdx-org-actions">
+                  <button type="button" className="is-gold" data-profile-works onClick={() => go('works')}>
+                    <span>{worksLabel} ({works.length})</span>
+                    <ArrowUpRight size={14} />
+                  </button>
+                  {primary && (
+                    <button type="button" className="is-glass" onClick={() => onOpenWork3D(primary.id)}>
+                      <Box size={14} />
+                      <span>{t(primary.title, lang)} · 3D</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="is-glass"
+                    data-org-organize-toggle
+                    aria-pressed={organizeOpen}
+                    onClick={() => setOrganizeOpen((v) => !v)}
+                  >
+                    <SlidersHorizontal size={13} />
+                    <span>{es ? 'Organizar' : 'Organize'}</span>
+                  </button>
+                  {hasDiagrams && (
+                    <button type="button" className="is-glass" onClick={() => go('diagrams')}>
+                      <span>{ui('diagrams')}</span>
+                      <ArrowUpRight size={13} />
+                    </button>
+                  )}
+                </div>
+
+                {organizeOpen && (
+                  <div className="cdx-org-sort-bar" data-org-sort-bar role="group" aria-label={es ? 'Organizar cronología' : 'Sort timeline'}>
+                    {([
+                      { id: 'asc' as TimelineSort, label: es ? 'Cronológico ↑' : 'Chronological ↑' },
+                      { id: 'desc' as TimelineSort, label: es ? 'Más reciente ↓' : 'Newest ↓' },
+                      { id: 'alpha' as TimelineSort, label: es ? 'Alfabético A–Z' : 'A–Z' },
+                      { id: '3d' as TimelineSort, label: es ? 'Solo 3D' : '3D only' },
+                    ]).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={timelineSort === opt.id}
+                        onClick={() => setTimelineSort(opt.id)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {inlineSelected && (
+                  <div className="cdx-org-inline-orbit" data-org-inline-orbit>
+                    <ArchiveOrbit
+                      items={inlineEntries}
+                      lang={lang}
+                      current={safeInlineIndex}
+                      mode="works"
+                      onSelect={(i) => {
+                        setInlineIndex(i);
+                        const orig = works.findIndex((w) => w.id === inlineWorks[i]?.id);
+                        if (orig >= 0) setIndex(orig);
+                        pause(true);
+                      }}
+                      onOpen={() => {
+                        pause(true);
+                        onOpenWork(inlineSelected.id);
+                      }}
+                      onStudio={() => {
+                        pause(true);
+                        onOpenWork3D(inlineSelected.id);
+                      }}
+                      stopped={suspended || chapter !== 'reading'}
+                      reduced={reduced}
+                      paused={paused}
+                      onPause={() => pause((p) => !p)}
+                      onHover={setHover}
+                      onInteract={() => pause(true)}
+                    />
+                  </div>
+                )}
+
+                <section className="cdx-org-timeline-wrap" data-org-timeline>
+                  <span className="cdx-org-section-label">{es ? 'Cronología' : ui('about')}</span>
+                  {lc && timelineSort === 'asc' ? (
+                    <div className="cdx-org-timeline-track">
+                      {profile.chronology.map((c) => (
+                        <article key={c.years} className="cdx-org-tcard">
+                          <span className="cdx-org-tcard-year">{c.years}</span>
+                          <h4>{t(c.stage, lang)}</h4>
+                          <p>{t(c.detail, lang)}</p>
+                        </article>
+                      ))}
+                    </div>
+                  ) : sortedTimelineWorks.length > 0 ? (
+                    <div className="cdx-org-timeline-track">
+                      {sortedTimelineWorks.map((work) => (
+                        <button
+                          key={work.id}
+                          type="button"
+                          className="cdx-org-tcard"
+                          onClick={() => { showWork(works.indexOf(work)); go('works'); }}
+                        >
+                          <span className="cdx-org-tcard-year">
+                            <span>{t(work.dateLabel, lang)}</span>
+                            <ArrowUpRight size={12} />
+                          </span>
+                          <h4>{t(work.title, lang)}</h4>
+                          <p>{t(work.location, lang)}</p>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="cdx-org-empty-note" data-org-timeline-empty>
+                      {timelineSort === '3d'
+                        ? (es ? 'Este arquitecto no tiene modelos 3D activos todavía.' : 'No active 3D models for this architect yet.')
+                        : (es ? 'Cronología pendiente en el archivo.' : 'Chronology pending in archive.')}
+                    </p>
+                  )}
+                </section>
+              </div>
+            </section>
+          )}
+          {chapter==='diagrams' && lc && <div className="cdx-le"><LeCorbusierDiagrams dark={dark} lang={lang}/></div>}
+          {chapter==='diagrams' && isWright && <div className="cdx-le"><WrightDiagrams dark={dark} lang={lang} zoom={setZoomImg}/></div>}
+          {chapter==='archive' && selected && (
+            <section>
+              <div className="cdx-label">{ui('archive')} / {name}</div>
+              <div className="cdx-docs">
+                {works.map((work,i) => <button key={work.id} aria-pressed={!domino && i===index} onClick={()=>showWork(i)}>{t(work.title,lang)}</button>)}
+                {lc && <button aria-pressed={domino} onClick={()=>setDomino(true)}>Dom-Ino</button>}
+              </div>
+              <WorkCard key={domino ? 'dom-ino' : selected.id} work={domino ? undefined : selected} original={lc ? studies.get(domino ? 'dom-ino' : selected.id) : undefined}
+                lang={lang} zoom={setZoomImg} open={onOpenWork} open3D={onOpenWork3D}/>
+            </section>
+          )}
         </div>
-        <WorkCard key={domino ? 'dom-ino' : selected.id} work={domino ? undefined : selected} original={lc ? studies.get(domino ? 'dom-ino' : selected.id) : undefined}
-          lang={lang} zoom={setZoomImg} open={onOpenWork} open3D={onOpenWork3D}/>
-      </section>}
-    </div>}
-    {zoomImg && <PhotoDialog image={zoomImg} close={()=>setZoomImg(null)} lang={lang}/>}
-  </main>;
+      )}
+      {zoomImg && <PhotoDialog image={zoomImg} close={()=>setZoomImg(null)} lang={lang}/>}
+    </main>
+  );
 }
 
 export function CodexScreen(props:CodexScreenProps) {

@@ -27,11 +27,13 @@ export function ancientPhysical(baseUrl: string): {sources: StyleSpecification['
         paint: {
           'color-relief-color': [
             'interpolate', ['linear'], ['elevation'],
-            -6500, '#0f253e', -2500, '#15344e', -500, '#1b4760',
-            -80, '#215467', 0, '#286378', 0.6, '#428887',
-            1.5, '#d6c48e', 7, '#c3ae77', 24, '#a59c68',
-            160, '#7b854e', 450, '#687448', 820, '#8e8159',
-            1550, '#aa9170', 2600, '#cec0a4', 4400, '#ebe6d7',
+            // Deep ancient Mediterranean seas
+            -6500, '#0d2238', -2500, '#14324c', -500, '#1b4760',
+            -80, '#22566a', 0, '#2b677c', 0.6, '#438a89',
+            // Real arid Sahara & Arabian deserts across coastal plains and plateaus (600 BCE)
+            1.5, '#dec895', 15, '#d5b982', 80, '#caa76e',
+            220, '#be9860', 480, '#b38b54', 820, '#9f7b4c',
+            1350, '#947047', 1950, '#aa8e69', 2700, '#cfc0a3', 4400, '#ebe5d6',
           ],
           resampling: 'linear',
         },

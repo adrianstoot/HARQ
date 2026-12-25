@@ -5,6 +5,7 @@ import { archiveUI, folio, useMedia } from './archiveUI';
 import { recordText } from './recordText';
 import { cycle, orbitPose, orbitWindow, portraitPose } from './orbit';
 import './orbit.css';
+import './orbitOrganic.css';
 
 export interface Exhibit {
   id: string;
@@ -34,18 +35,31 @@ interface Props {
   onInteract: () => void;
 }
 
-const SurveyRing = React.memo(() => <svg className="orbit-ring" viewBox="0 0 1000 500"
-  fill="none" stroke="currentColor" preserveAspectRatio="none" aria-hidden="true">
-  <ellipse cx="500" cy="298" rx="445" ry="152" strokeOpacity=".5" strokeWidth=".8" />
-  <ellipse cx="500" cy="298" rx="470" ry="171" strokeOpacity=".33" strokeWidth=".5"/>
-  <ellipse cx="500" cy="298" rx="438" ry="145" strokeOpacity=".23" strokeWidth=".5"/>
-  {Array.from({ length: 240 }, (_, i) => {
-    const a = i * Math.PI / 120, c = Math.cos(a), s = Math.sin(a);
-    const length = i % 10 === 0 ? 13 : i % 5 === 0 ? 8 : 4;
-    return <line key={i} x1={500 + 450*c} y1={298 + 157*s} x2={500 + (450+length)*c}
-      y2={298 + (157+length)*s} strokeWidth=".72" opacity={i % 5 ? .32 : .72} />;
-  })}
-</svg>);
+const SurveyRing = React.memo(() => (
+  <>
+    <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+      <defs>
+        <clipPath id="harqOrganicCardClip" clipPathUnits="objectBoundingBox">
+          <path d="M 0.055,0.035 C 0.22,0.075 0.78,0.075 0.945,0.035 C 0.985,0.035 1,0.11 0.988,0.22 C 0.972,0.40 0.972,0.60 0.988,0.78 C 1,0.89 0.985,0.965 0.945,0.965 C 0.78,0.925 0.22,0.925 0.055,0.965 C 0.015,0.965 0,0.89 0.012,0.78 C 0.028,0.60 0.028,0.40 0.012,0.22 C 0,0.11 0.015,0.035 0.055,0.035 Z" />
+        </clipPath>
+      </defs>
+    </svg>
+    <svg className="orbit-ring" viewBox="0 0 1000 500" fill="none" stroke="currentColor" preserveAspectRatio="none" aria-hidden="true">
+      <ellipse cx="500" cy="304" rx="455" ry="148" strokeOpacity=".58" strokeWidth=".95" />
+      <ellipse cx="500" cy="304" rx="486" ry="172" strokeOpacity=".28" strokeWidth=".6"/>
+      <ellipse cx="500" cy="304" rx="430" ry="132" strokeOpacity=".2" strokeWidth=".55"/>
+      <ellipse cx="500" cy="296" rx="412" ry="122" strokeOpacity=".16" strokeWidth=".5" transform="rotate(-4 500 296)" />
+      {Array.from({ length: 180 }, (_, i) => {
+        const a = i * Math.PI / 90, c = Math.cos(a), s = Math.sin(a);
+        const length = i % 10 === 0 ? 15 : i % 5 === 0 ? 9 : 4;
+        return <line key={i} x1={500 + 455*c} y1={304 + 148*s} x2={500 + (455+length)*c}
+          y2={304 + (148+length)*s} strokeWidth=".75" opacity={i % 5 ? .34 : .78} />;
+      })}
+    </svg>
+  </>
+));
+
+const ORGANIC_RIM_PATH = 'M 22,14 C 88,30 312,30 378,14 C 394,14 400,44 395,88 C 389,160 389,240 395,312 C 400,356 394,386 378,386 C 312,370 88,370 22,386 C 6,386 0,356 5,312 C 11,240 11,160 5,88 C 0,44 6,14 22,14 Z';
 
 function Plate({ item, portrait }: { item: Exhibit; portrait: boolean }) {
   const [upright, setUpright] = useState(false);
@@ -286,8 +300,18 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
               pointerEvents:pos.opacity ? 'auto' : 'none',
               transform:'translate(-50%, -50%) translate3d('+pos.x+'cqw,'+pos.y+'cqh,0) perspective(calc(var(--frame)*2.1)) rotateY('+pos.yaw+'deg) scale('+pos.scale+')',
             }}>
-            <Plate item={item} portrait={authors}/>
-            <span className="orbit-id">{item.number}</span>
+            <div className="orbit-plate-clip">
+              <Plate item={item} portrait={authors}/>
+            </div>
+            <svg className="orbit-plate-rim" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d={ORGANIC_RIM_PATH}
+                fill="none"
+                stroke={active ? '#f5d996' : 'rgba(186, 214, 248, 0.72)'}
+                strokeWidth={active ? 2.4 : 1.5}
+              />
+            </svg>
+            <span className="orbit-id">{lang === 'es' ? `${index + 1} de ${count}` : `${index + 1} / ${count}`}</span>
             <span className="orbit-badge">{item.badge}</span>
             <span className="orbit-legend">
               <span className="orbit-period">{item.period}</span>

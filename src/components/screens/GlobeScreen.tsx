@@ -10,14 +10,19 @@ import {
   Globe2,
   MapPin,
   Minus,
+  Pause,
   Play,
   Plus,
+  Repeat,
   RotateCcw,
   Satellite,
   Search,
+  SkipBack,
+  SkipForward,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import './globeHud.css';
 import { AppSettings, ArchCategoryId, DistinctionFilter, EraId, WorkItem } from '@/types/harq';
 import { ERAS, MAPPED_WORKS as WORKS } from '@/data/catalog';
 import { GlobeBasemapStyle, GlobeCitySelection, GlobeMarkerMode, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
@@ -37,6 +42,7 @@ import type { TacticalBattle } from '@/data/tacticalInvasions';
 import { WORLD_ERA_SNAPSHOTS, type WorldEraSnapshot, type WorldEraSnapshotId } from '@/data/worldChronology';
 import { GlobeComparatorPalette } from '@/components/ui/GlobeComparatorPalette';
 import { GlobeCityWorksPalette } from '@/components/ui/GlobeCityWorksPalette';
+import { GlobeMonumentSheet } from '@/components/ui/GlobeMonumentSheet';
 import { WorldChronologyPalette } from '@/components/ui/WorldChronologyPalette';
 import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
 import {
@@ -74,6 +80,88 @@ interface GlobeScreenProps {
   launchIntent?: GlobeLaunchIntent | null;
   onOpenWork3D: (workId: string) => void;
   onCoordsChange?: (label: string) => void;
+  onBack?: () => void;
+  onNavigateSection?: (section: 'cities' | 'catalog' | 'start') => void;
+}
+
+const TIMELINE_MIN = -2000;
+const TIMELINE_MAX = 2026;
+const TIMELINE_STEPS = [10, 50, 100, 250] as const;
+
+function OrganicWingSvg({ side }: { side: 'left' | 'right' }) {
+  const gradId = `hqWingGrad-${side}`;
+  const fillId = `hqWingFill-${side}`;
+  const rim = side === 'left'
+    ? 'M 42 18 C 96 38, 184 36, 232 18 C 258 18, 272 54, 266 96 C 258 164, 258 456, 266 524 C 272 566, 258 602, 232 602 C 184 584, 96 582, 42 602 C 18 602, 8 566, 14 524 C 22 456, 22 164, 14 96 C 8 54, 18 18, 42 18 Z'
+    : 'M 48 18 C 96 36, 184 38, 238 18 C 262 18, 272 54, 266 96 C 258 164, 258 456, 266 524 C 272 566, 262 602, 238 602 C 184 582, 96 584, 48 602 C 22 602, 8 566, 14 524 C 22 456, 22 164, 14 96 C 8 54, 22 18, 48 18 Z';
+  return (
+    <svg className="hq-gwing-svg" viewBox="0 0 280 620" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#9cd0ff" stopOpacity="0.88" />
+          <stop offset="48%" stopColor="#5a8fc8" stopOpacity="0.45" />
+          <stop offset="86%" stopColor="#e8c882" stopOpacity="0.82" />
+          <stop offset="100%" stopColor="#9cd0ff" stopOpacity="0.55" />
+        </linearGradient>
+        <radialGradient id={fillId} cx="50%" cy="18%" r="82%">
+          <stop offset="0%" stopColor="#162942" stopOpacity="0.6" />
+          <stop offset="65%" stopColor="#0a1322" stopOpacity="0.58" />
+          <stop offset="100%" stopColor="#070d18" stopOpacity="0.66" />
+        </radialGradient>
+      </defs>
+      <path d={rim} fill={`url(#${fillId})`} stroke={`url(#${gradId})`} strokeWidth="1.4" />
+      <path d={rim} fill="none" stroke="#9cd0ff" strokeOpacity="0.16" strokeWidth="6" />
+    </svg>
+  );
+}
+
+function CurvedWaveSlider({
+  value,
+  min,
+  max,
+  step = 1,
+  label,
+  onChange,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  label: string;
+  onChange: (next: number) => void;
+}) {
+  const ratio = Math.max(0, Math.min(1, (value - min) / Math.max(1, max - min)));
+  const tx = 6 + ratio * 188;
+  const ty = 18 + Math.sin(ratio * Math.PI * 2 - 0.5) * 6.5;
+  return (
+    <div className="hq-wave-slider">
+      <svg viewBox="0 0 200 34" aria-hidden="true">
+        <path
+          d="M 6 18 C 52 5, 108 32, 194 16"
+          fill="none"
+          stroke="rgba(162, 206, 255, 0.3)"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M 6 16 C 58 31, 138 4, 194 20"
+          fill="none"
+          stroke="rgba(232, 198, 128, 0.58)"
+          strokeWidth="1.5"
+        />
+        <circle cx={tx} cy={ty} r="7.5" fill="rgba(232,198,128,0.22)" />
+        <circle cx={tx} cy={ty} r="3.8" fill="#fff4d6" stroke="#e4c587" strokeWidth="1.4" />
+      </svg>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        aria-label={label}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+    </div>
+  );
 }
 
 function haversineKm(a: WorkItem, b: WorkItem): number {
@@ -138,6 +226,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   onOpenRecord,
   onOpenWork3D,
   onCoordsChange,
+  onBack,
+  onNavigateSection,
 }) => {
   const { lang, theme } = settings;
   const dark = theme === 'dark';
@@ -183,6 +273,18 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   }, [capitalQuery, lang]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(true);
+  const [leftRailOpen, setLeftRailOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1060 : true));
+  const [rightRailOpen, setRightRailOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1140 : false));
+  const [timelineYear, setTimelineYear] = useState<number>(TIMELINE_MAX);
+  const [dataDensity, setDataDensity] = useState<1 | 2 | 3>(3);
+  const [timelineResIdx, setTimelineResIdx] = useState<number>(1);
+  const [timelinePlaying, setTimelinePlaying] = useState(false);
+  const [timelineLoop, setTimelineLoop] = useState(false);
+  const [liveCoords, setLiveCoords] = useState('41.899° N, 12.477° E');
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const lastCoordsUiAtRef = useRef<number>(0);
+  const timelineStep = TIMELINE_STEPS[timelineResIdx] ?? 50;
+  const [inlineSheetWork, setInlineSheetWork] = useState<WorkItem | null>(null);
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
   const [reference, setReference] = useState<Location>();
   const [spacing, setSpacing] = useState(0);
@@ -280,6 +382,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       if (statusFilter === 'READY' && !w.hasFull3DStudio) return false;
       if (statusFilter === 'PENDING' && w.hasFull3DStudio) return false;
       if (statusFilter === 'UNI' && !w.isMandatoryRecognition) return false;
+      if (dataDensity === 1 && !w.hasFull3DStudio && !w.wonderKind) return false;
+      if (dataDensity === 2 && !w.hasFull3DStudio && !w.isMandatoryRecognition && !w.wonderKind) return false;
+      if (timelineYear < TIMELINE_MAX && w.yearSort > timelineYear) return false;
       if (activeWorldEra.id !== 'present' && w.yearSort > activeWorldEra.maxWorkYear) return false;
       if (!q) return true;
       const hay = [
@@ -298,7 +403,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [query, eraFilter, categoryFilter, architectFilter, distinctionFilter, statusFilter, activeWorldEra, lang]);
+  }, [query, eraFilter, categoryFilter, architectFilter, distinctionFilter, statusFilter, dataDensity, timelineYear, activeWorldEra, lang]);
 
   const readyTotal = useMemo(() => filteredWorks.filter((w) => w.hasFull3DStudio).length, [filteredWorks]);
   const pendingTotal = filteredWorks.length - readyTotal;
@@ -341,9 +446,12 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
           ambientAudio.playSubtleClick();
           return;
         }
+        // Stay on the same Globe view: dive sky → street beside the monument & unfold layered sheet
         setSelectedWork(work);
+        setSelectedCityCluster(null);
+        setInlineSheetWork(work);
+        sceneRef.current?.diveToWork(work, true);
         ambientAudio.playSubtleClick();
-        recordRef.current(work);
       },
       onSelectCityCluster: (city) => {
         setSelectedCityCluster(city);
@@ -380,6 +488,11 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         if (label !== lastCoordsStrRef.current) {
           lastCoordsStrRef.current = label;
           coordsCbRef.current?.(label);
+          const now = Date.now();
+          if (now - lastCoordsUiAtRef.current > 140) {
+            lastCoordsUiAtRef.current = now;
+            setLiveCoords(`${Math.abs(cam.lat).toFixed(4)}° ${cam.lat < 0 ? 'S' : 'N'}, ${Math.abs(cam.lng).toFixed(4)}° ${cam.lng < 0 ? 'W' : 'E'}`);
+          }
         }
       },
     });
@@ -511,9 +624,63 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     sceneRef.current?.setCapitalsVisible(showCapitals);
   }, [showCapitals]);
 
+  // Listen to minimal search icon in TitleBar
+  useEffect(() => {
+    const onFocusSearch = () => {
+      setLeftRailOpen(true);
+      window.setTimeout(() => searchInputRef.current?.focus(), 60);
+    };
+    window.addEventListener('harq:globe-focus-search', onFocusSearch);
+    return () => window.removeEventListener('harq:globe-focus-search', onFocusSearch);
+  }, []);
+
+  // Live bottom timeline playback (-2000 a.C. -> 2026) driven by timelineStep
+  useEffect(() => {
+    if (!timelinePlaying || historicalMode || suspended) return;
+    const id = window.setInterval(() => {
+      setTimelineYear((cur) => {
+        const next = cur + timelineStep;
+        if (next >= TIMELINE_MAX) {
+          if (timelineLoop) return TIMELINE_MIN;
+          setTimelinePlaying(false);
+          return TIMELINE_MAX;
+        }
+        return next;
+      });
+    }, 320);
+    return () => window.clearInterval(id);
+  }, [timelinePlaying, timelineLoop, timelineStep, historicalMode, suspended]);
+
   useEffect(() => {
     sceneRef.current?.setGhostMode(ghostMode);
   }, [ghostMode]);
+
+  // Sync timeline scrubber year to the closest documented world empire snapshot & era ambience
+  useEffect(() => {
+    if (timelineYear >= 2020) {
+      if (worldEraId !== 'present') setWorldEraId('present');
+    } else {
+      const candidates = WORLD_ERA_SNAPSHOTS.filter((s) => s.id !== 'present');
+      let best = candidates[0];
+      let bestDiff = Math.abs(best.year - timelineYear);
+      for (const s of candidates) {
+        const d = Math.abs(s.year - timelineYear);
+        if (d < bestDiff) {
+          best = s;
+          bestDiff = d;
+        }
+      }
+      if (best.id !== worldEraId) setWorldEraId(best.id);
+    }
+    if (!historicalMode) {
+      if (eraFilter === 'maravillas' || eraFilter === 'antiguedad-oriental' || timelineYear <= -500) ambientAudio.setScene('era-antiquity');
+      else if (eraFilter === 'grecia' || eraFilter === 'roma' || (timelineYear > -500 && timelineYear <= 476)) ambientAudio.setScene('era-classical');
+      else if (eraFilter === 'edad-media' || eraFilter === 'renacimiento' || eraFilter === 'barroco' || (timelineYear > 476 && timelineYear <= 1800)) ambientAudio.setScene('era-medieval');
+      else if (eraFilter === 'industrial-vanguardias' || eraFilter === 'movimiento-moderno' || (timelineYear > 1800 && timelineYear <= 1980)) ambientAudio.setScene('era-modern');
+      else ambientAudio.setScene('menu');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timelineYear, eraFilter, historicalMode]);
 
   useEffect(() => {
     sceneRef.current?.setWorldEraSnapshot(activeWorldEra);
@@ -698,19 +865,16 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     setArchitectFilter('ALL');
     setDistinctionFilter('ALL');
     setStatusFilter('ALL');
+    setTimelineYear(2026);
+    setWorldEraId('present');
   };
 
   const focusWork = (w: WorkItem) => {
     setSelectedWork(w);
+    setSelectedCityCluster(null);
+    setInlineSheetWork(w);
     setSearchFocused(false);
-    const isVanished = VANISHED_WONDER_IDS.has(w.id);
-    sceneRef.current?.flyTo(
-      w.lat,
-      w.lng,
-      isVanished ? 16.6 : 16.4,
-      isVanished ? (ghostMode === '2d' ? 0 : 56) : 48,
-      isVanished ? -22 : -14,
-    );
+    sceneRef.current?.diveToWork(w, true);
     ambientAudio.playSubtleClick();
   };
 
@@ -920,752 +1084,609 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             <button type="button" onClick={() => sceneRef.current?.resetGlobalView()} title={t(UI_TEXT.resetView, lang)}><Globe2 size={16}/></button>
           </div>
         ) : (
-          /* ═══════════════ ARCHITOOL v4 LUXURY 360° GLOBE HUD ═══════════════ */
+          /* ═══════════════ HARQ GLOBO 360° · ORGANIC GLASS WINGS + LIVE GOLDEN TIMELINE ═══════════════ */
           <>
-            {/* FLOATING SEARCH & FILTER CAPSULE (hidden by default; toggled via centered arrow pill) */}
-            <div className="absolute top-[56px] left-4 right-4 z-30 pointer-events-none flex flex-col items-center gap-1.5">
-              {!filtersOpen ? (
+            {/* LEFT ORGANIC GLASS WING: FILTROS DE ÉPOCAS, CIUDADES, OBRAS & VOLVER */}
+            <div className="hq-gwing-wrap is-left">
+              {!leftRailOpen ? (
                 <button
                   type="button"
-                  className="at-filter-handle-pill pointer-events-auto"
-                  onClick={() => setFiltersOpen(true)}
-                  aria-expanded={false}
-                  title={L(lang, { es: 'Mostrar buscador y filtros', en: 'Show search & filters', fr: 'Afficher les filtres', pt: 'Mostrar filtros', de: 'Filter einblenden', ar: 'إظهار الفلاتر', zh: '展开筛选' })}
+                  data-harq-left-toggle
+                  onClick={() => setLeftRailOpen(true)}
+                  className="hq-gwing-toggle"
                 >
-                  <ChevronDown size={14} strokeWidth={1.8} />
-                  {hasActiveFilters && <span className="at-filter-active-dot" aria-hidden="true" />}
+                  <SlidersHorizontal size={13} />
+                  <span>{L(lang, { es: 'Épocas', en: 'Eras', fr: 'Époques', pt: 'Épocas', de: 'Epochen', ar: 'العصور', zh: '时代' })}</span>
+                  {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-[#e4c587]" />}
                 </button>
               ) : (
-              <div className="at-globe-filterbar-stack pointer-events-auto flex flex-col items-center gap-1">
-              <div className="at-globe-filterbar pointer-events-auto">
-                {/* Search Input */}
-                <div
-                  className="at-search-wrap"
-                  onBlur={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget)) setSearchFocused(false);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Escape') setSearchFocused(false);
-                  }}
+                <aside
+                  dir={rtl ? 'rtl' : 'ltr'}
+                  data-harq-left-rail
+                  className="hq-gwing is-left"
                 >
-                  <Search className="w-2.5 h-2.5 absolute left-2 top-1/2 -translate-y-1/2 text-slate-300/55 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={query}
-                    onFocus={() => setSearchFocused(true)}
-                    onChange={(e) => { setQuery(e.target.value); setSearchFocused(true); }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && searchFocused && query.trim() && filteredWorks.length) {
-                        setSearchFocused(false);
-                        onOpenRecord(filteredWorks[0]);
-                      }
-                    }}
-                    placeholder={t(UI_TEXT.searchPlaceholder, lang)}
-                    className="at-search-input"
-                  />
-                  {query && (
-                    <button
-                      type="button"
-                      onClick={() => setQuery('')}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 opacity-75 hover:opacity-100 text-white"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
+                  <OrganicWingSvg side="left" />
+                  <div className="hq-gwing-glass" aria-hidden="true" />
 
-                  {searchFocused && query.trim().length > 0 && (
-                    <div className="absolute left-0 top-full mt-2 w-[300px] rounded-2xl border border-white/15 bg-[#101620]/94 backdrop-blur-xl max-h-64 overflow-y-auto shadow-2xl z-40 p-1.5 space-y-0.5">
-                      {filteredWorks.length === 0 ? (
-                        <div className="px-3 py-4 text-center text-xs text-slate-300/70">
-                          {L(lang, { es: 'Sin resultados con los filtros actuales.', en: 'No matches for active filters.', fr: 'Aucun résultat.', pt: 'Sem resultados.', de: 'Keine Treffer.', ar: 'لا توجد نتائج مطابقة.', zh: '未找到匹配项。' })}
-                        </div>
-                      ) : (
-                        filteredWorks.slice(0, 8).map((w) => (
-                          <button
-                            key={w.id}
-                            type="button"
-                            onClick={() => { setSearchFocused(false); onOpenRecord(w); }}
-                            className="w-full px-3 py-2 rounded-xl flex items-center justify-between text-left transition hover:bg-white/10 text-slate-100"
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span
-                                className="w-2 h-2 rounded-full shrink-0"
-                                style={{ background: w.hasFull3DStudio ? '#22c55e' : '#ef4444' }}
-                              />
-                              <WorkTypologyIcon work={w} className="w-3.5 h-3.5 opacity-70 shrink-0" />
+                  <div className="hq-gwing-inner">
+                    <div className="hq-gwing-head-row">
+                      <span className="hq-gwing-label">
+                        {L(lang, { es: 'Filtros', en: 'Filters', fr: 'Filtres', pt: 'Filtros', de: 'Filter', ar: 'المرشحات', zh: '筛选' })}
+                      </span>
+                      <button
+                        type="button"
+                        className="hq-gwing-collapse"
+                        onClick={() => setLeftRailOpen(false)}
+                        aria-label={t(UI_TEXT.closeLabel, lang)}
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+
+                    <select
+                      value={categoryFilter}
+                      onChange={(e) => setCategoryFilter(e.target.value as 'ALL' | ArchCategoryId)}
+                      className="hq-gwing-select"
+                      aria-label={lang === 'es' ? 'Tipología arquitectónica' : 'Architectural typology'}
+                    >
+                      {(Object.keys(CATEGORY_LABELS) as ('ALL' | ArchCategoryId)[]).map((cat) => (
+                        <option key={cat} value={cat} className="bg-[#0b121f]">{t(CATEGORY_LABELS[cat], lang)}</option>
+                      ))}
+                    </select>
+
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#e4c587]/75 pointer-events-none" />
+                      <input
+                        ref={searchInputRef}
+                        type="text"
+                        value={query}
+                        onFocus={() => setSearchFocused(true)}
+                        onChange={(e) => { setQuery(e.target.value); setSearchFocused(true); }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && query.trim() && filteredWorks.length) {
+                            setSearchFocused(false);
+                            focusWork(filteredWorks[0]);
+                          }
+                        }}
+                        placeholder={L(lang, { es: 'Buscar obra o ciudad…', en: 'Search work or city…', fr: 'Chercher…', pt: 'Buscar…', de: 'Suchen…', ar: 'بحث…', zh: '搜索…' })}
+                        className="hq-gwing-search"
+                      />
+                      {query && (
+                        <button type="button" onClick={() => setQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-300">
+                          <X size={12} />
+                        </button>
+                      )}
+                      {searchFocused && query.trim().length > 0 && filteredWorks.length > 0 && (
+                        <div className="mt-1.5 rounded-xl border border-white/15 bg-[#0c1424]/95 max-h-40 overflow-y-auto p-1 space-y-0.5">
+                          {filteredWorks.slice(0, 6).map((w) => (
+                            <button
+                              key={w.id}
+                              type="button"
+                              onClick={() => focusWork(w)}
+                              className="w-full px-2 py-1.5 rounded-lg text-left hover:bg-[#e4c587]/15 transition flex items-center justify-between gap-2"
+                            >
                               <div className="min-w-0">
-                                <div className="text-xs font-semibold truncate">{t(w.title, lang)}</div>
-                                <div className="text-[10px] opacity-65 truncate">
-                                  {t(w.city, lang)}, {t(w.country, lang)} · {t(w.architect, lang)}
-                                </div>
+                                <div className="text-[11px] font-medium truncate text-white">{t(w.title, lang)}</div>
+                                <div className="text-[9.5px] opacity-65 truncate">{t(w.city, lang)} · {t(w.dateLabel, lang)}</div>
                               </div>
-                            </div>
-                            <ArrowUpRight className="w-3.5 h-3.5 opacity-55 shrink-0" />
-                          </button>
-                        ))
+                              <ArrowUpRight size={11} className="text-[#e4c587] shrink-0" />
+                            </button>
+                          ))}
+                        </div>
                       )}
                     </div>
-                  )}
-                </div>
 
-                <span className="at-filter-divider hidden sm:block" aria-hidden="true" />
+                    <div className="space-y-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setEraFilter('ALL')}
+                        className={`hq-era-item ${eraFilter === 'ALL' ? 'is-active' : ''}`}
+                      >
+                        <span>{L(lang, { es: 'Todas las épocas', en: 'All eras', fr: 'Toutes', pt: 'Todas', de: 'Alle', ar: 'الكل', zh: '全部' })}</span>
+                        <span className="text-[10px] font-mono opacity-65">{filteredWorks.length}</span>
+                      </button>
+                      {ERAS.map((era) => {
+                        const active = eraFilter === era.id;
+                        return (
+                          <button
+                            key={era.id}
+                            type="button"
+                            data-era-chip={era.id}
+                            onClick={() => setEraFilter(active ? 'ALL' : era.id)}
+                            className={`hq-era-item ${active ? 'is-active' : ''}`}
+                          >
+                            <span className="truncate">{t(era.name, lang)}</span>
+                            <span className="text-[9.5px] font-mono opacity-55 shrink-0">{era.code}</span>
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        className="hq-era-item"
+                        onClick={() => onNavigateSection?.('cities')}
+                      >
+                        <span>{t(UI_TEXT.navCities, lang)}</span>
+                        <ArrowRight size={11} className="opacity-60" />
+                      </button>
+                      <button
+                        type="button"
+                        className="hq-era-item"
+                        onClick={() => onNavigateSection?.('catalog')}
+                      >
+                        <span>{t(UI_TEXT.navWorks, lang)}</span>
+                        <ArrowRight size={11} className="opacity-60" />
+                      </button>
+                    </div>
 
-                {/* 4 Pill Dropdown Filters */}
-                <span className="at-select-shell">
-                  <select
-                    value={eraFilter}
-                    onChange={(e) => setEraFilter(e.target.value as 'ALL' | EraId)}
-                    className="at-filter-select"
-                    aria-label={L(lang, { es: 'Filtrar por época', en: 'Filter by era', fr: 'Époque', pt: 'Época', de: 'Epoche', ar: 'العصر', zh: '时期' })}
-                  >
-                    <option value="ALL">
-                      {L(lang, { es: 'Todas las épocas', en: 'All eras', fr: 'Toutes les époques', pt: 'Todas as épocas', de: 'Alle Epochen', ar: 'جميع العصور', zh: '全部历史时期' })}
-                    </option>
-                    {ERAS.map((era) => (
-                      <option key={era.id} value={era.id}>
-                        {era.code} · {t(era.name, lang)}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={12} className="at-select-chev" />
-                </span>
+                    <div className="pt-2 border-t border-white/10 space-y-1.5">
+                      <div className="flex flex-wrap gap-1">
+                        {(
+                          [
+                            { id: 'ALL', label: lang === 'es' ? 'Todas' : 'All' },
+                            { id: 'READY', label: '3D 360°' },
+                            { id: 'PENDING', label: lang === 'es' ? 'Archivo' : 'Archive' },
+                            { id: 'UNI', label: `UNI (${uniTotal})` },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setStatusFilter(opt.id)}
+                            className={`hq-gpill ${statusFilter === opt.id ? 'is-active' : ''}`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                        {(hasActiveFilters || timelineYear < TIMELINE_MAX || dataDensity < 3) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              clearFilters();
+                              setDataDensity(3);
+                              setTimelinePlaying(false);
+                            }}
+                            className="hq-gpill"
+                          >
+                            {lang === 'es' ? 'Limpiar' : 'Reset'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
 
-                <span className="at-select-shell">
-                  <select
-                    value={categoryFilter}
-                    onChange={(e) => setCategoryFilter(e.target.value as 'ALL' | ArchCategoryId)}
-                    className="at-filter-select"
-                    aria-label={L(lang, { es: 'Filtrar por tipología', en: 'Filter by typology', fr: 'Typologie', pt: 'Tipologia', de: 'Typologie', ar: 'النوع', zh: '类型' })}
-                  >
-                    {(Object.keys(CATEGORY_LABELS) as ('ALL' | ArchCategoryId)[]).map((cat) => (
-                      <option key={cat} value={cat}>
-                        {t(CATEGORY_LABELS[cat], lang)}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={12} className="at-select-chev" />
-                </span>
+                    <div className="pt-2 border-t border-white/10 space-y-1.5">
+                      <span className="hq-gwing-label block">
+                        {t(UI_TEXT.timeTravelTitle, lang)}
+                      </span>
+                      <div className="flex flex-wrap gap-1">
+                        {(['roma', 'marruecos', 'espana', 'reino-unido', 'francia'] as HistoricalWorldId[]).map((id) => (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => setWorldId(id)}
+                            className={`hq-gpill ${id === worldId ? 'is-active' : ''}`}
+                          >
+                            {id === 'roma' ? 'Roma' : id === 'marruecos' ? 'Marruecos' : id === 'espana' ? 'España' : id === 'reino-unido' ? 'UK' : 'Francia'}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => enterHistoricalDocumentary(worldId)}
+                          className="flex-1 py-1.5 px-2 rounded-full bg-gradient-to-b from-[#e7cc94] to-[#b8914f] text-[#141008] text-[10.5px] font-semibold flex items-center justify-center gap-1"
+                        >
+                          <Play size={10} className="fill-current" />
+                          <span>{lang === 'es' ? 'Simular' : 'Play'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => enterHistoricalExplore(worldId)}
+                          className="flex-1 py-1.5 px-2 rounded-full border border-white/20 text-[10.5px] text-white hover:border-[#e4c587]/60"
+                        >
+                          {lang === 'es' ? 'Explorar' : 'Explore'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
 
-                <span className="at-select-shell">
-                  <select
-                    value={architectFilter}
-                    onChange={(e) => setArchitectFilter(e.target.value)}
-                    className="at-filter-select max-w-[162px]"
-                    aria-label={L(lang, { es: 'Filtrar por arquitecto', en: 'Filter by architect', fr: 'Architecte', pt: 'Arquiteto', de: 'Architekt', ar: 'المعماري', zh: '建筑师' })}
-                  >
-                    <option value="ALL">
-                      {L(lang, { es: 'Todos los arquitectos', en: 'All architects', fr: 'Tous les architectes', pt: 'Todos os arquitetos', de: 'Alle Architekten', ar: 'جميع المعماريين', zh: '全部建筑师' })}
-                    </option>
-                    {architectOptions.map((a) => (
-                      <option key={a} value={a}>{a}</option>
-                    ))}
-                  </select>
-                  <ChevronDown size={12} className="at-select-chev" />
-                </span>
-
-                <span className="at-select-shell">
-                  <select
-                    value={distinctionFilter}
-                    onChange={(e) => {
-                      const next = e.target.value as DistinctionFilter;
-                      setDistinctionFilter(next);
-                      if (next === 'WONDERS' || next === 'WONDERS_MODERN' || next === 'WONDERS_ANCIENT') {
-                        sceneRef.current?.flyTo(26.0, 22.0, 2.05, 0, 0);
+                  <button
+                    type="button"
+                    data-harq-globe-back
+                    className="hq-gwing-back mt-2"
+                    onClick={() => {
+                      if (inlineSheetWork) {
+                        setInlineSheetWork(null);
+                        setSelectedWork(null);
+                        sceneRef.current?.setSelectedWorkId(null);
+                      } else if (selectedCityCluster) {
+                        setSelectedCityCluster(null);
+                      } else if (onBack) {
+                        onBack();
+                      } else {
+                        onNavigateSection?.('start');
                       }
                     }}
-                    className="at-filter-select"
-                    aria-label={L(lang, { es: 'Filtrar por distinción', en: 'Filter by distinction', fr: 'Distinction', pt: 'Distinção', de: 'Auszeichnung', ar: 'التصنيف', zh: '荣誉' })}
                   >
-                    <option value="ALL">
-                      {L(lang, { es: 'Todas las distinciones', en: 'All distinctions', fr: 'Toutes les distinctions', pt: 'Todas as distinções', de: 'Alle Auszeichnungen', ar: 'جميع التصنيفات', zh: '全部国际荣誉' })}
-                    </option>
-                    <option value="WONDERS">
-                      ★ {L(lang, { es: 'Todas las Maravillas (14)', en: 'All World Wonders (14)', fr: 'Toutes les Merveilles (14)', pt: 'Todas as Maravilhas (14)', de: 'Alle Weltwunder (14)', ar: 'جميع العجائب (١٤)', zh: '全部世界奇迹 (14)' })}
-                    </option>
-                    <option value="WONDERS_MODERN">
-                      ★ {L(lang, { es: 'Maravillas Modernas (7+1)', en: 'Modern Wonders (7+1)', fr: 'Merveilles Modernes (7+1)', pt: 'Maravilhas Modernas (7+1)', de: 'Neue Weltwunder (7+1)', ar: 'العجائب الحديثة (٧+١)', zh: '新七大奇迹 (7+1)' })}
-                    </option>
-                    <option value="WONDERS_ANCIENT">
-                      ◇ {L(lang, { es: 'Maravillas Antiguas (7)', en: 'Ancient Wonders (7)', fr: 'Merveilles Antiques (7)', pt: 'Maravilhas Antigas (7)', de: 'Antike Weltwunder (7)', ar: 'العجائب القديمة (٧)', zh: '古代七大奇迹 (7)' })}
-                    </option>
-                    <option value="UNESCO">UNESCO</option>
-                    <option value="PRITZKER">Pritzker</option>
-                    <option value="DOCOMOMO">DOCOMOMO</option>
-                  </select>
-                  <ChevronDown size={12} className="at-select-chev" />
-                </span>
-
-                <span className="at-filter-divider hidden sm:block" aria-hidden="true" />
-
-                {/* 4 Status Filter Pills */}
-                <div className="at-status-group">
-                  {(
-                    [
-                      { id: 'ALL', es: `Todas (${filteredWorks.length})`, en: `All (${filteredWorks.length})`, dot: null, titleEs: 'Mostrar todas las obras', titleEn: 'Show all works' },
-                      { id: 'READY', es: '3D 360°', en: '3D 360°', dot: '#22c55e', titleEs: 'Obras con estudio 3D 360° interactivo', titleEn: 'Works with interactive 3D 360° studio' },
-                      { id: 'PENDING', es: 'Pendiente', en: 'Pending', dot: '#ef4444', titleEs: 'Obras sin estudio 3D todavía', titleEn: 'Works pending 3D studio' },
-                      { id: 'UNI', es: `UNI (${uniTotal})`, en: `UNI (${uniTotal})`, dot: '#a855f7', titleEs: 'Obras de obligado reconocimiento', titleEn: 'Mandatory recognition works' },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      data-status-filter={opt.id}
-                      title={lang === 'es' ? opt.titleEs : opt.titleEn}
-                      onClick={() => setStatusFilter(opt.id)}
-                      className={`at-status-chip ${statusFilter === opt.id ? 'is-active' : ''}`}
-                    >
-                      {opt.dot && (
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{ background: opt.dot, boxShadow: `0 0 6px ${opt.dot}99` }}
-                        />
-                      )}
-                      <span>{t(opt, lang)}</span>
-                    </button>
-                  ))}
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      onClick={clearFilters}
-                      className="at-status-chip"
-                      title={L(lang, { es: 'Limpiar filtros', en: 'Clear filters', fr: 'Effacer', pt: 'Limpar', de: 'Zurücksetzen', ar: 'مسح', zh: '重置' })}
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
-                </div>
-              </div>
-              <button
-                type="button"
-                className="at-filter-collapse-btn pointer-events-auto"
-                onClick={() => {
-                  setSearchFocused(false);
-                  setFiltersOpen(false);
-                }}
-                aria-expanded={true}
-                title={L(lang, { es: 'Ocultar buscador y filtros', en: 'Hide search & filters', fr: 'Masquer les filtres', pt: 'Ocultar filtros', de: 'Filter ausblenden', ar: 'إخفاء الفلاتر', zh: '收起筛选' })}
-              >
-                <ChevronUp size={13} strokeWidth={1.8} />
-              </button>
-              </div>
-              )}
-
-              {/* Active City Cluster floating card (only visible after clicking a city cluster) */}
-              {!suspended && syncedCityCluster && (
-                <div className={`fixed right-4 top-[92px] flex flex-col items-end pointer-events-none z-30 ${dockCollapsed ? 'bottom-[56px]' : 'bottom-[248px]'}`}>
-                  <GlobeCityWorksPalette
-                    city={syncedCityCluster}
-                    lang={lang}
-                    dark={dark}
-                    selectedWorkId={selectedWork?.id ?? null}
-                    onOpenRecord={(w) => {
-                      setSelectedWork(w);
-                      ambientAudio.playSubtleClick();
-                      onOpenRecord(w);
-                    }}
-                    onFocusWork={(w) => focusWork(w)}
-                    onReframeCity={() => {
-                      sceneRef.current?.fitWorksBounds(syncedCityCluster.works, {
-                        maxZoom: 14.3,
-                        pitch: 28,
-                        bearing: -6,
-                      });
-                      ambientAudio.playSubtleClick();
-                    }}
-                    onClose={() => setSelectedCityCluster(null)}
-                  />
-                </div>
+                    {lang === 'es' ? 'VOLVER' : 'BACK'}
+                  </button>
+                </aside>
               )}
             </div>
 
-            {/* OPTIONAL MAP TOOLS POPOVER (collapsed by default for clean reference-identical canvas) */}
-            {mapToolsOpen && (
-              <div className="at-map-tools-popover pointer-events-auto">
-                <div className="flex items-center justify-between gap-3 px-1 pb-1 border-b border-white/10">
-                  <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#e4c587]">
-                    {L(lang, { es: 'Controles del Globo', en: 'Globe Controls', fr: 'Contrôles', pt: 'Controles', de: 'Steuerung', ar: 'أدوات', zh: '地球控制' })}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setMapToolsOpen(false)}
-                    className="p-1 text-slate-300 hover:text-white"
-                  >
-                    <X size={13} />
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                  <Box className="w-3.5 h-3.5 mr-1 text-[#e4c587]" />
-                  {(
-                    [
-                      { id: 'cutouts' as GlobeMarkerMode, es: 'Miniaturas 3D', en: '3D Cutouts' },
-                      { id: 'pins' as GlobeMarkerMode, es: 'Pines', en: 'Pins' },
-                    ]
-                  ).map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setMarkerMode(m.id)}
-                      className={`at-dock-pill ${markerMode === m.id ? 'is-active' : ''}`}
-                    >
-                      {lang === 'es' ? m.es : m.en}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                  <Satellite className="w-3.5 h-3.5 mr-1 text-[#e4c587]" />
-                  {(
-                    [
-                      { id: 'hybrid' as GlobeBasemapStyle, es: 'Editorial', en: 'Editorial' },
-                      { id: 'satellite' as GlobeBasemapStyle, es: 'Satélite', en: 'Satellite' },
-                      { id: 'canvas' as GlobeBasemapStyle, es: 'Mapa', en: 'Minimal' },
-                    ]
-                  ).map((b) => (
-                    <button
-                      key={b.id}
-                      type="button"
-                      onClick={() => setBasemap(b.id)}
-                      className={`at-dock-pill ${basemap === b.id ? 'is-active' : ''}`}
-                    >
-                      {lang === 'es' ? b.es : b.en}
-                    </button>
-                  ))}
-                </div>
-
-                {worldEraId === 'present' && (
-                  <div className="space-y-2 border-t border-white/10 pt-2">
-                    <button type="button" className={`at-dock-pill gap-1 ${showCapitals ? 'is-active' : ''}`}
-                      aria-pressed={showCapitals} onClick={() => setShowCapitals(v => !v)}>
-                      <MapPin size={12} /> {capitalsLabel}
-                    </button>
-                    <input value={capitalQuery} onChange={e => setCapitalQuery(e.target.value)}
-                      placeholder={L(lang, { es: 'Buscar capital o país', en: 'Find capital or country', fr: 'Chercher une capitale ou un pays', pt: 'Buscar capital ou país', de: 'Hauptstadt oder Land suchen', ar: 'ابحث عن عاصمة أو دولة', zh: '搜索首都或国家' })}
-                      className="w-full rounded-md border border-white/15 bg-black/25 px-2 py-1.5 text-xs text-white" />
-                    {capitalQuery.trim() && matchingCapitals.map(c => (
-                      <button key={`${c.code}-${c.role}`} type="button" className="block w-full text-start text-xs text-slate-200 hover:text-[#e4c587]"
-                        onClick={() => {
-                          setShowCapitals(true);
-                          sceneRef.current?.flyTo(c.lat, c.lng, 7, 0, 0, 1300);
-                          setCapitalQuery('');
-                          setMapToolsOpen(false);
-                        }}>
-                        {c.name[lang]} · {capitalCountryName(c.code, lang)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {showGhostControls && (
-                  <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                    <AncientWonderIcon className="w-3.5 h-3.5 mr-1 text-[#c4b5fd]" />
-                    {(
-                      [
-                        { id: '3d' as GhostOverlayMode, es: 'Silueta 3D', en: '3D Shadow' },
-                        { id: '2d' as GhostOverlayMode, es: 'Planta 2D', en: '2D Plan' },
-                        { id: 'off' as GhostOverlayMode, es: 'Ocultar', en: 'Hide' },
-                      ]
-                    ).map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setGhostMode(m.id)}
-                        className={`at-dock-pill ${ghostMode === m.id ? 'is-active' : ''}`}
-                      >
-                        {lang === 'es' ? m.es : m.en}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <div className="flex flex-wrap gap-1">
-                  {[
-                    { label: { es: 'Europa', en: 'Europe' }, lat: 46.8, lng: 10.5, z: 4.85, p: 8 },
-                    { label: { es: 'Roma', en: 'Rome' }, lat: 41.894, lng: 12.482, z: 13.8, p: 42, cityMatch: 'Roma' },
-                    { label: { es: 'N. África', en: 'N. Africa' }, lat: 34.8, lng: 6.2, z: 4.65, p: 10 },
-                    { label: { es: 'Atenas', en: 'Athens' }, lat: 37.9718, lng: 23.7266, z: 16.5, p: 45, cityMatch: 'Atenas' },
-                    { label: { es: 'América', en: 'Americas' }, lat: 24.0, lng: -80.0, z: 2.75, p: 0 },
-                    { label: { es: 'Asia', en: 'Asia' }, lat: 34.5, lng: 112.0, z: 3.35, p: 0 },
-                  ].map((r) => (
-                    <button
-                      key={r.label.es}
-                      type="button"
-                      onClick={() => handleQuickRegionJump(r)}
-                      className="at-dock-pill"
-                    >
-                      {t(r.label, lang)}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-1 pt-1 border-t border-white/10">
-                  <button type="button" onClick={() => { setMapToolsOpen(false); openReference(); }} className="at-dock-pill gap-1">
-                    <Crosshair size={12} /> {referenceLabel}
-                  </button>
-                  <button type="button" onClick={() => sceneRef.current?.zoomBy(1.35)} className="at-dock-pill" aria-label="Zoom +">
-                    <Plus size={13} />
-                  </button>
-                  <button type="button" onClick={() => sceneRef.current?.zoomBy(-1.35)} className="at-dock-pill" aria-label="Zoom -">
-                    <Minus size={13} />
-                  </button>
-                  <button type="button" onClick={() => sceneRef.current?.togglePitch()} className="at-dock-pill gap-1">
-                    <Compass size={12} /> 3D
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedWork(null);
-                      setSelectedCityCluster(null);
-                      sceneRef.current?.resetGlobalView();
-                    }}
-                    className="at-dock-pill"
-                    aria-label={t(UI_TEXT.resetView, lang)}
-                  >
-                    <RotateCcw size={12} />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* UNIFIED 3-COLUMN BOTTOM FROSTED GLASS DOCK (collapsible via top-center arrow) */}
-            {dockCollapsed ? (
-              <div className="at-dock-restore-wrap pointer-events-none">
-                <button
-                  type="button"
-                  className="at-dock-handle-pill pointer-events-auto"
-                  onClick={() => setDockCollapsed(false)}
-                  aria-expanded={false}
-                  title={L(lang, { es: 'Mostrar panel inferior', en: 'Show bottom dock', fr: 'Afficher le panneau', pt: 'Mostrar painel', de: 'Panel einblenden', ar: 'إظهار اللوحة', zh: '展开底部面板' })}
-                >
-                  <ChevronUp size={15} strokeWidth={1.8} />
-                </button>
-              </div>
-            ) : (
-            <section dir={rtl ? 'rtl' : 'ltr'} className="at-globe-dock pointer-events-auto">
-              <button
-                type="button"
-                className="at-dock-collapse-btn"
-                onClick={() => {
-                  setDockCollapsed(true);
-                  setMapToolsOpen(false);
-                }}
-                aria-expanded={true}
-                title={L(lang, { es: 'Ocultar panel inferior', en: 'Hide bottom dock', fr: 'Masquer le panneau', pt: 'Ocultar painel', de: 'Panel ausblenden', ar: 'إخفاء اللوحة', zh: '收起底部面板' })}
-              >
-                <ChevronDown size={14} strokeWidth={1.8} />
-              </button>
-              {/* COLUMN 1: VIAJE EN EL TIEMPO */}
-              <div className="at-dock-col" data-harq-timetravel-palette>
-                <div>
-                  <div className="at-dock-kicker">{t(UI_TEXT.timeTravelTitle, lang)}</div>
-                  <div className="at-dock-serif-title">{activeWorld.epigraphTitle}</div>
-                  <div className="at-dock-subtitle">{activeWorld.spanLabel}</div>
-                </div>
-
-                <div className="at-pill-row" role="tablist">
-                  {(['roma', 'marruecos', 'espana', 'reino-unido', 'francia'] as HistoricalWorldId[]).map((id) => {
-                    const active = id === worldId;
-                    const shortLabel =
-                      id === 'roma'
-                        ? L(lang, { es: 'Roma', en: 'Rome', fr: 'Rome', pt: 'Roma', de: 'Rom', ar: 'روما', zh: '罗马' })
-                        : id === 'marruecos'
-                          ? L(lang, { es: 'Marruecos', en: 'Morocco', fr: 'Maroc', pt: 'Marrocos', de: 'Marokko', ar: 'المغرب', zh: '摩洛哥' })
-                          : id === 'espana'
-                            ? L(lang, { es: 'España', en: 'Spain', fr: 'Espagne', pt: 'Espanha', de: 'Spanien', ar: 'إسبانيا', zh: '西班牙' })
-                            : id === 'reino-unido'
-                              ? L(lang, { es: 'Británico', en: 'British', fr: 'Britannique', pt: 'Britânico', de: 'Britisch', ar: 'بريطانيا', zh: '大英帝国' })
-                              : L(lang, { es: 'Francés', en: 'French', fr: 'Français', pt: 'Francês', de: 'Frankreich', ar: 'فرنسا', zh: '法兰西' });
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        data-world-tab={id}
-                        onClick={() => setWorldId(id)}
-                        className={`at-dock-pill ${active ? 'is-active' : ''}`}
-                      >
-                        {shortLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <span className="at-select-shell is-full">
-                  <select
-                    value={worldId}
-                    onChange={(e) => setWorldId(e.target.value as HistoricalWorldId)}
-                    aria-label={L(lang, { es: 'Civilización histórica (9 mundos)', en: 'Historical civilization (9 worlds)', fr: 'Civilisation (9 mondes)', pt: 'Civilização (9 mundos)', de: 'Zivilisation (9 Welten)', ar: 'الحضارة التاريخية', zh: '历史文明' })}
-                    className="at-dock-select"
-                  >
-                    {HISTORICAL_WORLD_ORDER.map((id) => {
-                      const meta = HISTORICAL_WORLDS[id];
-                      return (
-                        <option key={id} value={id}>
-                          {meta.code} · {t(meta.title, lang)} ({meta.epochs.length})
-                        </option>
-                      );
-                    })}
-                  </select>
-                  <ChevronDown size={13} className="at-select-chev" />
-                </span>
-
-                <div className="flex items-center gap-2 pt-0.5">
-                  <button
-                    type="button"
-                    onClick={() => enterHistoricalDocumentary(worldId)}
-                    className="at-gold-cta flex-[1.45] min-w-0"
-                  >
-                    <span className="truncate">{t(UI_TEXT.docSimBtn, lang)}</span>
-                    <Play size={11} className="fill-current shrink-0" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => enterHistoricalExplore(worldId)}
-                    className="at-ghost-cta flex-1 min-w-0"
-                  >
-                    <span className="truncate">{t(UI_TEXT.exploreEpochBtn, lang)}</span>
-                    <ArrowRight size={13} className="shrink-0" />
-                  </button>
-                </div>
-
-                <div className="at-dock-foot">
-                  {activeWorld.code} · {activeWorld.epochs.length}{' '}
-                  {L(lang, { es: 'etapas', en: 'stages', fr: 'étapes', pt: 'etapas', de: 'Phasen', ar: 'مراحل', zh: '阶段' })} | {activeWorld.spanLabel}
-                </div>
-              </div>
-
-              {/* COLUMN 2: ÉPOCAS DEL MUNDO · GLOBO + ESCALA GLOBAL · PAÍSES */}
-              <div className="at-dock-col" data-harq-world-era-palette>
-                <div>
-                  <div className="at-dock-kicker">
-                    {L(lang, {
-                      es: 'ÉPOCAS DEL MUNDO · GLOBO',
-                      en: 'WORLD ERAS · LIVE GLOBE',
-                      fr: 'ÉPOQUES DU MONDE · GLOBE',
-                      pt: 'ÉPOCAS DO MUNDO · GLOBO',
-                      de: 'WELTEPOCHEN · GLOBUS',
-                      ar: 'عصور العالم · الكرة',
-                      zh: '世界历史时期 · 同步地球',
-                    })}
-                  </div>
-                  <div className="at-dock-title truncate">{t(activeWorldEra.title, lang)}</div>
-                </div>
-
-                <div className="at-era-grid" role="tablist">
-                  {WORLD_ERA_SNAPSHOTS.map((snap) => {
-                    const on = snap.id === activeWorldEra.id;
-                    return (
-                      <button
-                        key={snap.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={on}
-                        data-world-era-btn={snap.id}
-                        onClick={() => {
-                          setWorldEraId(snap.id);
-                          ambientAudio.playSubtleClick();
-                        }}
-                        className={`at-dock-pill ${on ? 'is-active' : ''}`}
-                      >
-                        {t(snap.shortLabel, lang)}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="text-[10.5px] text-slate-300/80 pt-0.5">
-                  {activeWorldEra.id !== 'present'
-                    ? L(lang, {
-                        es: `Obras existentes ≤ ${activeWorldEra.maxWorkYear < 0 ? `${Math.abs(activeWorldEra.maxWorkYear)} a.C.` : activeWorldEra.maxWorkYear}: `,
-                        en: `Works built ≤ ${activeWorldEra.maxWorkYear < 0 ? `${Math.abs(activeWorldEra.maxWorkYear)} BC` : activeWorldEra.maxWorkYear}: `,
-                        fr: `Œuvres ≤ ${activeWorldEra.maxWorkYear}: `,
-                        pt: `Obras ≤ ${activeWorldEra.maxWorkYear}: `,
-                        de: `Werke ≤ ${activeWorldEra.maxWorkYear}: `,
-                        ar: 'المعالم القائمة: ',
-                        zh: '同期已建作品：',
-                      })
-                    : L(lang, {
-                        es: 'Catálogo cronológico completo: ',
-                        en: 'Full chronological catalog: ',
-                        fr: 'Catalogue complet : ',
-                        pt: 'Catálogo completo: ',
-                        de: 'Gesamtkatalog: ',
-                        ar: 'الأرشيف الكامل: ',
-                        zh: '全部年代作品：',
-                      })}
-                  <strong className="font-semibold text-[#e8cf9a] tabular-nums">
-                    {filteredWorks.length} / {WORKS.length}
-                  </strong>
-                </div>
-
-                <div className="at-legend-subcard">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="at-dock-kicker" style={{ fontSize: '9.5px', color: 'rgba(232,238,246,0.88)' }}>
-                      {TIER_LABELS[zoomTier][lang]}
-                    </span>
-                    <button
-                      type="button"
-                      className="at-map-tools-fab"
-                      onClick={() => setMapToolsOpen((v) => !v)}
-                      title={L(lang, { es: 'Capas, regiones y zoom', en: 'Layers, regions & zoom', fr: 'Couches et zoom', pt: 'Camadas e zoom', de: 'Ebenen & Zoom', ar: 'الطبقات والتكبير', zh: '图层与缩放' })}
-                    >
-                      <SlidersHorizontal size={11} />
-                    </button>
-                  </div>
-                  <div className="text-[10px] text-slate-300/68 leading-tight">
-                    {lang === 'es'
-                      ? zoomTier === 'global'
-                        ? 'Haz zoom o clic sobre un país'
-                        : TIER_LABELS[zoomTier].hintEs
-                      : TIER_LABELS[zoomTier].hintEn}
-                  </div>
-                  <div className="at-legend-subcard-row">
-                    {worldEraId === 'present' && (
-                      <button type="button" aria-pressed={showCapitals} onClick={() => setShowCapitals(v => !v)}
-                        className={`inline-flex items-center gap-1.5 ${showCapitals ? 'text-[#e8cf9a]' : 'text-slate-400'}`}>
-                        <MapPin size={12} /> {capitalsLabel}
-                      </button>
-                    )}
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-[#22c55e] shadow-[0_0_6px_rgba(34,197,94,0.7)]" />
-                      <span>3D 360° ({readyTotal})</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-[#ef4444] shadow-[0_0_6px_rgba(239,68,68,0.6)]" />
-                      <span>
-                        {L(lang, { es: 'Pendiente', en: 'Planned', fr: 'À venir', pt: 'Em preparação', de: 'Geplant', ar: 'قيد الإعداد', zh: '筹备中' })} ({pendingTotal})
-                      </span>
-                    </span>
-                    {modernWondersCount > 0 && (
-                      <span className="inline-flex items-center gap-1 text-[#d8c49c]">
-                        <ModernWonderIcon className="w-3 h-3" />
-                        <span>({modernWondersCount})</span>
-                      </span>
-                    )}
-                    {ancientWondersCount > 0 && (
-                      <span className="inline-flex items-center gap-1 text-slate-300/85">
-                        <AncientWonderIcon className="w-3 h-3" />
-                        <span>({ancientWondersCount})</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* COLUMN 3: ARCHITOOL · COMPARADOR */}
-              <div className="at-dock-col" data-harq-globe-comparator>
-                <div>
-                  <div className="at-dock-kicker">
-                    ARCHITOOL ·{' '}
-                    {L(lang, { es: 'COMPARADOR', en: 'COMPARATOR', fr: 'COMPARATEUR', pt: 'COMPARADOR', de: 'VERGLEICH', ar: 'المقارن', zh: '对比' })}
-                  </div>
-                  <div className="at-dock-title">
-                    {L(lang, {
-                      es: 'Escala en el Globo',
-                      en: 'Scale on the Globe',
-                      fr: 'Échelle sur le Globe',
-                      pt: 'Escala no Globo',
-                      de: 'Maßstab am Globus',
-                      ar: 'المقارنة على الكرة',
-                      zh: '地球仪尺度对比',
-                    })}
-                  </div>
-                </div>
-
-                <div className="at-comp-cards">
-                  {([0, 1] as const).map((slotIdx) => {
-                    const work = slotIdx === 0 ? compWorkA : compWorkB;
-                    const height = slotIdx === 0 ? compHA : compHB;
-                    const isPicking = pickingCompareSlot === slotIdx;
-                    const onChange = slotIdx === 0 ? setCompareSlotA : setCompareSlotB;
-                    return (
-                      <div
-                        key={slotIdx}
-                        className={`at-comp-card ${isPicking ? 'is-picking' : ''}`}
-                        data-compare-slot={slotIdx + 1}
-                      >
-                        <button
-                          type="button"
-                          className="at-comp-thumb"
-                          onClick={() => work && focusWork(work)}
-                          title={work ? t(work.city, lang) : ''}
-                        >
-                          {work && <img src={work.image} alt="" />}
-                        </button>
-                        <div className="at-comp-info">
-                          <span className="at-comp-metric">
-                            #{slotIdx + 1} {height.toFixed(1).replace('.', ',')} m
-                          </span>
-                          <span className="at-comp-name">
-                            {work ? `${t(work.title, lang)} · ${t(work.city, lang)}` : ''}
-                          </span>
-                          <span className="at-comp-date">{work ? t(work.dateLabel, lang) : ''}</span>
-                        </div>
-                        <select
-                          className="at-comp-select-overlay"
-                          value={work?.id ?? ''}
-                          onChange={(e) => onChange(e.target.value)}
-                          aria-label={`Comparador #${slotIdx + 1}`}
-                        >
-                          {sortedCompWorks.map((w) => (
-                            <option key={w.id} value={w.id}>
-                              {t(w.title, lang)} · {t(w.city, lang)}
-                            </option>
-                          ))}
-                        </select>
-                        <button
-                          type="button"
-                          className={`at-comp-pick-btn ${isPicking ? 'is-active' : ''}`}
-                          onClick={() => setPickingCompareSlot(isPicking ? null : slotIdx)}
-                          title={L(lang, {
-                            es: 'Elegir haciendo clic en el globo',
-                            en: 'Pick by clicking on the globe',
-                            fr: 'Choisir sur le globe',
-                            pt: 'Escolher no globo',
-                            de: 'Auf Globus wählen',
-                            ar: 'اختيار من الكرة',
-                            zh: '在地球仪上点选',
-                          })}
-                        >
-                          <Globe2 size={12} />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="at-comp-ratio-row mt-auto">
-                  <span>1 : {compRatio}x</span>
-                  <span className="at-comp-ratio-line" aria-hidden="true" />
-                  <span>{compDistKm.toLocaleString(lang === 'en' ? 'en-US' : 'es-ES')} km</span>
-                </div>
-
-                <button
-                  type="button"
-                  className="at-gold-cta w-full"
-                  onClick={() => {
-                    setPickingCompareSlot(null);
+            {/* RIGHT ORGANIC GLASS WING: VISUALIZACIÓN, FILTROS, DENSIDAD, RESOLUCIÓN, MODO VISUAL */}
+            <div className="hq-gwing-wrap is-right">
+              {!suspended && inlineSheetWork ? (
+                <GlobeMonumentSheet
+                  work={inlineSheetWork}
+                  lang={lang}
+                  dark={dark}
+                  onClose={() => {
+                    setInlineSheetWork(null);
+                    setSelectedWork(null);
+                    sceneRef.current?.setSelectedWorkId(null);
+                  }}
+                  onOpenFullRecord={(w) => {
+                    setSelectedWork(w);
+                    onOpenRecord(w);
+                  }}
+                  onOpen3D={onOpenWork3D}
+                  onCompare={(w) => {
+                    setCompareSlotA(w.id);
                     setCompareOpen(true);
                   }}
+                />
+              ) : !suspended && syncedCityCluster ? (
+                <GlobeCityWorksPalette
+                  city={syncedCityCluster}
+                  lang={lang}
+                  dark={dark}
+                  selectedWorkId={selectedWork?.id ?? null}
+                  onOpenRecord={(w) => focusWork(w)}
+                  onFocusWork={(w) => focusWork(w)}
+                  onReframeCity={() => {
+                    sceneRef.current?.fitWorksBounds(syncedCityCluster.works, {
+                      maxZoom: 14.3,
+                      pitch: 42,
+                      bearing: -6,
+                    });
+                    ambientAudio.playSubtleClick();
+                  }}
+                  onClose={() => setSelectedCityCluster(null)}
+                />
+              ) : !rightRailOpen ? (
+                <button
+                  type="button"
+                  data-harq-right-toggle
+                  onClick={() => setRightRailOpen(true)}
+                  className="hq-gwing-toggle"
                 >
-                  <span>
-                    {L(lang, {
-                      es: 'Abrir Comparador VFX',
-                      en: 'Open VFX Comparator',
-                      fr: 'Ouvrir Comparateur VFX',
-                      pt: 'Abrir Comparador VFX',
-                      de: 'VFX-Vergleich öffnen',
-                      ar: 'فتح المقارن VFX',
-                      zh: '打开 VFX 对比台',
-                    })}
-                  </span>
-                  <ArrowRight size={13} />
+                  <Compass size={13} />
+                  <span>{L(lang, { es: 'Visualización', en: 'Display', fr: 'Affichage', pt: 'Visualização', de: 'Ansicht', ar: 'العرض', zh: '显示' })}</span>
                 </button>
-              </div>
-            </section>
-            )}
+              ) : (
+                <aside
+                  dir={rtl ? 'rtl' : 'ltr'}
+                  data-harq-right-rail
+                  className="hq-gwing is-right"
+                >
+                  <OrganicWingSvg side="right" />
+                  <div className="hq-gwing-glass" aria-hidden="true" />
+
+                  <div className="hq-gwing-inner">
+                    <div className="hq-gwing-head-row">
+                      <span className="hq-gwing-label">
+                        {lang === 'es' ? 'Visualización' : 'Visualization'}
+                      </span>
+                      <button
+                        type="button"
+                        className="hq-gwing-collapse"
+                        onClick={() => setRightRailOpen(false)}
+                        aria-label={t(UI_TEXT.closeLabel, lang)}
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+
+                    <div className="hq-gwing-coords" dir="ltr" data-harq-live-coords>
+                      {liveCoords}
+                    </div>
+
+                    <div className="space-y-1.5 pt-1">
+                      <span className="hq-gwing-label block">{lang === 'es' ? 'Filtros' : 'Filters'}</span>
+                      <div className="flex flex-wrap gap-1">
+                        <button
+                          type="button"
+                          aria-pressed={showCapitals}
+                          onClick={() => setShowCapitals((v) => !v)}
+                          className={`hq-gpill ${showCapitals ? 'is-active' : ''}`}
+                        >
+                          {t(UI_TEXT.navCities, lang)}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setStatusFilter((s) => (s === 'ALL' ? 'READY' : s === 'READY' ? 'UNI' : 'ALL'))}
+                          className={`hq-gpill ${statusFilter !== 'ALL' ? 'is-active' : ''}`}
+                        >
+                          {t(UI_TEXT.navWorks, lang)}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTimelineYear((y) => (y >= TIMELINE_MAX ? -600 : TIMELINE_MAX));
+                          }}
+                          className={`hq-gpill ${timelineYear < TIMELINE_MAX ? 'is-active' : ''}`}
+                        >
+                          {lang === 'es' ? 'Época' : 'Era'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-0.5 pt-1">
+                      <div className="hq-gwing-head-row">
+                        <span className="hq-gwing-label">{lang === 'es' ? 'Densidad de datos' : 'Data density'}</span>
+                        <span className="text-[9.5px] font-mono text-[#e4c587]">{filteredWorks.length}</span>
+                      </div>
+                      <CurvedWaveSlider
+                        value={dataDensity}
+                        min={1}
+                        max={3}
+                        step={1}
+                        label={lang === 'es' ? 'Densidad de datos' : 'Data density'}
+                        onChange={(v) => setDataDensity(v as 1 | 2 | 3)}
+                      />
+                    </div>
+
+                    <div className="space-y-0.5">
+                      <div className="hq-gwing-head-row">
+                        <span className="hq-gwing-label">{lang === 'es' ? 'Resolución temporal' : 'Timeline resolution'}</span>
+                        <span className="text-[9.5px] font-mono text-[#e4c587]">{timelineStep} {lang === 'es' ? 'años' : 'yr'}</span>
+                      </div>
+                      <CurvedWaveSlider
+                        value={timelineResIdx}
+                        min={0}
+                        max={TIMELINE_STEPS.length - 1}
+                        step={1}
+                        label={lang === 'es' ? 'Resolución de línea de tiempo' : 'Timeline resolution'}
+                        onChange={setTimelineResIdx}
+                      />
+                    </div>
+
+                    <div className="space-y-1.5 pt-1">
+                      <span className="hq-gwing-label block">{lang === 'es' ? 'Modo visual' : 'Visual mode'}</span>
+                      <div className="grid grid-cols-3 gap-1">
+                        {([
+                          { id: 'hybrid' as GlobeBasemapStyle, label: lang === 'es' ? 'Activo' : 'Active' },
+                          { id: 'satellite' as GlobeBasemapStyle, label: lang === 'es' ? 'Antiguo' : 'Ancient' },
+                          { id: 'canvas' as GlobeBasemapStyle, label: lang === 'es' ? 'Mínimo' : 'Minimal' },
+                        ]).map((b) => (
+                          <button
+                            key={b.id}
+                            type="button"
+                            onClick={() => {
+                              setBasemap(b.id);
+                              if (b.id === 'satellite' && timelineYear >= TIMELINE_MAX) {
+                                setTimelineYear(-600);
+                              }
+                              if (b.id === 'hybrid') {
+                                setWorldEraId('present');
+                                if (timelineYear < 2000) setTimelineYear(TIMELINE_MAX);
+                              }
+                              if (b.id === 'canvas') {
+                                setWorldEraId('present');
+                                if (timelineYear < 2000) setTimelineYear(TIMELINE_MAX);
+                              }
+                            }}
+                            className={`hq-gpill text-center ${basemap === b.id ? 'is-active' : ''}`}
+                          >
+                            {b.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1 pt-1">
+                      <span className="hq-gwing-label block">{lang === 'es' ? 'Marcadores' : 'Markers'}</span>
+                      <div className="grid grid-cols-3 gap-1">
+                        {([
+                          { id: 'cutouts' as GlobeMarkerMode, es: 'Mini', en: '3D' },
+                          { id: 'lights' as GlobeMarkerMode, es: 'Luz', en: 'Lights' },
+                          { id: 'pins' as GlobeMarkerMode, es: 'Pines', en: 'Pins' },
+                        ]).map((m) => (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => setMarkerMode(m.id)}
+                            className={`hq-gpill text-center ${markerMode === m.id ? 'is-active' : ''}`}
+                          >
+                            {lang === 'es' ? m.es : m.en}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1 pt-1">
+                      <button
+                        type="button"
+                        onClick={openReference}
+                        className="hq-gpill inline-flex items-center gap-1"
+                      >
+                        <Crosshair size={11} /> SRC
+                      </button>
+                      <button
+                        type="button"
+                        data-open-comparator
+                        onClick={() => {
+                          setPickingCompareSlot(null);
+                          setCompareOpen(true);
+                        }}
+                        className="hq-gpill"
+                      >
+                        {lang === 'es' ? 'Comparar' : 'Compare'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => sceneRef.current?.zoomBy(1.35)}
+                        className="hq-gpill"
+                        aria-label="Zoom +"
+                      >
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => sceneRef.current?.zoomBy(-1.35)}
+                        className="hq-gpill"
+                        aria-label="Zoom -"
+                      >
+                        −
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedWork(null);
+                          setInlineSheetWork(null);
+                          setSelectedCityCluster(null);
+                          sceneRef.current?.resetGlobalView();
+                        }}
+                        className="hq-gpill"
+                        aria-label={t(UI_TEXT.resetView, lang)}
+                      >
+                        <RotateCcw size={11} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Timeline transport controls matching reference image */}
+                  <div className="hq-gwing-transport">
+                    <button
+                      type="button"
+                      className={`hq-gtrans-btn ${timelinePlaying ? 'is-on' : ''}`}
+                      onClick={() => {
+                        if (timelineYear >= TIMELINE_MAX) setTimelineYear(TIMELINE_MIN);
+                        setTimelinePlaying(true);
+                      }}
+                      aria-label={lang === 'es' ? 'Reproducir línea de tiempo' : 'Play timeline'}
+                    >
+                      <Play size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="hq-gtrans-btn"
+                      onClick={() => setTimelinePlaying(false)}
+                      aria-label={lang === 'es' ? 'Pausar línea de tiempo' : 'Pause timeline'}
+                    >
+                      <Pause size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="hq-gtrans-btn"
+                      onClick={() => setTimelineYear((y) => Math.max(TIMELINE_MIN, y - timelineStep))}
+                      aria-label={lang === 'es' ? 'Retroceder época' : 'Step backward'}
+                    >
+                      <SkipBack size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="hq-gtrans-btn"
+                      onClick={() => setTimelineYear((y) => Math.min(TIMELINE_MAX, y + timelineStep))}
+                      aria-label={lang === 'es' ? 'Avanzar época' : 'Step forward'}
+                    >
+                      <SkipForward size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className={`hq-gtrans-btn ${timelineLoop ? 'is-on' : ''}`}
+                      onClick={() => setTimelineLoop((v) => !v)}
+                      aria-pressed={timelineLoop}
+                      aria-label={lang === 'es' ? 'Repetir línea de tiempo' : 'Loop timeline'}
+                    >
+                      <Repeat size={13} />
+                    </button>
+                  </div>
+                </aside>
+              )}
+            </div>
+
+            {/* CLEAN GOLDEN BOTTOM LIVE TIMELINE (2000 a.C. — 2000) */}
+            {!suspended && (() => {
+              const pct = Math.max(0, Math.min(100, ((timelineYear - TIMELINE_MIN) / (TIMELINE_MAX - TIMELINE_MIN)) * 100));
+              const ticks = [
+                { y: -2000, label: '2000 a.C.' },
+                { y: -1000, label: '1000 a.C.' },
+                { y: 0, label: '0' },
+                { y: 1000, label: '1000' },
+                { y: 2000, label: '2000' },
+              ];
+              return (
+                <div
+                  data-harq-live-timeline
+                  className="hq-gtimeline"
+                  role="region"
+                  aria-label={lang === 'es' ? 'Línea de tiempo viva' : 'Live timeline'}
+                >
+                  <div className="hq-gtimeline-ctrls">
+                    <button
+                      type="button"
+                      className={`hq-gt-btn ${timelinePlaying ? 'is-on' : ''}`}
+                      onClick={() => {
+                        if (!timelinePlaying && timelineYear >= TIMELINE_MAX) setTimelineYear(TIMELINE_MIN);
+                        setTimelinePlaying((v) => !v);
+                      }}
+                      aria-label={timelinePlaying ? (lang === 'es' ? 'Pausar' : 'Pause') : (lang === 'es' ? 'Reproducir' : 'Play')}
+                    >
+                      {timelinePlaying ? <Pause size={12} /> : <Play size={12} className="fill-current" />}
+                    </button>
+                    <button
+                      type="button"
+                      className="hq-gt-btn"
+                      onClick={() => {
+                        setTimelinePlaying(false);
+                        setTimelineYear(TIMELINE_MAX);
+                        setWorldEraId('present');
+                      }}
+                      aria-label={lang === 'es' ? 'Volver a actualidad' : 'Reset to present'}
+                    >
+                      <RotateCcw size={11} />
+                    </button>
+                  </div>
+
+                  <div className="hq-gtimeline-track-wrap">
+                    <div className="hq-gtimeline-rail">
+                      <div className="hq-gtimeline-fill" style={{ width: `${pct}%` }} />
+                      <div className="hq-gtimeline-ticks" aria-hidden="true">
+                        {ticks.map((tk) => (
+                          <i key={tk.y} style={{ left: `${((tk.y - TIMELINE_MIN) / (TIMELINE_MAX - TIMELINE_MIN)) * 100}%` }} />
+                        ))}
+                      </div>
+                      <span className="hq-gtimeline-thumb" style={{ left: `${pct}%` }} aria-hidden="true" />
+                      <input
+                        type="range"
+                        min={TIMELINE_MIN}
+                        max={TIMELINE_MAX}
+                        step={timelineStep}
+                        value={timelineYear}
+                        onChange={(e) => {
+                          setTimelinePlaying(false);
+                          setTimelineYear(Number(e.target.value));
+                        }}
+                        aria-label={lang === 'es' ? 'Línea de tiempo de 2000 a.C. a 2026' : 'Timeline from 2000 BC to 2026'}
+                        className="hq-gtimeline-range"
+                      />
+                    </div>
+                    <div className="hq-gtimeline-labels" aria-hidden="true">
+                      {ticks.map((tk) => (
+                        <span key={tk.y} style={{ left: `${((tk.y - TIMELINE_MIN) / (TIMELINE_MAX - TIMELINE_MIN)) * 100}%` }}>
+                          {tk.label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <span className="hq-gtimeline-meta">
+                    {timelineYear < 0 ? `${Math.abs(timelineYear)} a.C.` : timelineYear} · {filteredWorks.length} {lang === 'es' ? 'obras' : 'works'}
+                  </span>
+                </div>
+              );
+            })()}
           </>
         )}
       </div>

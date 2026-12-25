@@ -2,6 +2,7 @@
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Language, ThemeMode, WorkItem } from '@/types/harq';
+import { canonicalCityId } from '@/data/cityWorks';
 import { gridAround, toUTM, validPoint, type Point } from '@/geo/coordinates';
 import {
   buildAncientWondersGhostGeoJSON,
@@ -50,7 +51,7 @@ maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 export type GlobeZoomTier = 'global' | 'country' | 'city';
 export type GlobeBasemapStyle = 'hybrid' | 'satellite' | 'canvas';
-export type GlobeMarkerMode = 'cutouts' | 'pins';
+export type GlobeMarkerMode = 'cutouts' | 'pins' | 'lights';
 
 /**
  * Preferred representatives for grouped markers. Individual works resolve by ID.
@@ -465,6 +466,7 @@ export class GlobeScene {
   private capitalPopup?: maplibregl.Popup;
 
   private currentTier: GlobeZoomTier = 'global';
+  private lastLightsOn = false;
   private disposed = false;
   private reference?: { point: Point; spacing: number; pin: maplibregl.Marker };
   private mapLoading = false;
@@ -562,7 +564,8 @@ export class GlobeScene {
       if (this.historicalMode) return;
       const z = this.map.getZoom();
       const nextTier = this.getTierForZoom(z);
-      if (nextTier !== this.currentTier) {
+      const nextLights = this.markerMode === 'lights' || (nextTier === 'city' && z >= 12.2 && this.markerMode !== 'pins');
+      if (nextTier !== this.currentTier || nextLights !== this.lastLightsOn) {
         this.rebuildMarkers(true);
       }
       const nextBand = this.getEditorialZoomBand(z);
@@ -575,7 +578,8 @@ export class GlobeScene {
       if (this.disposed || this.historicalMode || this.reference) return;
       const z = this.map.getZoom();
       const nextTier = this.getTierForZoom(z);
-      if (nextTier !== this.currentTier || (this.works.length > 0 && this.markers.length === 0)) {
+      const nextLights = this.markerMode === 'lights' || (nextTier === 'city' && z >= 12.2 && this.markerMode !== 'pins');
+      if (nextTier !== this.currentTier || nextLights !== this.lastLightsOn || (this.works.length > 0 && this.markers.length === 0)) {
         this.rebuildMarkers(true);
       } else {
         this.applyMarkerDeclutter();
@@ -1224,10 +1228,18 @@ export class GlobeScene {
     this.worldEraSnapshot = snapshot;
     this.syncCapitalVisibility();
     if (this.disposed || this.historicalMode) return;
-    if (this.map.isStyleLoaded()) {
+    // Always sync DOM labels immediately so stale empire labels can never linger.
+    this.rebuildWorldEraMarkers();
+    if (this.map.isStyleLoaded() || this.map.getSource('world-era-realms')) {
       this.installWorldEraLayers();
-      this.rebuildWorldEraMarkers();
       this.rebuildEditorialMarkers(true);
+    } else {
+      this.map.once('style.load', () => {
+        if (this.disposed || this.historicalMode) return;
+        this.installWorldEraLayers();
+        this.rebuildWorldEraMarkers();
+        this.rebuildEditorialMarkers(true);
+      });
     }
   }
 
@@ -1432,6 +1444,40 @@ export class GlobeScene {
       });
     }
 
+    if (!this.map.getSource('harq-spotlight')) {
+      this.map.addSource('harq-spotlight', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+    }
+    if (!this.map.getLayer('harq-spotlight-glow')) {
+      this.map.addLayer({
+        id: 'harq-spotlight-glow',
+        type: 'circle',
+        source: 'harq-spotlight',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 12, 14, 34, 17, 68],
+          'circle-color': '#e4c587',
+          'circle-opacity': 0.22,
+          'circle-blur': 0.85,
+        },
+      });
+    }
+    if (!this.map.getLayer('harq-spotlight-ring')) {
+      this.map.addLayer({
+        id: 'harq-spotlight-ring',
+        type: 'circle',
+        source: 'harq-spotlight',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 8, 14, 18, 17, 34],
+          'circle-color': 'rgba(228,197,135,0)',
+          'circle-stroke-color': '#f5dfb0',
+          'circle-stroke-width': 1.8,
+          'circle-stroke-opacity': 0.78,
+        },
+      });
+    }
+
     if (!this.map.getLayer('ancient-ghost-3d')) {
       this.map.addLayer({
         id: 'ancient-ghost-3d',
@@ -1478,7 +1524,7 @@ export class GlobeScene {
     if (tier === 'global' && !unpackWondersDirectly) {
       const byCountry = new Map<string, WorkItem[]>();
       for (const w of this.works) {
-        const ccKey = w.countryCode === 'VA' ? 'IT' : w.countryCode;
+        const ccKey = w.countryCode;
         const list = byCountry.get(ccKey) ?? [];
         list.push(w);
         byCountry.set(ccKey, list);
@@ -1510,7 +1556,7 @@ export class GlobeScene {
               kind: 'work',
               lat: w.lat,
               lng: w.lng,
-              label: subGroups.length > 1 ? t(w.city, this.lang) : t(w.country, this.lang),
+              label: t(w.country, this.lang),
               sublabel: t(w.title, this.lang),
               works: group,
               readyCount: ready,
@@ -1518,16 +1564,16 @@ export class GlobeScene {
               work: w,
             });
           } else {
-            const regionLabel =
-              subGroups.length > 1
-                ? `${t(group[0].country, this.lang)} · ${t(group[0].city, this.lang)}`
-                : t(group[0].country, this.lang);
+            // Global tier labels the country only; split subgroups show "x / y"
+            // instead of naming the cluster after its oldest seed work's city.
+            const regionLabel = t(group[0].country, this.lang);
             nodes.push({
               key: `g-country-${cc}-${gIdx}`,
               kind: 'country',
               lat: avgLat,
               lng: avgLng,
               label: regionLabel,
+              sublabel: subGroups.length > 1 ? `${group.length} / ${items.length}` : undefined,
               works: group,
               readyCount: ready,
               pendingCount: pending,
@@ -1544,19 +1590,17 @@ export class GlobeScene {
       }
 
       byCountry.forEach((items, cc) => {
-        // Tight ~31 km metropolitan cluster radius so Segovia/El Escorial never swallow Madrid (or Pisa->Florence, Venice->Vicenza).
-        const metroGroups: WorkItem[][] = [];
+        // One city rule everywhere (see data/cityWorks.ts): group by canonical
+        // city so Roma/París/Barcelona counts match Ciudades and atlases.
+        // Vaticano (VA) stays separate from IT/Roma.
+        const byCity = new Map<string, WorkItem[]>();
         for (const item of items) {
-          let placed = false;
-          for (const g of metroGroups) {
-            if (angularDeg(g[0].lat, g[0].lng, item.lat, item.lng) <= 0.28) {
-              g.push(item);
-              placed = true;
-              break;
-            }
-          }
-          if (!placed) metroGroups.push([item]);
+          const key = canonicalCityId(item);
+          const list = byCity.get(key) ?? [];
+          list.push(item);
+          byCity.set(key, list);
         }
+        const metroGroups = [...byCity.values()];
 
         metroGroups.forEach((group, mIdx) => {
           const avgLat = group.reduce((s, x) => s + x.lat, 0) / group.length;
@@ -1782,9 +1826,9 @@ export class GlobeScene {
     });
     this.fitWorksBounds(sorted, {
       maxZoom: 14.3,
-      pitch: 28,
+      pitch: 42,
       bearing: -6,
-      duration: 1150,
+      duration: 1400,
       padding: this.getRegionFitPadding(true),
     });
   }
@@ -1855,6 +1899,8 @@ export class GlobeScene {
     const nodes = this.computeClusters(nextTier);
     const dark = this.theme === 'dark';
     const useCutouts = this.markerMode === 'cutouts';
+    const useLights = this.markerMode === 'lights' || (nextTier === 'city' && this.map.getZoom() >= 12.2 && this.markerMode !== 'pins');
+    this.lastLightsOn = useLights;
 
     for (const node of nodes) {
       const btn = document.createElement('button');
@@ -1864,6 +1910,38 @@ export class GlobeScene {
       const singleMiniUrl = node.kind === 'work' && node.work ? getPure3DMiniatureUrl(node.work.id) : null;
       const clusterMiniWork = node.kind !== 'work' ? pickMiniatureWorkForGroup(node.works) : null;
       const clusterMiniUrl = clusterMiniWork ? getPure3DMiniatureUrl(clusterMiniWork.id) : null;
+
+      if (useLights && node.kind === 'work' && node.work) {
+        const w = node.work;
+        const isSel = this.selectedWorkId === w.id;
+        const isReady = Boolean(w.hasFull3DStudio);
+        const dotColor = isSel ? '#fff0c4' : w.wonderKind ? '#e4c587' : isReady ? '#5ad49d' : '#f0c472';
+        const escTitle = node.label.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const escYear = t(w.dateLabel, this.lang).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        btn.className = `group at-marker-node${isSel ? ' is-selected' : ''}`;
+        btn.setAttribute('aria-label', `${node.label} · ${escYear}`);
+        btn.innerHTML = `
+          <span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${isSel ? 34 : 24}px;height:${isSel ? 34 : 24}px;">
+            <span style="position:absolute;inset:0;border-radius:9999px;border:${isSel ? 2 : 1.3}px solid ${dotColor};opacity:${isSel ? 0.95 : 0.65};box-shadow:0 0 ${isSel ? 22 : 12}px ${dotColor};"></span>
+            <span style="width:${isSel ? 12 : 8}px;height:${isSel ? 12 : 8}px;border-radius:9999px;background:${dotColor};box-shadow:0 0 ${isSel ? 16 : 10}px ${dotColor}, 0 0 2px #090b10;"></span>
+          </span>
+          <span class="at-map-tip${isSel ? ' is-pinned' : ''}" style="color:${isSel ? '#fff6dc' : '#f5dfb0'};">
+            <strong>${escTitle}</strong><small>${escYear}</small>
+          </span>
+        `;
+        btn.onclick = (ev) => {
+          ev.stopPropagation();
+          this.opts.onSelectWork(w);
+        };
+        btn.addEventListener('mouseenter', () => { btn.style.zIndex = '999'; });
+        btn.addEventListener('mouseleave', () => { btn.style.zIndex = isSel ? '50' : ''; });
+        const marker = new maplibregl.Marker({ element: btn, anchor: 'center' })
+          .setLngLat([node.lng, node.lat])
+          .addTo(this.map);
+        this.markers.push(marker);
+        this.declutterNodes.push({ marker, lng: node.lng, lat: node.lat, baseX: 0, baseY: 0, radius: isSel ? 18 : 13, fixed: isSel });
+        continue;
+      }
 
       if (useCutouts && (singleMiniUrl || clusterMiniUrl)) {
         // ═══════════════ PURE 3D ISOMETRIC ARCHITECTURAL MINIATURES (ZERO BACKGROUND, ZERO SURROUNDINGS) ═══════════════
@@ -2519,8 +2597,48 @@ export class GlobeScene {
   public setSelectedWorkId(id: string | null) {
     this.selectedWorkId = id;
     if (!this.historicalMode) {
+      this.updateSpotlight(id ? this.works.find((w) => w.id === id) ?? null : null);
       this.rebuildMarkers(true);
     }
+  }
+
+  private updateSpotlight(work: WorkItem | null) {
+    const src = this.map.getSource<maplibregl.GeoJSONSource>('harq-spotlight');
+    if (!src) return;
+    src.setData({
+      type: 'FeatureCollection',
+      features: work && validPoint(work)
+        ? [{ type: 'Feature', properties: { id: work.id }, geometry: { type: 'Point', coordinates: [work.lng, work.lat] } }]
+        : [],
+    });
+  }
+
+  /**
+   * Smooth continuous dive from orbital satellite altitude straight down to street/neighborhood view,
+   * landing slightly left of the right-side layered monument sheet without changing screen.
+   */
+  public diveToWork(work: WorkItem, withRightSheet = true) {
+    if (!validPoint(work)) return;
+    const isVanished = VANISHED_WONDER_IDS.has(work.id);
+    const el = this.map.getContainer();
+    const w = Math.max(320, el.clientWidth || window.innerWidth || 1280);
+    const padding = {
+      top: 78,
+      bottom: 96,
+      left: w >= 1220 ? 64 : 24,
+      right: withRightSheet && w >= 860 ? 378 : 24,
+    };
+    this.updateSpotlight(work);
+    this.map.flyTo({
+      center: [work.lng, work.lat],
+      zoom: isVanished ? 16.5 : 16.8,
+      pitch: isVanished ? (this.ghostMode === '2d' ? 0 : 54) : 56,
+      bearing: isVanished ? -22 : -14,
+      curve: 1.42,
+      speed: 0.92,
+      padding,
+      essential: true,
+    });
   }
 
   public fitWorksBounds(

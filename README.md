@@ -1,6 +1,6 @@
 # HARQ — Interactive Architecture Archive
 
-**HARQ** es un **Archivo Interactivo de Arquitectura** bilingüe (Español / Inglés) diseñado para la **educación y la investigación arquitectónica**, con **25 obras arquitectónicas en 3D interactivo**, análisis constructivo por capas, secciones, plantas 2D, incidencia solar, recorrido libre en primera persona y **Códex de Grandes Maestros** (incluyendo monográfico interactivo de **Le Corbusier** con Sistema Dom-Ino, 5 Puntos, Modulor y **Villa Savoye 3D**).
+**HARQ** — *Let's rebuild the world*. Un **Archivo Interactivo de Arquitectura** bilingüe (Español / Inglés) diseñado para la exploración, la educación y la investigación arquitectónica, con **25 obras arquitectónicas en 3D interactivo**, análisis constructivo por capas, secciones, plantas 2D, incidencia solar, recorrido libre en primera persona y **Códex de Grandes Maestros** (incluyendo monográfico interactivo de **Le Corbusier** con Sistema Dom-Ino, 5 Puntos, Modulor y **Villa Savoye 3D**).
 
 - **Acceso público en vivo (GitHub Pages):** https://adrianstoot.github.io/HARQ/
 
@@ -32,7 +32,7 @@ npm run desktop  # Aplicación de escritorio Electron
 
 Abre [Rodas en el servidor de desarrollo](http://localhost:5179/?ciudad=rodas) o selecciona **Mundo Antiguo → Rodas**. Desde la ficha puedes entrar por mar o a pie. En el mapa, elige un punto y pulsa **Recorrer 3D**. El minimapa y la tecla M permiten cambiar de destino dentro del recorrido.
 
-La primera ejecución de `npm run dev` o `npm run build` necesita Git y conexión para obtener la [distribución de Rodas](https://github.com/adrianstoot/rodas/tree/e27dddf0d6290f79d36af8daf22a664bb6101881) de unos 173 MB. El script `scripts/prepare-rodas.mjs` conserva la revisión en `tmp/rodas-source` y copia sus archivos y créditos a `public/rodas`. Al servir ambos documentos desde el mismo origen, ArchiTool puede leer la posición de salida. El recorrido necesita WebGL 2 y se descarga en el navegador solo al entrar.
+La primera ejecución de `npm run dev` o `npm run build` necesita Git y conexión para obtener la [distribución de Rodas](https://github.com/adrianstoot/rodas/tree/e27dddf0d6290f79d36af8daf22a664bb6101881) de unos 173 MB. El script `scripts/prepare-rodas.mjs` conserva la revisión en `tmp/rodas-source` y copia sus archivos y créditos a `public/rodas`. Al servir ambos documentos desde el mismo origen, HARQ puede leer la posición de salida. El recorrido necesita WebGL 2 y se descarga en el navegador solo al entrar.
 
 El atlas carga primero `ciudad.glb` e `isla.glb` y después las naves, la arboleda, las rocas y los detalles. Los GLB de `public/assets/rodas` usan Meshopt. Contienen la geometría estática de la escena, con vegetación separada y una transición al relieve de la isla. El alfa identifica el material en pasos de 24. Los canales RGB guardan el color base, salvo en el bronce del Coloso, donde codifican la normal suavizada de la superficie. `bahia.bin` es un campo de distancias de 512 × 512 muestras de dos metros que da color a las aguas someras. La iluminación del atlas se calcula por separado del recorrido.
 

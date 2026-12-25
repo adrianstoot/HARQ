@@ -1,28 +1,25 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Info,
-  MapPin,
-  Pause,
-  Play,
-  Plus,
-  Volume2,
+  AudioLines,
+  Maximize,
+  Minimize,
+  Search,
   VolumeX,
   X,
 } from 'lucide-react';
-import type { AppSettings } from '@/types/harq';
-import { L, t, UI_TEXT } from '@/data/translations';
-import { ERAS, WORKS, MAPPED_WORKS } from '@/data/catalog';
-import { CODEX_DIRECTORY } from '@/data/codex';
-import { archiveUI, folio, useAdvance } from '@/components/ui/archiveUI';
-import { ArchitoolEmblem } from '@/components/ui/ArchitoolEmblem';
+import type { AppScreen, AppSettings, ArchiveWork } from '@/types/harq';
+import { WORKS } from '@/data/catalog';
+import { L, t } from '@/data/translations';
+import inicioManifest from '@/data/inicioSlides.json';
+import { InicioVfxCanvas, type InicioSlideConfig } from './InicioVfxCanvas';
 import './start.css';
 
 interface StartScreenProps {
   settings: AppSettings;
+  mode?: 'welcome' | 'home';
   onStart: () => void;
+  onNavigate?: (screen: AppScreen) => void;
+  onOpenWork?: (work: ArchiveWork) => void;
   onSkip: () => void;
   onToggleSound: () => void;
   entering: boolean;
@@ -30,40 +27,56 @@ interface StartScreenProps {
   reduced: boolean;
 }
 
-const plates = [
-  ['panteon', 'hero-pantheon-dusk'],
-  ['partenon', 'eras/era-grecia'],
-  ['santa-maria-fiore', 'eras/era-renacimiento'],
-  ['villa-savoye', 'eras/era-moderno'],
-  ['guggenheim-bilbao', 'eras/era-contemporanea'],
-].map(([id, url]) => ({ work: MAPPED_WORKS.find((w) => w.id === id)!, url: `assets/${url}.jpg` }));
+const SLIDES = inicioManifest.slides as InicioSlideConfig[];
+const AUTOPLAY_MS = inicioManifest.autoplayMs;
+const TRANSITION_MS = inicioManifest.transitionMs;
 
-const eras = ERAS.filter((e) => e.id !== 'maravillas').length;
-const wonders = WORKS.filter((w) => w.wonderKind).length;
-const duration = 20000;
-
-function Projection() {
+/**
+ * Refined editorial HARQ wordmark with the signature curved golden swash on Q.
+ * Inline SVG ensures identical kerning and tail geometry offline and across OS fonts.
+ */
+function HarqWordmark({ size = 'hero' }: { size?: 'hero' | 'mini' }) {
+  const isHero = size === 'hero';
   return (
-    <svg className="hq-projection" viewBox="-250 -250 500 500" fill="none" stroke="currentColor" aria-hidden="true">
-      <g strokeWidth=".55">
-        <path d="M-245 0H245M0 -245V245M-162 -162L162 162M162 -162L-162 162" strokeDasharray="4 5" />
-        <circle r="205" />
-        <circle r="192" />
-        <circle r="182" />
-        {Array.from({ length: 120 }, (_, i) => (
-          <path key={i} d={i % 5 ? 'M0 -195v4' : 'M0 -205v13'} transform={`rotate(${i * 3})`} />
-        ))}
-      </g>
-      <g className="hq-meridians" strokeWidth=".95">
-        <circle r="165" />
-        {[1, 2, 3, 4, 5].map((i) => (
-          <ellipse key={i} rx={165 * Math.sin((i * Math.PI) / 12)} ry="165" />
-        ))}
-        {[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((i) => {
-          const y = 165 * Math.sin((i * Math.PI) / 12);
-          const x = 165 * Math.cos((i * Math.PI) / 12);
-          return <line key={i} x1={-x} x2={x} y1={y} y2={y} />;
-        })}
+    <svg
+      className={isHero ? 'hi-wordmark-svg' : 'hi-brand-svg'}
+      viewBox="0 0 386 104"
+      role="img"
+      aria-label="HARQ"
+      fill="none"
+    >
+      {isHero && (
+        <defs>
+          <linearGradient id="hi-harq-gold" x1="0%" y1="0%" x2="100%" y2="95%">
+            <stop offset="0%" stopColor="#fffdf7" />
+            <stop offset="46%" stopColor="#f8edd2" />
+            <stop offset="78%" stopColor="#efd49c" />
+            <stop offset="100%" stopColor="#e1bb73" />
+          </linearGradient>
+        </defs>
+      )}
+      <text
+        x="14"
+        y="76"
+        fontFamily="'Cormorant Garamond', 'Cinzel', Georgia, 'Times New Roman', serif"
+        fontSize="94"
+        fontWeight="400"
+        letterSpacing="18"
+        fill={isHero ? 'url(#hi-harq-gold)' : 'rgba(255, 250, 240, 0.94)'}
+      >
+        HAR
+      </text>
+      {/* O-body of Q drawn cleanly with serif bowl + signature sweeping swash tail */}
+      <g
+        fill="none"
+        stroke={isHero ? 'url(#hi-harq-gold)' : 'rgba(255, 250, 240, 0.94)'}
+        strokeLinecap="round"
+      >
+        <ellipse cx="308" cy="46" rx="31" ry="30.5" strokeWidth={isHero ? '5.4' : '5.6'} />
+        <path
+          d="M290 64 C306 68, 318 82, 340 86 C356 89, 370 84, 380 74"
+          strokeWidth={isHero ? '4.8' : '5.0'}
+        />
       </g>
     </svg>
   );
@@ -71,7 +84,10 @@ function Projection() {
 
 export const StartScreen: React.FC<StartScreenProps> = ({
   settings,
+  mode = 'welcome',
   onStart,
+  onNavigate,
+  onOpenWork,
   onSkip,
   onToggleSound,
   entering,
@@ -79,271 +95,304 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   reduced,
 }) => {
   const { lang, soundEnabled } = settings;
-  const ui = archiveUI(lang);
+  const es = lang === 'es';
   const [index, setIndex] = useState(0);
-  const [info, setInfo] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [interacting, setInteracting] = useState(false);
-  const [bootPhase, setBootPhase] = useState<'booting' | 'ready'>(reduced ? 'ready' : 'booting');
-  const root = useRef<HTMLElement>(null);
-  const next = useCallback(() => setIndex((i) => (i + 1) % plates.length), []);
-  const running = useAdvance(
-    !paused && !interacting && !info && !suspended && !entering && !reduced,
-    String(index),
-    duration,
-    next,
-  );
-  const { work } = plates[index];
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const slide = SLIDES[index] ?? SLIDES[0];
+
+  const stepSlide = useCallback((delta: number) => {
+    setIndex((cur) => (cur + delta + SLIDES.length) % SLIDES.length);
+  }, []);
+
+  // Smooth rotating carousel across all eras (pauses during search, modal or exit warp)
+  useEffect(() => {
+    if (paused || searchOpen || entering || suspended || reduced || SLIDES.length < 2) return;
+    const id = window.setInterval(() => {
+      setIndex((cur) => (cur + 1) % SLIDES.length);
+    }, AUTOPLAY_MS);
+    return () => window.clearInterval(id);
+  }, [paused, searchOpen, entering, suspended, reduced]);
+
+  // Keep fullscreen icon synced with browser state
+  useEffect(() => {
+    const syncFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', syncFs);
+    return () => document.removeEventListener('fullscreenchange', syncFs);
+  }, []);
 
   useEffect(() => {
-    if (reduced) {
-      setBootPhase('ready');
-      return;
+    if (searchOpen) {
+      const id = window.setTimeout(() => inputRef.current?.focus(), 40);
+      return () => window.clearTimeout(id);
     }
-    const timer = window.setTimeout(() => setBootPhase('ready'), 950);
-    return () => window.clearTimeout(timer);
-  }, [reduced]);
+  }, [searchOpen]);
 
-  const choose = (n: number) => {
-    setIndex((n + plates.length) % plates.length);
-    setPaused(true);
-  };
-
+  // Disable sibling interaction during exit transition
   useEffect(() => {
-    if (!entering) return;
-    const siblings = Array.from(root.current!.parentElement!.children).filter(
-      (el) => el !== root.current,
+    if (!entering || !rootRef.current?.parentElement) return;
+    const siblings = Array.from(rootRef.current.parentElement.children).filter(
+      (el) => el !== rootRef.current,
     ) as HTMLElement[];
     siblings.forEach((el) => {
       el.inert = true;
     });
-    return () =>
+    return () => {
       siblings.forEach((el) => {
         el.inert = false;
       });
+    };
   }, [entering]);
 
-  const parallax = !reduced && !entering && settings.graphicsQuality === 'ultra';
-  const progressPct = ((index + 1) / plates.length) * 100;
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // ignore unsupported fullscreen API
+    }
+  };
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return WORKS.slice(0, 6);
+    return WORKS.filter((w) => {
+      const hay = `${t(w.title, lang)} ${t(w.city, lang)} ${t(w.country, lang)} ${t(w.architect, lang)}`.toLowerCase();
+      return hay.includes(q);
+    }).slice(0, 7);
+  }, [query, lang]);
 
   return (
     <main
-      className="hq-hero at-hero"
+      ref={rootRef}
+      className="hi-screen"
       data-entry={entering}
-      data-boot={bootPhase}
-      ref={root}
+      data-mode={mode}
+      data-slide={slide.id}
+      tabIndex={-1}
       onKeyDown={(e) => {
         if (entering || suspended) return;
-        if (e.key === 'Escape') setInfo(false);
-        if (e.key === 'ArrowLeft') choose(index - 1);
-        if (e.key === 'ArrowRight') choose(index + 1);
-        if (e.key === 'Enter' && !info && (e.target as HTMLElement)?.tagName !== 'BUTTON') onStart();
-      }}
-      onPointerMove={(e) => {
-        if (!parallax || e.pointerType !== 'mouse') return;
-        e.currentTarget.style.setProperty('--dx', `${(0.5 - e.clientX / window.innerWidth) * 14}px`);
-        e.currentTarget.style.setProperty('--dy', `${(0.5 - e.clientY / window.innerHeight) * 8}px`);
+        if (e.key === 'Escape') {
+          if (searchOpen) {
+            e.preventDefault();
+            setSearchOpen(false);
+          } else {
+            onSkip();
+          }
+          return;
+        }
+        if (searchOpen) return;
+        if (e.key === 'ArrowRight') {
+          stepSlide(1);
+          setPaused(true);
+        } else if (e.key === 'ArrowLeft') {
+          stepSlide(-1);
+          setPaused(true);
+        } else if (e.key === 'Enter' && (e.target as HTMLElement)?.tagName !== 'BUTTON') {
+          onStart();
+        }
       }}
     >
-      {/* Full-bleed architectural twilight plates */}
-      <div className="hq-scenes" aria-hidden="true">
-        {plates.map(({ url }, i) => (
-          <div key={url} data-selected={index === i}>
-            <img src={url} alt="" draggable={false} decoding={i ? 'async' : 'auto'} />
-          </div>
-        ))}
-      </div>
-      <div className="hq-shade" />
+      {/* Full-bleed GPU Three.js VFX era carousel */}
+      <InicioVfxCanvas
+        slides={SLIDES}
+        activeIndex={index}
+        transitionMs={TRANSITION_MS}
+        entering={entering}
+        reduced={reduced}
+        suspended={suspended}
+      />
 
-      {/* Subtle obsidian & champagne-gold opening boot veil */}
-      {!reduced && bootPhase === 'booting' && !entering && (
-        <div className="hq-boot-veil" aria-hidden="true">
-          <div className="hq-boot-core">
-            <div className="hq-boot-ring" />
-            <ArchitoolEmblem size={96} variant="gold" />
-            <span className="hq-boot-mark">ARCHITOOL</span>
-            <div className="hq-boot-bar">
-              <i />
-            </div>
-            <small>
-              ATLAS · DISEÑO · INGENIERÍA · {WORKS.length} {ui('eras').toUpperCase() === 'ERAS' ? 'WORKS' : 'OBRAS'}
-            </small>
+      {/* Minimal top chrome: small HARQ left · ONLY sound, search, fullscreen right */}
+      <header className="hi-topbar">
+        <button
+          type="button"
+          className="hi-brand-btn"
+          onClick={() => {
+            setIndex(0);
+            setPaused(false);
+          }}
+          aria-label="HARQ"
+        >
+          <HarqWordmark size="mini" />
+        </button>
+
+        <div className="hi-top-icons">
+          <button
+            type="button"
+            className={`hi-icon-btn ${soundEnabled ? 'is-active' : ''}`}
+            onClick={onToggleSound}
+            aria-pressed={soundEnabled}
+            aria-label={soundEnabled ? (es ? 'Silenciar ambiente' : 'Mute ambient sound') : (es ? 'Activar ambiente' : 'Enable ambient sound')}
+            title={soundEnabled ? (es ? 'Sonido ON' : 'Sound ON') : (es ? 'Sonido OFF' : 'Sound OFF')}
+            data-inicio-sound-top
+          >
+            {soundEnabled ? <AudioLines size={17} strokeWidth={1.65} /> : <VolumeX size={17} strokeWidth={1.65} />}
+          </button>
+
+          <button
+            type="button"
+            className={`hi-icon-btn ${searchOpen ? 'is-active' : ''}`}
+            onClick={() => setSearchOpen((v) => !v)}
+            aria-expanded={searchOpen}
+            aria-label={es ? 'Buscar obra o ciudad' : 'Search work or city'}
+            title={es ? 'Buscar' : 'Search'}
+            data-inicio-search-toggle
+          >
+            {searchOpen ? <X size={17} strokeWidth={1.65} /> : <Search size={17} strokeWidth={1.65} />}
+          </button>
+
+          <button
+            type="button"
+            className="hi-icon-btn"
+            onClick={toggleFullscreen}
+            aria-pressed={isFullscreen}
+            aria-label={isFullscreen ? (es ? 'Salir de pantalla completa' : 'Exit fullscreen') : (es ? 'Pantalla completa' : 'Fullscreen')}
+            title={isFullscreen ? (es ? 'Salir de pantalla completa' : 'Exit fullscreen') : (es ? 'Pantalla completa' : 'Fullscreen')}
+            data-inicio-fullscreen
+          >
+            {isFullscreen ? <Minimize size={17} strokeWidth={1.65} /> : <Maximize size={17} strokeWidth={1.65} />}
+          </button>
+        </div>
+      </header>
+
+      {/* Ultra-minimal frosted quick search overlay (only when search icon clicked) */}
+      {searchOpen && !entering && (
+        <div className="hi-search-pop" role="dialog" aria-label={es ? 'Búsqueda rápida' : 'Quick search'} data-inicio-search-panel>
+          <div className="hi-search-input-wrap">
+            <Search size={14} className="hi-search-ico" />
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={es ? 'Buscar obra, ciudad o arquitecto…' : 'Search monument, city or architect…'}
+            />
           </div>
+          <div className="hi-search-list">
+            {results.length === 0 ? (
+              <p className="hi-search-empty">{es ? 'Sin resultados.' : 'No matches.'}</p>
+            ) : (
+              results.map((w) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  onClick={() => {
+                    setSearchOpen(false);
+                    if (onOpenWork) onOpenWork(w);
+                    else onStart();
+                  }}
+                >
+                  <img src={w.image} alt="" loading="lazy" />
+                  <span>
+                    <strong>{t(w.title, lang)}</strong>
+                    <small>{t(w.city, lang)} · {t(w.dateLabel, lang)}</small>
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+          {onNavigate && (
+            <button
+              type="button"
+              className="hi-search-all"
+              onClick={() => {
+                setSearchOpen(false);
+                onNavigate('catalog');
+              }}
+            >
+              {es ? `Ver catálogo completo (${WORKS.length})` : `Browse full archive (${WORKS.length})`} →
+            </button>
+          )}
         </div>
       )}
 
-      {/* Ultra-slim translucent hairline top telemetry rail */}
-      {!entering && (
-        <div className="hq-entry-rail at-entry-rail" aria-hidden="true">
-          <span className="at-entry-rail-left">
-            <Plus size={12} strokeWidth={1.6} />
-            <span>ARCHITOOL OS · v4</span>
-          </span>
-          <span className="at-entry-rail-center">
-            {Math.abs(work.lat).toFixed(3)}°{work.lat < 0 ? 'S' : 'N'} · {Math.abs(work.lng).toFixed(3)}°
-            {work.lng < 0 ? 'W' : 'E'}
-          </span>
-          <span className="at-entry-rail-right">
-            {WORKS.length} {t(UI_TEXT.navWorks, lang).toUpperCase()} · {eras} {ui('eras').toUpperCase()}
-          </span>
-        </div>
-      )}
+      {/* Centered luxury lockup: | HARQ |  +  LET'S REBUILD THE WORLD  +  ENTER */}
+      <section className="hi-center" aria-hidden={entering}>
+        <div className="hi-title-stage">
+          <div className="hi-halo" aria-hidden="true" />
 
-      {/* Top-center floating white line-art emblem + discipline capsule */}
-      {!entering && (
-        <div className="at-hero-topmark" aria-hidden="true">
-          <ArchitoolEmblem size={62} variant="white" className="at-hero-topmark-emblem" />
-          <div className="at-discipline-pill">
-            <span className="is-active">{L(lang, { es: 'ATLAS', en: 'ATLAS', fr: 'ATLAS', pt: 'ATLAS', de: 'ATLAS', ar: 'أطلس', zh: '图集' })}</span>
-            <span className="at-discipline-dot">·</span>
-            <span>{L(lang, { es: 'DISEÑO', en: 'DESIGN', fr: 'DESIGN', pt: 'DESIGN', de: 'DESIGN', ar: 'تصميم', zh: '设计' })}</span>
-            <span className="at-discipline-dot">·</span>
-            <span>{L(lang, { es: 'INGENIERÍA', en: 'ENGINEERING', fr: 'INGÉNIERIE', pt: 'ENGENHARIA', de: 'INGENIEURWESEN', ar: 'هندسة', zh: '工程' })}</span>
-            <span className="at-discipline-dot">·</span>
-            <span>{L(lang, { es: 'HISTORIA', en: 'HISTORY', fr: 'HISTOIRE', pt: 'HISTÓRIA', de: 'GESCHICHTE', ar: 'تاريخ', zh: '历史' })}</span>
+          <div className="hi-flare-bar is-left" aria-hidden="true">
+            <span className="hi-flare-streak" />
+            <i />
           </div>
-        </div>
-      )}
 
-      {/* Center-lower smoky frosted glass hero card */}
-      <section className="at-hero-card" aria-hidden={entering} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <div className="at-hero-lockup">
-          <span className="at-hero-bracket" aria-hidden="true">
-            [
-          </span>
-          <h1 className="at-hero-title" dir="ltr">
-            ARCHITOOL
+          <h1 className="hi-title-wrap">
+            <HarqWordmark size="hero" />
           </h1>
-          <span className="at-hero-bracket" aria-hidden="true">
-            ]
-          </span>
-        </div>
-        <p className="at-hero-subtitle">{t(UI_TEXT.heroHeadline, lang)}</p>
 
-        <button className="at-hero-cta" data-harq-start disabled={entering} onClick={onStart}>
-          <span className="at-hero-cta-label">{ui('start')}</span>
-          <span className="at-hero-cta-meta" aria-hidden="true">
-            ENTER <ArrowRight size={13} strokeWidth={1.8} />
-          </span>
+          <div className="hi-flare-bar is-right" aria-hidden="true">
+            <i />
+            <span className="hi-flare-streak" />
+          </div>
+        </div>
+
+        <p className="hi-slogan">LET&apos;S REBUILD THE WORLD</p>
+
+        <button
+          type="button"
+          className="hi-enter-pill"
+          data-harq-start
+          disabled={entering}
+          onClick={onStart}
+        >
+          <span className="hi-enter-rim-top" aria-hidden="true" />
+          <span className="hi-enter-rim-bot" aria-hidden="true" />
+          <span className="hi-enter-label">ENTER</span>
         </button>
       </section>
 
-      {/* Bottom 3 detached floating glass pills */}
-      {!entering && (
-        <footer className="hq-edition at-hero-footer">
-          <div className="at-footer-pill at-place-pill" key={work.id}>
-            <MapPin size={15} strokeWidth={1.6} />
-            <div dir="auto">
-              <strong>{t(work.title, lang)}</strong>
-              <small>
-                {t(work.city, lang)} · {t(work.country, lang)}
-              </small>
-            </div>
-          </div>
-
-          <div
-            className="at-footer-pill at-shots-pill"
-            onPointerEnter={(e) => {
-              if (e.pointerType === 'mouse') setInteracting(true);
-            }}
-            onPointerLeave={() => setInteracting(false)}
-          >
-            <button type="button" title={ui('previous')} onClick={() => choose(index - 1)}>
-              <ChevronLeft />
-            </button>
-            <span>{folio(index + 1)}</span>
-            <div
-              className="at-shots-track"
-              role="slider"
-              aria-label={ui('next')}
-              aria-valuemin={1}
-              aria-valuemax={plates.length}
-              aria-valuenow={index + 1}
-              onClick={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                const ratio = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width));
-                choose(Math.floor(ratio * plates.length));
-              }}
-            >
-              <div
-                className="at-shots-fill"
-                style={{ width: `${Math.max(14, running ? progressPct : progressPct)}%` }}
-              />
-            </div>
-            <span style={{ opacity: 0.62 }}>{folio(plates.length)}</span>
-            <button type="button" title={ui('next')} onClick={() => choose(index + 1)}>
-              <ChevronRight />
-            </button>
-            {!reduced && (
-              <button
-                type="button"
-                title={ui(paused ? 'play' : 'pause')}
-                onClick={() => setPaused((v) => !v)}
-              >
-                {paused ? <Play /> : <Pause />}
-              </button>
-            )}
-          </div>
-
-          <div className="at-footer-pill at-right-pill">
-            <button
-              type="button"
-              className={`at-audio-btn ${soundEnabled ? 'is-on' : ''}`}
-              onClick={onToggleSound}
-              aria-pressed={soundEnabled}
-              title="Audio"
-            >
-              {soundEnabled ? <Volume2 size={13} strokeWidth={1.7} /> : <VolumeX size={13} strokeWidth={1.7} />}
-              <span>{soundEnabled ? 'AUDIO ON' : 'AUDIO OFF'}</span>
-            </button>
-            <button
-              type="button"
-              className="at-counts-btn"
-              title={t(UI_TEXT.heroBadge, lang)}
-              onClick={() => setInfo(!info)}
-              aria-expanded={info}
-            >
-              <span>
-                {WORKS.length} {t(UI_TEXT.navWorks, lang)} · {eras} {ui('eras')}
-              </span>
-              {info ? <X size={14} strokeWidth={1.7} /> : <Info size={14} strokeWidth={1.7} />}
-            </button>
-          </div>
-
-          {info && (
-            <div
-              className="hq-about-card hq-popover"
-              dir={lang === 'ar' ? 'rtl' : 'ltr'}
-              style={{
-                bottom: 'calc(100% + 12px)',
-                borderRadius: 18,
-                background: 'rgba(18, 24, 34, 0.88)',
-                border: '1px solid rgba(255,255,255,0.18)',
-                backdropFilter: 'blur(20px)',
-              }}
-            >
-              <strong style={{ color: '#f6e1b2' }}>{t(UI_TEXT.heroBadge, lang)}</strong>
-              <p style={{ color: 'rgba(226,232,240,0.82)' }}>{t(UI_TEXT.heroDescription, lang)}</p>
-              <small style={{ color: '#e4c587' }}>
-                {CODEX_DIRECTORY.length} {ui('authors')} · {wonders} {ui('wonders')}
-              </small>
-            </div>
-          )}
-        </footer>
-      )}
-
-      {entering && (
-        <>
-          <Projection />
-          <span className="hq-origin hq-kicker" dir="ltr">
-            {t(work.city, lang)} · {Math.abs(work.lat).toFixed(3)}° {work.lat < 0 ? 'S' : 'N'} ·{' '}
-            {Math.abs(work.lng).toFixed(3)}° {work.lng < 0 ? 'W' : 'E'}
+      {/* Discreet bottom audio ON/OFF control + ultra-subtle era progress dots */}
+      <footer className="hi-bottom" aria-hidden={entering}>
+        <button
+          type="button"
+          className={`hi-audio-toggle ${soundEnabled ? 'is-on' : ''}`}
+          onClick={onToggleSound}
+          aria-pressed={soundEnabled}
+          data-inicio-audio-bottom
+        >
+          <span className="hi-audio-dot" aria-hidden="true" />
+          {soundEnabled ? <AudioLines size={13} strokeWidth={1.7} /> : <VolumeX size={13} strokeWidth={1.7} />}
+          <span>
+            {soundEnabled
+              ? L(lang, { es: 'AUDIO ON', en: 'AUDIO ON', fr: 'AUDIO ON', pt: 'AUDIO ON', de: 'AUDIO ON', ar: 'الصوت مفعّل', zh: '音频 开' })
+              : L(lang, { es: 'AUDIO OFF', en: 'AUDIO OFF', fr: 'AUDIO OFF', pt: 'AUDIO OFF', de: 'AUDIO OFF', ar: 'الصوت مغلق', zh: '音频 关' })}
           </span>
-          <button autoFocus data-harq-skip className="hq-skip" onClick={onSkip}>
-            {ui('skip')} <ArrowRight size={16} />
-          </button>
-        </>
-      )}
+        </button>
+
+        <div className="hi-dots" role="tablist" aria-label={es ? 'Épocas en escena' : 'Featured eras'}>
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={`${t(s.era, lang)} — ${t(s.title, lang)}`}
+              title={`${t(s.era, lang)} · ${t(s.title, lang)}`}
+              className={`hi-dot ${i === index ? 'is-active' : ''}`}
+              onClick={() => {
+                setIndex(i);
+                setPaused(true);
+              }}
+            />
+          ))}
+        </div>
+
+        <span className="hi-slide-caption" key={slide.id}>
+          {t(slide.era, lang)} · {t(slide.title, lang)}
+        </span>
+      </footer>
+
+      {/* Soft cinematic transition veil during ENTER */}
+      {entering && <div className="hi-exit-veil" aria-hidden="true" />}
     </main>
   );
 };

@@ -26,7 +26,7 @@ interface ComparatorOverlayProps {
   onOpenWork3D?: (id: string) => void;
 }
 
-type ComparatorViewMode = 'duel' | 'sections';
+type ComparatorViewMode = 'duel' | 'slider' | 'sections';
 
 const SECTION_PRESETS: { labelEs: string; labelEn: string; ids: string[] }[] = [
   { labelEs: 'Clásico · Partenón · Panteón · Santa Sofía', labelEn: 'Classical · Parthenon · Pantheon · Hagia Sophia', ids: ['partenon', 'panteon', 'santa-sofia'] },
@@ -273,6 +273,8 @@ export const ComparatorOverlay: React.FC<ComparatorOverlayProps> = ({
 }) => {
   const es = lang === 'es';
   const [viewMode, setViewMode] = useState<ComparatorViewMode>('duel');
+  const [splitPct, setSplitPct] = useState<number>(50);
+  const [sliderScope, setSliderScope] = useState<'same' | 'pair'>('same');
   const [slotIds, setSlotIds] = useState<string[]>(() =>
     initialIds.length >= 2 ? initialIds.slice(0, 3) : ['partenon', 'panteon']
   );
@@ -296,6 +298,40 @@ export const ComparatorOverlay: React.FC<ComparatorOverlayProps> = ({
 
   const eraMap = useMemo(() => new Map(ERAS.map((e) => [e.id, e])), []);
 
+  const sameWorkCandidates = useMemo(() => {
+    const out: { work: ArchiveWork; beforeUrl: string; beforeLabel: string; beforeHypothetical: boolean; afterUrl: string; afterLabel: string; afterHypothetical: boolean; source: string }[] = [];
+    for (const w of WORKS) {
+      const plates = w.study?.plates?.filter((p) => p.src && p.src !== w.image) ?? [];
+      const sec = (w.secondaryImages ?? []).filter((src) => src && src !== w.image);
+      const isLost = w.conservationState === 'lost';
+      if (plates.length > 0) {
+        const p = plates[0];
+        out.push({
+          work: w,
+          beforeUrl: p.src,
+          beforeLabel: p.label || (es ? 'Lámina / estado documentado' : 'Documented plate'),
+          beforeHypothetical: isLost || /hip[oó]t|reconstruc|conject/i.test(p.label ?? ''),
+          afterUrl: w.image,
+          afterLabel: `${t(w.dateLabel, lang)} · ${es ? 'Estado de archivo' : 'Archive state'}`,
+          afterHypothetical: isLost,
+          source: p.credit || w.sources[0] || '',
+        });
+      } else if (sec.length > 0) {
+        out.push({
+          work: w,
+          beforeUrl: sec[0],
+          beforeLabel: es ? 'Vista secundaria de archivo' : 'Secondary archive view',
+          beforeHypothetical: isLost,
+          afterUrl: w.image,
+          afterLabel: `${t(w.dateLabel, lang)} · ${es ? 'Imagen principal' : 'Primary image'}`,
+          afterHypothetical: isLost,
+          source: w.sources[0] || '',
+        });
+      }
+    }
+    return out;
+  }, [es, lang]);
+
   if (!open) return null;
 
   const works = slotIds
@@ -304,6 +340,7 @@ export const ComparatorOverlay: React.FC<ComparatorOverlayProps> = ({
 
   const workA = works[0] ?? WORKS[0];
   const workB = works[1] ?? WORKS[1] ?? WORKS[0];
+  const activeSameState = sameWorkCandidates.find((c) => c.work.id === workA.id) ?? sameWorkCandidates[0] ?? null;
 
   const entries = works.map((work) => ({
     work,
@@ -451,7 +488,7 @@ export const ComparatorOverlay: React.FC<ComparatorOverlayProps> = ({
       className="hq-comp-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="ARCHITOOL Comparador Monumental VFX"
+      aria-label="HARQ Comparador Monumental VFX"
       style={{ '--accent-a': accentA, '--accent-b': accentB } as React.CSSProperties}
     >
       <div className="hq-comp-vfx-glow-a" />
@@ -461,12 +498,14 @@ export const ComparatorOverlay: React.FC<ComparatorOverlayProps> = ({
       <header className="hq-comp-header">
         <div className="hq-comp-brand">
           <span className="hq-comp-kicker">
-            <Sparkles size={12} /> ARCHITOOL · {L(lang, { es: 'COMPARADOR ARQUITECTÓNICO VFX', en: 'VFX ARCHITECTURAL COMPARATOR', fr: 'COMPARATEUR VFX', pt: 'COMPARADOR VFX', de: 'VFX-VERGLEICH', ar: 'المقارن المعماري VFX', zh: 'VFX 建筑对比实验室' })}
+            <Sparkles size={12} /> HARQ · {L(lang, { es: 'COMPARADOR ARQUITECTÓNICO', en: 'ARCHITECTURAL COMPARATOR', fr: 'COMPARATEUR', pt: 'COMPARADOR', de: 'VERGLEICH', ar: 'المقارن المعماري', zh: '建筑对比实验室' })}
           </span>
           <h2>
             {viewMode === 'duel'
               ? L(lang, { es: 'Análisis Comparativo Monumental', en: 'Monumental Comparative Analysis', fr: 'Analyse Comparative Monumentale', pt: 'Análise Comparativa Monumental', de: 'Monumentale Vergleichsanalyse', ar: 'التحليل المقارن للمعالم', zh: '纪念碑全维对比分析' })
-              : (es ? 'Secciones comparadas a escala 1:1' : 'Compared sections at 1:1 scale')}
+              : viewMode === 'slider'
+                ? (es ? 'Comparador Antes / Después' : 'Before / After Slider')
+                : (es ? 'Secciones comparadas a escala 1:1' : 'Compared sections at 1:1 scale')}
           </h2>
         </div>
 
@@ -481,7 +520,18 @@ export const ComparatorOverlay: React.FC<ComparatorOverlayProps> = ({
               data-comp-mode="duel"
             >
               <Sparkles size={13} />
-              <span>{es ? 'Duelo Monumental VFX' : 'Monumental VFX Duel'}</span>
+              <span>{es ? 'Duelo VFX' : 'VFX Duel'}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'slider'}
+              className={viewMode === 'slider' ? 'is-active' : ''}
+              onClick={() => setViewMode('slider')}
+              data-comp-mode="slider"
+            >
+              <ArrowLeftRight size={13} />
+              <span>{es ? 'Deslizador' : 'Slider'}</span>
             </button>
             <button
               type="button"
@@ -683,6 +733,225 @@ export const ComparatorOverlay: React.FC<ComparatorOverlayProps> = ({
 
           {/* RIGHT MONUMENT */}
           {renderMonumentCard(workB, drawB, 1, accentB)}
+        </main>
+      ) : viewMode === 'slider' ? (
+        /* INTERACTIVE BEFORE / AFTER SPLIT SLIDER */
+        <main
+          data-comparator-slider
+          style={{
+            position: 'relative',
+            zIndex: 5,
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '14px 24px 20px',
+            gap: 12,
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+            <button
+              type="button"
+              onClick={() => setSliderScope('same')}
+              style={{
+                padding: '6px 14px',
+                borderRadius: 9999,
+                border: `1px solid ${sliderScope === 'same' ? '#e4c587' : 'rgba(255,255,255,0.2)'}`,
+                background: sliderScope === 'same' ? 'rgba(228,197,135,0.2)' : 'rgba(255,255,255,0.05)',
+                color: sliderScope === 'same' ? '#f8e9c2' : '#cbd5e1',
+                fontSize: 12,
+                cursor: 'pointer',
+              }}
+            >
+              {es ? 'Misma obra (archivo)' : 'Same work (archive)'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSliderScope('pair')}
+              style={{
+                padding: '6px 14px',
+                borderRadius: 9999,
+                border: `1px solid ${sliderScope === 'pair' ? '#e4c587' : 'rgba(255,255,255,0.2)'}`,
+                background: sliderScope === 'pair' ? 'rgba(228,197,135,0.2)' : 'rgba(255,255,255,0.05)',
+                color: sliderScope === 'pair' ? '#f8e9c2' : '#cbd5e1',
+                fontSize: 12,
+                cursor: 'pointer',
+              }}
+            >
+              {es ? 'Obra A vs Obra B' : 'Work A vs Work B'}
+            </button>
+            {sliderScope === 'same' && activeSameState && (
+              <select
+                value={activeSameState.work.id}
+                onChange={(e) => setSlot(0, e.target.value)}
+                aria-label={es ? 'Seleccionar obra con registros' : 'Pick work with archive states'}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: 9999,
+                  border: '1px solid rgba(228,197,135,0.4)',
+                  background: '#0f141e',
+                  color: '#f5f1e6',
+                  fontSize: 12,
+                }}
+              >
+                {sameWorkCandidates.map((c) => (
+                  <option key={c.work.id} value={c.work.id}>
+                    {t(c.work.title, lang)} · {t(c.work.city, lang)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          {(() => {
+            const left = sliderScope === 'same' && activeSameState
+              ? {
+                  url: activeSameState.beforeUrl,
+                  title: t(activeSameState.work.title, lang),
+                  label: activeSameState.beforeLabel,
+                  hypothetical: activeSameState.beforeHypothetical,
+                  source: activeSameState.source,
+                }
+              : {
+                  url: workA.image,
+                  title: t(workA.title, lang),
+                  label: t(workA.dateLabel, lang),
+                  hypothetical: workA.conservationState === 'lost',
+                  source: workA.sources[0] || '',
+                };
+            const right = sliderScope === 'same' && activeSameState
+              ? {
+                  url: activeSameState.afterUrl,
+                  title: t(activeSameState.work.title, lang),
+                  label: activeSameState.afterLabel,
+                  hypothetical: activeSameState.afterHypothetical,
+                  source: activeSameState.work.sources[0] || '',
+                }
+              : {
+                  url: workB.image,
+                  title: t(workB.title, lang),
+                  label: t(workB.dateLabel, lang),
+                  hypothetical: workB.conservationState === 'lost',
+                  source: workB.sources[0] || '',
+                };
+
+            return (
+              <>
+                <div
+                  style={{
+                    position: 'relative',
+                    width: 'min(980px, 100%)',
+                    height: 'min(520px, 60vh)',
+                    borderRadius: 16,
+                    overflow: 'hidden',
+                    border: '1px solid rgba(228,197,135,0.45)',
+                    background: '#090c12',
+                    boxShadow: '0 24px 70px rgba(0,0,0,0.65)',
+                    touchAction: 'none',
+                    cursor: 'ew-resize',
+                  }}
+                  onPointerMove={(e) => {
+                    if (e.buttons !== 1) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setSplitPct(Math.max(2, Math.min(98, ((e.clientX - rect.left) / rect.width) * 100)));
+                  }}
+                  onPointerDown={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setSplitPct(Math.max(2, Math.min(98, ((e.clientX - rect.left) / rect.width) * 100)));
+                  }}
+                >
+                  {/* Right (after) base image */}
+                  <img
+                    src={right.url}
+                    alt={right.title}
+                    draggable={false}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      opacity: right.hypothetical ? 0.6 : 1,
+                      filter: right.hypothetical ? 'grayscale(45%)' : 'none',
+                    }}
+                  />
+                  {/* Left (before) clipped image */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      clipPath: `inset(0 ${100 - splitPct}% 0 0)`,
+                      borderRight: '2px solid #e4c587',
+                    }}
+                  >
+                    <img
+                      src={left.url}
+                      alt={left.title}
+                      draggable={false}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        opacity: left.hypothetical ? 0.6 : 1,
+                        filter: left.hypothetical ? 'grayscale(45%)' : 'none',
+                      }}
+                    />
+                  </div>
+
+                  {/* Labels */}
+                  <div style={{ position: 'absolute', top: 12, left: 12, padding: '5px 10px', borderRadius: 9999, background: 'rgba(10,13,20,0.86)', border: left.hypothetical ? '1px dashed #e4c587' : '1px solid rgba(255,255,255,0.2)', color: '#f8e9c2', fontSize: 11 }}>
+                    <strong>{es ? 'Antes' : 'Before'}:</strong> {left.label}{left.hypothetical ? ` · ${es ? 'Hipotético (fantasma)' : 'Hypothetical (ghost)'}` : ''}
+                  </div>
+                  <div style={{ position: 'absolute', top: 12, right: 12, padding: '5px 10px', borderRadius: 9999, background: 'rgba(10,13,20,0.86)', border: right.hypothetical ? '1px dashed #e4c587' : '1px solid rgba(255,255,255,0.2)', color: '#f8e9c2', fontSize: 11 }}>
+                    <strong>{es ? 'Después' : 'After'}:</strong> {right.label}{right.hypothetical ? ` · ${es ? 'Hipotético (fantasma)' : 'Hypothetical (ghost)'}` : ''}
+                  </div>
+
+                  {/* Draggable Handle */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '50%',
+                      left: `${splitPct}%`,
+                      transform: 'translate(-50%, -50%)',
+                      width: 38,
+                      height: 38,
+                      borderRadius: '50%',
+                      background: 'rgba(14,18,26,0.92)',
+                      border: '2px solid #e4c587',
+                      color: '#f5dfb0',
+                      display: 'grid',
+                      placeItems: 'center',
+                      boxShadow: '0 0 22px rgba(228,197,135,0.5)',
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    <ArrowLeftRight size={16} />
+                  </div>
+                </div>
+
+                <input
+                  type="range"
+                  min={2}
+                  max={98}
+                  value={Math.round(splitPct)}
+                  onChange={(e) => setSplitPct(Number(e.target.value))}
+                  aria-label={es ? 'Deslizador antes y después' : 'Before and after slider'}
+                  style={{ width: 'min(520px, 90%)', accentColor: '#e4c587' }}
+                />
+
+                <p style={{ fontSize: 11, opacity: 0.72, textAlign: 'center', maxWidth: 680 }}>
+                  {es
+                    ? 'Solo estados e imágenes procedentes del archivo con fecha y fuente. Cualquier reconstrucción hipotética se muestra como capa fantasma translúcida, nunca como fotografía actual.'
+                    : 'Only dated archive states and plates are displayed. Any hypothetical reconstruction appears as a translucent ghost layer, never as a real photo.'}
+                  {left.source ? ` (${left.source})` : ''}
+                </p>
+              </>
+            );
+          })()}
         </main>
       ) : (
         /* PRESERVED 1:1 METRIC SECTIONS STAGE */

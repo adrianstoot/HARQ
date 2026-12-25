@@ -2,7 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, CircleHelp, MapPinned, Pause, Play, X } from 'lucide-react';
 import type { AppSettings, BilingualText, WorkItem } from '@/types/harq';
 import { MAPPED_WORKS as WORKS } from '@/data/catalog';
-import { CITY_STUDIES, getCityStudy, type CityDistrict, type CityHistoricalPlan, type CityStudy } from '@/data/cities';
+import { CITY_STUDIES, type CityDistrict, type CityHistoricalPlan, type CityStudy } from '@/data/cities';
+import { worksForCity } from '@/data/cityWorks';
+import { VALENCIA_CAPA_LABELS, VALENCIA_PENDING_LAYER_ITEMS, VALENCIA_UNBUILT_CAC } from '@/data/v4Enrichment';
+import { CITY_LAYERS_V4 } from '@/data/cityLayersV4';
 import { isRtlLanguage, L, t } from '@/data/translations';
 import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { useAdvance } from '@/components/ui/archiveUI';
@@ -11,6 +14,7 @@ import { PhotoCredit } from '@/components/ui/PhotoCredit';
 import { CityMap } from './CityMap';
 import './cities.css';
 import './citiesOrbit.css';
+import './citiesOrganic.css';
 
 interface CitiesProps {
   settings: AppSettings;
@@ -22,7 +26,7 @@ interface CitiesProps {
 
 const chapters = CITY_STUDIES.map((study) => ({
   study,
-  works: WORKS.filter((w) => getCityStudy(w) === study).sort((a, b) => a.yearSort - b.yearSort),
+  works: worksForCity(study.id, WORKS),
 }));
 
 interface CityCarouselEntry {
@@ -34,7 +38,6 @@ interface CityCarouselEntry {
   span: BilingualText;
   tagline: BilingualText;
   coverWorkId: string;
-  matchCities: string[];
 }
 
 const CITY_CAROUSEL: CityCarouselEntry[] = [
@@ -50,7 +53,6 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
       en: 'From Sala Colonia and Ribat al-Fath to its 23 neighborhoods & Bouregreg valley · Active urban atlas',
     },
     coverWorkId: 'torre-hassan',
-    matchCities: ['rabat'],
   },
   {
     id: 'valencia',
@@ -64,7 +66,6 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
       en: 'From Roman Valentia and the historic Huerta to the Silk Exchange, Eixample, Turia Garden & City of Arts · Active urban atlas + GIS',
     },
     coverWorkId: 'lonja-seda-valencia',
-    matchCities: ['valencia'],
   },
   {
     id: 'barcelona',
@@ -78,7 +79,6 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
       en: 'From Roman Barcino and Ciutat Vella to Cerdà’s Eixample, Gaudí’s full oeuvre, Mies Pavilion & 22@ · Active urban atlas + GIS',
     },
     coverWorkId: 'sagrada-familia',
-    matchCities: ['barcelona', 'barcelona (original en paris)', 'santa coloma de cervello'],
   },
   {
     id: 'roma',
@@ -90,7 +90,6 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
       en: 'Urban palimpsest of the Forum, Pantheon, Baroque Rome, and modern layers',
     },
     coverWorkId: 'panteon',
-    matchCities: ['roma', 'rome', 'ciudad del vaticano'],
   },
   {
     id: 'atenas',
@@ -102,7 +101,6 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
       en: 'The Acropolis, classical Agora, and Mediterranean topographic continuity',
     },
     coverWorkId: 'partenon',
-    matchCities: ['atenas', 'athens'],
   },
   {
     id: 'marrakech',
@@ -115,7 +113,6 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
       en: 'Almoravid, Almohad, and Saadian imperial capital beneath the High Atlas',
     },
     coverWorkId: 'kutubiyya',
-    matchCities: ['marrakech'],
   },
   {
     id: 'fez',
@@ -128,7 +125,6 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
       en: 'Idrisid medina, Al-Qarawiyyin university, and Marinid madrasas',
     },
     coverWorkId: 'qarawiyyin',
-    matchCities: ['fez', 'fès'],
   },
   {
     id: 'paris',
@@ -140,7 +136,6 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
       en: 'From Notre-Dame and Haussmannian axes to the Modern Movement',
     },
     coverWorkId: 'notre-dame',
-    matchCities: ['parís', 'paris', 'poissy'],
   },
   {
     id: 'estambul',
@@ -152,7 +147,6 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
       en: 'From Byzantine Constantinople and Hagia Sophia to Mimar Sinan’s skyline',
     },
     coverWorkId: 'santa-sofia',
-    matchCities: ['estambul', 'istanbul'],
   },
   {
     id: 'florencia',
@@ -164,11 +158,20 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
       en: 'Renaissance laboratory: Brunelleschi, Alberti, and civic perspective',
     },
     coverWorkId: 'santa-maria-fiore',
-    matchCities: ['florencia', 'florence'],
+  },
+  {
+    id: 'volubilis',
+    name: { es: 'Volubilis', en: 'Volubilis', fr: 'Volubilis', pt: 'Volubilis', de: 'Volubilis', ar: 'وليلي', zh: '瓦卢比利斯' },
+    localName: 'وليلي · 217–218 d.C.',
+    country: { es: 'Marruecos', en: 'Morocco' },
+    span: { es: 's. III a. C. – 218 d. C.', en: '3rd c. BC – 218 AD' },
+    tagline: {
+      es: 'Ciudad arqueológica mauritana y romana · corte 218 d. C. · ancla Arco de Caracalla (34.07408, -5.55537)',
+      en: 'Mauretanian & Roman archaeological city · 218 AD cut · Arch of Caracalla anchor (34.07408, -5.55537)',
+    },
+    coverWorkId: 'volubilis',
   },
 ];
-
-const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 export function CitiesScreen(props: CitiesProps) {
   const { settings, initialWork, reduced = false, suspended, onOpenRecord } = props;
@@ -192,8 +195,7 @@ export function CitiesScreen(props: CitiesProps) {
   const cityCounts = useMemo(() => {
     const map = new Map<string, WorkItem[]>();
     for (const c of CITY_CAROUSEL) {
-      const list = WORKS.filter((w) => c.matchCities.includes(norm(w.city.es)) || c.matchCities.includes(norm(w.city.en)));
-      map.set(c.id, list.sort((a, b) => a.yearSort - b.yearSort));
+      map.set(c.id, worksForCity(c.id, WORKS));
     }
     return map;
   }, []);
@@ -278,13 +280,13 @@ export function CitiesScreen(props: CitiesProps) {
         <div className="hq-co-heading">
           <span className="hq-co-kicker">
             {L(lang, {
-              es: 'ATLAS URBANO EVOLUTIVO · ARCHITOOL',
-              en: 'EVOLUTIONARY URBAN ATLAS · ARCHITOOL',
-              fr: 'ATLAS URBAIN ÉVOLUTIF · ARCHITOOL',
-              pt: 'ATLAS URBANO EVOLUTIVO · ARCHITOOL',
-              de: 'HISTORISCHER STADTATLAS · ARCHITOOL',
-              ar: 'الأطلس الحضري التطوري · ARCHITOOL',
-              zh: 'ARCHITOOL 城市演变图谱',
+              es: 'ATLAS URBANO EVOLUTIVO · HARQ',
+              en: 'EVOLUTIONARY URBAN ATLAS · HARQ',
+              fr: 'ATLAS URBAIN ÉVOLUTIF · HARQ',
+              pt: 'ATLAS URBANO EVOLUTIVO · HARQ',
+              de: 'HISTORISCHER STADTATLAS · HARQ',
+              ar: 'الأطلس الحضري التطوري · HARQ',
+              zh: 'HARQ 城市演变图谱',
             })}
           </span>
           <h1 className="hq-display">
@@ -303,11 +305,11 @@ export function CitiesScreen(props: CitiesProps) {
           <span className="hq-co-dot" />
           <span>
             {L(lang, {
-              es: '3 atlas activos + GIS (Rabat · Valencia · Barcelona) · 7 ciudades preparadas',
-              en: '3 active GIS atlases (Rabat · Valencia · Barcelona) · 7 cities prepared',
-              fr: '3 atlas GIS actifs (Rabat · Valence · Barcelone) · 7 villes préparées',
-              pt: '3 atlas GIS ativos (Rabat · Valência · Barcelona) · 7 cidades preparadas',
-              de: '3 aktive GIS-Atlanten (Rabat · Valencia · Barcelona) · 7 Städte vorbereitet',
+              es: '3 atlas activos + GIS (Rabat · Valencia · Barcelona) · 8 ciudades preparadas',
+              en: '3 active GIS atlases (Rabat · Valencia · Barcelona) · 8 cities prepared',
+              fr: '3 atlas GIS actifs (Rabat · Valence · Barcelone) · 8 villes préparées',
+              pt: '3 atlas GIS ativos (Rabat · Valência · Barcelona) · 8 cidades preparadas',
+              de: '3 aktive GIS-Atlanten (Rabat · Valencia · Barcelona) · 8 Städte vorbereitet',
               ar: '3 أطالس GIS نشطة (الرباط · بلنسية · برشلونة) · 7 مدن قيد الإعداد',
               zh: '3 座 GIS 城市图谱（拉巴特 · 瓦伦西亚 · 巴塞罗那）· 7 座名城',
             })}
@@ -395,6 +397,51 @@ export function CitiesScreen(props: CitiesProps) {
               {previewWorks.length === 0 && (
                 <p className="hq-co-empty">{es ? 'Próxima incorporación al archivo urbano.' : 'Upcoming addition to the urban archive.'}</p>
               )}
+              {(() => {
+                const layered = CITY_LAYERS_V4[previewCity.id];
+                if (!layered) return null;
+                return (
+                  <div
+                    data-city-layers-v4={previewCity.id}
+                    style={{
+                      marginTop: 12,
+                      padding: 12,
+                      borderRadius: 12,
+                      border: '1px solid rgba(228,197,135,0.34)',
+                      background: 'rgba(12,16,24,0.65)',
+                      fontSize: 11.5,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 10,
+                    }}
+                  >
+                    <div>
+                      <strong style={{ color: '#e4c587' }}>
+                        {es ? 'Capas urbanas' : 'Urban layers'} · {layered.corteReferencia}
+                      </strong>
+                      {layered.anclaNota && <small style={{ display: 'block', opacity: 0.78 }}>{layered.anclaNota}</small>}
+                      {layered.paqueteExternoNota && <small style={{ display: 'block', opacity: 0.68, marginTop: 4 }}>{layered.paqueteExternoNota}</small>}
+                    </div>
+                    {layered.capas.map((capa) => (
+                      <div key={capa.id} style={{ borderLeft: '2px solid rgba(228,197,135,0.5)', paddingLeft: 10 }}>
+                        <strong>{capa.titulo} ({capa.fechas})</strong>
+                        <p style={{ margin: '3px 0', opacity: 0.82 }}>{capa.descripcion}</p>
+                        <ul style={{ margin: '4px 0 0', paddingLeft: 16, opacity: 0.85 }}>
+                          {capa.elementos.map((el, idx) => (
+                            <li key={idx}>
+                              {el.nombre} — <em>{el.certeza}</em> ·{' '}
+                              {el.coordenadas
+                                ? `${el.coordenadas[0].toFixed(5)}, ${el.coordenadas[1].toFixed(5)}`
+                                : 'coordenadas: null'}
+                              {el.nota ? ` (${el.nota})` : ''}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
@@ -612,11 +659,88 @@ function CityChapter({
                     <img src={work.image} alt="" loading="lazy" />
                     <span>
                       <strong>{t(work.title, lang)}</strong>
-                      <small>{t(work.dateLabel, lang)}</small>
+                      <small>
+                        {t(work.dateLabel, lang)}
+                        {work.valenciaCapa ? ` · ${es ? VALENCIA_CAPA_LABELS[work.valenciaCapa].es : VALENCIA_CAPA_LABELS[work.valenciaCapa].en}` : ''}
+                      </small>
                     </span>
                     <ChevronRight size={14} />
                   </button>
                 ))}
+                {study.id === 'valencia' && (
+                  <details
+                    data-valencia-v4-layers
+                    style={{
+                      marginTop: 10,
+                      padding: '8px 10px',
+                      border: '1px solid rgba(228,197,135,0.28)',
+                      borderRadius: 10,
+                      background: 'rgba(12,16,23,0.45)',
+                      fontSize: 11,
+                    }}
+                  >
+                    <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#e4c587' }}>
+                      {es
+                        ? `Capas v4 sin foto libre / no construidos (${VALENCIA_PENDING_LAYER_ITEMS.length + VALENCIA_UNBUILT_CAC.length})`
+                        : `v4 layers without free photo / unbuilt (${VALENCIA_PENDING_LAYER_ITEMS.length + VALENCIA_UNBUILT_CAC.length})`}
+                    </summary>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+                      {VALENCIA_PENDING_LAYER_ITEMS.map((item) => (
+                        <div
+                          key={item.id}
+                          style={{
+                            borderLeft: `2px solid ${VALENCIA_CAPA_LABELS[item.capa].color}`,
+                            paddingLeft: 8,
+                            lineHeight: 1.35,
+                          }}
+                        >
+                          <strong style={{ display: 'block' }}>
+                            {item.nombre}{' '}
+                            <span style={{ color: VALENCIA_CAPA_LABELS[item.capa].color, fontSize: 9.5 }}>
+                              [{VALENCIA_CAPA_LABELS[item.capa].es}]
+                            </span>
+                          </strong>
+                          <small style={{ display: 'block', opacity: 0.72 }}>
+                            {item.coordenadas
+                              ? `OSM ${item.coordenadas.lat.toFixed(4)}, ${item.coordenadas.lon.toFixed(4)}`
+                              : `coordenadas: null${item.notaCoordenadas ? ` (${item.notaCoordenadas})` : ''}`}
+                          </small>
+                          <small style={{ display: 'block', opacity: 0.75 }}>{item.nota}</small>
+                          {item.restauracion[0] && (
+                            <a
+                              href={item.restauracion[0].url}
+                              target="_blank"
+                              rel="noreferrer"
+                              style={{ color: '#e4c587', textDecoration: 'underline', fontSize: 10 }}
+                            >
+                              {item.restauracion[0].cita}
+                            </a>
+                          )}
+                        </div>
+                      ))}
+                      {VALENCIA_UNBUILT_CAC.map((u) => (
+                        <div
+                          key={u.id}
+                          style={{
+                            borderLeft: `2px solid ${VALENCIA_CAPA_LABELS['no-construido'].color}`,
+                            paddingLeft: 8,
+                            lineHeight: 1.35,
+                          }}
+                        >
+                          <strong style={{ display: 'block' }}>
+                            {u.nombre}{' '}
+                            <span style={{ color: VALENCIA_CAPA_LABELS['no-construido'].color, fontSize: 9.5 }}>
+                              [No construido]
+                            </span>
+                          </strong>
+                          <small style={{ display: 'block', opacity: 0.72 }}>
+                            {u.autor} · {u.dimensiones} · coordenadas: null
+                          </small>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                )}
               </>
             )}
           </div>

@@ -169,7 +169,7 @@ export const GlobeComparatorPalette: React.FC<GlobeComparatorPaletteProps> = ({
       <div className="hq-gcomp-inner">
         <header className="hq-gcomp-head">
           <div>
-            <span className="hq-gcomp-kicker">ARCHITOOL · {titleLabel.toUpperCase()}</span>
+            <span className="hq-gcomp-kicker">HARQ · {titleLabel.toUpperCase()}</span>
             <strong>
               {L(lang, {
                 es: 'Escala en el Globo',

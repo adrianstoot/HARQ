@@ -2,6 +2,32 @@ import type { Map as LibreMap } from 'maplibre-gl';
 import type { FeatureCollection, Point } from 'geojson';
 import type { Language } from '@/types/harq';
 import capitalData from '@/data/worldCapitals.json';
+import flagSpriteMeta from '@/data/capitalFlagSprite.json';
+
+const FLAG_INDEX = new Map<string, number>(
+  (flagSpriteMeta.codes as string[]).map((code, idx) => [code, idx]),
+);
+
+let spritePromise: Promise<HTMLImageElement | null> | null = null;
+let cachedSprite: HTMLImageElement | null = null;
+
+function loadFlagSprite(): Promise<HTMLImageElement | null> {
+  if (cachedSprite) return Promise.resolve(cachedSprite);
+  if (spritePromise) return spritePromise;
+  if (typeof Image === 'undefined') return Promise.resolve(null);
+  const base = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
+  spritePromise = new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      cachedSprite = img;
+      resolve(img);
+    };
+    img.onerror = () => resolve(null);
+    img.src = `${base}assets/flags/capitals-flags.png`;
+  });
+  return spritePromise;
+}
 
 type CapitalRole = 'capital' | 'government' | 'legislative' | 'judicial' | 'claimed';
 export interface WorldCapital {
@@ -50,15 +76,29 @@ export function capitalDescription(index: number, lang: Language) {
   return c ? { name: c.name[lang] || c.name.en, country: capitalCountryName(c.code, lang), role: roleLabels[c.role][lang], lat: c.lat, lng: c.lng } : null;
 }
 
-// Text is rendered at 2x resolution and placed by MapLibre's symbol engine.
-// This gives globe-aware occlusion and collision handling without a remote glyph service.
-function makeLabel(name: string, country: string, rtl: boolean): ImageData {
+// Text + non-invasive 13x10px MIT flag rendered at 2x resolution via MapLibre's symbol engine.
+// Avoids Windows/Electron emoji flags (which render as letters) with zero extra DOM nodes.
+function makeLabel(
+  name: string,
+  country: string,
+  code: string,
+  rtl: boolean,
+  sprite: HTMLImageElement | null,
+): ImageData {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d')!;
   const titleFont = '600 13px "Segoe UI", Arial, sans-serif';
   const countryFont = '500 10px "Segoe UI", Arial, sans-serif';
+  const flagIdx = FLAG_INDEX.get(code);
+  const hasFlag = flagIdx !== undefined;
+  const flagW = 13;
+  const flagH = 10;
+  const gap = 5;
+  // Reserve the flag width upfront so map.updateImage() keeps identical dimensions with zero shift.
+  const flagSlot = hasFlag ? flagW + gap : 0;
+
   ctx.font = titleFont;
-  const titleWidth = ctx.measureText(name).width;
+  const titleWidth = ctx.measureText(name).width + flagSlot;
   ctx.font = countryFont;
   const width = Math.ceil(Math.max(titleWidth, ctx.measureText(country).width)) + 6;
   const height = 32;
@@ -71,15 +111,53 @@ function makeLabel(name: string, country: string, rtl: boolean): ImageData {
   ctx.lineJoin = 'round';
   ctx.lineWidth = 3;
   ctx.strokeStyle = 'rgba(15, 20, 25, 0.92)';
-  const x = rtl ? width - 3 : 3;
+
+  const textX = rtl ? width - 3 - flagSlot : 3 + flagSlot;
+  const countryX = rtl ? width - 3 : 3;
+
+  if (hasFlag && sprite && flagIdx !== undefined) {
+    const col = flagIdx % flagSpriteMeta.cols;
+    const row = Math.floor(flagIdx / flagSpriteMeta.cols);
+    const sx = col * flagSpriteMeta.cellW + flagSpriteMeta.pad;
+    const sy = row * flagSpriteMeta.cellH + flagSpriteMeta.pad;
+    const fx = rtl ? width - 3 - flagW : 3;
+    const fy = 4.5;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(fx, fy, flagW, flagH, 2);
+    ctx.clip();
+    ctx.globalAlpha = 0.92;
+    ctx.drawImage(
+      sprite,
+      sx,
+      sy,
+      flagSpriteMeta.flagW,
+      flagSpriteMeta.flagH,
+      fx,
+      fy,
+      flagW,
+      flagH,
+    );
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(fx, fy, flagW, flagH, 2);
+    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = 'rgba(255, 243, 215, 0.42)';
+    ctx.stroke();
+    ctx.restore();
+  }
+
   ctx.font = titleFont;
-  ctx.strokeText(name, x, 14);
+  ctx.strokeText(name, textX, 14);
   ctx.fillStyle = '#fff3d7';
-  ctx.fillText(name, x, 14);
+  ctx.fillText(name, textX, 14);
   ctx.font = countryFont;
-  ctx.strokeText(country, x, 27);
+  ctx.strokeText(country, countryX, 27);
   ctx.fillStyle = '#e0cfac';
-  ctx.fillText(country, x, 27);
+  ctx.fillText(country, countryX, 27);
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
@@ -88,12 +166,17 @@ export function installCapitalLayers(map: LibreMap, lang: Language, visible: boo
     setCapitalVisibility(map, visible);
     return;
   }
+  const spriteNow = cachedSprite;
   const features: FeatureCollection<Point> = {
     type: 'FeatureCollection',
     features: WORLD_CAPITALS.map((c, index) => {
       const id = `harq-capital-${lang}-${index}`;
       if (!map.hasImage(id)) {
-        map.addImage(id, makeLabel(c.name[lang] || c.name.en, capitalCountryName(c.code, lang), lang === 'ar'), { pixelRatio: 2 });
+        map.addImage(
+          id,
+          makeLabel(c.name[lang] || c.name.en, capitalCountryName(c.code, lang), c.code, lang === 'ar', spriteNow),
+          { pixelRatio: 2 },
+        );
       }
       return {
         type: 'Feature',
@@ -102,6 +185,25 @@ export function installCapitalLayers(map: LibreMap, lang: Language, visible: boo
       };
     }),
   };
+  if (!spriteNow) {
+    void loadFlagSprite().then((loaded) => {
+      if (!loaded || !map.getSource(CAPITAL_SOURCE)) return;
+      for (let index = 0; index < WORLD_CAPITALS.length; index++) {
+        const c = WORLD_CAPITALS[index];
+        const id = `harq-capital-${lang}-${index}`;
+        if (!map.hasImage(id)) continue;
+        try {
+          map.updateImage(
+            id,
+            makeLabel(c.name[lang] || c.name.en, capitalCountryName(c.code, lang), c.code, lang === 'ar', loaded),
+          );
+        } catch {
+          // Style may have changed mid-load; next style.load uses cachedSprite directly.
+        }
+      }
+      map.triggerRepaint();
+    });
+  }
   map.addSource(CAPITAL_SOURCE, {
     type: 'geojson', data: features,
     attribution: '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>',

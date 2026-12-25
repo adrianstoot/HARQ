@@ -1,0 +1,455 @@
+/* ============================================================================
+ * HARQ · QUIZ ARENA ORGANIC OBSIDIAN-TEAL & CHAMPAGNE GOLD REDESIGN
+ * Matches Jalal's visual reference without altering any quiz data, timers,
+ * scoring, album cards or the strict 143 mandatory-recognition works rule.
+ * ============================================================================ */
+
+main.hq-quizz {
+  position: relative;
+  background:
+    radial-gradient(ellipse 56% 52% at 14% 48%, rgba(28, 134, 132, 0.24) 0%, transparent 66%),
+    radial-gradient(ellipse 52% 48% at 88% 28%, rgba(212, 168, 92, 0.16) 0%, transparent 66%),
+    radial-gradient(ellipse 68% 46% at 50% 98%, rgba(16, 62, 74, 0.28) 0%, transparent 68%),
+    linear-gradient(155deg, #071014 0%, #091318 48%, #070b10 100%) !important;
+  color: #f3f0e9 !important;
+  gap: 12px;
+  padding: 14px clamp(20px, 3vw, 48px) 22px !important;
+  overflow-y: auto;
+  isolation: isolate;
+}
+main.hq-quizz.is-light {
+  background:
+    radial-gradient(ellipse 56% 52% at 14% 48%, rgba(20, 148, 140, 0.11) 0%, transparent 66%),
+    radial-gradient(ellipse 52% 48% at 88% 28%, rgba(196, 152, 72, 0.12) 0%, transparent 66%),
+    linear-gradient(160deg, #f3f5f4 0%, #eceae4 100%) !important;
+  color: #131c1e !important;
+}
+
+/* Flowing luminous ambient glows */
+.hq-qz-glow-l {
+  left: -6% !important;
+  top: 12% !important;
+  width: 44vw !important;
+  height: 60vh !important;
+  background: radial-gradient(circle, rgba(56, 204, 192, 0.34) 0%, transparent 70%) !important;
+  opacity: 0.36 !important;
+  filter: blur(110px) !important;
+}
+.hq-qz-glow-r {
+  right: -6% !important;
+  top: 6% !important;
+  width: 40vw !important;
+  height: 58vh !important;
+  background: radial-gradient(circle, rgba(232, 194, 118, 0.28) 0%, transparent 70%) !important;
+  opacity: 0.32 !important;
+  filter: blur(110px) !important;
+}
+
+.hq-qz-header,
+.hq-qz-toolbar,
+.hq-qz-arena,
+.hq-qz-album {
+  max-width: 1520px !important;
+}
+
+/* Clean rounded header */
+.hq-qz-header {
+  border-bottom: 1px solid rgba(114, 214, 204, 0.16) !important;
+  padding-bottom: 10px !important;
+}
+.hq-qz-kicker {
+  color: rgba(154, 224, 214, 0.82) !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.22em !important;
+}
+main.hq-quizz.is-light .hq-qz-kicker { color: #0f766e !important; }
+.hq-qz-brand h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+  font-size: clamp(24px, 2.2vw, 34px) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em;
+}
+
+/* Floating glass pill stat chips */
+.hq-qz-stat {
+  border-radius: 9999px !important;
+  padding: 6px 14px !important;
+  background: rgba(14, 26, 30, 0.62) !important;
+  border: 1px solid rgba(144, 218, 210, 0.24) !important;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+main.hq-quizz.is-light .hq-qz-stat {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-color: rgba(15, 118, 110, 0.22) !important;
+}
+.hq-qz-stat.is-gold {
+  border-color: rgba(232, 198, 128, 0.45) !important;
+}
+.hq-qz-stat b {
+  font-size: 13px !important;
+  color: #f8f4ea;
+}
+main.hq-quizz.is-light .hq-qz-stat b { color: #0f172a; }
+.hq-qz-stat small {
+  font-size: 8.5px !important;
+}
+
+/* Protect every Quiz button from futuristicHud.css border-radius:0 !important */
+html .hq-shell .hq-quizz .hq-qz-view-tabs {
+  border-radius: 9999px !important;
+  padding: 4px !important;
+  background: rgba(14, 26, 30, 0.68) !important;
+  border: 1px solid rgba(144, 218, 210, 0.26) !important;
+  backdrop-filter: blur(18px);
+}
+html .hq-shell .hq-quizz .hq-qz-view-tabs button {
+  border-radius: 9999px !important;
+  padding: 7px 16px !important;
+  border: 1px solid transparent !important;
+  background: transparent;
+  color: rgba(234, 240, 242, 0.78);
+  cursor: pointer;
+}
+html .hq-shell .hq-quizz .hq-qz-view-tabs button.is-active {
+  background: linear-gradient(135deg, rgba(112, 232, 216, 0.26) 0%, rgba(228, 197, 135, 0.34) 100%) !important;
+  border-color: rgba(242, 210, 140, 0.78) !important;
+  color: #fff6de !important;
+  box-shadow: 0 0 22px rgba(228, 197, 135, 0.28), inset 0 1px 0 rgba(255, 250, 230, 0.35) !important;
+}
+
+/* Filter pill bar */
+html .hq-shell .hq-quizz .hq-qz-cat,
+html .hq-shell .hq-quizz .hq-qz-pill,
+html .hq-shell .hq-quizz .hq-qz-action {
+  border-radius: 9999px !important;
+  padding: 6px 14px !important;
+  font-size: 11px !important;
+  background: rgba(12, 22, 26, 0.62) !important;
+  border: 1px solid rgba(146, 206, 202, 0.24) !important;
+  color: rgba(234, 242, 244, 0.85) !important;
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html .hq-shell .hq-quizz.is-light .hq-qz-cat,
+html .hq-shell .hq-quizz.is-light .hq-qz-pill,
+html .hq-shell .hq-quizz.is-light .hq-qz-action {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  color: #1e293b !important;
+}
+html .hq-shell .hq-quizz .hq-qz-cat.is-active {
+  background: linear-gradient(180deg, rgba(228, 197, 135, 0.24) 0%, rgba(164, 128, 66, 0.16) 100%) !important;
+  border-color: rgba(236, 202, 132, 0.78) !important;
+  color: #fff4d6 !important;
+  box-shadow: 0 0 16px rgba(228, 197, 135, 0.22);
+}
+html .hq-shell .hq-quizz .hq-qz-pill.is-uni-on {
+  background: linear-gradient(180deg, rgba(228, 197, 135, 0.2) 0%, rgba(142, 110, 56, 0.14) 100%) !important;
+  border-color: rgba(236, 202, 132, 0.72) !important;
+  color: #fae5b6 !important;
+  box-shadow: 0 0 16px rgba(228, 197, 135, 0.2);
+}
+html .hq-shell .hq-quizz .hq-qz-pill.is-timer-on {
+  background: rgba(45, 212, 191, 0.16) !important;
+  border-color: rgba(94, 234, 212, 0.7) !important;
+  color: #99f6e4 !important;
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.24);
+}
+html .hq-shell .hq-quizz .hq-qz-action.is-danger.is-confirm {
+  background: #dc2626 !important;
+  border-color: #fca5a5 !important;
+  color: #fff !important;
+}
+
+/* ─────────────────────────── ARENA 2-COLUMN STAGE ─────────────────────────── */
+.hq-qz-arena {
+  grid-template-columns: minmax(360px, 1.18fr) minmax(360px, 1fr) !important;
+  gap: clamp(18px, 2.4vw, 34px) !important;
+  align-items: center !important;
+}
+
+/* LEFT: Organic curved glass specimen frame with glowing cyan-emerald wave timer */
+.hq-qz-visual-card {
+  position: relative;
+  border-radius: 36px 26px 36px 26px !important;
+  padding: 14px 16px 16px !important;
+  gap: 10px !important;
+  background: linear-gradient(155deg, rgba(14, 34, 38, 0.72) 0%, rgba(10, 19, 24, 0.82) 100%) !important;
+  border: 1.5px solid rgba(110, 231, 216, 0.42) !important;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.56),
+    0 0 38px rgba(56, 206, 192, 0.16),
+    inset 0 1px 0 rgba(190, 252, 244, 0.26) !important;
+  backdrop-filter: blur(22px) saturate(125%) !important;
+}
+main.hq-quizz.is-light .hq-qz-visual-card {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(13, 148, 136, 0.35) !important;
+}
+
+.hq-qz-visual-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hq-qz-qbadge {
+  border-radius: 9999px !important;
+  padding: 3px 12px !important;
+  background: rgba(228, 197, 135, 0.16) !important;
+  border: 1px solid rgba(232, 198, 128, 0.5) !important;
+  color: #f8e5b8 !important;
+  font-size: 9.5px !important;
+}
+.hq-qz-round {
+  border-radius: 9999px;
+  padding: 3px 11px;
+  border: 1px solid rgba(144, 218, 210, 0.28);
+  background: rgba(8, 18, 22, 0.62);
+  color: rgba(226, 240, 242, 0.85);
+  font-size: 10px !important;
+  opacity: 1 !important;
+}
+
+/* Luminous cyan wave countdown bar across the top of the frame */
+.hq-qz-timer-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 6px;
+  border-radius: 9999px;
+  background: rgba(6, 14, 18, 0.56);
+  border: 1px solid rgba(94, 234, 212, 0.26);
+}
+.hq-qz-timer-num {
+  order: -1;
+  min-width: 68px !important;
+  text-align: left !important;
+  padding-left: 6px;
+  font-size: 12px !important;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 10px currentColor;
+}
+.hq-qz-timer-track {
+  position: relative;
+  height: 10px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  overflow: visible !important;
+}
+.hq-qz-timer-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 9999px !important;
+  box-shadow: 0 0 18px currentColor, 0 0 32px rgba(94, 234, 212, 0.45) !important;
+  background-image: linear-gradient(90deg, rgba(45, 212, 191, 0.72), currentColor 70%, #eafffb 100%) !important;
+}
+.hq-qz-timer-fill::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 0 12px #5eead4, 0 0 24px #2dd4bf;
+}
+.hq-qz-timer-wave {
+  position: absolute;
+  inset: -4px 0;
+  width: 100%;
+  height: calc(100% + 8px);
+  pointer-events: none;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 6px #5eead4);
+}
+
+.hq-qz-media-frame {
+  position: relative;
+  border-radius: 24px !important;
+  min-height: 360px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+.hq-qz-media-frame img {
+  max-height: 490px !important;
+}
+.hq-qz-reticle {
+  border-radius: 4px;
+  border-color: rgba(154, 234, 224, 0.55) !important;
+}
+
+/* Location hint pill floating cleanly bottom-left inside frame */
+.hq-qz-hint-bar {
+  position: absolute;
+  left: 28px;
+  bottom: 28px;
+  z-index: 6;
+  max-width: calc(100% - 56px);
+  border-radius: 9999px !important;
+  padding: 6px 14px !important;
+  background: rgba(8, 16, 20, 0.78) !important;
+  border: 1px solid rgba(154, 234, 224, 0.34) !important;
+  backdrop-filter: blur(14px);
+  color: #ecf7f6 !important;
+  font-size: 11px !important;
+  opacity: 1 !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+}
+.hq-qz-hint-bar svg { color: #5eead4; flex-shrink: 0; }
+
+/* ─────────────────────────── RIGHT COLUMN: SCULPTED QUESTION & 4 PILLS ─────────────────────────── */
+.hq-qz-control-col {
+  gap: 13px !important;
+}
+.hq-qz-prompt-card {
+  padding: 20px 26px !important;
+  border-radius: 30px 22px 30px 22px !important;
+  background: linear-gradient(145deg, rgba(16, 28, 34, 0.76) 0%, rgba(10, 16, 22, 0.84) 100%) !important;
+  border: 1px solid rgba(168, 220, 216, 0.32) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(210, 246, 242, 0.18);
+  backdrop-filter: blur(20px);
+}
+main.hq-quizz.is-light .hq-qz-prompt-card {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+.hq-qz-prompt-card h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+  font-size: clamp(22px, 2vw, 31px) !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  color: #f8f6f0;
+}
+main.hq-quizz.is-light .hq-qz-prompt-card h2 { color: #0f172a; }
+
+html .hq-shell .hq-quizz .hq-qz-options {
+  gap: 11px !important;
+}
+html .hq-shell .hq-quizz button.hq-qz-opt {
+  position: relative;
+  border-radius: 36px 26px 36px 26px !important;
+  padding: 15px 20px !important;
+  gap: 14px !important;
+  background: linear-gradient(135deg, rgba(18, 28, 34, 0.82) 0%, rgba(11, 18, 24, 0.88) 100%) !important;
+  border: 1px solid rgba(168, 214, 214, 0.24) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px);
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.22s ease, background 0.2s ease !important;
+}
+html .hq-shell .hq-quizz.is-light button.hq-qz-opt {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+html .hq-shell .hq-quizz button.hq-qz-opt:hover:not(:disabled),
+html .hq-shell .hq-quizz button.hq-qz-opt:focus-visible:not(:disabled) {
+  border-color: rgba(242, 206, 132, 0.88) !important;
+  background: linear-gradient(125deg, rgba(28, 52, 54, 0.72) 0%, rgba(56, 44, 22, 0.56) 100%) !important;
+  box-shadow: 0 0 28px rgba(228, 197, 135, 0.28), 0 0 18px rgba(45, 212, 191, 0.14), inset 0 1px 0 rgba(255, 244, 214, 0.28) !important;
+  transform: translateX(4px);
+}
+html .hq-shell .hq-quizz button.hq-qz-opt.is-correct {
+  border-color: #34d399 !important;
+  background: rgba(16, 185, 129, 0.2) !important;
+  box-shadow: 0 0 26px rgba(52, 211, 153, 0.34) !important;
+}
+html .hq-shell .hq-quizz button.hq-qz-opt.is-wrong {
+  border-color: #f87171 !important;
+  background: rgba(239, 68, 68, 0.2) !important;
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.26) !important;
+}
+
+.hq-qz-opt-key {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(176, 222, 218, 0.34) !important;
+  font-size: 12px !important;
+  color: #e6f0ef;
+}
+button.hq-qz-opt:hover:not(:disabled) .hq-qz-opt-key {
+  border-color: rgba(242, 206, 132, 0.9) !important;
+  background: rgba(228, 197, 135, 0.2) !important;
+  color: #fff4d2;
+}
+.hq-qz-opt-text strong {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #f7f4ec;
+}
+main.hq-quizz.is-light .hq-qz-opt-text strong { color: #0f172a; }
+.hq-qz-opt-text small {
+  font-size: 11px !important;
+  color: rgba(198, 218, 218, 0.68);
+  opacity: 1 !important;
+}
+main.hq-quizz.is-light .hq-qz-opt-text small { color: #475569; }
+
+/* Circular indicator dot on the right of each sculpted pill */
+.hq-qz-opt-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  border: 1px solid rgba(168, 214, 214, 0.28);
+  background: rgba(8, 16, 20, 0.45);
+  display: grid;
+  place-items: center;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.hq-qz-opt-dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(168, 214, 214, 0.22);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+button.hq-qz-opt:hover:not(:disabled) .hq-qz-opt-dot {
+  border-color: rgba(94, 234, 212, 0.8);
+  box-shadow: 0 0 12px rgba(94, 234, 212, 0.35);
+}
+button.hq-qz-opt:hover:not(:disabled) .hq-qz-opt-dot::after {
+  background: #5eead4;
+  box-shadow: 0 0 8px #5eead4;
+}
+
+/* Rounded debrief & next CTA */
+.hq-qz-debrief {
+  border-radius: 26px !important;
+  backdrop-filter: blur(20px);
+}
+html .hq-shell .hq-quizz .hq-qz-next-btn,
+html .hq-shell .hq-quizz .hq-qz-open-work,
+html .hq-shell .hq-quizz .hq-gold-train,
+html .hq-shell .hq-quizz .hq-qz-clear-focus {
+  border-radius: 9999px !important;
+}
+html .hq-shell .hq-quizz .hq-qz-next-btn {
+  background: linear-gradient(135deg, rgba(110, 231, 216, 0.28) 0%, rgba(232, 198, 128, 0.42) 100%) !important;
+  border: 1px solid rgba(242, 210, 140, 0.88) !important;
+  color: #fff6de !important;
+  box-shadow: 0 0 24px rgba(228, 197, 135, 0.32) !important;
+}
+
+/* Organic album cards too */
+.hq-qz-album-banner,
+.hq-qz-arch-shelf,
+.hq-gold-card,
+.hq-work-card {
+  border-radius: 22px !important;
+}
+.hq-qz-album-banner {
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.1), rgba(228, 197, 135, 0.12)) !important;
+  border-color: rgba(144, 218, 210, 0.26) !important;
+}
+
+@media (max-width: 960px) {
+  .hq-qz-arena { grid-template-columns: 1fr !important; }
+  .hq-qz-hint-bar { position: static; max-width: none; margin-top: 4px; }
+}

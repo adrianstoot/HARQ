@@ -869,7 +869,7 @@ export const EMBLEMATIC_WORKS_2: WorkItem[] = [
     dateLabel: { es: "326 d.C. (actual 1149)", en: "326 AD (current 1149)" },
     yearSort: 1149,
     location: { es: "Barrio Cristiano, Ciudad Vieja, Jerusalén", en: "Christian Quarter, Old City, Jerusalem" },
-    country: { es: "Jerusalén", en: "Jerusalem" },
+    country: { es: "Palestina", en: "Palestine" },
     countryCode: "PS",
     city: { es: "Jerusalén", en: "Jerusalem" },
     lat: 31.7785,

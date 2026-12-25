@@ -1,0 +1,2100 @@
+{
+  "lotePatches": {
+    "tribuna-lenin": {
+      "lote": "01",
+      "titleEs": "Tribuna para Lenin",
+      "architectEs": "El Lissitzky, reelaborando un diseño de Ilia Chashnik (autoría compartida/debatida)",
+      "dateLabelEs": "1920/1924",
+      "summaryEs": "Tribuna de orador para una plaza pública, concebida tras la Revolución como máquina de propaganda y no como monumento clásico. Sobre un cubo-base se levanta en diagonal una celosía de hierro, a modo de grúa, que sostiene balcones móviles: el superior para el orador, Lenin en el fotomontaje de 1924, y el inferior para invitados, con ascensor de acceso. En lo alto, un panel servía de soporte de consignas de día y de pantalla de proyección de noche. El gesto diagonal amplifica el cuerpo y la voz del agitador: suprematismo convertido en estructura, ingeniería y comúnicación de masas.",
+      "highlightsEs": [
+        "Reelaboración de un diseño UNOVIS anterior de Chashnik: el cuadrado suprematista se vuelve cubo y la diagonal, viga estructural.",
+        "Proyecto conceptual que asocia ingeniería moderna, abstracción y liderazgo soviético, no un podio utilitario al uso.",
+        "Lissitzky lo presentó como producción de taller, no como obra personal firmada, según su carta a Adolf Behne."
+      ],
+      "materialsEs": "Celosía de hierro en diagonal sobre cubo-base, balcones móviles/plegables y ascensor (según la carta a Behne, fuente secundaria a verificar en edición primaria).",
+      "dimensionsEs": null,
+      "estadoConservacionDetalle": "Proyecto no construido; dibujo/fotomontaje y modelo posterior",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Panel de consignas previsto, sin inscripción fija única. En la imagen el mensaje ejemplar reza PROLETARIAT según la transcripción de la carta a Behne; registrar como texto cambiante del panel, no como inscripción permanente, y verificar antes de grabar un texto exacto.",
+        "verificadoSinInscripcionFija": true
+      },
+      "fuentes": [
+        "Smarthistory, Suprematism Part II: El Lissitzky · https://smarthistory.org/suprematism-part-ii-el-lissitzky/ (1920 Chashnik / 1924 Lissitzky, técnica, cubo y viga diagonal, carácter conceptual)",
+        "MoMA, Maria Gough, Lissitzky on Broadway · https://production-gcp.moma.org/interactives/objectphoto/assets/essays/Gough.pdf (Datación 1920/1924 y reelaboración del dibujo de Chashnik con foto de Lenin)",
+        "V&A Collections · https://collections.vam.ac.uk/item/O1319186/ (Título fechado 1920/1924 y existencia como modelo de papel posterior, no edificio)"
+      ]
+    },
+    "citta-nuova": {
+      "lote": "01",
+      "titleEs": "La Città Nuova",
+      "architectEs": "Antonio Sant’Elia",
+      "dateLabelEs": "1912–1914 (exposición y manifiesto en 1914)",
+      "summaryEs": "Ciudad futurista imaginada como inmenso taller tumultuoso, ágil y dinámico, y la casa como máquina gigantesca. Bloques monumentales escalonados, con terrazas y ascensores de hierro y vidrio trepando por las fachadas, se conectan con puentes, pasarelas metálicas y calles a varios niveles que hunden el tráfico en profundidad. La central eléctrica actúa como catedral de la nueva religión de la energía. El sistema previsto es el del manifiesto de 1914: hormigón armado, hierro y vidrio, sin ornamentación histórica, con la belleza desnuda de líneas, volúmenes y estructura.",
+      "highlightsEs": [
+        "En Nuove Tendenze (Milán, mayo de 1914) expuso seis obras firmadas como La Città Nuova: partes autónomas de ciudad, no una ciudad completa dibujada.",
+        "El manifiesto exterioriza los ascensores como serpientes de hierro y vidrio y propone calles en varios pisos con pasarelas.",
+        "Materiales-programa explícitos en el texto primario: cemento/hormigón, hierro y vidrio, con rechazo de la decoración historicista."
+      ],
+      "materialsEs": "Hormigón armado, hierro y vidrio previstos en el manifiesto; ascensores exteriores y circulaciones a varios niveles.",
+      "dimensionsEs": null,
+      "estadoConservacionDetalle": "Proyecto no construido; serie de láminas visionarias",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Sin inscripción documentada en las fuentes consultadas.",
+        "verificadoSinInscripcionFija": true
+      },
+      "fuentes": [
+        "OpenEdition, Presses universitaires de Paris Nanterre, capítulo sobre la Città Nuova · https://books.openedition.org/pupo/15650 (Exposicion de mayo de 1914, seis obras, no realizacion)",
+        "University of Illinois Chicago, Gallery 400 · https://gallery400.uic.edu/exhibition/antoniosantelia/ (Serie New City 1914, terrazas y puentes, dibujos en Como)",
+        "Manifiesto de la arquitectura futurista (texto, 1914) · https://www.italianfuturism.org/manifestos/futuristarchitecturemanifesto/ (Materiales y programa)"
+      ]
+    },
+    "sede-pravda": {
+      "lote": "01",
+      "titleEs": "Oficina del diario Leningradskaya Pravda en Moscú",
+      "architectEs": "Alexander y Viktor Vesnin (la atribucion a los tres hermanos es imprecisa para este proyecto)",
+      "dateLabelEs": "1924 (1923 en parte de la bibliografía)",
+      "summaryEs": "Torre-oficina minima sobre un solar de solo 6 × 6 m en Moscú, pensada menos como redacción convencional que como imán publicitario e instrumento urbano de información. En un armazón esbelto de vidrio, acero y hormigón se integran como elementos constructivos lo que normalmente se anade a la calle: rótulos, publicidad, reloj, altavoces, focos y ascensores visibles. La estructura transparente expone circulación y medios de comúnicación; el edificio mismo se convierte en señal del diario. Lissitzky lo resumio como ejemplo caracteristico de la estética del constructivismo.",
+      "highlightsEs": [
+        "Solar extremo de 6 × 6 m: la respuesta es verticalidad y transparencia, no masa.",
+        "Rotulos, publicidad, reloj, altavoces y ascensores incorporados como elementos integrales del diseño, no anadidos.",
+        "Concurso ganado por los Vesnin y proyecto no realizado; sobrevive en dibujos, publicaciónes y modelos."
+      ],
+      "materialsEs": "Armazon esbelto de vidrio, acero y hormigón con circulaciones y medios integrados.",
+      "dimensionsEs": "Solar de 6 × 6 m; sin altura total fiable en las fuentes institucionales consultadas.",
+      "estadoConservacionDetalle": "Proyecto de concurso ganado y no construido; no confundir con la sede central de Pravda construida en los años 30",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Rotulacion prevista e integral en fachada, pero texto exacto no transcrito en las fuentes consultadas; no afirmar un rotulo literal sin ver el dibujo original o la publicación de epoca.",
+        "verificadoSinInscripcionFija": false
+      },
+      "fuentes": [
+        "Nasher Museum of Art, Duke University · https://nasher.duke.edu/artwork/16109/ (Título, 1924 y autoría de Alexander y Viktor Vesnin)",
+        "TU Delft BK Collections · https://collecties.bk.tudelft.nl/models/10001057 (Concurso, solar 6 × 6 m, victoria Vesnin y no realizacion)",
+        "University of Westminster Research · http://westminsterresearch.westminster.ac.uk/id/eprint/24004/ (Proyecto nunca realizado, diseño de 1924)"
+      ]
+    },
+    "lafayette-park": {
+      "lote": "01",
+      "titleEs": "Lafayette Park, Detroit",
+      "architectEs": "Mies van der Rohe, con Ludwig Hilberseimer (urbanismo) y Alfred Caldwell (paisaje)",
+      "dateLabelEs": "1956–1963 (conjunto Mies; el barrio se completo por fases en los años 60)",
+      "summaryEs": "Renovación urbana al este del centro de Detroit sobre el antiguo barrio Black Bottom, organizada como supermanzana sin calles de paso. Alrededor del parque central Lafayette Plaisance se agrupan tres torres residenciales y veintiun edificios bajos de townhouses de Mies, con estructura expresada, muros cortina de vidrio y metal, ladrillo y hormigón. Hilberseimer suprime la reticula viaria, hunde circulación y aparcamiento bajo rasante y prioriza al peatón; Caldwell crea un paisaje naturalista de praderas, caminos curvos y arbolado que equilibra la geometría miesiana.",
+      "highlightsEs": [
+        "Mayor colección de edificios de Mies van der Rohe en el mundo, según el National Park Service.",
+        "Supermanzana sin tráfico de paso, con aparcamiento y calles rebajados unos 0,9–1,2 m y acceso peatonal a parque, escuela y comercio.",
+        "Contexto critico imprescindible: se levantó tras la demolición de Black Bottom, barrio mayoritariamente afroamericano; éxito del urbanismo moderno y coste social van unidos."
+      ],
+      "materialsEs": "Cimentacion de hormigón; muros de aluminio, vidrio, ladrillo y hormigón según la ficha NPS; torres con muro cortina de vidrio y metal y estructura expresada.",
+      "dimensionsEs": "Lafayette Park completo: 78 acres (unas 31,6 ha); parque Lafayette Plaisance: 13 acres (unas 5,3 ha); distrito Mies catalogado en 1996: 46 acres. Tres torres de 22 plantas.",
+      "estadoConservacionDetalle": "Construido y en uso; National Historic Landmark desde el 21 de julio de 2015",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Sin inscripción documentada en las fuentes consultadas.",
+        "verificadoSinInscripcionFija": true
+      },
+      "fuentes": [
+        "National Park Service, nominacion National Historic Landmark · https://irma.nps.gov/DataStore/DownloadFile/745531 (Autores, supermanzana, superficies, torres y edificios bajos, materiales, Black Bottom, designación 2015)",
+        "National Archives / NPS, registro de 1996 · https://catalog.archives.gov/medialive/36/3409/25340936/content/electronic-records/rg-079/NPS_MI/96000809.pdf (Construccion 1956–1963 y colaboración Mies/Hilberseimer/Caldwell)",
+        "Detroit Historical Society · https://www.detroithistorical.org/learn/online-research/encyclopedia-of-detroit/mies-van-der-rohe-residential-district-lafayette-park (Fases, distrito de 46 acres, mayor colección Mies, vias rebajadas)"
+      ]
+    },
+    "estribanubes": {
+      "lote": "01",
+      "titleEs": "Estribanubes (Wolkenbügel)",
+      "architectEs": "El Lissitzky, con Emil Roth en la ejecución técnica",
+      "dateLabelEs": "1924–1925, publicado en 1926",
+      "summaryEs": "Lissitzky invierte el rascacielos americano: en vez de crecer en vertical, propone un bloque horizontal de oficinas suspendido a unos 50 m sobre los cruces del Anillo de Bulevares de Moscú. Ocho unidades idénticas marcarían las intersecciones con las radiales, apoyadas en tres pilares esbeltos que contienen ascensores y escaleras y enlazan con tranvía y metro proyectado. La estructura prevista, de acero y vidrio con ayuda técnica de Emil Roth, liberaba la planta baja para el tráfico y convertia el edificio en señal urbana y nodo de circulaciones horizontales y verticales.",
+      "highlightsEs": [
+        "Ocho unidades previstas en los principales cruces del Anillo de Bulevares de Moscú, integrando tranvía, metro y ascensores.",
+        "La decisión de tres pilares, no cuatro, se tomo en la correspondencia con Emil Roth, autor de los dibujos de ejecución de la estructura de acero.",
+        "Publicado como WB1 en Izvestiia ASNOVA n.º 1, 1926; existe un segundo proyecto, WB2, que no debe confundirse con el icónico."
+      ],
+      "materialsEs": "Bloque horizontal de acero y vidrio sobre tres pilares con ascensores y escaleras.",
+      "dimensionsEs": "Bloque horizontal a unos 50 m sobre la calle; no se incluyen anchos no verificados en fuentes primarias.",
+      "estadoConservacionDetalle": "Proyecto no construido",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Sin inscripción documentada en las fuentes consultadas. Wolkenbügel es un neologismo; estribanubes es traducción interpretativa.",
+        "verificadoSinInscripcionFija": true
+      },
+      "fuentes": [
+        "MIT Press, Wolkenbügel: El Lissitzky as Architect (Richard Anderson) · https://mitpress.mit.edu/9780262048781/wolkenbugel (Nunca realizado, inicio en 1924, ocho edificios sobre pilares, tranvía/metro/ascensores)",
+        "Columbia University, Dept. of Art History and Archaeology · https://arthistory.columbia.edu/events/collinskaufmann-forum-richard-anderson-learning-see-el-lissitzkys-wolkenbugel (Concepcion 1924-25 en Suiza y publicación en 1926)",
+        "Drawing Matter · https://drawingmatter.org/el-lissitzky-wolkenbugel/ (Colaboracion de Roth, tres pilares, idea de circulación)"
+      ]
+    },
+    "pabellon-philips": {
+      "lote": "01",
+      "titleEs": "Pabellón Philips, Bruselas",
+      "architectEs": "Le Corbusier e Iannis Xenakis (coautoría con roles diferenciados: Xenakis desarrolló y calculó la forma)",
+      "dateLabelEs": "1957–1958",
+      "summaryEs": "Philips encargó a Le Corbusier mostrar su tecnología de sonido y luz sin exponer productos: la respuesta fue el Poème électronique, un espectáculo inmersivo de arquitectura, cine y música electrónica de Edgard Varèse, con interludio Concret PH de Xenakis. Sobre una planta en forma de estomago, Xenakis levantó una tienda de nueve paraboloides hiperbolicos de hormigón de unos 5 cm, cosidos con cables de acero tensados y culminados en tres puntas. El interior único, sin fachadas convencionales, era una caja acústica con cientos de altavoces que guiaban al visitante por rutas de sonido.",
+      "highlightsEs": [
+        "1,5 millones de visitantes y 3.013 sesiones de 8 minutos del Poème électronique, según la Fondation Le Corbusier.",
+        "Nueve paraboloides hiperbolicos ejecutados con módulos prefabricados numerados y cables de acero tensados, en relación con los glissandi de Metastaseis de Xenakis.",
+        "Aforo de hasta 500 personas cada 20 minutos en un interior único con una entrada y una salida."
+      ],
+      "materialsEs": "Nueve paraboloides hiperbolicos de hormigón prefabricado de unos 5 cm, cables de acero tensados y porticos de hormigón armado.",
+      "dimensionsEs": "Superficies de unos 5 cm de espesor; no se fija altura total por no constar de forma unánime en las fuentes primarias consultadas. Altavoces: 325 según la Fondation, 350 en otra bibliografía técnica.",
+      "estadoConservacionDetalle": "Construido para la Expo 58 y demolido el 30 de enero de 1959",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Sin inscripción documentada en las fuentes consultadas; la frase del poema electronico y la botella es cita del proyecto, no inscripción del edificio.",
+        "verificadoSinInscripcionFija": true
+      },
+      "fuentes": [
+        "Fondation Le Corbusier, Philips Pavilion · https://www.fondationlecorbusier.fr/en/work-architecture/achievements-philips-pavilion-brussels-belgium-1957-1958/ (Fechas, demolición, encargó, planta, altavoces, Varèse, visitantes y sesiones)",
+        "TU Graz, GAM, Samuel Zwerger · https://gam.tugraz.at/2022/08/05/13-12-zwergen-samuel-notation-as-design/ (Nueve paraboloides, 5 cm, módulos prefabricados, cables, aforo, Metastaseis)",
+        "Alessandra Capanna, Universita La Sapienza · https://iris.uniroma1.it/bitstream/11573/784181/1/Capanna_Conoids-and-hyperbolic-paraboloids_2015.pdf (Traduccion matemática de Xenakis y evolución de la forma)"
+      ]
+    },
+    "plan-argel": {
+      "lote": "01",
+      "titleEs": "Plan urbanístico de Argel (Plan Obus)",
+      "architectEs": "Le Corbusier y Pierre Jeanneret",
+      "dateLabelEs": "1930–1942, versiones A-H (Plan Obus A de 1931-32 como imagen canónica)",
+      "summaryEs": "Para Argel, capital colonial francesa, Le Corbusier y Pierre Jeanneret propusieron reorganizar la ciudad a una escala nueva, rompiendo las rutinas administrativas, de ahi obus, proyectil. El proyecto general unía una Cité d’Affaires sobre los terrenos de la Marina, una ciudad residencial en Fort-l’Empereur a cota 200 unida por pasarela, y una autopista curva a cota 100 entre Saint-Eugène y Hussein-Dey soportada por una megaestructura de hormigón de 60 a 90 m de altura que albergaría viviendas para 180.000 personas. Infraestructura y vivienda se funden en un viaducto habitable que sigue la bahia.",
+      "highlightsEs": [
+        "Viviendas para 180.000 personas en estructura de hormigón de 60–90 m de altura, con autopista a cota 100 m.",
+        "Tres piezas: Cité d’Affaires en la Marina, residencia en Fort-l’Empereur a cota 200 y enlace Saint-Eugène-Hussein-Dey.",
+        "Forma curva adaptada a la topografía, rompiendo sus planes ortogonales anteriores; contexto colonial y demoliciones previstas que no deben omitirse."
+      ],
+      "materialsEs": "Megaestructura de hormigón de 60–90 m como viaducto habitable con autopista en coronacion.",
+      "dimensionsEs": "Cotas 100 y 200 m; estructura de 60–90 m; 180.000 habitantes. Sin longitud total verificada en fuente primaria.",
+      "estadoConservacionDetalle": "Proyecto no realizado",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Sin inscripción documentada en las fuentes consultadas; Obus es el nombre del plan, no texto inscrito.",
+        "verificadoSinInscripcionFija": true
+      },
+      "fuentes": [
+        "Fondation Le Corbusier, Urban planning projects A,B,C,H, Algiers · https://www.fondationlecorbusier.fr/en/work-architecture/projects-urban-planning-projects-abch-algiers-algeria-1930/ (No realizado, tres partes, cotas, hormigón 60–90 m, 180.000 personas, coautoría Jeanneret)",
+        "MoMA, colección, texto de Paola Antonelli · https://www.moma.org/collection/works/961?high_contrast=true (Primera version 1930-1933, nombre Obus, propuestas hasta 1942, nunca construido, carácter disruptivo)"
+      ]
+    },
+    "monumento-tatlin": {
+      "lote": "01",
+      "titleEs": "Monumento a la III Internacional",
+      "architectEs": "Vladimir Tatlin",
+      "dateLabelEs": "1919–1920",
+      "summaryEs": "Encargado como sede y monumento de la III Internacional tras la Revolución de Octubre, Tatlin imaginó sobre el Nevá una torre inclinada de unos 400 m, más alta que la Torre Eiffel, formada por dos espirales reticulares de hierro/acero y vidrio. En su interior, volúmenes geométricos de vidrio girarían a ritmos cósmicos: el cubo legislativo una vuelta al año, la piramide ejecutiva una al mes y el cilindro de información y propaganda una al dia, coronados por una semiesfera para radio. Era a la vez edificio funcional, máquina y símbolo dinámico de la revolucion.",
+      "highlightsEs": [
+        "400 m de altura previstos salvando el rio Nevá en Petrogrado, en vidrio y acero.",
+        "Cuatro volúmenes geométricos superpuestos, cubo, piramide, cilindro y semiesfera, rotando sobre su eje a velocidades distintas.",
+        "Maqueta de unos 5 m exhibida en noviembre y diciembre de 1920; perdida y reconstruida varias veces, entre ellas para Paris-Moscow en el Centre Pompidou en 1979."
+      ],
+      "materialsEs": "Doble espiral reticular inclinada de hierro/acero con volúmenes interiores de vidrio rotativos.",
+      "dimensionsEs": "400 m de altura prevista. Maqueta de 1920: 5 m según Tate, con discrepancia en otra fuente educativa; no darla como exacta.",
+      "estadoConservacionDetalle": "Proyecto no construido; maquetas originales perdidas, conocidas por fotografías y reconstrucciónes",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Sin inscripción documentada en las fuentes consultadas. Se proyectaron pantalla gigante y proyector de mensajes sobre las nubes, sin texto integral fijo documentado; no inventar lema.",
+        "verificadoSinInscripcionFija": true
+      },
+      "fuentes": [
+        "Tate Papers, Nathalie Leleu · https://www.tate.org.uk/research/tate-papers/08/model-of-vladimir-tatlins-monument-to-the-third-international-reconstruction-as-instrument-of-research-and-states-of-knowledge (Nunca construido, 400 m, doble espiral, volúmenes rotando, maquetas perdidas y reconstrucción de 1979)",
+        "Sainsbury Centre, University of East Anglia · https://sainsburymuseum.com/art-and-objects/31504-model-of-the-monument-to-the-third-international/ (Encargo, inicio en 1919, funciones y ritmos de rotación, pantalla y proyector)",
+        "Smarthistory, Tatlin Tower · https://smarthistory.org/tatlin-tower/ (Funciones, ritmos y contexto constructivista)"
+      ]
+    },
+    "villa-karma": {
+      "lote": "02",
+      "titleEs": "Villa Karma",
+      "architectEs": "Adolf Loos (1903-1906) con finalización de Hugo Ehrlich (1908-1912); autoría compartida debatida",
+      "dateLabelEs": "1903-1912",
+      "summaryEs": "Primera gran villa de Loos, levantada sobre el núcleo de la antigua casa Maladaire frente al lago Lemán para el fisiólogo vienés Theodor Beer. Loos envolvió el bloque existente por tres lados, suprimió la cubierta inclinada por una terraza y compuso una masa blanca casi cúbica con torreones en las esquinas y huecos recortados sin ornamento. Dentro, en cambio, el vestíbulo oval y las estancias despliegan mármol negro de Saint-Triphon, maderas nobles y latón: la casa calla hacia fuera y revela su riqueza en el interior, anticipo del Raumplan y de Ornamento y delito.",
+      "highlightsEs": [
+        "No es obra nueva: reforma y ampliación de una casa existente, envuelta por tres lados con unos 3,5 m de crujía.",
+        "Investigación de 2024 demuestra que Ehrlich no fue mero ejecutor: definió apariencia exterior e interiores entre 1908 y 1912.",
+        "Exterior blanco sin ornamento frente a interior opulento de mármol y madera, programa loosiano temprano."
+      ],
+      "materialsEs": "Muros de carga revocados en blanco sobre núcleo preexistente; interiores de mármol, madera noble y latón.",
+      "dimensionsEs": "Núcleo original de unos 14,5 x 11,5 m según fuente secundaria; verificar antes de fijar.",
+      "estadoConservacionDetalle": "Construida y en pie en Clarens, Montreux; bien cultural suizo de importancia nacional",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Sin inscripción documentada en las fuentes consultadas.",
+        "verificadoSinInscripcionFija": false
+      },
+      "fuentes": [
+        "University of Zagreb, Prostor 2024, Hugo Ehrlich and Villa Karma · https://hrcak.srce.hr/file/460032 (Autoría Ehrlich 1908-1912 y estado de la cuestión)",
+        "Université de Genève, Sober opulence: marble in Adolf Loos · https://access.archive-ouverte.unige.ch/access/metadata/a5111602-2b88-4b92-91af-59e67454d5a3/download (Encargo Beer, fachada lisa e interior de mármol)",
+        "UPC, TFG Adolf Loos interior linings · https://upcommons.upc.edu/bitstream/handle/2117/373247/TFG_MACEDO%20COLL_AINA_ADOLF%20LOOShis%20interior%20linings.pdf?sequence=1&isAllowed=y (Volumetría, terraza y cronología 1903-1906)"
+      ]
+    },
+    "almacenes-schocken": {
+      "lote": "02",
+      "titleEs": "Almacenes Schocken, Stuttgart",
+      "architectEs": "Erich Mendelsohn",
+      "dateLabelEs": "1926-1928, inaugurado en 1928",
+      "summaryEs": "Grandes almacenes para Simon y Salman Schocken en la esquina de la Eberhardstrasse, manifiesto comercial de la Nueva Objetividad. Mendelsohn envuelve el volumen con bandas horizontales continuas de ventana y antepecho que al caer la noche se vuelven reclamo luminoso, y resuelve la esquina con una torre acristalada curva que actúa como faro urbano frente a la Tagblatt-Turm. La estructura esquelética libera plantas de venta diáfanas y la publicidad se integra en la arquitectura: el edificio es a la vez tienda, señal y cartel de la cadena. Su pérdida se cita como caso de patrimonio.",
+      "highlightsEs": [
+        "Uno de los tres almacenes de Mendelsohn para Schocken, junto a Núremberg (1926) y Chemnitz (1930, hoy museo smac).",
+        "Demolido en 1960 pese a protestas internacionales, aunque solo había sufrido daños leves en la guerra.",
+        "La rotulación de fachada inspiró la identidad gráfica de la cadena, según la bibliografía del proyecto."
+      ],
+      "materialsEs": "Esqueleto de acero/hormigón con bandas horizontales acristaladas y esquina curva tipo torre.",
+      "dimensionsEs": "Sin dimensiones fiables en las fuentes institucionales consultadas.",
+      "estadoConservacionDetalle": "Dañado levemente en la guerra y demolido en 1960 pese a protestas internacionales; hoy otro almacén de Egon Eiermann",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Rotulación comercial SCHOCKEN en fachada documentada en fotografías de época; registrar como rótulo, no inscripción lapidaria.",
+        "verificadoSinInscripcionFija": false
+      },
+      "fuentes": [
+        "smac, Staatliches Museum für Archäologie Chemnitz · https://www.smac.sachsen.de/en/bay-exhibitions.html (Stuttgart 1926-28 demolido en 1960, contexto Mendelsohn/Schocken)",
+        "smac, Die Geschichte des Kaufhaus Schocken · https://www.smac.sachsen.de/erkerausstellungen.php (Tres almacenes y modelos universitarios de Stuttgart)",
+        "smac, Das Kaufhaus Schocken · https://www.smac.sachsen.de/haus.html (Cadena Schocken y expropiación nazi de 1938)"
+      ]
+    },
+    "casa-winkler-goetsch": {
+      "lote": "02",
+      "titleEs": "Casa Goetsch-Winckler",
+      "architectEs": "Frank Lloyd Wright",
+      "dateLabelEs": "Diseñada en 1939, construida en 1940",
+      "summaryEs": "Casa usoniana para las profesoras de arte Alma Goetsch y Kathrine Winckler, resto construido de la cooperativa Usonia II de docentes de Michigan State. En una sola planta horizontal sobre losa de hormigón con calefacción radiante, Wright encadena dos dormitorios y un gran estar-estudio acristalado hacia el bosque, con cubierta en voladizo y carport. Ladrillo, secuoya y contrachapado ajustaron la obra a 6.600 dólares: vivienda asequible, artística y en armonía con el paisaje, aplicación doméstica de Broadacre City. Wright la consideró entre sus usonianas más logradas y elegantes.",
+      "highlightsEs": [
+        "Única casa construida de las siete diseñadas para la cooperativa Usonia II, y en otro solar.",
+        "Presupuesto de 6.600 dólares cumplido con ajustes de material: secuoya por ciprés y contrachapado en techos.",
+        "Segunda usoniana construida tras Jacobs I según el registro histórico de Michigan."
+      ],
+      "materialsEs": "Losa de hormigón con calefacción radiante, ladrillo, madera y grandes paños de vidrio; cubierta en voladizo.",
+      "dimensionsEs": "1.350 pies cuadrados, unos 125 m2; parcela boscosa de 1,7 acres.",
+      "estadoConservacionDetalle": "Construida en Okemos, Michigan; National Register of Historic Places desde 1995, restaurada",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Sin inscripción documentada en las fuentes consultadas; ojo a la grafía Winckler, no Winkler.",
+        "verificadoSinInscripcionFija": false
+      },
+      "fuentes": [
+        "Frank Lloyd Wright Foundation · https://franklloydwright.org/site/goetsch-winckler-house/ (1939/1940, clientas, superficie, presupuesto y registro 1995)",
+        "SAH Archipedia, Society of Architectural Historians · https://sah-archipedia.org/buildings/MI-01-IN20 (Usonia II, losa radiante y servidumbre de conservación)",
+        "Michigan Modern, registro NRHP · https://www.michiganmodern.org/modern-buildings/goetsch-winckler-house/ (Parcela, coste y segunda usoniana construida)"
+      ]
+    },
+    "palacio-soviets": {
+      "lote": "02",
+      "titleEs": "Palacio de los Soviets (proyecto Le Corbusier)",
+      "architectEs": "Le Corbusier y Pierre Jeanneret",
+      "dateLabelEs": "1931-1932, concurso internacional",
+      "summaryEs": "Propuesta corbusierana al concurso internacional para el Palacio de los Soviets en el solar de la catedral de Cristo Salvador, dinamitada en 1931. Frente al monumento vertical, Le Corbusier y Jeanneret disponen dos salas, de 15.000 y 6.500 espectadores, bajo grandes arcos parabólicos de hormigón de los que cuelga la cubierta, con explanada al aire libre para 50.000 personas y rampas continuas sin un solo escalón. El bloque administrativo se levanta sobre pilotis: circulación, acústica y estructura como máquina pública, rechazada al girar el régimen hacia el clasicismo.",
+      "highlightsEs": [
+        "Concurso de 1931 con 272 propuestas y 24 extranjeras; en 1933 se adoptó el proyecto de Iofan.",
+        "Salas de 15.000 y 6.500 personas y plataforma exterior para 50.000, según la memoria corbusierana.",
+        "Cubierta de la gran sala suspendida con cables de un arco parabólico, gesto estructural radical."
+      ],
+      "materialsEs": "Arcos parabólicos de hormigón, cubierta colgante con cables, rampas y pilotis.",
+      "dimensionsEs": "Aforos 15.000/6.500/50.000; sin altura total fiable en fuentes primarias consultadas.",
+      "estadoConservacionDetalle": "Proyecto no construido; ganó Boris Iofan y tampoco se completó su palacio",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Sin inscripción documentada; no confundir con la estatua de Lenin del proyecto Iofan.",
+        "verificadoSinInscripcionFija": false
+      },
+      "fuentes": [
+        "MoMA / Fondation Le Corbusier, Atlas of Modern Landscapes · https://www.visualarq.com/le-corbusier-an-atlas-of-modern-landscapes/ (Maqueta 1932, aforos y arco parabólico)",
+        "ACSA, University of Tennessee, Moscow City Center · https://www.acsa-arch.org/proceedings/International Proceedings/ACSA.Intl.1997/ACSA.Intl.1997.81.pdf (Concurso 1931 e invitados internacionales)",
+        "Grenadine, Palace of the Soviets in Soviet Films · https://storage.grenadine.co/public.grenadine.co/global/357/1463/fbd1754533bac4637f34f46e3a90e01d.pdf (Cuatro concursos 1931-1933 y demolición de la catedral)"
+      ]
+    },
+    "esprit-nouveau": {
+      "lote": "02",
+      "titleEs": "Pabellón de l'Esprit Nouveau",
+      "architectEs": "Le Corbusier y Pierre Jeanneret",
+      "dateLabelEs": "1924-1925",
+      "summaryEs": "Célula de vivienda a escala real plantada tras el Grand Palais en la Exposición de Artes Decorativas de 1925, contra el lujo artesanal dominante. La caja blanca en L, con un árbol atravesando la terraza, materializa una unidad del Immeuble-Villas: estar de doble altura, dormitorio en entreplanta, terraza-jardín y mobiliario industrial estandarizado. Anexo, un diorama mostraba la Ciudad para tres millones y el Plan Voisin para rehacer el centro de París con torres cruciformes: la vivienda mínima y la ciudad moderna bajo un mismo techo. El escándalo de la valla convirtió el pabellón en.",
+      "highlightsEs": [
+        "Los organizadores, escandalizados, levantaron una valla para ocultarlo; el Ministerio ordenó derribarla.",
+        "Célula del Immeuble-Villas de 1922 con doble altura y terraza alrededor de un árbol existente.",
+        "Réplica reconstruida en Bolonia en 1977 con aprobación de la Fondation; no es el original."
+      ],
+      "materialsEs": "Célula de hormigón armado tipo Citrohan, ventanales cuadrados y mobiliario estandarizado.",
+      "dimensionsEs": "Dos plantas con doble volumen; sin superficie fiable en la ficha de la Fondation.",
+      "estadoConservacionDetalle": "Construido para la Exposición de Artes Decorativas de París e inaugurado el 18 de julio de 1925; destruido en 1926, réplica en Bolonia desde 1977",
+      "inscripcion": {
+        "texto": null,
+        "nota": "El nombre remite a la revista L'Esprit Nouveau (1920-1925); sin inscripción lapidaria documentada.",
+        "verificadoSinInscripcionFija": false
+      },
+      "fuentes": [
+        "Fondation Le Corbusier, Esprit Nouveau Pavilion · https://www.fondationlecorbusier.fr/en/work-architecture/achievements-esprit-nouveau-pavilion-paris-france-1924-1925/ (Fechas, célula en L, valla, destrucción y réplica)",
+        "Fondation Le Corbusier, biografía 1923-1925 · https://www.fondationlecorbusier.fr/en/biography/1923-1925/ (Plan Voisin y contexto 1925)"
+      ]
+    },
+    "pabellon-sovietico-1925": {
+      "lote": "02",
+      "titleEs": "Pabellón Soviético, París 1925",
+      "architectEs": "Konstantin Melnikov",
+      "dateLabelEs": "1925",
+      "summaryEs": "Pabellón de la URSS en la Exposición de Artes Decorativas de París, respuesta constructivista al Art déco circundante. Sobre una parcela estrecha de 29,5 por 11 metros atravesada por el tranvía, Melnikov corta en diagonal un volumen ligero de madera y vidrio con una escalera exterior que sube entre dos cuerpos triangulares de cubiertas inclinadas opuestas. Los muros acristalados dejan ver la exposición desde la calle y desde la escalera, coronada por un mástil de celosía con las iniciales soviéticas en rojo: propaganda, circulación y estructura en un solo gesto.",
+      "highlightsEs": [
+        "Medalla de oro al cierre de la exposición, pese a críticas de prensa que lo vieron como fábrica gris.",
+        "Estructura ligera de madera prefabricada levantada por nueve obreros en un mes, con presupuesto mínimo.",
+        "Junto al Esprit Nouveau, fue el pabellón que resistió el Art déco dominante en 1925."
+      ],
+      "materialsEs": "Estructura ligera de madera y vidrio, escalera diagonal exterior y mástil de celosía.",
+      "dimensionsEs": "Parcela de 29,5 x 11 m según memorias de Melnikov.",
+      "estadoConservacionDetalle": "Pabellón temporal de la Exposición de Artes Decorativas; desmontado, conocido por fotografías",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Iniciales CCCP en letras rojas sobre el mástil, documentadas en crónica de época; registrar como rotulación.",
+        "verificadoSinInscripcionFija": false
+      },
+      "fuentes": [
+        "George Mason University, World History Connected · https://journals.gmu.edu/whc/article/download/4079/2281?inline=1 (Programa, medalla de oro y contraste con otros pabellones)",
+        "Worldfairs, crónica de época del pabellón URSS · https://en.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2837 (Diagonal, mástil e iniciales rojas)"
+      ]
+    },
+    "looshaus": {
+      "lote": "02",
+      "titleEs": "Looshaus (Goldman & Salatsch)",
+      "architectEs": "Adolf Loos, ejecución de Ernst Epstein",
+      "dateLabelEs": "1909-1912",
+      "summaryEs": "Edificio comercial y de viviendas frente al Hofburg para la sastrería Goldman & Salatsch, manifiesto construido de Ornamento y delito. Sobre un esqueleto pionero de hormigón armado, las dos plantas comerciales se revisten de mármol cipolino verde de Eubea con pórtico de cuatro columnas que dialoga con la Michaelerkirche, mientras las viviendas superiores suben como muro liso de revoco con huecos sin molduras. Viena lo llamó casa sin cejas y la obra se detuvo en 1910; Loos solo aceptó jardineras de cobre bajo las ventanas. Su desnudez frente al palacio imperial sigue leyéndose hoy como.",
+      "highlightsEs": [
+        "Escándalo de 1910: la autoridad detuvo la obra por la fachada lisa y exigió decoración.",
+        "Esqueleto de hormigón armado pionero en Viena, con alturas variadas y plantas comerciales flexibles.",
+        "Interior rico de mármol, caoba y latón tras la fachada desnuda, programa loosiano completo."
+      ],
+      "materialsEs": "Esqueleto de hormigón armado; base de mármol cipolino y plantas superiores de revoco liso.",
+      "dimensionsEs": "Sin dimensiones fiables en las fuentes consultadas.",
+      "estadoConservacionDetalle": "Construida en Michaelerplatz, Viena; monumento protegido desde 1947, hoy banco",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Sin inscripción documentada; Goldman & Salatsch es el nombre comercial, no texto inscrito verificado.",
+        "verificadoSinInscripcionFija": false
+      },
+      "fuentes": [
+        "Vielfalt der Moderne, Looshaus · https://vielfaltdermoderne.de/en/looshaus-2/ (Cronología 1909-1912, parada de obra y jardineras)",
+        "Austria Living, Looshaus on Michaelerplatz · https://austrialiving.at/en/news/wien-looshaus-michaelerplatz/ (Encargo, mármol cipolino y protección desde 1947)"
+      ]
+    },
+    "broadacre-city": {
+      "lote": "02",
+      "titleEs": "Broadacre City",
+      "architectEs": "Frank Lloyd Wright",
+      "dateLabelEs": "Concebida desde los años 20; libro 1932 y maqueta 1934-1935",
+      "summaryEs": "Anti-ciudad wrightiana frente a la metrópoli concentrada: cada familia recibe al menos un acre para vivir y cultivar, con casa usoniana, coche propio y pequeñas granjas, fábricas, escuelas y mercados repartidos sobre una retícula de carreteras. La maqueta de 1934-1935, de unos 3,7 por 3,7 metros, representa cuatro millas cuadradas para 1.400 familias dentro de un territorio mayor que debía extenderse por todo el país. Descentralización, automóvil y autosuficiencia local como forma de democracia espacial, con su coste de dispersión y dependencia del coche. Wright lo siguió refinando en libros y.",
+      "highlightsEs": [
+        "Maqueta presentada en el Rockefeller Center en 1935 y hoy en el MoMA, archivo Wright con Columbia.",
+        "Un acre por familia como unidad básica, frente a la manzana urbana tradicional.",
+        "Antecedente directo de Usonia II y de la Casa Goetsch-Winckler de este mismo lote."
+      ],
+      "materialsEs": "Retícula viaria, parcelas de un acre, vivienda usoniana y producción local descentralizada.",
+      "dimensionsEs": "Maqueta 12 x 12 pies; comunidad representada de 4 millas cuadradas y 1.400 familias.",
+      "estadoConservacionDetalle": "Modelo territorial no construido; maqueta de 12 x 12 pies hoy en el MoMA",
+      "inscripcion": {
+        "texto": null,
+        "nota": "Sin inscripción documentada; Broadacre es el nombre del modelo territorial.",
+        "verificadoSinInscripcionFija": false
+      },
+      "fuentes": [
+        "MoMA, Broadacre City Project model · https://www.moma.org/audio/playlist/296/4607 (Retícula, acre por familia y radio de 150 millas)",
+        "MoMA Magazine, What Frank Lloyd Wright Got Wrong · https://www.moma.org/magazine/articles/1108 (Maqueta 1935, 4 millas cuadradas y crítica actual)"
+      ]
+    }
+  },
+  "valenciaExistingPatches": {
+    "catedral-miguelete-valencia": {
+      "valenciaCapa": "gotica",
+      "lat": 39.475568,
+      "lng": -0.3751126,
+      "restauracion": [
+        {
+          "cita": "Generalitat Valenciana, restauracion cubierta/fachadas abside y proteccion Angeles Musicos, 16/10/2025",
+          "url": "https://comunica.gva.es/es/detalle?id=397531942&site=373430869"
+        }
+      ],
+      "osm": "way/135630267"
+    },
+    "basilica-desamparados-valencia": {
+      "valenciaCapa": "barroca",
+      "lat": 39.4762312,
+      "lng": -0.3748208,
+      "restauracion": [
+        {
+          "cita": "Garcia Mahiques (Univ. Valencia), Archivo Espanol de Arte 80/317 (2007) 67-83, cupula Palomino 1701-1704",
+          "url": "https://www.researchgate.net/publication/45364030_La_cupula_de_la_Basilica_de_la_Virgen_de_los_Desamparados_de_Valencia_I_el_ambito_de_la_gloria"
+        },
+        {
+          "cita": "UPV/IRP reactivacion restauracion cupula, direccion Pilar Roig, monitorizacion termo-higrometrica",
+          "url": "https://ruvid.org/reactivan-las-obras-de-restauracion-de-la-cupula-de-la-basilica-de-los-desamparados/"
+        }
+      ],
+      "osm": "way/135630265",
+      "secondaryImages": [
+        "assets/valencia-v4/basilica_desamparados_01.jpg",
+        "assets/valencia-v4/basilica_desamparados_02.jpg",
+        "assets/valencia-v4/basilica_desamparados_03.jpg"
+      ],
+      "creditosImagen": [
+        {
+          "archivo": "basilica_desamparados_01.jpg",
+          "autor": "Rafa Esteve",
+          "licencia": "CC BY-SA 4.0",
+          "fuente": null,
+          "tituloCommons": null,
+          "anchoOriginal": 4236,
+          "altoOriginal": 6354
+        },
+        {
+          "archivo": "basilica_desamparados_02.jpg",
+          "autor": "19Tarrestnom65",
+          "licencia": "CC BY-SA 4.0",
+          "fuente": null,
+          "tituloCommons": null,
+          "anchoOriginal": 5712,
+          "altoOriginal": 4284
+        },
+        {
+          "archivo": "basilica_desamparados_03.jpg",
+          "autor": "Falk2",
+          "licencia": "CC BY-SA 4.0",
+          "fuente": null,
+          "tituloCommons": null,
+          "anchoOriginal": 5772,
+          "altoOriginal": 4048
+        }
+      ]
+    },
+    "lonja-seda-valencia": {
+      "valenciaCapa": "gotica",
+      "lat": 39.4744325,
+      "lng": -0.3782604,
+      "restauracion": [
+        {
+          "cita": "Ayuntamiento Valencia / Servicio Patrimonio: estudios previos Noema Restauradores artesonado Sala Dorada, 30 aniversario UNESCO",
+          "url": "https://www.valencia.es/es/-/rehabilitaci%C3%B3n-sala-dorada-lonja-de-la-seda?redirect=%2Fes%2Fcas%2Fpagina-de-categoria%3Fp_p_id%3Dcom_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_JzpZn9jBadjS%26p_p_lifecycle%3D0%26p_p_state%3Dnormal%26p_p_mode%3Dview%26p_r_p_assetEntryId%3D19041361%26p_r_p_tag%3Drestauraci%25C3%25B3%26p_r_p_resetCur%3Dfalse%26p_r_p_categoryId%3D379821"
+        }
+      ],
+      "osm": "way/23377876",
+      "secondaryImages": [
+        "assets/valencia-v4/lonja_seda_01.jpg",
+        "assets/valencia-v4/lonja_seda_02.jpg",
+        "assets/valencia-v4/lonja_seda_03.jpg"
+      ],
+      "creditosImagen": [
+        {
+          "archivo": "lonja_seda_01.jpg",
+          "autor": "Kent Wang from Barcelona, Spain",
+          "licencia": "CC BY-SA 2.0",
+          "fuente": null,
+          "tituloCommons": null,
+          "anchoOriginal": 5472,
+          "altoOriginal": 3648
+        },
+        {
+          "archivo": "lonja_seda_02.jpg",
+          "autor": "Diego Delso",
+          "licencia": "CC BY-SA 3.0",
+          "fuente": null,
+          "tituloCommons": null,
+          "anchoOriginal": 3555,
+          "altoOriginal": 5571
+        },
+        {
+          "archivo": "lonja_seda_03.jpg",
+          "autor": "Joanbanjo",
+          "licencia": "CC BY-SA 3.0",
+          "fuente": null,
+          "tituloCommons": null,
+          "anchoOriginal": 4608,
+          "altoOriginal": 3072
+        }
+      ]
+    },
+    "torres-serranos-valencia": {
+      "valenciaCapa": "gotica",
+      "lat": 39.479281,
+      "lng": -0.3761743,
+      "restauracion": [
+        {
+          "cita": "Mileto & Cervera Arias, La restauracion de las Torres de Serranos, Loggia 14-15 (UPV)",
+          "url": "http://resarquitectura.blogs.upv.es/wp-content/uploads/2016/10/3561-11155-1-SM-ilovepdf-compressed-1.pdf"
+        }
+      ],
+      "osm": "way/9281502"
+    },
+    "palacio-marques-dos-aguas": {
+      "valenciaCapa": "barroca"
+    },
+    "estacion-norte-valencia": {
+      "valenciaCapa": "modernista",
+      "lat": 39.4661332,
+      "lng": -0.3777723,
+      "restauracion": [
+        {
+          "cita": "Adif: restauracion integral marquesina historica 200x45 m, 17,7 M EUR, BIM, edificio 1917 Demetrio Ribes BIC",
+          "url": "https://www.adif.es/w/inicio-obras-fase-principal-renovacion-valencia-nord"
+        }
+      ],
+      "osm": "way/10153012"
+    },
+    "mercado-central-valencia": {
+      "valenciaCapa": "modernista",
+      "lat": 39.4734917,
+      "lng": -0.3789053,
+      "restauracion": [
+        {
+          "cita": "UPV Forum UNESCO: tesis Francisco Hidalgo Delgado, construccion y rehabilitacion integral 2004-2010 Fernandez del Castillo",
+          "url": "http://www.upv.es/noticias-upv/noticia-7019-joya-arquitecto-es.html?tl=a"
+        },
+        {
+          "cita": "Ayuntamiento Valencia 22/12/2026: estudio patologias cubierta exige rehabilitacion integral",
+          "url": "https://www.valencia.es/cas/actualidad/-/content/rehabilitaci%C3%B3n-de-cubiertas-del-mercado-central-de-valencia"
+        }
+      ],
+      "osm": "way/5007139"
+    },
+    "mercado-colon-valencia": {
+      "valenciaCapa": "modernista",
+      "lat": 39.4693424,
+      "lng": -0.3681602,
+      "restauracion": [
+        {
+          "cita": "Mercado Colon: rehabilitacion, recalce descendente-ascendente, muros pantalla -14,75 m, recuperacion nave/portadas",
+          "url": "https://mercadocolon.es/rehabilitacion/"
+        }
+      ],
+      "osm": "node/314767824"
+    },
+    "ciudad-artes-ciencias": {
+      "valenciaCapa": "cac",
+      "secondaryImages": [
+        "assets/valencia-v4/cac/conjunto_01.jpg",
+        "assets/valencia-v4/cac/conjunto_02.jpg",
+        "assets/valencia-v4/cac/conjunto_03.jpg"
+      ],
+      "creditosImagen": [
+        {
+          "archivo": "conjunto_01.jpg",
+          "autor": "Bybbisch94, Christian Gebhardt",
+          "licencia": "CC BY-SA 4.0",
+          "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-019.jpg",
+          "tituloCommons": "File:20211115.Valencia.-019.jpg",
+          "anchoOriginal": 9248,
+          "altoOriginal": 6936
+        },
+        {
+          "archivo": "conjunto_02.jpg",
+          "autor": "Bene Riobó",
+          "licencia": "CC BY-SA 4.0",
+          "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:Cidade_das_Artes_e_as_Ciencias.jpg",
+          "tituloCommons": "File:Cidade das Artes e as Ciencias.jpg",
+          "anchoOriginal": 8648,
+          "altoOriginal": 2800
+        },
+        {
+          "archivo": "conjunto_03.jpg",
+          "autor": "kuhnmi",
+          "licencia": "CC BY 2.0",
+          "licenciaUrl": "https://creativecommons.org/licenses/by/2.0",
+          "fuente": "https://commons.wikimedia.org/wiki/File:City_of_Arts_and_Sciences_by_Night_(35427641542).jpg",
+          "tituloCommons": "File:City of Arts and Sciences by Night (35427641542).jpg",
+          "anchoOriginal": 5680,
+          "altoOriginal": 3195
+        }
+      ],
+      "discrepancias": [
+        "Àgora autor en CAC oficial erróneo",
+        "Umbracle 2000 vs 2001",
+        "Oceanogràfic 2002 vs apertura 2003",
+        "Museo 241x104 vs 220x80",
+        "Àgora altura 70 vs 80-85 m",
+        "Palau Sala Principal 1.400 vs 1.700 plazas"
+      ]
+    }
+  },
+  "modelMap": {
+    "piramide-guiza": [
+      {
+        "titulo": "Cairo Giza Pyramids",
+        "autor": "vinish.dev",
+        "fuente": "vinish.dev",
+        "url": "https://vinish.dev/free-3d-models/middle-east-africa-cities/cairo-giza-pyramids",
+        "licencia": "CC BY 4.0 (expresa en la página)",
+        "decision": "usar_con_cautela",
+        "formato": "GLB, glTF, OBJ, STL; descarga sin registro según la página",
+        "calidad": "no consta en resultado; escena estilizada a escala real 600×560 m, modelada en código, no escaneo",
+        "nota": "Bueno para marcador de globo; NO presentarlo como escaneo científico. Crédito exigido a vinish.dev."
+      },
+      {
+        "titulo": "Giza Pyramid Digital Twin",
+        "autor": "Airoui (@airoui)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "1.4M triángulos, 1.9M vértices",
+        "nota": "Procedencia/método no consta en resultado; verificar antes de usar frente a la opción CC BY 4.0 documentada."
+      }
+    ],
+    "stonehenge": [
+      {
+        "titulo": "Stonehenge",
+        "autor": "Sereib",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "423k triángulos",
+        "nota": "Alternativa low-poly CC Attribution: leunamanuelgc 5.8k (estilizado)."
+      }
+    ],
+    "partenon": [
+      {
+        "titulo": "The Parthenon",
+        "autor": "lcoyne",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "335.9k triángulos; declara ajustes geométricos por ilusiones ópticas",
+        "nota": "Estado/reconstrucción exacta a verificar visualmente (¿ruina actual o templo completo?). Alternativas CC Attribution: Unique Creative Agency 50.5k, edgaro 83.4k 'tal como se ve actualmente'."
+      },
+      {
+        "titulo": "Parthenon",
+        "autor": "edgaro",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar_con_cautela",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "83.4k triángulos; representación rápida tal como se ve actualmente",
+        "nota": "Útil si HARQ quiere ruina actual y no reconstrucción."
+      }
+    ],
+    "coliseo": [
+      {
+        "titulo": "Colosseum, Rome, Italy",
+        "autor": "Brian Trepanier (@CMBC)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar_con_cautela",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "1.5M triángulos, 919.5k vértices",
+        "nota": "Método no declarado en resultado; decimar para globo. Alternativa fotogrametría dron CC Attribution: eyesCloud3D 208.5k."
+      },
+      {
+        "titulo": "Rome's Colosseum",
+        "autor": "eyesCloud3D",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar_con_cautela",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "208.5k triángulos; fotogrametría con dron, 1 vídeo según autor",
+        "nota": "Más ligero para web; comprobar huecos/interior."
+      }
+    ],
+    "panteon": [
+      {
+        "titulo": "Pantheon, Rome, Italy",
+        "autor": "Brian Trepanier (@CMBC)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar_con_cautela",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "1.5M triángulos",
+        "nota": "Activo externo no alojado en HARQ (requiere descarga legal e importación local)."
+      },
+      {
+        "titulo": "The Pantheon Interior",
+        "autor": "artfletch",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "999.8k triángulos; 1068 fotos, suelo recreado",
+        "nota": "Etiquetar suelo recreado; excelente para ficha, pesado para globo."
+      }
+    ],
+    "majencio": [
+      {
+        "titulo": "Basilica Of Maxentius",
+        "autor": "artfletch",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "1.5M triángulos; 936 fotos",
+        "nota": "No hay modelo completo bueno del Foro con licencia clara en esta búsqueda; usar elementos fotogramétricos sueltos. Templo de Vesta CatLAB CC Attribution 3.6M como alternativa."
+      }
+    ],
+    "domus": [
+      {
+        "titulo": "Pompeii Model",
+        "autor": "artfletch",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar_con_cautela",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "936.2k triángulos; escaneo de maqueta 1:100 de 1879 (corcho/madera/papel, Museo Arqueológico de Nápoles), 197 fotos",
+        "nota": "Es la maqueta, no el yacimiento; etiquetarlo así. Para elemento real: Templo Dórico Ilaria_Cristofaro CC Attribution 1.2M, 440 fotos."
+      }
+    ],
+    "petra": [
+      {
+        "titulo": "Al-Khazneh - Petra, Jordan",
+        "autor": "Global Digital Heritage and GDH-Afrika (@GlobalDigitalHeritage)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "no consta en la página extraída (título Download Free)",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "no consta; ~60 escaneos láser Z+F + 5500 fotos, nov 2024, colaboración PDTRA/DoA/GDH/ACOR",
+        "nota": "Activo externo no alojado en HARQ (requiere descarga legal e importación local)."
+      }
+    ],
+    "santa-sofia": [
+      {
+        "titulo": "Hagia Sophia without minarets",
+        "autor": "tijmen_h",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar_con_cautela",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "246k triángulos; autor lo llama versión descuidada inspirada en R. van den Berg",
+        "nota": "Evitar versiones Meshy AI CC Attribution (Dimiter/Joseph.mi.Altfeld): no_usar para HARQ científico. Reconstrucción 537 de R. van den Berg 3.1M sin licencia/descarga en resultado: enlazar."
+      }
+    ],
+    "mezquita-cordoba": [
+      {
+        "titulo": "Mezquita de Cordoba | CORDOBA - SPAIN (aldaba de puerta)",
+        "autor": "Arqueomodel3D (@juanbrualla)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "1.6M triángulos, pero es solo una aldaba",
+        "nota": "Activo externo no alojado en HARQ (requiere descarga legal e importación local)."
+      }
+    ],
+    "alhambra": [
+      {
+        "titulo": "Alhambra palace fortress, Granada, Spain",
+        "autor": "Brian Trepanier (@CMBC)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar_con_cautela",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "1.5M triángulos",
+        "nota": "Método no declarado; verificar cobertura real del conjunto. Detalles CC Attribution: Palacios Nazaríes Arqueomodel3D 1.7M. Patio de los Leones MiniWorld3D es CC BY-NC-ND 4.0: no_usar si hay uso comercial/derivados."
+      }
+    ],
+    "angkor-wat": [
+      {
+        "titulo": "Angkor Wat",
+        "autor": "333DDD (@333DDD-oficial)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar_con_cautela",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "379.4k triángulos; reconstruido de metraje dron 8K encontrado, textura 1x8K",
+        "nota": "Procedencia del metraje no aclarada. Evitar versión 'Generated with AI' de Smiling Creatives aunque CC Attribution."
+      }
+    ],
+    "notre-dame": [
+      {
+        "titulo": "Paris Cathedral - Notre Dame",
+        "autor": "flyingzebra",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "121.2k triángulos; anterior al incendio",
+        "nota": "Buen peso para globo. Interior+exterior crowdsourced Raiz CC Attribution 177.2k como alternativa con cautela. Evitar Meshy AI de Dimiter. Myles Zhang completo es de pago/royalty-free: no_usar en paquete gratuito."
+      }
+    ],
+    "catedral-chartres": [
+      {
+        "titulo": "Chartres Cathedral",
+        "autor": "ishan.bs2015",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar_con_cautela",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "417.2k triángulos; Blender + Google Earth según autor",
+        "nota": "Mención a Google Earth: verificar qué parte es modelado propio antes de publicar. Fotogrametría Théo Derory 789 fotos es de pago: enlazar/no_usar gratuito."
+      }
+    ],
+    "san-marcos-venecia": [
+      {
+        "titulo": "The 3D Model of St. Mark's Basilica in Venice (capítulo)",
+        "autor": "Luigi Fregonese & Andrea Adami / Politecnico di Milano",
+        "fuente": "Springer / San Marco 3D",
+        "url": "https://link.springer.com/chapter/10.1007/978-3-030-33570-0_31",
+        "licencia": "capítulo open access; licencia del modelo 3D no consta",
+        "decision": "no_usar",
+        "formato": "no consta descarga del modelo",
+        "calidad": "modelo científico de alta precisión descrito, sin triángulos en resultado",
+        "nota": "HUECO reutilizable: no se encontró descarga CC clara del edificio."
+      }
+    ],
+    "machu-picchu": [
+      {
+        "titulo": "Machupicchu",
+        "autor": "Ministerio de Cultura Perú",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC BY 4.0 según créditos secundarios que lo reutilizan; en la ficha directa consultada no consta",
+        "decision": "usar_con_cautela",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "no consta en resultados",
+        "nota": "Confirmar CC BY 4.0 y triángulos en la ficha antes de integrar. Alternativa CC Attribution explícita pero pobre: Nate Loper 8.2k. Datos CAST/Univ. Arkansas templos sueltos CC BY-NC 3.0: solo no comercial."
+      }
+    ],
+    "santa-maria-fiore": [
+      {
+        "titulo": "Santa Maria Del Fiore",
+        "autor": "ishan.bs2015",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "169.2k triángulos",
+        "nota": "MiniWorld3D Florence Cathedral es CC-BY-NC-ND: no_usar para derivados/comercial."
+      }
+    ],
+    "san-pedro-vaticano": [
+      {
+        "titulo": "Vatican and St. Peter Basilica",
+        "autor": "Ignazio Pillitteri (@gnaz)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC BY según registro Zenodo/Objaverse derivado; no consta en la página extraída",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "109.8k triángulos; autor declara: Imported from Google Maps with RenderDoc and Blender",
+        "nota": "Rip de Google Maps: la licencia CC declarada no sanea derechos de Google. Buscar modelado propio CC o modelar. Google Arts & Culture ©2021 Google: solo enlazar."
+      }
+    ],
+    "taj-mahal": [
+      {
+        "titulo": "Taj Mahal 3D Model",
+        "autor": "Dinendra Neyo (@NeyoZ)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (versión no consta)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "410.1k triángulos",
+        "nota": "Alternativa CC Attribution THE CUBE GUY 315.9k."
+      }
+    ],
+    "torre-eiffel": [
+      {
+        "autor": "Brian Trepanier (@CMBC)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Alta-muy pesada: 1,4M triángulos",
+        "nota": "Para ficha/zoom tras decimar a <80k; no tal cual en globo.",
+        "titulo": "Registro · Brian Trepanier (@CMBC)"
+      },
+      {
+        "autor": "Chard1998",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Media-baja, ideal globo: 21,4k triángulos",
+        "nota": "Silueta ligera para globo; revisar textura/material al descargar.",
+        "titulo": "Registro · Chard1998"
+      }
+    ],
+    "sagrada-familia": [
+      {
+        "autor": "Roberto Domínguez (@vmmaniac)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab) — tercero la cita como CC-BY 4.0",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Alta aparente pero IA (Tripo): 930,4k triángulos",
+        "nota": "Generado con IA: verificar torres/fachadas y estado de obra antes de publicar; decimar fuerte.",
+        "titulo": "Registro · Roberto Domínguez (@vmmaniac)"
+      },
+      {
+        "autor": "despertaelpatrimoni",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Media, ideal globo: 46k triángulos, sin descripción",
+        "nota": "Alternativa ligera; comprobar que es el templo completo y no parcial.",
+        "titulo": "Registro · despertaelpatrimoni"
+      },
+      {
+        "autor": "MiniWorld3D (Dany Sánchez & Brian Mauricio Sánchez)",
+        "fuente": "files.printables.com",
+        "url": "https://files.printables.com/media/prints/272038/pdfs/272038-sagrada-familia-barcelona-spain-07cd493c-ccce-4600-9795-a2a6728dca4d.pdf",
+        "licencia": "CC BY-NC-ND 4.0",
+        "decision": "no_usar",
+        "formato": "STL (varias piezas, Printables)",
+        "calidad": "Alta para impresión, estilizada, versión terminada/incompleta",
+        "nota": "NC-ND: no comercial y sin derivados (decimar/convertir es derivado). Solo referencia.",
+        "titulo": "files.printables.com · MiniWorld3D (Dany Sánchez & Brian Mauricio Sánchez)"
+      }
+    ],
+    "casa-batllo": [
+      {
+        "autor": "Roberto Domínguez (@vmmaniac)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab) — tercero la cita como CC-BY 4.0",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Muy alta aparente pero IA: 1,9M triángulos",
+        "nota": "IA: verificar fachada/tejado dragón; decimar a 30–60k para globo.",
+        "titulo": "Registro · Roberto Domínguez (@vmmaniac)"
+      }
+    ],
+    "casa-mila": [
+      {
+        "autor": "Blayne Jackson (según créditos de Our 3D Reality)",
+        "fuente": "www.our3dreality.com",
+        "url": "https://www.our3dreality.com/credit.html",
+        "licencia": "CC-BY 4.0 según tercero; no consta en fuente primaria localizada",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "No consta (triángulos/textura no verificados)",
+        "nota": "Activo externo no alojado en HARQ (requiere descarga legal e importación local).",
+        "titulo": "www.our3dreality.com · Blayne Jackson (según créditos de Our 3D Reality)"
+      },
+      {
+        "autor": "AXL Visual & Design",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "No consta (modelo de tienda, no 'Download Free')",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Alta probable, comercial",
+        "nota": "Sin licencia CC constatada; no reutilizar.",
+        "titulo": "Registro · AXL Visual & Design"
+      }
+    ],
+    "pabellon-barcelona": [
+      {
+        "autor": "Matheus Rudo (@Matheus.Rudo)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab) (vía STLFinder)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Alta con entorno: 207,8k triángulos",
+        "nota": "Completo con alrededores; recortar entorno y decimar para globo.",
+        "titulo": "Registro · Matheus Rudo (@Matheus.Rudo)"
+      },
+      {
+        "autor": "Bulin_J (@Bulin_Jampajan); modelo/textura Depth of Field Co.",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Media, ideal globo: 19,9k triángulos, texturizado",
+        "nota": "Mejor candidato globo: ligero y con textura. Atribuir también a Depth of Field Co. según descripción.",
+        "titulo": "Registro · Bulin_J (@Bulin_Jampajan); modelo/textura Depth of Field Co."
+      }
+    ],
+    "villa-savoye": [
+      {
+        "autor": "Matheus Rudo (@Matheus.Rudo)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Alta: 106,5k triángulos, SketchUp",
+        "nota": "Pilotis/ventana corrida/azotea legibles; decimar moderado.",
+        "titulo": "Registro · Matheus Rudo (@Matheus.Rudo)"
+      },
+      {
+        "autor": "inokenshare (SIWM)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Media, ideal globo: 20,7k triángulos",
+        "nota": "Muy usado (4,7k descargas); también hay STL CC-BY-4.0 en Commons según tercero.",
+        "titulo": "Registro · inokenshare (SIWM)"
+      }
+    ],
+    "bauhaus-dessau": [
+      {
+        "autor": "kwod",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "No consta (sin 'Download Free' ni licencia en página)",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Baja: voxel, 11k triángulos",
+        "nota": "Voxel no apto HARQ y sin licencia de descarga. Hueco: modelar desde cero (volúmenes prismáticos, fácil).",
+        "titulo": "Registro · kwod"
+      },
+      {
+        "autor": "amoniem-ibrahim (CGTrader vía cghub)",
+        "fuente": "cghub.one",
+        "url": "https://cghub.one/item/bauhaus-dessau-3d-model",
+        "licencia": "Royalty Free de pago (150 USD), no CC",
+        "decision": "no_usar",
+        "formato": "MAX/OBJ/FBX/3DS/DWG/DXF/STL",
+        "calidad": "Alta: ~295k polígonos, V-Ray",
+        "nota": "De pago y licencia propietaria; solo referencia de calidad.",
+        "titulo": "cghub.one · amoniem-ibrahim (Registro vía cghub)"
+      }
+    ],
+    "casa-farnsworth": [
+      {
+        "autor": "aabardi (proyecto BIM CGT 116)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Alta con interior amueblado: 415,5k triángulos",
+        "nota": "Para ficha; en globo quitar interior y decimar.",
+        "titulo": "Registro · aabardi (proyecto BIM CGT 116)"
+      },
+      {
+        "autor": "PiotrKarski",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Baja-media, ideal globo: 5,1k triángulos",
+        "nota": "Caja de vidrio legible a escala globo; revisar vidrio/transparencia en glTF.",
+        "titulo": "Registro · PiotrKarski"
+      }
+    ],
+    "casa-cascada": [
+      {
+        "autor": "ATD-London (@ATD-London)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Alta: 292,7k triángulos, Revit",
+        "nota": "Preferido frente a Matheus Rudo por cadena de derechos más limpia; decimar y conservar entorno cascada.",
+        "titulo": "Registro · ATD-London (@ATD-London)"
+      },
+      {
+        "autor": "Matheus Rudo (@Matheus.Rudo)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab) declarada, pero basado en copia de 3D Warehouse",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Alta, muy usado",
+        "nota": "El propio autor dice 'based on' modelo 3D Warehouse: cadena de derechos dudosa. Enlazar, no alojar.",
+        "titulo": "Registro · Matheus Rudo (@Matheus.Rudo)"
+      }
+    ],
+    "guggenheim-bilbao": [
+      {
+        "autor": "Txurtxil (Thingiverse, vía STLFinder)",
+        "fuente": "www.stlfinder.com",
+        "url": "https://www.stlfinder.com/model/guggenheim-bilbao-C4lh28Ty/4125032",
+        "licencia": "No consta",
+        "decision": "no_usar",
+        "formato": "STL Thingiverse (según agregador)",
+        "calidad": "Muy baja: 'very basic version, from Google Maps'",
+        "nota": "Sin licencia constatada y calidad insuficiente. Hueco real: no hallé CC bueno.",
+        "titulo": "www.stlfinder.com · Txurtxil (Thingiverse, vía STLFinder)"
+      },
+      {
+        "autor": "Mini Skyline",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "Sin descarga separada (derechos del diseño); solo dentro de modelo de ciudad 3MF",
+        "decision": "no_usar",
+        "formato": "3MF de ciudad",
+        "calidad": "Media-baja, IA, monocromo",
+        "nota": "No ofrecen STL suelto por copyright del edificio. Modelar desde cero o encargar.",
+        "titulo": "Registro.com · Mini Skyline"
+      }
+    ],
+    "guggenheim-ny": [
+      {
+        "autor": "Mini Skyline / varios 3D Warehouse y CGTrader",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "No consta CC bueno; sin descarga separada en Mini Skyline",
+        "decision": "no_usar",
+        "formato": "3MF de ciudad / SKP / formatos comerciales",
+        "calidad": "Variable",
+        "nota": "Hueco: espiral fácil de modelar desde cero con perfil cónico escalonado.",
+        "titulo": "Registro.com · Mini Skyline / varios 3D Warehouse y CGTrader"
+      }
+    ],
+    "opera-sidney": [
+      {
+        "autor": "Pich (@pikupila)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Alta: 149k triángulos",
+        "nota": "Conchas legibles; decimar a ~40k.",
+        "titulo": "Registro · Pich (@pikupila)"
+      },
+      {
+        "autor": "Tanya Shkredova (@svyatoisyslik)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Media, ideal globo: 36,6k triángulos",
+        "nota": "Alternativa ligera globo.",
+        "titulo": "Registro · Tanya Shkredova (@svyatoisyslik)"
+      }
+    ],
+    "burj-khalifa": [
+      {
+        "autor": "ManySince910 (@noears6)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Media, ideal globo: 16,7k triángulos",
+        "nota": "Silueta escalonada limpia; ojo marca/diseño protegido en uso comercial.",
+        "titulo": "Registro · ManySince910 (@noears6)"
+      }
+    ],
+    "chrysler-building": [
+      {
+        "autor": "NanoRay",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Media, ideal globo: 19k triángulos",
+        "nota": "Corona art déco legible.",
+        "titulo": "Registro · NanoRay"
+      },
+      {
+        "autor": "Polyfork (autor no nombrado en página)",
+        "fuente": "polyfork.dev",
+        "url": "https://polyfork.dev/asset/art-deco-tower-with-6e77d8",
+        "licencia": "Malla CC BY 4.0; uso comercial sin atribución según página (no revender .mjs)",
+        "decision": "usar",
+        "formato": "GLB directo 403 KB + módulo ES three.js",
+        "calidad": "Baja-media low-poly: 3.688 triángulos, escala real 319 m",
+        "nota": "GLB listo para three.js/globo; guardar captura de licencia.",
+        "titulo": "polyfork.dev · Polyfork (autor no nombrado en página)"
+      }
+    ],
+    "empire-state": [
+      {
+        "autor": "NanoRay",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Alta: 247,6k triángulos",
+        "nota": "Decimar; alternativa ligera Noah Lupowitz 22,2k CC BY.",
+        "titulo": "Registro · NanoRay"
+      },
+      {
+        "autor": "Noah Lupowitz (@noahlupowitz)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Media, ideal globo: 22,2k triángulos, Maya, a escala",
+        "nota": "Preferido para globo.",
+        "titulo": "Registro · Noah Lupowitz (@noahlupowitz)"
+      }
+    ],
+    "seagram-building": [
+      {
+        "autor": "AXL Visual & Design / Thomas Axel Leclair",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "No consta CC (tienda Sketchfab/Fab)",
+        "decision": "no_usar",
+        "formato": "FBX + 3dsMax 2023, texturas 4K, 350 MB",
+        "calidad": "Muy alta, Grasshopper",
+        "nota": "De pago/propietario. Hueco fácil: prisma bronce/vidrio modelable desde cero en HARQ.",
+        "titulo": "Registro · AXL Visual & Design / Thomas Axel Leclair"
+      }
+    ],
+    "ronchamp": [
+      {
+        "autor": "impasse (@bquelhas)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "No consta en página/indexación (sí 'Download Free')",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "No consta triángulos; proyecto educativo",
+        "nota": "Confirmar licencia en ventana de descarga antes de alojar; si es CC BY pasa a usar.",
+        "titulo": "Registro · impasse (@bquelhas)"
+      }
+    ],
+    "chandigarh-asamblea": [
+      {
+        "autor": "— sin modelo CC localizado —",
+        "fuente": "www.moma.org",
+        "url": "https://www.moma.org/audio/playlist/269/3487",
+        "licencia": "No consta",
+        "decision": "no_usar",
+        "formato": "—",
+        "calidad": "—",
+        "nota": "Solo maqueta física MoMA/Fondation. Hueco: modelar Asamblea+Tribunal+Secretaría desde planos.",
+        "titulo": "www.moma.org · — sin modelo CC localizado —"
+      }
+    ],
+    "catedral-brasilia": [
+      {
+        "autor": "cuankiproduction (@cuankiproduction)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Baja-media low-poly PBR: 5,9k triángulos",
+        "nota": "Hiperboloide de 16 columnas legible en globo.",
+        "titulo": "Registro · cuankiproduction (@cuankiproduction)"
+      }
+    ],
+    "congreso-brasil": [
+      {
+        "autor": "kkyqr (Brazil Landmarks Low Poly)",
+        "fuente": "kkyqr.itch.io",
+        "url": "https://kkyqr.itch.io/scitizia-landmarks-64",
+        "licencia": "CC0 1.0 Universal",
+        "decision": "usar",
+        "formato": "GLB por edificio (Congreso 2.756 tri.; Catedral 3.322 tri.), vertex colors, escala real aprox.",
+        "calidad": "Baja low-poly retro, sin texturas, muy ligero",
+        "nota": "Ideal globo/LOD lejano CC0; para ficha usar cuankiproduction (Catedral).",
+        "titulo": "kkyqr.itch.io · kkyqr (Brazil Landmarks Low Poly)"
+      }
+    ],
+    "centro-pompidou": [
+      {
+        "autor": "Open Landmarks (contribuyentes; autor del modelo no consta en índice)",
+        "fuente": "open-landmarks.benmaps.fr",
+        "url": "https://open-landmarks.benmaps.fr/",
+        "licencia": "CC BY 4.0 aportaciones originales + ODbL 1.0 datos OSM (ver licencias)",
+        "decision": "usar",
+        "formato": "glTF/GLB para mapas, 15.202 triángulos, 156,7 kB gzip",
+        "calidad": "Media, pensado para mapa/globo, estado 'Draft'",
+        "nota": "Usar con atribución Open Landmarks + OSM; es borrador sin revisar: verificar exoesqueleto/tubo escalera. Licencias: https://open-landmarks.benmaps.fr/licenses/",
+        "titulo": "open-landmarks.benmaps.fr · Open Landmarks (contribuyentes; autor del modelo no consta en índice)"
+      }
+    ],
+    "habitat-67": [
+      {
+        "autor": "axonite (según atlas tercero)",
+        "fuente": "architecturecoloratlas.com",
+        "url": "https://architecturecoloratlas.com/architecture-3d-models",
+        "licencia": "CC Attribution (CC BY; confirmar versión 4.0 en ventana de descarga Sketchfab) según tercero",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Dataset/escaneo según tercero; triángulos no constan",
+        "nota": "Activo externo no alojado en HARQ (requiere descarga legal e importación local).",
+        "titulo": "architecturecoloratlas.com · axonite (según atlas tercero)"
+      }
+    ],
+    "heydar-aliyev": [
+      {
+        "autor": "Macwelshman",
+        "fuente": "architecturecoloratlas.com",
+        "url": "https://architecturecoloratlas.com/architecture-3d-models",
+        "licencia": "Editorial / Sketchfab Store (no CC)",
+        "decision": "no_usar",
+        "formato": "Viewer, no descargable libre",
+        "calidad": "Alta cáscara exterior",
+        "nota": "No reutilizable gratis. Hueco contemporáneo.",
+        "titulo": "architecturecoloratlas.com · Macwelshman"
+      }
+    ],
+    "catedral-miguelete-valencia": [
+      {
+        "titulo": "Cathedral Door",
+        "autor": "makemarco",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY; version no constatada en fragmento)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "400k triangulos; fotogrametria 500+ fotos reducida",
+        "nota": "Puerta (una de tres), no catedral completa. Incorporable en ficha con credito autor+enlace+licencia."
+      },
+      {
+        "titulo": "Rose Window - Valencia Cathedral, Spain",
+        "autor": "egiptologo91",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC BY-SA (segun indice Artheon que lo recoge; confirmar en pagina al descargar)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "No consta triangulos en lo leido; roseton gotico s.XIV",
+        "nota": "Fragmento. SA obliga a licenciar derivados igual. No descargar de Zenodo sin revalidar licencia original."
+      },
+      {
+        "titulo": "Portada Capilla Santo Caliz",
+        "autor": "3DRestaurAM",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution-NonCommercial (CC BY-NC)",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "381.2k triangulos, 188k vertices; escaneado",
+        "nota": "NC: no incorporar si HARQ monetiza; embed/enlace seguro."
+      },
+      {
+        "titulo": "Valencia Cathedral, The Apostles Gate - Arch",
+        "autor": "andrea.notarstefano",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "No consta (sin descarga en titulo)",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "Fotogrametria arco Puerta Apostoles; autor reconoce calidad limitada",
+        "nota": "Solo enlace/embed si habilitado; no reutilizar fichero."
+      },
+      {
+        "titulo": "Valencia Cathedral - Detail of the interior",
+        "autor": "egiptologo91",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "Buy Royalty Free (Store; licencia exacta no leida)",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "1.3M triangulos, 997.8k vertices; cupula y altar, fotogrametria",
+        "nota": "De pago/restringido; no descargado. Enlazar solo como referencia externa si se quiere."
+      },
+      {
+        "titulo": "Micalet Valencia",
+        "autor": "CarrozasSanchez",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "No consta (sin descarga en titulo)",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "420.5k triangulos, 207.8k vertices",
+        "nota": "Unico modelo completo localizado del Micalet; sin licencia de reutilizacion constatada. Pedir permiso o modelar desde LiDAR/OSM."
+      }
+    ],
+    "lonja-seda-valencia": [
+      {
+        "titulo": "Portada Planta Principal Consulado Del Mar",
+        "autor": "3DRestaurAM",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "717k triangulos, 358k vertices; escaneado portada Consulado",
+        "nota": "Fragmento de alta densidad; decimar para web. Credito obligatorio."
+      },
+      {
+        "titulo": "Lonja",
+        "autor": "al361816",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution (CC BY)",
+        "decision": "usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "508.3k triangulos, 256.3k vertices; sin descripcion, alcance no verificado",
+        "nota": "Verificar visualmente que es Lonja de Valencia y su alcance antes de publicar (sin descripcion)."
+      },
+      {
+        "titulo": "Lonja Valencia (relief details main door)",
+        "autor": "jaormes",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC Attribution-NonCommercial-ShareAlike (CC BY-NC-SA)",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "200k triangulos; Scaniverse, detalle puerta",
+        "nota": "NC+SA: no incorporar en producto comercial."
+      },
+      {
+        "titulo": "pillar_valencian_silk_market",
+        "autor": "Alex Sade (@Alexsade)",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "No consta",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "156.3k triangulos; columna helicoidal Sala Contratacion",
+        "nota": "Detalle clave pero solo enlace sin licencia constatada."
+      },
+      {
+        "titulo": "Were wolf in la Lonja (gargola/detalle)",
+        "autor": "jaormes",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "CC BY-NC-SA",
+        "decision": "no_usar",
+        "formato": "Solo referencia de licencia (sin archivo externo enlazado).",
+        "calidad": "121.6k triangulos",
+        "nota": "Detalle escultorico; NC."
+      }
+    ],
+    "valencia-cac-palau-arts": [
+      {
+        "titulo": "Palau de les Arts Reina Sofia, Valencia",
+        "autor": "polietes (modelo TAGZANIA segun descripcion)",
+        "fuente": "3D Warehouse",
+        "licencia": "3D Warehouse Terms/General Model License: Combined Work permitido, pero FAQ SketchUp: incorporar modelos a una web para miembros e incluirlos en proyecto publicado = agregacion no permitida sin aprobacion de cada autor",
+        "decision": "no_usar",
+        "formato": "SKP (3D Warehouse); GLB/USD solo conversion AR <10MB/200k poligonos segun SketchUp",
+        "calidad": "33,376 poligonos, 2 MB, bounds 394x430x77 m (incluye entorno?)",
+        "nota": "No alojar GLB en HARQ sin permiso autor; enlazar ficha. Autor real ambiguo (polietes/TAGZANIA)."
+      }
+    ],
+    "torres-serranos-valencia": [
+      {
+        "titulo": "Torres de Serranos Low-poly",
+        "autor": "no consta en fragmento",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "Royalty Free CGTrader (de pago; incorporado y no extraible, sin redistribucion)",
+        "decision": "no_usar",
+        "formato": "OBJ/MAX/DXF/3DS/FBX + texturas PBR 4K",
+        "calidad": "2,090 poligonos, 2,639 vertices; low-poly fondo escena",
+        "nota": "GLB publico en web violaria condicion no-extraible. Solo si se compra y se protege/encripta; no recomendado."
+      }
+    ],
+    "valencia-cac-agora": [
+      {
+        "titulo": "Agora and Bridge City arts and Science",
+        "autor": "no consta",
+        "fuente": "Auditoría de licencia interna HARQ",
+        "licencia": "Royalty Free (suscripcion/de pago)",
+        "decision": "no_usar",
+        "formato": "C4D animado + texturas (segun descripcion)",
+        "calidad": "No consta poligonos; incluye laminas de concepto no construidas segun autor",
+        "nota": "Ademas inexacto (elementos no construidos): contrario a nada inventado."
+      }
+    ],
+    "ciudad-artes-ciencias": [
+      {
+        "titulo": "City of Arts and Sciences flythrough Blender procedural",
+        "autor": "aiformortals (autor no consta en fragmento)",
+        "fuente": "Web independiente",
+        "licencia": "No consta licencia de reutilizacion",
+        "decision": "no_usar",
+        "formato": "Web realtime ~90 MB; Blender Python",
+        "calidad": "2.2M triangulos geometria unica; reconstruccion simplificada, detalles inventados segun autor",
+        "nota": "Referencia visual enlazable; no incorporar ni copiar. Autor admite simplificacion/invencion."
+      }
+    ]
+  },
+  "cacElements": [
+    {
+      "id": "palau_arts",
+      "nombre": "Palau de les Arts Reina Sofía",
+      "autor": "Santiago Calatrava",
+      "apertura": 2005,
+      "coords": {
+        "lat": 39.458032,
+        "lon": -0.3559094,
+        "fuente": "OSM way 23433773 vía Nominatim"
+      },
+      "dimensiones": "163 m longitud x 87 m ancho envolvente, 73 m altura (CAC), 37.000 m2; pluma/sobrecubierta metálica 230 m",
+      "estructura": "Forma lenticular bajo gran pluma metálica apoyada en pilono oeste y apoyo intermedio, extremo este en voladizo; dos cáscaras laterales de acero laminado ~3.000 t que abrazan el edificio; grandes soportes y cajas interiores de hormigón blanco; plataformas en voladizo, ascensores panorámicos en carcasas. 4 salas: Principal ópera >1.400-1.700 plazas (fuentes varían), Aula Magistral 400, Auditorio/Anfiteatro ~1.500, Teatre Martín i Soler 400 en edificio anexo suroeste. Escenario 530 m2, boca 17 m.",
+      "materiales": "Hormigón blanco estructural, acero laminado, vidrio, trencadís cerámico blanco sobre cáscaras (>8.000 m2 según Arquitectura Viva; >20.000 m2 totales citados en dossier UV).",
+      "patologias_restauracion": "CASO CLAVE HARQ Restauración: abombamientos/arrugas principios 2013; 2013-12-26 desprendimiento de fragmentos con viento, cierre/vallado. Informe técnico: fallo generalizado de adherencia del trencadís fijado con adhesivo de caucho sobre base metálica; coeficientes de dilatación distintos cerámica/acero con cubierta entre ~4°C invierno y 60°C verano ('alicatar el casco de un barco', Arquitectura Viva). Retirada completa del revestimiento y reposición 2014-10 a 2015-11, coste ~3 M€ asumido por Calatrava y UTE constructora, con inspecciones periódicas posteriores. Patología secundaria: filtraciones cubierta-plaza sobre Sala Martín i Soler, proyecto de impermeabilización licitado 2026 (contrataciondelestado, exp. PAS ARTS 058/26, obra prevista 2026-2027) - verificar estado antes de publicar en HARQ."
+    },
+    {
+      "id": "hemisferic",
+      "nombre": "L'Hemisfèric",
+      "autor": "Santiago Calatrava",
+      "apertura": 1998,
+      "coords": {
+        "lat": 39.4566825,
+        "lon": -0.353881,
+        "fuente": "OSM way 23433774"
+      },
+      "dimensiones": "Cubierta ovoide ~100-110 m longitud, bóveda/pantalla cóncava 900 m2 y ~24-32 m diámetro según fuente (CAC: bóveda 32 m, pantalla 900 m2, 304 plazas; Informes 2000: 321 butacas), estanque 24.000 m2",
+      "estructura": "Ojo de la sabiduría: semiesfera-pupila de hormigón gunitado sobre meridianos metálicos, párpados como bóvedas tóricas ligeras de acero/aluminio/vidrio con lamas móviles hidráulicas que abren/cierran; base y servicios de hormigón armado blanco (14.000 m3) bajo cota de estanques, cimentación pantallas y losas de gran canto (Calatrava, Informes de la Construcción 52, 2000). Reflejo en agua completa la esfera.",
+      "materiales": "Hormigón blanco, acero, aluminio, vidrio.",
+      "patologias_restauracion": "Sin patología mayor documentada en fuentes consultadas; mantenimiento de mecanismos móviles y lámina de agua."
+    },
+    {
+      "id": "umbracle",
+      "nombre": "L'Umbracle",
+      "autor": "Santiago Calatrava",
+      "apertura": "2000 oficial / 2001 otras fuentes",
+      "coords": {
+        "lat": 39.4556032,
+        "lon": -0.35417,
+        "fuente": "OSM way 23433784"
+      },
+      "dimensiones": "320 m x 60 m, 18 m altura, jardín 17.000-17.500 m2 sobre aparcamiento 661 coches + 25 autobuses (CAC)",
+      "estructura": "Paseo-mirador ajardinado cubierto por 55 arcos fijos y 54 flotantes de hormigón blanco/trencadís, pérgola que tamiza luz mediterránea; Passeig de l'Art esculturas y Jardí d'Astronomia; vegetación mediterránea/tropical, palmeras y trepadoras sobre losa del parking.",
+      "materiales": "Hormigón blanco, trencadís, madera de teca en paseo (citada), vegetación.",
+      "patologias_restauracion": "Sin patología mayor localizada; vulnerabilidad típica: impermeabilización losa-jardín sobre aparcamiento (no afirmar sin informe)."
+    },
+    {
+      "id": "museu_ciencies",
+      "nombre": "Museu de les Ciències Príncipe Felipe",
+      "autor": "Santiago Calatrava",
+      "apertura": 2000,
+      "coords": {
+        "lat": 39.4556449,
+        "lon": -0.3513033,
+        "fuente": "OSM relation 14693200"
+      },
+      "dimensiones": "241 m x 104 m en parcela 250x120 m (otras fuentes 220x80x55 m: discrepancia según envolvente/parcela), altura 54-55 m, 42.000 m2 construidos, 26.000 expositivos, 18.590 m2 acristalados (CAC)",
+      "estructura": "Nave longitudinal por repetición modular de sección transversal como pabellón de exposición universal / esqueleto de cetáceo: 5 grandes machones arborescentes de hormigón que se ramifican en 21 arcos que sostienen cubierta inclinada de aluminio y ménsulas del muro cortina norte acristalado (>50 m altura); fachada sur retícula hormigón blanco/vidrio que filtra sol; 3 niveles expositivos + vacío longitudinal-mirador al cauce (Calatrava, Informes 2000; Arquitectura Viva). Péndulo Foucault 34 m y ADN 15 m interiores.",
+      "materiales": "Hormigón blanco, vidrio, aluminio/acero.",
+      "patologias_restauracion": "Crítica recurrente de climatización por gran superficie acristalada en clima cálido (fuentes divulgativas, no informe técnico localizado): marcar como hipótesis a verificar, no hecho."
+    },
+    {
+      "id": "pont_assut_or",
+      "nombre": "Pont de l'Assut de l'Or",
+      "autor": "Santiago Calatrava",
+      "apertura": 2008,
+      "coords": {
+        "lat": 39.4548569,
+        "lon": -0.3497705,
+        "fuente": "OSM way 143096252"
+      },
+      "dimensiones": "Longitud total 345 m (tramo hormigón 95 m + atirantado 180 m, luz 160 m), ancho 34-38 m, pilono curvo inclinado 40° de 125 m (punto más alto ciudad, 127 con pararrayos)",
+      "estructura": "Puente atirantado en arpa de un solo vano sobre el complejo + viaducto de hormigón blanco sobre cauce; tablero metálico con núcleo y 72 costillas de 21 t, 29 tirantes frontales a 26° y 4 cables de retenida; acero S460 en pilono. Une ronda sur/López Piñero con calle Menorca/Alameda. Nombre del antiguo azud de la Acequia del Oro junto al Àgora.",
+      "materiales": "Acero estructural blanco, hormigón blanco.",
+      "patologias_restauracion": "Sobrecoste: adjudicado 23,2 M€, coste final 59,9 M€ según Sindicatura de Comptes (fuentes secundarias). Problemas de seguridad vial por cambio de rasante citados en prensa/divulgación."
+    },
+    {
+      "id": "agora",
+      "nombre": "L'Àgora / CaixaForum València",
+      "autor": "Santiago Calatrava (NO Félix Candela: error en página oficial CAC consultada 2026-12-23); adecuación Enric Ruiz-Geli / Cloud 9",
+      "apertura": "2009 inconcluso; CaixaForum 2022-06-22",
+      "coords": {
+        "lat": 39.4539962,
+        "lon": -0.3495722,
+        "fuente": "OSM node 9983879720 CaixaForum València"
+      },
+      "dimensiones": "Planta elíptica ~5.000 m2, 104 m longitud x 60 m ancho, altura 70 m CAC / 80-85 m otras fuentes (discrepancia), área cubierta 4.811 m2 CAC",
+      "estructura": "Gran plaza cubierta multifuncional entre Pont Assut de l'Or y Oceanogràfic, forma de manos entrelazadas / casco: cubierta metálica abovedada de 49 pórticos arriostrados por parejas de arcos laterales y centrales, cerramiento vidrio y trencadís azul en base; alas/dedos superiores móviles de luz nunca terminados (95% construido según estudio). Vacío y uso esporádico (Open tenis 2009) hasta reconversión: Cloud 9 inserta 'paisaje de células vivas' ligero (fibra vidrio, cerámica Cumella, estructura atornillada 540 t) con 2 salas exposición, auditorio 300, librería, restaurante, ~8.200-10.000 m2, inversión Fundación la Caixa 19 M€ (Arquitectura Viva, CERCHA 154/2022).",
+      "materiales": "Acero, vidrio, trencadís azul/blanco; interior 2022 fibra de vidrio y polímeros ligeros.",
+      "patologias_restauracion": "Patología de programa: edificio inacabado sin uso 2009-2020; restauración como reutilización adaptativa, no reparación estructural."
+    },
+    {
+      "id": "oceanografic",
+      "nombre": "L'Oceanogràfic",
+      "autor": "Félix Candela (cubiertas edificios principales), con ingenieros Alberto Domingo y Carlos Lázaro; proyecto parque Carlos Fernández Casado / José María Tomás citados",
+      "apertura": "2002 oficial / público 2003",
+      "coords": {
+        "lat": 39.4530495,
+        "lon": -0.3471814,
+        "fuente": "OSM way 23433776"
+      },
+      "dimensiones": "110.000 m2 construidos (CAC), 42 millones litros agua, túnel 70 m, mayor acuario de Europa en su apertura",
+      "estructura": "Conjunto de edificios enterrados alrededor/flotando sobre lago artificial central, cada uno un ecosistema (Mediterráneo, Humedales, Templados/Tropicales, Océanos, Ártico, Antártico, Islas, Mar Rojo, delfinario). Cubiertas de acceso y restaurante submarino: láminas de paraboloide hiperbólico (hypar) de Candela, p.ej. restaurante con lóbulos radiales; otras cubiertas estructuras metálicas espaciales (Aguas Continentales, Árticos, Auditorio). Cimentación pilotes hormigonados in situ con entubación recuperable por arcillas blandas, rellenos aligerados con arlita (Fernández Casado & Candela, Informes 52, 2000, DOI 10.3989/ic.2000.v52.i469-470.691). Tesis/TFM UPV Espinal 2014 analiza cubierta JHypar restaurante: geometría, fibras metálicas, cimbra/encofrado.",
+      "materiales": "Hormigón armado laminar blanco, acero, vidrio, trencadís en cubiertas.",
+      "patologias_restauracion": "Sin patología mayor localizada en fuentes; complejidad de mantenimiento de cubiertas laminares y sistemas de agua salada."
+    },
+    {
+      "id": "torre_telecomunicaciones",
+      "nombre": "Torre de Telecomunicaciones (no construida)",
+      "autor": "Santiago Calatrava",
+      "apertura": null,
+      "coords": null,
+      "dimensiones": "382 m proyectados (Monreal/CAC)",
+      "estructura": "Icono vertical del proyecto 1991 con planetario y museo; cimientos iniciados, cancelada tras cambio gobierno 1995 y sustituida por Palau de les Arts sobre su emplazamiento. Incluir en HARQ solo como proyecto/no construido, nunca como obra.",
+      "materiales": null,
+      "patologias_restauracion": "Cancelación política/programática."
+    },
+    {
+      "id": "torres_calatrava",
+      "nombre": "Torres de Calatrava / Valencia-Castellón-Alicante (no construidas)",
+      "autor": "Santiago Calatrava",
+      "apertura": null,
+      "coords": null,
+      "dimensiones": "Presentadas 2004: 4 torres 280/260/240/220 m, reducidas 2005 a 3 helicoidales 308 m/80 plantas, 266/70, 220/58 + bloque horizontal 8 plantas, 112.000 m2 residencial + 50.500 terciario",
+      "estructura": "Rascacielos de torsión helicoidal junto al complejo; anteproyecto y proyecto básico pagados 15,08 M€ sin IVA (contrato CACSA 2005, sentencia TS citada), coste obra estimado 335-450 M€, inviabilidad urbanística/jurídica/económica, denuncia archivada 2011, observaciones Sindicatura de Comptes. Solo maquetas/proyecto.",
+      "materiales": null,
+      "patologias_restauracion": "No construido; caso de gestión, no de restauración."
+    }
+  ],
+  "cacCredits": [
+    {
+      "elemento": "hemisferic",
+      "archivo": "hemisferic_01.jpg",
+      "autor": "Diego Delso",
+      "licencia": "CC BY-SA 3.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:El_Hemisf%C3%A9rico,_Ciudad_de_las_Artes_y_las_Ciencias,_Valencia,_Espa%C3%B1a,_2014-06-29,_DD_60-62_HDR.JPG",
+      "tituloCommons": "File:El Hemisférico, Ciudad de las Artes y las Ciencias, Valencia, España, 2014-06-29, DD 60-62 HDR.JPG",
+      "anchoOriginal": 5532,
+      "altoOriginal": 3688
+    },
+    {
+      "elemento": "hemisferic",
+      "archivo": "hemisferic_02.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-021.jpg",
+      "tituloCommons": "File:20211115.Valencia.-021.jpg",
+      "anchoOriginal": 9248,
+      "altoOriginal": 6936
+    },
+    {
+      "elemento": "hemisferic",
+      "archivo": "hemisferic_03.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-014.jpg",
+      "tituloCommons": "File:20211115.Valencia.-014.jpg",
+      "anchoOriginal": 8000,
+      "altoOriginal": 6000
+    },
+    {
+      "elemento": "hemisferic",
+      "archivo": "hemisferic_04.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-025.jpg",
+      "tituloCommons": "File:20211115.Valencia.-025.jpg",
+      "anchoOriginal": 8000,
+      "altoOriginal": 6000
+    },
+    {
+      "elemento": "museu_ciencies",
+      "archivo": "museu_ciencies_01.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-012.jpg",
+      "tituloCommons": "File:20211115.Valencia.-012.jpg",
+      "anchoOriginal": 8000,
+      "altoOriginal": 6000
+    },
+    {
+      "elemento": "museu_ciencies",
+      "archivo": "museu_ciencies_02.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-013.jpg",
+      "tituloCommons": "File:20211115.Valencia.-013.jpg",
+      "anchoOriginal": 8000,
+      "altoOriginal": 6000
+    },
+    {
+      "elemento": "museu_ciencies",
+      "archivo": "museu_ciencies_03.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-020.jpg",
+      "tituloCommons": "File:20211115.Valencia.-020.jpg",
+      "anchoOriginal": 8000,
+      "altoOriginal": 6000
+    },
+    {
+      "elemento": "museu_ciencies",
+      "archivo": "museu_ciencies_04.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-023.jpg",
+      "tituloCommons": "File:20211115.Valencia.-023.jpg",
+      "anchoOriginal": 8000,
+      "altoOriginal": 6000
+    },
+    {
+      "elemento": "umbracle",
+      "archivo": "umbracle_01.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-022.jpg",
+      "tituloCommons": "File:20211115.Valencia.-022.jpg",
+      "anchoOriginal": 9248,
+      "altoOriginal": 6936
+    },
+    {
+      "elemento": "umbracle",
+      "archivo": "umbracle_02.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-033.jpg",
+      "tituloCommons": "File:20211115.Valencia.-033.jpg",
+      "anchoOriginal": 9248,
+      "altoOriginal": 6936
+    },
+    {
+      "elemento": "umbracle",
+      "archivo": "umbracle_03.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-034.jpg",
+      "tituloCommons": "File:20211115.Valencia.-034.jpg",
+      "anchoOriginal": 9248,
+      "altoOriginal": 6936
+    },
+    {
+      "elemento": "oceanografic",
+      "archivo": "oceanografic_01.jpg",
+      "autor": "Steven Lek",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:L%27Oceanogr%C3%A0fic_Artico_Valencia_2019.jpg",
+      "tituloCommons": "File:L'Oceanogràfic Artico Valencia 2019.jpg",
+      "anchoOriginal": 4928,
+      "altoOriginal": 3264
+    },
+    {
+      "elemento": "oceanografic",
+      "archivo": "oceanografic_02.jpg",
+      "autor": "Steven Lek",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:L%27Oceanogr%C3%A0fic_Valencia_2019_4.jpg",
+      "tituloCommons": "File:L'Oceanogràfic Valencia 2019 4.jpg",
+      "anchoOriginal": 4928,
+      "altoOriginal": 3264
+    },
+    {
+      "elemento": "oceanografic",
+      "archivo": "oceanografic_03.jpg",
+      "autor": "Felipe Gabaldón  from   Spain",
+      "licencia": "CC BY 2.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by/2.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:L%27Oceanografic_(Valencia,_Spain)_01.jpg",
+      "tituloCommons": "File:L'Oceanografic (Valencia, Spain) 01.jpg",
+      "anchoOriginal": 4302,
+      "altoOriginal": 2860
+    },
+    {
+      "elemento": "oceanografic",
+      "archivo": "oceanografic_04.jpg",
+      "autor": "Léodras",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Oceanografic_Restaurant.jpg",
+      "tituloCommons": "File:Oceanografic Restaurant.jpg",
+      "anchoOriginal": 4288,
+      "altoOriginal": 3216
+    },
+    {
+      "elemento": "palau_arts",
+      "archivo": "palau_arts_01.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-045.jpg",
+      "tituloCommons": "File:20211115.Valencia.-045.jpg",
+      "anchoOriginal": 9248,
+      "altoOriginal": 6936
+    },
+    {
+      "elemento": "palau_arts",
+      "archivo": "palau_arts_02.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-042.jpg",
+      "tituloCommons": "File:20211115.Valencia.-042.jpg",
+      "anchoOriginal": 8000,
+      "altoOriginal": 6000
+    },
+    {
+      "elemento": "palau_arts",
+      "archivo": "palau_arts_03.jpg",
+      "autor": "Nan Palmero  from San Antonio, TX, USA",
+      "licencia": "CC BY 2.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by/2.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Ciudad_de_las_artes_y_las_ciencias_(28893095834).jpg",
+      "tituloCommons": "File:Ciudad de las artes y las ciencias (28893095834).jpg",
+      "anchoOriginal": 6480,
+      "altoOriginal": 4320
+    },
+    {
+      "elemento": "palau_arts",
+      "archivo": "palau_arts_04.jpg",
+      "autor": "Nan Palmero  from San Antonio, TX, USA",
+      "licencia": "CC BY 2.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by/2.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Ciudad_de_las_artes_y_las_ciencias_(29437750711).jpg",
+      "tituloCommons": "File:Ciudad de las artes y las ciencias (29437750711).jpg",
+      "anchoOriginal": 6480,
+      "altoOriginal": 4320
+    },
+    {
+      "elemento": "agora",
+      "archivo": "agora_01.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-011.jpg",
+      "tituloCommons": "File:20211115.Valencia.-011.jpg",
+      "anchoOriginal": 8000,
+      "altoOriginal": 6000
+    },
+    {
+      "elemento": "agora",
+      "archivo": "agora_02.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-015.jpg",
+      "tituloCommons": "File:20211115.Valencia.-015.jpg",
+      "anchoOriginal": 8000,
+      "altoOriginal": 6000
+    },
+    {
+      "elemento": "agora",
+      "archivo": "agora_03.jpg",
+      "autor": "Esniom",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:L%27%C3%80gora_and_Assut_de_l%27Or_bridge_from_the_Turia_gardens,_Valencia.jpg",
+      "tituloCommons": "File:L'Àgora and Assut de l'Or bridge from the Turia gardens, Valencia.jpg",
+      "anchoOriginal": 6000,
+      "altoOriginal": 4000
+    },
+    {
+      "elemento": "pont_assut_or",
+      "archivo": "pont_assut_or_01.jpg",
+      "autor": "Dorieo",
+      "licencia": "CC BY-SA 3.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:L%27%C3%80gora_i_el_Pont_de_l%27Assut_de_l%27Or.jpg",
+      "tituloCommons": "File:L'Àgora i el Pont de l'Assut de l'Or.jpg",
+      "anchoOriginal": 5800,
+      "altoOriginal": 3867
+    },
+    {
+      "elemento": "pont_assut_or",
+      "archivo": "pont_assut_or_02.jpg",
+      "autor": "Dorieo",
+      "licencia": "CC BY-SA 3.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Museu_de_les_Ciencies_Pr%C3%ADncipe_Felipe,_l%27%C3%80gora_i_el_Pont_de_l%27Assut_de_l%27Or.jpg",
+      "tituloCommons": "File:Museu de les Ciencies Príncipe Felipe, l'Àgora i el Pont de l'Assut de l'Or.jpg",
+      "anchoOriginal": 5800,
+      "altoOriginal": 3867
+    },
+    {
+      "elemento": "pont_assut_or",
+      "archivo": "pont_assut_or_03.jpg",
+      "autor": "Sjaak Kempe  from Groningen, The Netherlands",
+      "licencia": "CC BY 2.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by/2.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20151120_009_Valencia_-_Agora_(23035494940).jpg",
+      "tituloCommons": "File:20151120 009 Valencia - Agora (23035494940).jpg",
+      "anchoOriginal": 5184,
+      "altoOriginal": 3888
+    },
+    {
+      "elemento": "conjunto",
+      "archivo": "conjunto_01.jpg",
+      "autor": "Bybbisch94, Christian Gebhardt",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:20211115.Valencia.-019.jpg",
+      "tituloCommons": "File:20211115.Valencia.-019.jpg",
+      "anchoOriginal": 9248,
+      "altoOriginal": 6936
+    },
+    {
+      "elemento": "conjunto",
+      "archivo": "conjunto_02.jpg",
+      "autor": "Bene Riobó",
+      "licencia": "CC BY-SA 4.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Cidade_das_Artes_e_as_Ciencias.jpg",
+      "tituloCommons": "File:Cidade das Artes e as Ciencias.jpg",
+      "anchoOriginal": 8648,
+      "altoOriginal": 2800
+    },
+    {
+      "elemento": "conjunto",
+      "archivo": "conjunto_03.jpg",
+      "autor": "kuhnmi",
+      "licencia": "CC BY 2.0",
+      "licenciaUrl": "https://creativecommons.org/licenses/by/2.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:City_of_Arts_and_Sciences_by_Night_(35427641542).jpg",
+      "tituloCommons": "File:City of Arts and Sciences by Night (35427641542).jpg",
+      "anchoOriginal": 5680,
+      "altoOriginal": 3195
+    }
+  ],
+  "cacDiscrepancias": [
+    "Àgora autor en CAC oficial erróneo",
+    "Umbracle 2000 vs 2001",
+    "Oceanogràfic 2002 vs apertura 2003",
+    "Museo 241x104 vs 220x80",
+    "Àgora altura 70 vs 80-85 m",
+    "Palau Sala Principal 1.400 vs 1.700 plazas"
+  ],
+  "cacFuentes": [
+    {
+      "tipo": "oficial",
+      "cita": "CAC Ciutat de les Arts i les Ciències, Arquitectura",
+      "url": "https://cac.es/arquitectura/",
+      "nota": "Datos dimensiones/fechas; contiene error Àgora=Félix Candela, corregir a Calatrava."
+    },
+    {
+      "tipo": "oficial_dossier",
+      "cita": "CACSA Información General (PDF servicios.cac.es)",
+      "url": "https://servicios.cac.es/portalocupacio/documentos/temarios_ext/informacion_gral_cacsa.pdf"
+    },
+    {
+      "tipo": "revista_cientifica",
+      "cita": "Calatrava, L'Hemisfèric: una ventana al mundo; Museo de las Ciencias; Fernández Casado & Candela, Parque Oceanográfico Universal. Informes de la Construcción 52(469-470), 2000, CSIC, CC BY 4.0",
+      "url": "https://informesdelaconstruccion.revistas.csic.es/index.php/informesdelaconstruccion/article/view/691"
+    },
+    {
+      "tipo": "revista",
+      "cita": "Sanchis Sampedro, La reinterpretación de la cúpula en la Ciutat de les Arts i les Ciències, Domes and Cupolas 2(1), 2015, UPV",
+      "url": "http://www.pontecorboli.com/digital/dc-articles/2018/Sanchis.pdf"
+    },
+    {
+      "tipo": "tesis_tfm",
+      "cita": "Espinal Rosario, Análisis cubierta JHypar restaurante submarino Oceanogràfic, TFM ETSA-UPV 2013/14",
+      "url": "https://ar.scieee.com/paper/240423626/text"
+    },
+    {
+      "tipo": "revista_arquitectura",
+      "cita": "Arquitectura Viva: El caso de Santiago Calatrava (trencadís Palau); Museo de las Ciencias; CaixaForum Valencia",
+      "url": "https://arquitecturaviva.com/articulos/el-caso-de-santiago-calatrava"
+    },
+    {
+      "tipo": "revista_tecnica",
+      "cita": "CERCHA 154, oct 2022, CaixaForum Valencia rehabilitación Ágora",
+      "url": "https://www.riarte.es/bitstream/handle/20.500.12251/2743/CERCHA%20154%20OCT-22.%20pp.%2062-68.%20CaixaForum%20Valencia.%20Arte%20dentro%20del%20arte.pdf?sequence=1&isAllowed=y"
+    },
+    {
+      "tipo": "institucional",
+      "cita": "Monreal (CAC), Más de 30 años de una apuesta innovadora por la ciencia, missionsvalencia.eu",
+      "url": "https://www.missionsvalencia.eu/wp-content/uploads/2022/10/Julio-Monreal_V2.pdf"
+    },
+    {
+      "tipo": "contratacion_publica",
+      "cita": "Impermeabilización Sala Martín i Soler Palau, contrataciondelestado.es exp PAS ARTS 058/26 (2026)",
+      "url": "https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?cifrado=QUC1GjXXSiLkydRHJBmbpw%3D%3D&DocumentIdParam=JOG%2BiPsAr6NLrS7NaV1ORgKAOygaym1wbNfk9KbZkJOOd5qfw6%2BRUkU/%2Bimc5lhyGHOTdg/dOj9zSNajtrDIBOz51keJNmB5ASfR5a2u11B7QB3HKyQaFUExmUVQCerk"
+    },
+    {
+      "tipo": "coordenadas",
+      "cita": "OpenStreetMap vía Nominatim, osm_id por elemento",
+      "url": "https://nominatim.openstreetmap.org/"
+    }
+  ],
+  "valenciaHistoricaPending": [
+    {
+      "id": "almoina",
+      "nombre": "Almoina / huella romana",
+      "capa": "romana",
+      "coordenadas": {
+        "lat": 39.4761697,
+        "lon": -0.3741005,
+        "fuente": "OpenStreetMap Nominatim",
+        "osm": "relation/11150998"
+      },
+      "restauracion": [
+        {
+          "cita": "Ribera & Escriva, Anas 36 (2023) 111-144, Valentia imperial y Almoina",
+          "url": "https://www.cultura.gob.es/mnromano/dam/jcr:9c0cc49a-e650-41df-bd90-fa2c2632b0af/03-anas-36--a-ribera-mi-escriva.pdf"
+        },
+        {
+          "cita": "Albiach et al., ultimas excavaciones 1992-1998 solar Almoina, zona episcopal",
+          "url": "https://publicacions.iec.cat/repository/pdf/00000452/00000080.pdf"
+        }
+      ],
+      "nota": "Sin foto libre descargada (corte HTTP 429 en Commons)"
+    },
+    {
+      "id": "portal-valldigna",
+      "nombre": "Huella árabe: muralla / Portal de Valldigna",
+      "capa": "arabe",
+      "coordenadas": {
+        "lat": 39.477563,
+        "lon": -0.3786202,
+        "fuente": "OpenStreetMap Nominatim",
+        "osm": "way/515327993"
+      },
+      "notaCoordenadas": "Portal verificado; trazado muralla = null (no un punto)",
+      "restauracion": [
+        {
+          "cita": "Ayuntamiento Valencia Infociudad: Portal abierto 1400 en muralla islamica hacia moreria",
+          "url": "https://www.valencia.es/-/infociudad-portal-de-valldigna"
+        }
+      ],
+      "nota": "Sin foto libre descargada (corte HTTP 429 en Commons)"
+    },
+    {
+      "id": "banos-almirante",
+      "nombre": "Baños del Almirante",
+      "capa": "gotica",
+      "coordenadas": null,
+      "notaCoordenadas": "Nominatim devolvio la calle, no el edificio: null",
+      "restauracion": [
+        {
+          "cita": "Generalitat Valenciana Banys de l'Almirall: estudio Camps & Torro, construccion 1313-1320, restauraciones 1961-63 y 2001-05",
+          "url": "https://banysalmirall.gva.es/es/breve-resena-historica"
+        }
+      ],
+      "nota": "Sin foto libre descargada; coordenadas null verificadas"
+    },
+    {
+      "id": "torres-quart",
+      "nombre": "Torres de Quart",
+      "capa": "gotica",
+      "coordenadas": {
+        "lat": 39.4758995,
+        "lon": -0.3839275,
+        "fuente": "OpenStreetMap Nominatim",
+        "osm": "way/13073736"
+      },
+      "restauracion": [
+        {
+          "cita": "Ayuntamiento Valencia, limpieza/conservacion 2025-26, 47.489,25 EUR, minima intervencion",
+          "url": "https://www.valencia.es/-/reapertura-torres-de-quart-val%C3%A8ncia"
+        }
+      ],
+      "nota": "Sin foto libre descargada (corte HTTP 429 en Commons)"
+    },
+    {
+      "id": "palacio-generalitat",
+      "nombre": "Palacio de la Generalitat",
+      "capa": "gotica",
+      "coordenadas": {
+        "lat": 39.4766557,
+        "lon": -0.3763771,
+        "fuente": "OpenStreetMap Nominatim",
+        "osm": "relation/11137438"
+      },
+      "restauracion": [
+        {
+          "cita": "Generalitat/IVCR+i 19/08/2018: limpieza/proteccion puerta renacentista Sala Nova y frontal altar",
+          "url": "https://comunica.gva.es/es/detalle?id=360529941&site=174860102"
+        }
+      ],
+      "nota": "Sin foto libre descargada (corte HTTP 429 en Commons)"
+    },
+    {
+      "id": "colegio-patriarca",
+      "nombre": "Colegio del Patriarca",
+      "capa": "barroca",
+      "coordenadas": null,
+      "restauracion": [
+        {
+          "cita": "Consell Valencia de Cultura, informe proyecto restauracion Colegio Corpus Christi, Ple 24/11/2014",
+          "url": "https://cvcultura.es/wp-content/uploads/Informe_Colegio_Patriarca.pdf"
+        }
+      ],
+      "nota": "Sin foto libre descargada; coordenadas null"
+    },
+    {
+      "id": "san-nicolas",
+      "nombre": "Iglesia de San Nicolás",
+      "capa": "barroca",
+      "coordenadas": null,
+      "notaCoordenadas": "Nominatim devolvio Requena (incorrecto): null",
+      "restauracion": [
+        {
+          "cita": "UPV/IRP, restauracion 1.904 m2 frescos Dionis Vidal/Palomino, dir. Pilar Roig & Carlos Campos",
+          "url": "http://www.upv.es/noticias-upv/noticia-7981-iglesia-de-san-es.html"
+        }
+      ],
+      "nota": "Sin foto libre descargada; coordenadas null (Nominatim devolvió Requena)"
+    },
+    {
+      "id": "santa-catalina",
+      "nombre": "Santa Catalina",
+      "capa": "barroca",
+      "coordenadas": {
+        "lat": 39.4741183,
+        "lon": -0.3764005,
+        "fuente": "OpenStreetMap Nominatim",
+        "osm": "way/135638445"
+      },
+      "restauracion": [
+        {
+          "cita": "Archidiocesis Valencia 10/04/2024: campana mayor nueva + 5 restauradas, proyecto DG Patrimonio GVA",
+          "url": "https://www.archivalencia.org/la-torre-de-santa-catalina-recibira-su-nueva-campana-mayor/"
+        }
+      ],
+      "nota": "Sin foto libre descargada (corte HTTP 429 en Commons)"
+    }
+  ]
+}

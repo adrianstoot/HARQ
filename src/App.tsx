@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { AppSettings, Work3DId, ArchiveWork } from '@/types/harq';
 import { WORKS, MAPPED_WORKS } from '@/data/catalog';
 import { ambientAudio } from '@/utils/ambientAudio';
@@ -6,27 +6,46 @@ import { TitleBar } from '@/components/layout/TitleBar';
 import { SettingsModal } from '@/components/layout/SettingsModal';
 import { StartScreen } from '@/components/screens/StartScreen';
 import { GlobeLaunchIntent, GlobeScreen } from '@/components/screens/GlobeScreen';
-import { AncientWondersGlobe } from '@/components/screens/AncientWondersGlobe';
 import { CatalogScreen } from '@/components/screens/CatalogScreen';
 import { CitiesScreen } from '@/components/screens/CitiesScreen';
-import { Work3DScreen } from '@/components/screens/Work3DScreen';
-import { Colosseum3DScreen } from '@/components/screens/Colosseum3DScreen';
-import { Domus3DScreen } from '@/components/screens/Domus3DScreen';
-import { Theatre3DScreen } from '@/components/screens/Theatre3DScreen';
-import { Parthenon3DScreen } from '@/components/screens/Parthenon3DScreen';
-import { Thermae3DScreen } from '@/components/screens/Thermae3DScreen';
-import { Hagia3DScreen } from '@/components/screens/Hagia3DScreen';
-import { VillaSavoye3DScreen } from '@/components/screens/VillaSavoye3DScreen';
-import { Atelier3DScreen } from '@/components/screens/Atelier3DScreen';
 import { CodexScreen } from '@/components/screens/CodexScreen';
+import { HarteScreen } from '@/components/screens/HarteScreen';
+import { PortalScreen } from '@/components/screens/PortalScreen';
 import { ConcreteSteelScreen } from '@/components/screens/ConcreteSteelScreen';
 import { AlarifeScreen } from '@/components/screens/AlarifeScreen';
-import { DownloadsScreen } from '@/components/screens/DownloadsScreen';
 import { QuizzScreen } from '@/components/screens/QuizzScreen';
-import { models as atelierModels } from '@/three/atelier/AtelierScene';
-import { useArchiveNavigation, type Frame } from '@/components/layout/useArchiveNavigation';
+import { ATELIER_MODEL_IDS } from '@/three/atelier/atelierIds';
+import { useArchiveNavigation, markWelcomeSeen, type Frame } from '@/components/layout/useArchiveNavigation';
+import { GlobeEscapeMenu } from '@/components/ui/GlobeEscapeMenu';
 import { WorkRecord } from '@/components/screens/WorkRecord';
 import { useMedia } from '@/components/ui/archiveUI';
+
+// Fase 5 performance: defer all heavy 3D studios, Rhodes ancient globe & GLB/OBJ/STL/USDZ exporters
+// so nothing 3D blocks the main globe on load.
+const AncientWondersGlobe = lazy(() => import('@/components/screens/AncientWondersGlobe').then((m) => ({ default: m.AncientWondersGlobe })));
+const DownloadsScreen = lazy(() => import('@/components/screens/DownloadsScreen').then((m) => ({ default: m.DownloadsScreen })));
+const Work3DScreen = lazy(() => import('@/components/screens/Work3DScreen').then((m) => ({ default: m.Work3DScreen })));
+const Colosseum3DScreen = lazy(() => import('@/components/screens/Colosseum3DScreen').then((m) => ({ default: m.Colosseum3DScreen })));
+const Domus3DScreen = lazy(() => import('@/components/screens/Domus3DScreen').then((m) => ({ default: m.Domus3DScreen })));
+const Theatre3DScreen = lazy(() => import('@/components/screens/Theatre3DScreen').then((m) => ({ default: m.Theatre3DScreen })));
+const Parthenon3DScreen = lazy(() => import('@/components/screens/Parthenon3DScreen').then((m) => ({ default: m.Parthenon3DScreen })));
+const Thermae3DScreen = lazy(() => import('@/components/screens/Thermae3DScreen').then((m) => ({ default: m.Thermae3DScreen })));
+const Hagia3DScreen = lazy(() => import('@/components/screens/Hagia3DScreen').then((m) => ({ default: m.Hagia3DScreen })));
+const VillaSavoye3DScreen = lazy(() => import('@/components/screens/VillaSavoye3DScreen').then((m) => ({ default: m.VillaSavoye3DScreen })));
+const Atelier3DScreen = lazy(() => import('@/components/screens/Atelier3DScreen').then((m) => ({ default: m.Atelier3DScreen })));
+
+function DeferredFallback({ es }: { es: boolean }) {
+  return (
+    <div
+      className="flex-1 flex items-center justify-center bg-[#070a10] text-[#e4c587] text-xs font-mono tracking-[0.2em] uppercase"
+      role="status"
+      aria-live="polite"
+      data-harq-deferred-loader
+    >
+      {es ? 'Cargando módulo 3D…' : 'Loading 3D module…'}
+    </div>
+  );
+}
 
 const DEFAULT_SETTINGS: AppSettings = {
   lang: 'es',
@@ -63,6 +82,7 @@ export const App: React.FC = () => {
   const top = trail[trail.length - 1];
   const screen = top.page === 'record' ? 'catalog' : top.page;
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [escapeMenuOpen, setEscapeMenuOpen] = useState(false);
   const [entering, setEntering] = useState(false);
   const [globeCoords, setGlobeCoords] = useState('41.359°N · 12.477°E');
   const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
@@ -82,7 +102,7 @@ export const App: React.FC = () => {
   const finishEntry = React.useCallback(() => setEntering(false), []);
   useEffect(() => {
     if (!entering) return;
-    const timer = window.setTimeout(finishEntry, reduced ? 0 : 2650);
+    const timer = window.setTimeout(finishEntry, reduced ? 0 : 1150);
     const skip = (event: KeyboardEvent) => { if (event.key === 'Escape') finishEntry(); };
     window.addEventListener('keydown', skip);
     return () => {
@@ -116,11 +136,24 @@ export const App: React.FC = () => {
     }
   }, [settings.soundEnabled, settings.soundVolume]);
 
+  // Sync era-based subtle procedural ambience when sound is enabled
   useEffect(() => {
-    if (screen !== 'concrete') {
-      ambientAudio.setScene('menu');
+    if (screen === 'concrete') return;
+    if (top.page === 'ancient-globe') {
+      ambientAudio.setScene('era-antiquity');
+      return;
     }
-  }, [screen]);
+    if (top.page === 'record') {
+      const w = works.get(top.workId);
+      if (w?.eraId === 'maravillas' || w?.eraId === 'antiguedad-oriental') ambientAudio.setScene('era-antiquity');
+      else if (w?.eraId === 'grecia' || w?.eraId === 'roma') ambientAudio.setScene('era-classical');
+      else if (w?.eraId === 'edad-media' || w?.eraId === 'renacimiento' || w?.eraId === 'barroco') ambientAudio.setScene('era-medieval');
+      else if (w?.eraId === 'industrial-vanguardias' || w?.eraId === 'movimiento-moderno') ambientAudio.setScene('era-modern');
+      else ambientAudio.setScene('era-contemporary');
+      return;
+    }
+    ambientAudio.setScene('menu');
+  }, [screen, top]);
 
   // Global crisp futuristic button click SFX
   useEffect(() => {
@@ -145,17 +178,23 @@ export const App: React.FC = () => {
       push({page:'ancient-globe', rhodes:'tour'});
       return;
     }
-    if (Object.hasOwnProperty.call(studioScreens,id) || Object.hasOwnProperty.call(atelierModels,id)) {
+    if (Object.hasOwnProperty.call(studioScreens,id) || ATELIER_MODEL_IDS.has(id)) {
       push({page:'work3d', workId:id as Work3DId});
     }
   };
 
+  // Escape handling: close record/codex drawers first, or toggle the Globe Escape menu
   useEffect(() => {
-    if (trail.length < 2 || settingsOpen || entering) return;
+    if (settingsOpen || entering) return;
     const escape = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open], .hq-lang-list')) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open], .hq-lang-list, [data-harq-escape-menu], [data-harq-monument-sheet]')) return;
       if ((e.target as HTMLElement)?.closest?.('input,textarea,select')) return;
-      if (top.page === 'record' || top.page === 'codex') back();
+      if (trail.length >= 2 && (top.page === 'record' || top.page === 'codex')) {
+        back();
+      } else if (top.page === 'globe') {
+        e.preventDefault();
+        setEscapeMenuOpen((v) => !v);
+      }
     };
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
@@ -175,20 +214,40 @@ export const App: React.FC = () => {
           mode:frame.mode, epochId:frame.epochId, snapshotId:frame.snapshotId as GlobeLaunchIntent['snapshotId'], work:sites.get(frame.workId ?? ''), nonce:frame.key
         } : null;
         return <GlobeScreen settings={settings} launchIntent={intent} suspended={suspended}
-          onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords} />;
+          onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords}
+          onBack={() => navigate('start')} onNavigateSection={(s) => navigate(s)} />;
       }
       case 'ancient-globe':
-        return <AncientWondersGlobe settings={settings} suspended={suspended} rhodes={frame.rhodes}
-          onExit={() => navigate('globe')} onOpenRecord={openRecord} />;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <AncientWondersGlobe settings={settings} suspended={suspended} rhodes={frame.rhodes}
+              onExit={() => navigate('globe')} onOpenRecord={openRecord} />
+          </Suspense>
+        );
       case 'cities':
         return <CitiesScreen settings={settings} initialWork={sites.get(frame.workId ?? '')}
           reduced={reduced} onOpenRecord={openRecord} suspended={suspended}/>;
-      case 'record':
-        return <WorkRecord settings={settings} work={works.get(frame.workId)!} reduced={reduced}
+      case 'record': {
+        const recordWork = works.get(frame.workId);
+        if (!recordWork) {
+          return <GlobeScreen settings={settings} launchIntent={null} suspended={suspended}
+            onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords} />;
+        }
+        return <WorkRecord settings={settings} work={recordWork} reduced={reduced}
           onAuthor={openAuthor} onStudio={openWork3D}
           onCity={() => push({page:'cities',workId:frame.workId})}
           onGlobe={mode => push({page:'globe',workId:frame.workId,mode})}
-          onOpenChingPlate={plateId => push({page:'codex', chingPlateId: plateId})} />;
+          onOpenChingPlate={plateId => push({page:'codex', chingPlateId: plateId})}
+          onOpenHarte={() => push({page:'harte'})} />;
+      }
+      case 'harte':
+        return <HarteScreen settings={settings}
+          onOpenWork={workId => push({page:'record', workId})}
+          onOpenAuthor={openAuthor} />;
+      case 'community':
+        return <PortalScreen mode="community" settings={settings} onSwitchMode={(m) => navigate(m)} />;
+      case 'admin':
+        return <PortalScreen mode="admin" settings={settings} onSwitchMode={(m) => navigate(m)} />;
       case 'codex':
         return <CodexScreen settings={settings} reduced={reduced} suspended={suspended}
           initialAuthorId={frame.authorId} initialChingPlateId={frame.chingPlateId} onAuthor={openAuthor}
@@ -199,14 +258,22 @@ export const App: React.FC = () => {
       case 'alarife':
         return <AlarifeScreen settings={settings} suspended={suspended} />;
       case 'downloads':
-        return <DownloadsScreen settings={settings} reduced={reduced} suspended={suspended}
-          onOpenWork3D={openWork3D} onOpenRecord={openRecord} />;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <DownloadsScreen settings={settings} reduced={reduced} suspended={suspended}
+              onOpenWork3D={openWork3D} onOpenRecord={openRecord} />
+          </Suspense>
+        );
       case 'quizz':
         return <QuizzScreen settings={settings} suspended={suspended} onOpenRecord={openRecord} />;
       case 'work3d': {
         const Studio = studioScreens[frame.workId as keyof typeof studioScreens];
         const studioProps = {settings, onBackToCatalog:() => navigate('catalog'), onSwitchWork:switchStudio};
-        return Studio ? <Studio {...studioProps}/> : <Atelier3DScreen workId={frame.workId} {...studioProps}/>;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            {Studio ? <Studio {...studioProps}/> : <Atelier3DScreen workId={frame.workId} {...studioProps}/>}
+          </Suspense>
+        );
       }
       default: return null;
     }
@@ -219,7 +286,7 @@ export const App: React.FC = () => {
         settings.theme === 'dark' ? 'bg-[#070709] text-[#F5F5F7]' : 'bg-[#F6F6F8] text-[#09090B]'
       }`}
     >
-      {screen !== 'start' && !entering && (
+      {!entering && top.page !== 'start' && (
         <TitleBar
           screen={screen}
           onNavigate={navigate}
@@ -236,24 +303,50 @@ export const App: React.FC = () => {
       {(screen === 'start' || entering) && (
         <StartScreen
           settings={settings}
+          mode={top.page === 'start' && top.welcome ? 'welcome' : 'home'}
           onStart={() => {
+            markWelcomeSeen();
             ambientAudio.playSfx('boot');
             setEntering(!reduced);
             navigate('globe');
+          }}
+          onNavigate={(page) => {
+            markWelcomeSeen();
+            navigate(page);
+          }}
+          onOpenWork={(work) => {
+            markWelcomeSeen();
+            openRecord(work);
           }}
           onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
           entering={entering}
           reduced={reduced}
           suspended={settingsOpen}
-          onSkip={finishEntry}
+          onSkip={() => {
+            markWelcomeSeen();
+            finishEntry();
+            navigate('globe');
+          }}
         />
       )}
 
       {screen !== 'start' && <div className="hq-pages">
         {trail.map(frame => <PageLayer active={frame === top} key={frame.key}>
-          {renderPage(frame,settingsOpen || frame !== top)}
+          {renderPage(frame, settingsOpen || escapeMenuOpen || frame !== top)}
         </PageLayer>)}
       </div>}
+
+      <GlobeEscapeMenu
+        open={escapeMenuOpen}
+        settings={settings}
+        onClose={() => setEscapeMenuOpen(false)}
+        onNavigate={(page) => {
+          markWelcomeSeen();
+          navigate(page);
+        }}
+        onToggleSound={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
 
       <SettingsModal
         open={settingsOpen}

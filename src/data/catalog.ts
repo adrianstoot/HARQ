@@ -14,6 +14,7 @@ import { RABAT_TREATISE_WORKS } from './rabatTreatiseWorks';
 import { LE_CORBUSIER_WORKS } from './leCorbusierWorks';
 import { WRIGHT_WORKS } from './wrightWorks';
 import { CHING_LANDMARK_WORKS } from './chingLandmarkWorks';
+import { applyV4Enrichment, CAC_BUILT_WORKS } from './v4Enrichment';
 import { enrichWorkWithDistinctions } from './distinctions';
 import architecturePhotos from './architecturePhotos.json';
 import localPhotoCovers from './localPhotoCovers.json';
@@ -1084,24 +1085,60 @@ const original: WorkItem[] = [
   ...LE_CORBUSIER_WORKS,
   ...WRIGHT_WORKS,
   ...CHING_LANDMARK_WORKS,
+  ...CAC_BUILT_WORKS,
 ];
+
+/**
+ * Canonical duplicates: the same monument described by two datasets.
+ * The treatise record is merged into the heritage record (images, sources,
+ * highlights) and dropped, so Rabat counts unique monuments only.
+ */
+const DUPLICATE_ALIASES: Record<string, string> = {
+  'bab-oudaia-rabat': 'bab-oudaia',
+  'bab-rouah-rabat': 'bab-er-rouah',
+};
+
+function dedupeWorks(works: WorkItem[]): WorkItem[] {
+  const byId = new Map(works.map((w) => [w.id, w]));
+  const merged = new Map<string, WorkItem>();
+  for (const work of works) {
+    const canonicalId = DUPLICATE_ALIASES[work.id];
+    if (!canonicalId || !byId.has(canonicalId)) continue;
+    const canonical = merged.get(canonicalId) ?? byId.get(canonicalId)!;
+    merged.set(canonicalId, {
+      ...canonical,
+      secondaryImages: [...new Set([
+        ...(canonical.secondaryImages ?? []),
+        work.image,
+        ...(work.secondaryImages ?? []),
+      ])].filter((src) => src !== canonical.image),
+      highlights: [...(canonical.highlights ?? []), ...(work.highlights ?? [])],
+      sources: [...new Set([...canonical.sources, ...work.sources])],
+    });
+  }
+  return works
+    .filter((w) => !(w.id in DUPLICATE_ALIASES && byId.has(DUPLICATE_ALIASES[w.id])))
+    .map((w) => merged.get(w.id) ?? w);
+}
 
 const photoIndex: Record<string, { image: string; source: string; author: string; license: string }> = architecturePhotos;
 const localCovers: Record<string, string> = localPhotoCovers;
 
-export const WORKS: ArchiveWork[] = integrateStudies(original).map(enrichWorkWithDistinctions)
-  .map(work => {
-    const photo = photoIndex[work.id];
-    const cover = photo?.image ?? localCovers[work.id];
-    if (!cover) return work;
-    return {
-      ...work,
-      image: cover,
-      study: work.study ? { ...work.study, diagram: false } : undefined,
-      secondaryImages: [...new Set([...(work.secondaryImages ?? [])].filter(src => src !== cover))],
-      sources: photo ? [...work.sources, `${photo.author || 'Wikimedia'} · ${photo.license} · ${photo.source}`] : work.sources,
-    };
-  })
+export const WORKS: ArchiveWork[] = applyV4Enrichment(
+  integrateStudies(dedupeWorks(original)).map(enrichWorkWithDistinctions)
+    .map(work => {
+      const photo = photoIndex[work.id];
+      const cover = photo?.image ?? localCovers[work.id];
+      if (!cover) return work;
+      return {
+        ...work,
+        image: cover,
+        study: work.study ? { ...work.study, diagram: false } : undefined,
+        secondaryImages: [...new Set([...(work.secondaryImages ?? [])].filter(src => src !== cover))],
+        sources: photo ? [...work.sources, `${photo.author || 'Wikimedia'} · ${photo.license} · ${photo.source}`] : work.sources,
+      };
+    }),
+)
   .sort((a, b) => {
     const ea = ERA_ORDER[a.eraId] ?? 99;
     const eb = ERA_ORDER[b.eraId] ?? 99;
@@ -1110,4 +1147,4 @@ export const WORKS: ArchiveWork[] = integrateStudies(original).map(enrichWorkWit
   });
 
 export const MAPPED_WORKS = WORKS.filter((work): work is WorkItem =>
-  work.lat !== null && Number.isFinite(work.lat) && Number.isFinite(work.lng));
+  work.lat !== null && work.lng !== null && Number.isFinite(work.lat) && Number.isFinite(work.lng));

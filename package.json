@@ -13,7 +13,8 @@
     "build": "tsc -b && vite build",
     "desktop:dev": "concurrently -k \"npm run dev:vite\" \"wait-on http://localhost:5179 && electron .\"",
     "desktop": "npm run build && electron .",
-    "start": "electron ."
+    "start": "electron .",
+    "test:integrity": "node scripts/check-catalog-integrity.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

@@ -1,0 +1,437 @@
+/* ============================================================================
+ * HARQ · CIUDADES CHAPTER VIEW (RABAT · VALENCIA · BARCELONA)
+ * Obsidian-teal organic frosted glass HUD wrapped over the full-bleed live
+ * MapLibre GIS atlas. Preserves every district, work, plan, GIS layer, polygon,
+ * coordinate, timeline era and count completely untouched.
+ * ============================================================================ */
+
+main.cities {
+  --ink: #72e7dc;
+  --wash: rgba(88, 224, 210, 0.12);
+  --glass: rgba(10, 20, 26, 0.78);
+  --pin: #f5dfb0;
+  --pin-text: #10181f;
+  position: relative !important;
+  display: block !important;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #060d12 !important;
+  color: #f2f5f6;
+}
+html:not(.dark) main.cities {
+  --ink: #0f766e;
+  --wash: rgba(15, 118, 110, 0.1);
+  --glass: rgba(255, 255, 255, 0.88);
+  --pin: #0f172a;
+  --pin-text: #f8fafc;
+  background: #e5ecec !important;
+  color: #10191f;
+}
+
+/* Full-bleed live interactive map canvas */
+main.cities > .city-map {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Floating sculpted organic left glass sidebar */
+main.cities > .city-aside {
+  position: absolute !important;
+  top: 14px;
+  left: 16px;
+  bottom: 98px;
+  width: clamp(326px, 25vw, 404px);
+  z-index: 26;
+  border: 1px solid rgba(114, 224, 212, 0.34) !important;
+  border-radius: 30px 44px 32px 26px !important;
+  background: linear-gradient(175deg, rgba(10, 24, 30, 0.86) 0%, rgba(7, 15, 20, 0.92) 60%, rgba(6, 12, 17, 0.95) 100%) !important;
+  backdrop-filter: blur(24px) saturate(130%);
+  -webkit-backdrop-filter: blur(24px) saturate(130%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.62),
+    0 0 36px rgba(45, 212, 191, 0.14),
+    inset 0 1px 0 rgba(200, 250, 244, 0.2);
+  overflow: hidden;
+}
+html:not(.dark) main.cities > .city-aside {
+  background: linear-gradient(175deg, rgba(255, 255, 255, 0.9) 0%, rgba(244, 248, 248, 0.95) 100%) !important;
+  border-color: rgba(15, 118, 110, 0.28) !important;
+}
+
+main.cities .city-story {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(228, 197, 135, 0.36) transparent;
+}
+main.cities .city-story::-webkit-scrollbar { width: 4px; }
+main.cities .city-story::-webkit-scrollbar-thumb {
+  background: rgba(228, 197, 135, 0.36);
+  border-radius: 9999px;
+}
+
+/* Flowing rounded hero photograph merging smoothly into obsidian-teal card */
+main.cities .city-cover {
+  height: clamp(190px, 26vh, 250px) !important;
+  border-radius: 28px 42px 0 0;
+  overflow: hidden;
+}
+main.cities .city-cover::after {
+  background: linear-gradient(180deg, rgba(6, 12, 18, 0.18) 0%, rgba(6, 12, 18, 0.32) 48%, rgba(8, 19, 25, 0.98) 100%) !important;
+}
+html:not(.dark) main.cities .city-cover::after {
+  background: linear-gradient(180deg, rgba(6, 12, 18, 0.12) 0%, rgba(8, 19, 25, 0.72) 100%) !important;
+}
+main.cities .city-cover-text {
+  padding: 16px 20px 14px !important;
+}
+main.cities .city-cover-credit {
+  top: 10px !important;
+  right: 12px !important;
+}
+main.cities .city-cover-credit .photo-credit {
+  border-radius: 9999px;
+  padding: 2px 8px;
+  font-size: 9px;
+  background: rgba(6, 12, 18, 0.7);
+  backdrop-filter: blur(8px);
+}
+html .hq-shell main.cities button.hq-co-back-btn {
+  border-radius: 9999px !important;
+  padding: 5px 12px !important;
+  background: rgba(8, 18, 24, 0.72) !important;
+  border: 1px solid rgba(170, 232, 224, 0.36) !important;
+  color: #f4f7f8 !important;
+  backdrop-filter: blur(14px);
+  font-size: 11px !important;
+}
+main.cities .city-name h1,
+main.cities .city-name select {
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+  font-size: clamp(32px, 2.7vw, 44px) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  color: #fffaf0;
+}
+main.cities .city-name span {
+  font-size: 19px !important;
+  color: #e8cfa0;
+  opacity: 0.9 !important;
+}
+
+/* Phase heading & glass info card */
+main.cities .city-intro {
+  padding: 14px 20px 12px !important;
+}
+main.cities .city-intro .city-caption {
+  color: #6ee7dc !important;
+  font-size: 9.5px !important;
+}
+main.cities .city-intro h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+  font-size: clamp(19px, 1.4vw, 24px) !important;
+  font-weight: 600 !important;
+  margin: 7px 0 6px !important;
+}
+main.cities .city-intro p {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  color: rgba(226, 236, 238, 0.82) !important;
+}
+html:not(.dark) main.cities .city-intro p {
+  color: rgba(20, 32, 38, 0.8) !important;
+}
+html .hq-shell main.cities button.city-note {
+  margin-top: 12px !important;
+  border-radius: 18px !important;
+  padding: 10px 13px !important;
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.12) 0%, rgba(228, 197, 135, 0.08) 100%) !important;
+  border: 1px solid rgba(114, 224, 212, 0.3) !important;
+  color: #d9faf5 !important;
+  font-size: 11px !important;
+}
+html:not(.dark) main.cities button.city-note {
+  color: #0f524c !important;
+}
+
+/* Rounded pill tabs (Barrios · Obras · Planos) & list cards */
+main.cities .city-register {
+  margin: 0 16px 18px !important;
+}
+main.cities .city-aside-tabs {
+  border-bottom: none !important;
+  gap: 6px !important;
+  margin-bottom: 10px !important;
+  padding-bottom: 0 !important;
+}
+html .hq-shell main.cities .city-aside-tabs button {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  border-radius: 9999px !important;
+  padding: 6px 8px !important;
+  gap: 4px !important;
+  font-size: 10px !important;
+  border: 1px solid rgba(164, 216, 214, 0.22) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: rgba(224, 234, 236, 0.78) !important;
+}
+html .hq-shell main.cities .city-aside-tabs button[aria-selected='true'] {
+  border-color: rgba(236, 202, 132, 0.72) !important;
+  background: linear-gradient(180deg, rgba(228, 197, 135, 0.24) 0%, rgba(164, 128, 66, 0.12) 100%) !important;
+  color: #fff4d6 !important;
+}
+html .hq-shell main.cities .city-aside-tabs button b {
+  border-radius: 9999px !important;
+  padding: 1px 6px !important;
+  font-size: 9.5px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+html .hq-shell main.cities .city-register button:not(.city-aside-tabs button) {
+  border-radius: 16px !important;
+  padding: 9px 11px !important;
+  margin-bottom: 6px;
+  border: 1px solid rgba(164, 216, 214, 0.14) !important;
+  background: rgba(14, 26, 32, 0.56) !important;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
+}
+html:not(.dark) .hq-shell main.cities .city-register button:not(.city-aside-tabs button) {
+  background: rgba(255, 255, 255, 0.76) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+html .hq-shell main.cities .city-register button:not(.city-aside-tabs button):hover,
+html .hq-shell main.cities .city-register button:not(.city-aside-tabs button).is-over {
+  border-color: rgba(114, 224, 212, 0.65) !important;
+  background: rgba(45, 212, 191, 0.14) !important;
+  transform: translateX(2px);
+}
+main.cities .city-register img {
+  border-radius: 10px !important;
+}
+main.cities .city-district-row .cdr-badge {
+  border-radius: 9999px !important;
+}
+main.cities .city-plan-card {
+  border-radius: 16px !important;
+  background: rgba(14, 26, 32, 0.6) !important;
+  border: 1px solid rgba(164, 216, 214, 0.18) !important;
+}
+
+/* ─────────────────────────── FLOATING MAP TOOLBAR & CONTROLS ─────────────────────────── */
+main.cities .city-tools {
+  top: 16px !important;
+  left: calc(clamp(326px, 25vw, 404px) + 32px) !important;
+  flex-wrap: wrap;
+  max-width: calc(100% - clamp(326px, 25vw, 404px) - 120px);
+  gap: 8px;
+}
+html .hq-shell main.cities .city-tools button,
+main.cities .city-basemap-switch,
+main.cities .city-options,
+html .hq-shell main.cities .city-zoom button,
+main.cities .city-legend,
+main.cities .city-pair > *,
+main.cities .city-district-card,
+main.cities .city-gis-panel {
+  border-radius: 9999px !important;
+  border-color: rgba(144, 218, 212, 0.34) !important;
+  background: rgba(10, 20, 26, 0.78) !important;
+  color: #edf4f4 !important;
+  backdrop-filter: blur(20px) saturate(125%) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+html:not(.dark) .hq-shell main.cities .city-tools button,
+html:not(.dark) main.cities .city-basemap-switch,
+html:not(.dark) main.cities .city-legend {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #101d22 !important;
+}
+main.cities .city-basemap-switch {
+  padding: 3px !important;
+}
+html .hq-shell main.cities .city-basemap-switch button {
+  box-shadow: none !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 6px 12px !important;
+}
+html .hq-shell main.cities .city-tools button:is(:hover, [aria-pressed='true'], [aria-expanded='true']) {
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.28) 0%, rgba(228, 197, 135, 0.28) 100%) !important;
+  border-color: rgba(236, 202, 132, 0.78) !important;
+  color: #fff6de !important;
+}
+main.cities .city-options,
+main.cities .city-legend,
+main.cities .city-district-card,
+main.cities .city-gis-panel {
+  border-radius: 22px !important;
+}
+main.cities .city-legend,
+main.cities .city-gis-panel {
+  left: calc(clamp(326px, 25vw, 404px) + 32px) !important;
+  bottom: 102px !important;
+}
+main.cities .city-district-card {
+  bottom: 102px !important;
+  right: 20px !important;
+}
+main.cities .city-scale {
+  bottom: 112px !important;
+  right: 22px !important;
+}
+main.cities .city-map > .city-credit {
+  bottom: 92px !important;
+  right: 16px !important;
+  border-radius: 9999px !important;
+  padding: 2px 10px !important;
+}
+main.cities .city-pair {
+  bottom: 102px !important;
+  left: calc(50% + clamp(326px, 25vw, 404px) * 0.5) !important;
+}
+main.cities .city-north {
+  background: rgba(10, 20, 26, 0.72);
+  border: 1px solid rgba(144, 218, 212, 0.32);
+  border-radius: 9999px;
+  padding: 5px 6px 4px;
+  margin-bottom: 6px !important;
+  backdrop-filter: blur(14px);
+}
+main.cities .city-zoom {
+  top: 16px !important;
+  right: 18px !important;
+}
+html .hq-shell main.cities .city-zoom button {
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+}
+main.cities .city-district-pill {
+  border-radius: 9999px !important;
+  padding: 3px 10px !important;
+}
+main.cities .city-ml-pin b {
+  border-radius: 9999px !important;
+}
+main.cities .city-ml-pin span.city-ml-pin-tip {
+  border-radius: 9999px !important;
+}
+html .hq-shell main.cities :is(.cgp-chip, .cgp-metric, .cgp-head button, .city-district-card button) {
+  border-radius: 9999px !important;
+}
+
+/* ─────────────────────────── FLOATING SLEEK HORIZONTAL TIMELINE BAR ─────────────────────────── */
+main.cities > .city-time {
+  position: absolute !important;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  height: 74px;
+  z-index: 28;
+  border-radius: 9999px;
+  border: 1px solid rgba(114, 224, 212, 0.34) !important;
+  background: linear-gradient(90deg, rgba(8, 20, 26, 0.88) 0%, rgba(10, 18, 24, 0.86) 50%, rgba(8, 20, 26, 0.88) 100%) !important;
+  backdrop-filter: blur(22px) saturate(130%);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58), 0 0 28px rgba(45, 212, 191, 0.12), inset 0 1px 0 rgba(200, 250, 244, 0.18);
+  padding: 0 22px !important;
+  gap: 18px !important;
+}
+html:not(.dark) main.cities > .city-time {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(15, 118, 110, 0.25) !important;
+}
+html .hq-shell main.cities button.city-play {
+  border-radius: 9999px !important;
+  width: 40px !important;
+  height: 40px !important;
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.28) 0%, rgba(228, 197, 135, 0.3) 100%) !important;
+  border: 1px solid rgba(236, 202, 132, 0.72) !important;
+  color: #fff6de !important;
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.24);
+}
+html .hq-shell main.cities .city-steps button {
+  border-radius: 12px !important;
+  padding: 6px 2px !important;
+  background: transparent !important;
+}
+main.cities .city-steps button::after {
+  height: 1.5px !important;
+  background: rgba(164, 216, 214, 0.28) !important;
+}
+main.cities .city-steps button.passed::after {
+  background: linear-gradient(90deg, #e4c587, #5eead4) !important;
+  opacity: 0.9 !important;
+}
+main.cities .city-steps i {
+  width: 8px !important;
+  height: 8px !important;
+  margin: 5px 0 !important;
+  background: #0d1820 !important;
+  border: 1.5px solid rgba(164, 216, 214, 0.65);
+  box-shadow: none !important;
+}
+main.cities .city-steps button.passed i {
+  background: #e4c587 !important;
+  border-color: #fff2cc !important;
+}
+main.cities .city-steps button[aria-pressed='true'] i {
+  width: 11px !important;
+  height: 11px !important;
+  background: #5eead4 !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 14px #5eead4, 0 0 26px rgba(228, 197, 135, 0.55) !important;
+}
+main.cities .city-steps span {
+  font-size: 9.5px !important;
+}
+main.cities .city-steps strong {
+  font-size: 11px !important;
+}
+main.cities .city-steps button[aria-pressed='true'] {
+  color: #79f2e4 !important;
+}
+html .hq-shell main.cities button.city-refs {
+  border-radius: 9999px !important;
+  padding: 7px 14px !important;
+  border: 1px solid rgba(144, 218, 212, 0.28) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #eaf3f3 !important;
+  font-size: 11px !important;
+}
+html:not(.dark) .hq-shell main.cities button.city-refs {
+  color: #101d22 !important;
+}
+main.cities .city-elapsed {
+  background: linear-gradient(90deg, #e4c587, #5eead4) !important;
+  border-radius: 9999px;
+}
+
+main.cities .city-biblio,
+main.cities .city-plan-modal {
+  border-radius: 26px !important;
+}
+
+@media (max-width: 960px) {
+  main.cities {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 44% 1fr 78px !important;
+  }
+  main.cities > .city-aside,
+  main.cities > .city-map,
+  main.cities > .city-time {
+    position: relative !important;
+    inset: auto !important;
+    width: auto !important;
+    border-radius: 0 !important;
+  }
+  main.cities .city-tools,
+  main.cities .city-legend,
+  main.cities .city-gis-panel {
+    left: 12px !important;
+    bottom: 12px !important;
+  }
+  main.cities .city-tools { top: 12px !important; bottom: auto !important; max-width: calc(100% - 70px); }
+}

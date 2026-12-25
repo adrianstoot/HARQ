@@ -651,7 +651,7 @@ export const EMBLEMATIC_WORKS: WorkItem[] = [
     dateLabel: { es: '688 – 691 d.C.', en: '688 – 691 AD' },
     yearSort: 691,
     location: { es: 'Explanada de las Mezquitas (Haram al-Sharif), Jerusalén', en: 'Haram al-Sharif, Jerusalem' },
-    country: { es: 'Jerusalén', en: 'Jerusalem' },
+    country: { es: 'Palestina', en: 'Palestine' },
     countryCode: 'PS',
     city: { es: 'Jerusalén', en: 'Jerusalem' },
     lat: 31.7781,

@@ -1,0 +1,376 @@
+/* ============================================================================
+ * HARQ · SHARED ORGANIC 3D CURVED ORBITAL CAROUSEL
+ * Applies identically to Épocas (CatalogScreen), Ciudades (CitiesScreen) and
+ * Arquitectos (CodexScreen -> AuthorGallery). Deep space + fine golden orbits,
+ * organic wave-contoured SVG cards, full-color luminous center card, grayscale
+ * blurred side cards, organic side arrows, glowing pill CTA & golden dot-line.
+ * ============================================================================ */
+
+/* Consistent deep midnight obsidian stage on Épocas, Ciudades & Arquitectos */
+main.hq-catalog,
+main.hq-cities-orbit,
+main.cdx.cdx-hall {
+  background:
+    radial-gradient(ellipse 68% 54% at 50% 54%, rgba(28, 50, 84, 0.34) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 35% at 50% 94%, rgba(228, 197, 135, 0.12) 0%, transparent 62%),
+    linear-gradient(180deg, #070d16 0%, #09101a 56%, #050910 100%) !important;
+  color: #f4f1ea !important;
+}
+
+/* Keep ambient backdrop whisper-subtle so golden orbits & cards shine cleanly */
+main.hq-catalog .hq-ambient,
+main.cdx.cdx-hall .cdx-wall {
+  opacity: 0.12 !important;
+  filter: blur(22px) saturate(0.5) !important;
+}
+
+/* Clean rounded top bar pills on Épocas, Ciudades & Arquitectos (no boxy rectangles) */
+html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-catalog-bar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px clamp(20px, 3vw, 44px) 6px;
+}
+html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-collections {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(168, 206, 250, 0.24);
+  background: rgba(12, 20, 32, 0.72);
+  backdrop-filter: blur(18px);
+}
+html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-collections button {
+  height: 30px;
+  padding: 0 15px;
+  border-radius: 9999px !important;
+  border: 1px solid transparent !important;
+  background: transparent;
+  color: rgba(228, 236, 248, 0.76);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-collections button small {
+  font-family: var(--at-mono);
+  font-size: 10px;
+  opacity: 0.65;
+}
+html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-collections button[aria-pressed='true'] {
+  color: #fff3d2 !important;
+  border-color: rgba(232, 198, 128, 0.68) !important;
+  background: rgba(228, 197, 135, 0.18) !important;
+  box-shadow: 0 0 14px rgba(228, 197, 135, 0.18);
+}
+
+html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-find {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-find label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(168, 206, 250, 0.28);
+  background: rgba(12, 20, 32, 0.68);
+  backdrop-filter: blur(18px);
+}
+html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-find input {
+  background: transparent;
+  border: none !important;
+  color: #f4f7fb;
+  font-size: 12px;
+  outline: none;
+  min-width: 150px;
+}
+html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-find > button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(168, 206, 250, 0.28);
+  background: rgba(12, 20, 32, 0.68);
+  color: rgba(236, 242, 250, 0.88);
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-find > button:hover {
+  border-color: rgba(232, 198, 128, 0.72);
+  color: #fff3d2;
+}
+
+/* Subtle top title strip on Cities */
+main.hq-cities-orbit .hq-co-bar {
+  background: transparent !important;
+  border-bottom: none !important;
+  padding: 12px clamp(20px, 3vw, 44px) 2px !important;
+}
+
+/* ─────────────────────────── GOLDEN ASTROLABE ORBITAL RINGS ─────────────────────────── */
+.orbit-ring {
+  color: #e4c587 !important;
+  opacity: 0.72 !important;
+  filter: drop-shadow(0 0 12px rgba(228, 197, 135, 0.22));
+}
+
+/* ─────────────────────────── ORGANIC WAVE CARDS (FULL-COLOR CENTER / B&W BLURRED SIDES) ─────────────────────────── */
+.orbit-plate {
+  border: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  box-shadow: none !important;
+  isolation: isolate;
+}
+.orbit-plate-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  clip-path: url(#harqOrganicCardClip);
+  background: #0d131c;
+}
+.orbit-plate-clip img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: filter 0.65s ease, transform 1.4s var(--ease);
+}
+.orbit-plate-clip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(6, 10, 18, 0.34) 0%, transparent 28%, rgba(8, 12, 20, 0.14) 48%, rgba(6, 10, 18, 0.88) 86%, rgba(4, 7, 12, 0.96) 100%);
+  pointer-events: none;
+}
+
+/* Luminous organic SVG rim hugging the exact curved card edge */
+.orbit-plate-rim {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+.orbit-plate[aria-current='true'] .orbit-plate-rim {
+  filter: drop-shadow(0 0 18px rgba(242, 208, 134, 0.62)) drop-shadow(0 20px 44px rgba(0, 0, 0, 0.65));
+}
+.orbit-plate[aria-current='true'] .orbit-plate-clip img {
+  filter: none !important;
+}
+
+/* Side cards: monochrome grayscale + progressive blur + translucent cool rim */
+.orbit-plate[data-depth='1'] .orbit-plate-clip img {
+  filter: grayscale(100%) contrast(1.06) brightness(0.84) blur(0.8px) !important;
+}
+.orbit-plate[data-depth='2'] .orbit-plate-clip img,
+.orbit-plate[data-depth='3'] .orbit-plate-clip img {
+  filter: grayscale(100%) brightness(0.62) blur(2.6px) !important;
+}
+.orbit-plate[data-depth='1'] .orbit-plate-rim {
+  opacity: 0.72;
+  filter: drop-shadow(0 0 10px rgba(154, 204, 255, 0.28));
+}
+.orbit-plate[data-depth='2'] .orbit-plate-rim,
+.orbit-plate[data-depth='3'] .orbit-plate-rim {
+  opacity: 0.42;
+}
+
+/* Card top badges (real position & real works count pills) */
+.orbit-id,
+.orbit-badge {
+  z-index: 4 !important;
+  top: 7% !important;
+}
+.orbit-id {
+  inset-inline-start: 4.5% !important;
+  padding: 4px 11px !important;
+  border-radius: 9999px !important;
+  background: rgba(10, 16, 26, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  color: #f4f7fb !important;
+  font-size: 11px !important;
+  backdrop-filter: blur(12px);
+}
+.orbit-badge:not(:empty) {
+  inset-inline-end: 4.5% !important;
+  padding: 4px 11px !important;
+  border-radius: 9999px !important;
+  background: rgba(10, 16, 26, 0.72) !important;
+  border: 1px solid rgba(232, 198, 128, 0.46) !important;
+  color: #f8e9c4 !important;
+  font-size: 11px !important;
+  backdrop-filter: blur(12px);
+}
+.orbit-badge:has(> div) {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  backdrop-filter: none !important;
+}
+
+.orbit-legend {
+  z-index: 4 !important;
+  bottom: 9% !important;
+  inset-inline: 5.5% !important;
+  gap: 4px !important;
+}
+.orbit-legend strong {
+  font-family: var(--at-serif);
+  font-weight: 400 !important;
+  color: #fffaf0 !important;
+}
+.orbit-period {
+  color: #f0d08a !important;
+  font-size: 10.5px !important;
+}
+.orbit-caption {
+  color: rgba(234, 238, 246, 0.88) !important;
+  font-size: 12px !important;
+}
+.orbit-plate:not([aria-current]) .orbit-id {
+  opacity: 0.9 !important;
+}
+
+/* ─────────────────────────── ORGANIC CURVED SIDE ARROWS ─────────────────────────── */
+html .hq-shell .orbit-stage :is(.orbit-prev, .orbit-next) {
+  width: 52px !important;
+  height: 148px !important;
+  aspect-ratio: auto !important;
+  top: 50% !important;
+  border: 1px solid rgba(232, 198, 128, 0.48) !important;
+  background: linear-gradient(180deg, rgba(16, 26, 40, 0.14) 0%, rgba(28, 42, 62, 0.54) 50%, rgba(16, 26, 40, 0.14) 100%) !important;
+  backdrop-filter: blur(14px);
+  color: #f8e6bd !important;
+  box-shadow: 0 0 24px rgba(228, 197, 135, 0.22);
+  display: grid;
+  place-items: center;
+  clip-path: none !important;
+}
+html .hq-shell .orbit-stage .orbit-prev {
+  left: 0 !important;
+  border-left: none !important;
+  border-radius: 0 74px 74px 0 !important;
+}
+html .hq-shell .orbit-stage .orbit-next {
+  right: 0 !important;
+  border-right: none !important;
+  border-radius: 74px 0 0 74px !important;
+}
+html .hq-shell .orbit-stage :is(.orbit-prev, .orbit-next):hover {
+  background: linear-gradient(180deg, rgba(228, 197, 135, 0.18) 0%, rgba(228, 197, 135, 0.36) 50%, rgba(228, 197, 135, 0.18) 100%) !important;
+  border-color: rgba(242, 210, 140, 0.9) !important;
+  color: #fff6de !important;
+}
+
+/* ─────────────────────────── GLOWING PILL CTA ("EXPLORAR ÉPOCA ›") ─────────────────────────── */
+.orbit-actions {
+  top: 90.5% !important;
+}
+html .hq-shell .orbit-actions button.hq-primary {
+  clip-path: none !important;
+  border-radius: 9999px !important;
+  min-height: 44px !important;
+  height: 44px;
+  padding: 0 28px !important;
+  background: linear-gradient(180deg, rgba(228, 197, 135, 0.3) 0%, rgba(154, 120, 62, 0.22) 100%) !important;
+  border: 1.5px solid rgba(240, 206, 132, 0.85) !important;
+  color: #fff6de !important;
+  font-family: var(--at-mono);
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase;
+  box-shadow: 0 0 28px rgba(228, 197, 135, 0.34), inset 0 1px 0 rgba(255, 245, 218, 0.35) !important;
+  backdrop-filter: blur(18px);
+}
+html .hq-shell .orbit-actions button.hq-primary:hover {
+  background: linear-gradient(180deg, rgba(232, 202, 138, 0.44) 0%, rgba(176, 138, 72, 0.32) 100%) !important;
+  box-shadow: 0 0 38px rgba(228, 197, 135, 0.5) !important;
+}
+html .hq-shell .orbit-actions button.orbit-studio {
+  border-radius: 9999px !important;
+  height: 44px;
+  padding: 0 20px;
+  background: rgba(12, 20, 32, 0.72) !important;
+  border: 1px solid rgba(168, 206, 250, 0.42) !important;
+  color: #eaf2ff !important;
+}
+
+/* ─────────────────────────── GOLDEN DOT-LINE PROGRESS FOOTER ─────────────────────────── */
+.orbit-footer {
+  border-top: 1px solid rgba(168, 206, 250, 0.14) !important;
+  background: linear-gradient(180deg, rgba(6, 10, 18, 0) 0%, rgba(6, 10, 18, 0.65) 100%);
+  min-height: 62px !important;
+}
+.orbit-folio b {
+  color: #f4d896 !important;
+}
+.orbit-stops button::before {
+  background: rgba(228, 197, 135, 0.32) !important;
+  height: 1.5px !important;
+}
+.orbit-stops button::after {
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 9999px !important;
+  transform: translate(-50%, -44%) !important;
+  background: #0a1019 !important;
+  border: 1.5px solid rgba(228, 197, 135, 0.65) !important;
+}
+.orbit-stops button[aria-pressed='true']::after {
+  width: 12px !important;
+  height: 12px !important;
+  background: radial-gradient(circle, #fff2cc 0%, #e4c587 65%, rgba(228, 197, 135, 0.25) 100%) !important;
+  border-color: #fff6dc !important;
+  box-shadow: 0 0 14px rgba(242, 206, 132, 0.85) !important;
+  transform: translate(-50%, -44%) !important;
+}
+.orbit-range {
+  background: linear-gradient(90deg, #e4c587 var(--progress), rgba(228, 197, 135, 0.22) var(--progress)) center / 100% 2px no-repeat !important;
+}
+.orbit-range::-webkit-slider-thumb {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 9999px !important;
+  transform: none !important;
+  background: #fff2cc !important;
+  border: 2px solid #e4c587 !important;
+  box-shadow: 0 0 12px rgba(242, 206, 132, 0.85);
+}
+html .hq-shell .orbit-play {
+  border-radius: 9999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 5px 12px;
+  min-height: 32px !important;
+  background: rgba(12, 20, 32, 0.52);
+}
+
+@media (max-width: 720px) {
+  html .hq-shell .orbit-stage :is(.orbit-prev, .orbit-next) {
+    width: 36px !important;
+    height: 92px !important;
+  }
+  .orbit-plate-clip { border-radius: 18px; }
+}
