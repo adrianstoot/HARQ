@@ -278,6 +278,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: '87 × 55 m · 18 columnas jónicas en fachada · rotonda Ø 22 m', en: '87 × 55 m · 18 Ionic façade columns · rotunda Ø 22 m' },
     materials: { es: 'Arenisca de Silesia, ladrillo, granito pulido y estructura de madera y hierro', en: 'Silesian sandstone, brick, polished granite and timber-iron framing' },
     img: 'altes-museum.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Arquetipo universal del museo moderno y referente directo de Mies van der Rohe. Frente al Lustgarten se abre una majestuosa stoa de 18 columnas jónicas que da paso a una escalera abierta en doble plano y a una rotonda inspirada en el Panteón romano inscrita en un prisma rectangular puro.',
       en: 'Universal archetype of the modern public museum and a decisive touchstone for Mies van der Rohe. Facing the Lustgarten, an 18-column Ionic stoa screens an open double-flight staircase and a Pantheon-inspired rotunda concealed inside a pure rectangular prism.',

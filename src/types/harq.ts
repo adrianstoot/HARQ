@@ -9,6 +9,7 @@ export type Work3DId =
   | 'casa-schroder'
   | 'sezession-viena'
   | 'bauakademie'
+  | 'altes-museum'
   | 'panteon'
   | 'coliseo'
   | 'domus'
