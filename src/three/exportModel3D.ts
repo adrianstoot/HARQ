@@ -167,6 +167,17 @@ export async function exportObject3D(
  * Uses dynamic imports for the 7 flagship builders so the initial bundle stays lean.
  */
 export async function exportWorkModelById(workId: string, format: ExportFormat3D): Promise<void> {
+  if (workId === 'pabellon-barcelona' || workId === 'casa-cascada') {
+    const visit = workId === 'casa-cascada'
+      ? await (await import('./fallingwater/model')).loadFallingwater()
+      : await (await import('./barcelona/model')).loadPavilion();
+    try {
+      await exportObject3D(visit.root, workId, format);
+    } finally {
+      visit.dispose();
+    }
+    return;
+  }
   // 1) 17 Atelier procedural models (pure CPU build — zero WebGL context needed!)
   if (workId !== 'villa-savoye' && Object.prototype.hasOwnProperty.call(atelierModels, workId)) {
     const stubStudio = {

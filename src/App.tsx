@@ -48,6 +48,8 @@ const Parthenon3DScreen = lazy(() => import('@/components/screens/Parthenon3DScr
 const Thermae3DScreen = lazy(() => import('@/components/screens/Thermae3DScreen').then((m) => ({ default: m.Thermae3DScreen })));
 const Hagia3DScreen = lazy(() => import('@/components/screens/Hagia3DScreen').then((m) => ({ default: m.Hagia3DScreen })));
 const VillaSavoye3DScreen = lazy(() => import('@/components/screens/VillaSavoye3DScreen').then((m) => ({ default: m.VillaSavoye3DScreen })));
+const Barcelona3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Barcelona3DScreen })));
+const Fallingwater3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Fallingwater3DScreen })));
 const LeCorbusier3DScreen = lazy(() => import('@/components/screens/LeCorbusier3DScreen').then((m) => ({ default: m.LeCorbusier3DScreen })));
 const RonchampVisit3DScreen = lazy(() => import('@/components/screens/RonchampVisit3DScreen').then((m) => ({ default: m.RonchampVisit3DScreen })));
 const PresaVisit3DScreen = lazy(() => import('@/components/screens/PresaVisit3DScreen').then((m) => ({ default: m.PresaVisit3DScreen })));
@@ -58,7 +60,6 @@ const WorldsScreen = lazy(() => import('@/components/screens/WorldsScreen').then
 const CampaignScreen = lazy(() => import('@/components/screens/CampaignScreen').then((m) => ({ default: m.CampaignScreen })));
 const CivilizationsScreen = lazy(() => import('@/components/screens/CivilizationsScreen').then((m) => ({ default: m.CivilizationsScreen })));
 const ConceptsScreen = lazy(() => import('@/components/screens/ConceptsScreen').then((m) => ({ default: m.ConceptsScreen })));
-const PantheonBuilderScreen = lazy(() => import('@/components/screens/PantheonBuilderScreen').then((m) => ({ default: m.PantheonBuilderScreen })));
 const Atelier3DScreen = lazy(() => import('@/components/screens/Atelier3DScreen').then((m) => ({ default: m.Atelier3DScreen })));
 
 function DeferredFallback({ es }: { es: boolean }) {
@@ -103,6 +104,8 @@ const studioScreens = {
   'sainte-chapelle': SainteChapelle3DScreen,
   panteon: Work3DScreen, coliseo: Colosseum3DScreen, domus: Domus3DScreen, teatro: Theatre3DScreen,
   'villa-savoye': VillaSavoye3DScreen,
+  'pabellon-barcelona': Barcelona3DScreen,
+  'casa-cascada': Fallingwater3DScreen,
   'cabanon-roquebrune-cap-martin': LeCorbusier3DScreen,
 };
 
@@ -262,7 +265,7 @@ export const App: React.FC = () => {
         const tg = e.target as HTMLElement | null;
         if (tg?.closest('input,textarea,select,[contenteditable="true"]')) return;
         if (paletteOpen || settingsOpen || escapeMenuOpen) return;
-        if (top.page === 'globe' || top.page === 'catalog' || top.page === 'record' || top.page === 'work3d' || top.page === 'constructor') {
+        if (top.page === 'globe' || top.page === 'catalog' || top.page === 'record' || top.page === 'work3d') {
           setPresentationMode((v) => !v);
         }
       }
@@ -421,11 +424,9 @@ export const App: React.FC = () => {
       case 'constructor':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
-            <PantheonBuilderScreen
-              settings={settings}
-              onBack={() => navigate('globe')}
-              onOpenPantheonRecord={() => push({ page: 'record', workId: 'panteon' })}
-            />
+            <GlobeScreen settings={settings} launchIntent={null} suspended={suspended}
+              onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords}
+              onBack={() => navigate('start')} onNavigateSection={(s) => navigate(s)} />
           </Suspense>
         );
       case 'community':
@@ -572,7 +573,7 @@ export const App: React.FC = () => {
       <CommandPalette
         open={paletteOpen}
         lang={settings.lang}
-        activeWork={top.page === 'record' ? works.get(top.workId) ?? null : top.page === 'constructor' ? works.get('panteon') ?? null : null}
+        activeWork={top.page === 'record' ? works.get(top.workId) ?? null : null}
         onClose={() => setPaletteOpen(false)}
         onNavigate={navigateWithTransition}
         onOpenRecord={(w) => {

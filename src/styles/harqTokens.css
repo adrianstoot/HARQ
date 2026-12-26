@@ -298,12 +298,36 @@ body.hq-presentation-mode .hq-secbox-panel {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    min-width: 34px;
-    min-height: 34px;
-    border-radius: 4px;
-    border: 1px solid var(--hq-hairline);
-    background: rgba(14, 16, 19, 0.9);
+    min-width: 28px;
+    min-height: 28px;
+    border-radius: 3px;
+    border: 0 !important;
+    background: transparent !important;
     color: var(--hq-ink);
+  }
+  .hq-header .at-tools-pill {
+    gap: 2px !important;
+    padding: 0 6px !important;
+  }
+  /* Mobile swipeable filter bar (prevents "MARAV..." clipping on 360/390px) */
+  .hq-catalog .hq-collections {
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100% !important;
+    padding: 2px 14px !important;
+    gap: 10px !important;
+    mask-image: linear-gradient(to right, black 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 88%, transparent 100%);
+  }
+  .hq-catalog .hq-collections::-webkit-scrollbar {
+    display: none;
+  }
+  .hq-catalog .hq-collections button {
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
   }
 }
 
@@ -417,6 +441,39 @@ html.dark .hq-header .at-nav-link.is-active {
   border: 1px solid rgba(235, 228, 214, 0.16) !important;
   border-radius: 2px !important;
   padding: 4px 10px !important;
+}
+
+/* ── Organic Holographic Smoked Glass & Cursor-Reactive Specular Light ── */
+:where(.harq-holo-card) {
+  position: relative;
+}
+.harq-holo-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms var(--hq-ease-cad);
+  background: radial-gradient(
+    280px circle at var(--hx, 50%) var(--hy, 50%),
+    rgba(228, 197, 135, 0.14),
+    rgba(196, 138, 90, 0.04) 45%,
+    transparent 74%
+  );
+  z-index: 2;
+}
+.harq-holo-card:hover::after {
+  opacity: 1;
+}
+
+/* Smoked translucent monograph hero card replacing flat grey rectangle */
+.hq-record-hud .wrh-title-glass {
+  background: linear-gradient(155deg, rgba(12, 10, 8, 0.68), rgba(16, 13, 10, 0.56)) !important;
+  border: 1px solid rgba(235, 228, 214, 0.18) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 218, 0.12), 0 18px 46px rgba(0, 0, 0, 0.48) !important;
 }
 
 /* Crisp focus-visible accessibility ring in architectural bronze */

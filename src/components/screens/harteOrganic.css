@@ -385,11 +385,15 @@ html .hq-shell .hrt-organic button.hrt-thumb:hover {
   background: transparent;
 }
 .hrt-organic .hrt-detail-media img {
-  border-radius: 18px;
-  max-height: 195px;
+  border-radius: 16px;
+  max-height: 280px;
   width: 100%;
-  object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  object-fit: contain;
+  background: radial-gradient(circle at 50% 40%, #1c1915, #0a0908);
+  border: 1px solid rgba(235, 228, 214, 0.14);
+}
+.hrt-organic .hrt-deck-media img {
+  object-position: center 18%;
 }
 .hrt-organic .hrt-detail-noimg {
   border-radius: 22px;

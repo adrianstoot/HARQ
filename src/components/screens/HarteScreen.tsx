@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, ChevronLeft, ChevronRight, ExternalLink, ImageOff, Palette, Search, Sparkles } from 'lucide-react';
 import type { AppSettings } from '@/types/harq';
 import { ERAS, WORKS } from '@/data/catalog';
@@ -78,11 +78,116 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
 
   const activeIdx = Math.max(0, filtered.findIndex((i) => i.id === selected.id));
   const active = filtered[activeIdx] ?? null;
+  const stageRef = useRef<HTMLDivElement>(null);
+  const filteredRef = useRef(filtered);
+  const activeIdxRef = useRef(activeIdx);
+  const ignoreClickRef = useRef(false);
+  const wheelTimeRef = useRef(0);
+  const cleanupDragRef = useRef<(() => void) | null>(null);
+  const [dragging, setDragging] = useState(false);
+  filteredRef.current = filtered;
+  activeIdxRef.current = activeIdx;
 
   const step = (dir: number) => {
-    if (filtered.length < 2) return;
-    const nextIdx = (activeIdx + dir + filtered.length) % filtered.length;
-    setSelected(filtered[nextIdx]);
+    const list = filteredRef.current;
+    if (list.length < 2) return;
+    const nextIdx = (activeIdxRef.current + dir + list.length) % list.length;
+    activeIdxRef.current = nextIdx;
+    setSelected(list[nextIdx]);
+  };
+
+  useEffect(() => () => { cleanupDragRef.current?.(); }, []);
+
+  // Non-passive wheel stepping anywhere over the HARTE 3D carousel stage
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const onWheel = (e: WheelEvent) => {
+      if (filteredRef.current.length < 2 || e.ctrlKey) return;
+      const amt = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(amt) < 6) return;
+      e.preventDefault();
+      const now = e.timeStamp || performance.now();
+      if (now - wheelTimeRef.current < 190) return;
+      wheelTimeRef.current = now;
+      step(Math.sign(amt));
+    };
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', onWheel);
+  }, []);
+
+  const beginDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0 || filteredRef.current.length < 2) return;
+    if ((e.target as Element | null)?.closest('.hrt-nav-arrow')) return;
+    if (e.pointerType === 'mouse') e.preventDefault();
+    cleanupDragRef.current?.();
+    ignoreClickRef.current = false;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let anchorX = startX;
+    let lastX = startX;
+    let lastT = e.timeStamp || performance.now();
+    let speed = 0;
+    let moved = false;
+    let steps = 0;
+    const stepPx = Math.max(105, Math.min(180, (stageRef.current?.clientWidth || 640) * 0.24));
+
+    const finish = (ev: PointerEvent, cancelled = false) => {
+      if (ev.pointerId !== e.pointerId) return;
+      cleanupDragRef.current?.();
+      cleanupDragRef.current = null;
+      setDragging(false);
+      if (!moved) return;
+      ignoreClickRef.current = true;
+      window.setTimeout(() => { ignoreClickRef.current = false; }, 120);
+      if (cancelled) return;
+      const impulse = ev.clientX - anchorX + speed * 90;
+      if (steps === 0 && Math.abs(impulse) >= 34) step(impulse < 0 ? 1 : -1);
+      else if (steps > 0 && Math.abs(impulse) >= stepPx * 0.45) step(impulse < 0 ? 1 : -1);
+    };
+
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (!moved) {
+        if (Math.abs(dx) < 6) return;
+        if (ev.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx) * 1.2) {
+          finish(ev, true);
+          return;
+        }
+        moved = true;
+        setDragging(true);
+      }
+      if (ev.cancelable) ev.preventDefault();
+      const now = ev.timeStamp || performance.now();
+      speed = (ev.clientX - lastX) / Math.max(8, now - lastT);
+      lastX = ev.clientX;
+      lastT = now;
+      while ((ev.clientX - anchorX) / stepPx <= -0.82) {
+        step(1); anchorX -= stepPx; steps++;
+      }
+      while ((ev.clientX - anchorX) / stepPx >= 0.82) {
+        step(-1); anchorX += stepPx; steps++;
+      }
+    };
+
+    const onUp = (ev: PointerEvent) => finish(ev, false);
+    const onCancel = (ev: PointerEvent) => finish(ev, true);
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    cleanupDragRef.current = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+    };
+  };
+
+  const trackCursorLight = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--hx', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--hy', `${e.clientY - r.top}px`);
   };
 
   useEffect(() => {
@@ -184,7 +289,15 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
       <section className="hrt-layout-3d">
         {/* LEFT: 3D Curved Organic Artwork Carousel + Bottom Thumbnail Strip */}
         <div className="hrt-carousel-col">
-          <div className="hrt-stage" role="list" aria-label={es ? 'Galería HARTE' : 'HARTE gallery'}>
+          <div
+            ref={stageRef}
+            className={`hrt-stage${dragging ? ' is-dragging' : ''}`}
+            role="list"
+            aria-label={es ? 'Galería HARTE' : 'HARTE gallery'}
+            onPointerDown={beginDrag}
+            onDragStart={(e) => e.preventDefault()}
+            style={{ touchAction: 'pan-y', cursor: dragging ? 'grabbing' : 'grab', userSelect: 'none' }}
+          >
             <div className="hrt-stage-arc" aria-hidden="true" />
             {filtered.length === 0 ? (
               <p className="hrt-stage-empty">
@@ -216,7 +329,7 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
                     data-harte-card={item.id}
                     className={`hrt-deck-card${isCenter ? ' is-center' : ''}`}
                     aria-current={isCenter ? 'true' : undefined}
-                    onClick={() => setSelected(item)}
+                    onClick={() => { if (!ignoreClickRef.current) setSelected(item); }}
                     style={{
                       transform: `translate(-50%, -50%) translate3d(${xPct}%, ${yPx}px, 0) rotateY(${rotY}deg) scale(${scale})`,
                       zIndex: 30 - abs * 4,
@@ -226,7 +339,7 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
                   >
                     <div className="hrt-deck-media">
                       {img ? (
-                        <img src={img.ruta} alt={es ? item.nombreEs : item.nombreEn} loading="lazy" />
+                        <img src={img.ruta} alt={es ? item.nombreEs : item.nombreEn} loading="lazy" draggable={false} />
                       ) : (
                         <div className="hrt-no-img">
                           <ImageOff size={22} />
@@ -286,7 +399,7 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
                       type="button"
                       className={`hrt-thumb${isActive ? ' is-active' : ''}`}
                       title={es ? item.nombreEs : item.nombreEn}
-                      onClick={() => setSelected(item)}
+                      onClick={() => { if (!ignoreClickRef.current) setSelected(item); }}
                     >
                       {img ? (
                         <img src={img.ruta} alt="" loading="lazy" />
@@ -306,7 +419,11 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
 
         {/* RIGHT: Organic Sculpted Glass Detail Panel */}
         {active && (
-          <aside className="hrt-detail" data-harte-detail={active.id}>
+          <aside
+            className="hrt-detail harq-holo-card"
+            data-harte-detail={active.id}
+            onPointerMove={trackCursorLight}
+          >
             <div className="hrt-detail-media">
               {active.imagenes[0] ? (
                 <>

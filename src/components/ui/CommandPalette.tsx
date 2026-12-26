@@ -71,7 +71,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const items: PaletteItem[] = useMemo(() => {
     const navItems: PaletteItem[] = [
       { id: 'nav-globe', group: es ? 'Navegación' : 'Navigation', label: 'Globo 360°', meta: es ? 'Calzadas · Polos · Zona' : 'Roads · Poles · Slice', action: () => onNavigate('globe') },
-      { id: 'nav-constructor', group: es ? 'Navegación' : 'Navigation', label: es ? 'Constructor del Panteón' : 'Pantheon Constructor', meta: es ? 'Caja 6 planos · Escáner GLSL' : '6-plane box · GLSL scan', action: () => onNavigate('constructor') },
       { id: 'nav-catalog', group: es ? 'Navegación' : 'Navigation', label: `${es ? 'Obras' : 'Works'} (${WORKS.length})`, meta: es ? 'Carrusel 3D' : '3D Carousel', action: () => onNavigate('catalog') },
       { id: 'nav-cities', group: es ? 'Navegación' : 'Navigation', label: es ? 'Ciudades' : 'Cities', meta: 'Atlas GIS', action: () => onNavigate('cities') },
       { id: 'nav-codex', group: es ? 'Navegación' : 'Navigation', label: es ? 'Arquitectos' : 'Architects', meta: es ? '81 perfiles' : '81 profiles', action: () => onNavigate('codex') },

@@ -185,7 +185,15 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
 
       {/* 2. TOP-LEFT FLOATING MONUMENTAL TITLE HUD (LAYER 0: HEADLINE + 3 FACTS + EXPAND) */}
       <header className="wrh-title-hud">
-        <div ref={titleCardRef} className="wrh-title-glass">
+        <div
+          ref={titleCardRef}
+          className="wrh-title-glass harq-holo-card"
+          onPointerMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty('--hx', `${e.clientX - r.left}px`);
+            e.currentTarget.style.setProperty('--hy', `${e.clientY - r.top}px`);
+          }}
+        >
           <EraMotif eraId={work.eraId} className="wrh-motif" />
           <div className="wrh-kicker">
             <span dir="ltr">#{work.numberCode}</span>
@@ -291,31 +299,6 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                 <span>{es ? 'Visita 3D en primera persona' : 'First-person 3D visit'}</span>
               </button>
             )}
-
-            {work.id === 'panteon' && (
-              <button
-                type="button"
-                data-panteon-open-constructor
-                onClick={() => { window.location.hash = '#/obra/panteon/constructor'; }}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 5,
-                  padding: '5px 14px',
-                  borderRadius: 9999,
-                  border: '1px solid rgba(242,208,136,0.94)',
-                  background: 'linear-gradient(135deg, rgba(228,197,135,0.38), rgba(164,126,62,0.28))',
-                  color: '#fff7e0',
-                  fontSize: 11,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  boxShadow: '0 0 22px rgba(228,197,135,0.3)',
-                }}
-              >
-                <Box size={12} />
-                <span>{es ? 'Constructor 1ª persona' : 'First-person Builder'}</span>
-              </button>
-            )}
           </div>
         </div>
       </header>
@@ -338,9 +321,14 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
 
       {/* 3. RIGHT-EDGE TRANSLUCENT FROSTED PET PALETTE DRAWER (HIDDEN ON ENTRY!) */}
       <aside
-        className={`wrh-pet-drawer ${activeTab !== 'none' ? 'is-open' : ''}`}
+        className={`wrh-pet-drawer harq-holo-card ${activeTab !== 'none' ? 'is-open' : ''}`}
         aria-hidden={activeTab === 'none'}
         data-record-panel={activeTab}
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty('--hx', `${e.clientX - r.left}px`);
+          e.currentTarget.style.setProperty('--hy', `${e.clientY - r.top}px`);
+        }}
       >
         <div className="wrh-pet-head">
           <div className="wrh-pet-head-title">
@@ -349,6 +337,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
               {activeTab === 'materials' && `02 · ${L(lang, { es: 'Materiales y Construcción', en: 'Materials & Construction', fr: 'Matériaux et Construction', pt: 'Materiais e Construção', de: 'Material & Bauweise', ar: 'المواد والإنشاء', zh: '材料与构造体系' })}`}
               {activeTab === 'context' && `03 · ${L(lang, { es: 'Autor, Época y Contexto', en: 'Architect, Era & Context', fr: 'Auteur, Époque et Contexte', pt: 'Autor, Época e Contexto', de: 'Autor, Epoche & Kontext', ar: 'المعماري والعصر', zh: '建筑师与时代背景' })}`}
               {activeTab === 'location' && `04 · ${L(lang, { es: 'Emplazamiento, SRC y Planos', en: 'Site, SRC & Plans', fr: 'Site, SRC et Plans', pt: 'Local, SRC e Plantas', de: 'Lage, SRC & Pläne', ar: 'الموقع والإحداثيات', zh: '场地坐标与图纸' })}`}
+              {activeTab === 'lenses' && `05 · ${L(lang, { es: 'Lentes científicas', en: 'Scientific Lenses', fr: 'Lentilles scientifiques', pt: 'Lentes científicas', de: 'Wissenschaftliche Linsen', ar: 'عدسات علمية', zh: '科学视角' })}`}
             </span>
           </div>
           <button

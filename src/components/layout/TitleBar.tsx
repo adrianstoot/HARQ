@@ -7,7 +7,6 @@ import {
   Check,
   ChevronDown,
   Compass,
-  Hammer,
   LayoutGrid,
   Lightbulb,
   Lock,
@@ -535,18 +534,6 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           )}
         </div>
 
-        {/* Independent top-level CONSTRUCTOR tab */}
-        <button
-          type="button"
-          data-harq-nav="constructor"
-          aria-current={screen === 'constructor' ? 'page' : undefined}
-          onClick={() => go('constructor')}
-          title={es ? 'Constructor 3D del Panteón (Campus Martius, 119 d.C.)' : 'Pantheon 3D Constructor'}
-        >
-          <Hammer size={13} style={{ display: 'inline', marginRight: 4, verticalAlign: '-2px' }} />
-          <span>{es ? 'Constructor' : 'Builder'}</span>
-        </button>
-
         <button
           type="button"
           data-harq-nav="harte"
@@ -696,7 +683,6 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                 ['codex', es ? 'Arquitectos' : 'Architects'],
                 ['harte', 'HARTE'],
                 ['quizz', 'Quiz 143'],
-                ['constructor', 'Constructor 3D'],
                 ['geo', 'GEO · True Size'],
                 ['daily', es ? 'Reto Diario' : 'Daily Challenge'],
                 ['downloads', es ? 'Descargas' : 'Downloads'],

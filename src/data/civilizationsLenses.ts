@@ -111,7 +111,7 @@ export const CIVILIZATION_UNITS: CivilizationUnit[] = [
     nameEn: 'Islam & Al-Andalus',
     spanLabel: '711 – 1492',
     accent: '#38ba8a',
-    heroImage: 'assets/works/mezquita-cordoba.jpg',
+    heroImage: 'assets/works/cordoba.jpg',
     camera: { lng: -4.8, lat: 37.9, zoom: 5.1 },
     eraIds: ['edad-media'],
     keywords: /(cordoba|córdoba|alhambra|giralda|medina|al-andalus|andalus|granada|sevilla|mezquita)/i,

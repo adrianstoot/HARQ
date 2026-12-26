@@ -1,0 +1,241 @@
+// HABS PA-5346 sheets 4–10. Plan coordinates trace the 1024 px reference
+// reproductions, scaled from the graphic scale. This is an interpretation.
+// https://www.loc.gov/resource/hhh.pa1690.sheet/?sp=4
+import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {mkdirSync,writeFileSync} from 'node:fs'
+import {writeVisit} from './write-visit.mjs'
+import {interiors,obstacles} from './fallingwater-interior.mjs'
+const folder='public/assets/fallingwater/'
+mkdirSync(folder,{recursive:true})
+const batches=new Map(),walls=[],floors=[]
+const X=p=>(p-430)/20,Z=p=>(p-410)/20
+let seed=1935
+const r=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
+function emit(layer,mat,g,shade=1,project=false){
+  const key=layer+'-'+mat
+  if(!batches.has(key))batches.set(key,{layer,mat,vertices:[],indices:[]})
+  const {vertices:v,indices:id}=batches.get(key), off=v.length/9
+  const {position:p,normal:n,uv}=g.attributes
+  const du=r()*8,dv=r()*8
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i), y=p.getY(i), z=p.getZ(i),nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i)
+    let u=uv?.getX(i)??0,w=uv?.getY(i)??0
+    if(project){
+      u=(Math.abs(nx)>.5?z:x)+du
+      w=(Math.abs(ny)>.5?z:y)+dv
+    }
+    const ao=shade*(ny<-.5?.74:1)
+    v.push(x,y,z,nx,ny,nz,u,w,Math.min(1,ao))
+  }
+  if(g.index) for(const q of g.index.array)id.push(off+q)
+  else for(let i=0;i<p.count;i++)id.push(off+i)
+  g.dispose()
+}
+function box(layer,mat,x,y,z,w,h,d,shade=1,round=0){
+  if(Math.min(w,h,d)<=.00001)throw new Error(JSON.stringify({mat,x,y,z,w,h,d}))
+  const g=round?new RoundedBoxGeometry(w,h,d,1,round):new T.BoxGeometry(w,h,d)
+  emit(layer,mat,g.translate(x,y,z),shade,true)
+}
+function rect(layer,mat,a,b,c,d,lo,hi,shade=1,round=0){
+  box(layer,mat,X((a+c)/2),(lo+hi)/2,Z((b+d)/2),(c-a)/20,hi-lo,(d-b)/20,shade,round)
+}
+const core=(...args)=>rect('structure','ochre',...args)
+const steel=(...args)=>rect('envelope','red',...args)
+const stop=(a,b,c,d,lo,hi)=>walls.push([X(a),Z(b),X(c),Z(d),lo,hi])
+// Thin irregular sandstone ledges project independently from a recessed bedding plane.
+function stone(a,b,c,d,lo,hi){
+  stop(a,b,c,d,lo,hi)
+  rect('structure','mortar',a,b,c,d,lo,hi)
+  const long=c-a>=d-b
+  let y=lo
+  while(y<hi-.011){
+    const h=Math.min(hi-y,.063+r()*.115)
+    let i=long?a:b
+    const end=long?c:d
+    while(i<end-.25){
+      let j=Math.min(end,i+6+r()*19)
+      if(end-j<4)j=end
+      const t=.32+r()**3*1.6
+      const x0=long?i:a-t,x1=long?j-.135:c+t,z0=long?b-t:i,z1=long?d+t:j-.135
+      rect('structure','sandstone',x0,z0,x1,z1,y+.004,y+h-.006,.55+r()*.45)
+      i=j
+    }
+    y+=h
+  }
+}
+function tray(a,b,c,d,y,thick=.46,layer='structure'){
+  rect(layer,'ochre',a,b,c,d,y-thick,y-.032)
+  if(layer==='roof')return
+  floors.push([X(a),Z(b),X(c),Z(d),y])
+  rect(layer,'mortar',a+.2,b+.2,c-.2,d-.2,y-.032,y-.013)
+  const rows=Math.max(1,Math.round((d-b)/11))
+  for(let j=0;j<rows;j++){
+    const z=b+j*(d-b)/rows
+    for(let i=a;i<c-.2;){
+      let k=Math.min(i+8+r()*18,c)
+      if(c-k<4)k=c
+      rect(layer,'flag',i+.065,z+.065,k-.065,z+(d-b)/rows-.065,y-.014,y,.65+r()*.35)
+      i=k
+    }
+  }
+}
+function rail(a,b,c,d,y,h=.94){
+  core(a,b,c,d,y-.012,y+h,1,.047)
+  stop(a,b,c,d,y,y+h)
+}
+// Mullions and horizontal steel casements. Keep terrace doors open.
+function glazing(a,b,c,d,lo,hi,count,lights=3){
+  const wide=b===d
+  const len=wide?c-a:d-b
+  stop(a,b,c,d,lo,hi)
+  function bar(mat,i,j,l,h,t){
+    rect('envelope',mat,wide?a+i:a-t/2,wide?b-t/2:b+i,wide?a+j:a+t/2,wide?b+t/2:b+j,l,h)
+  }
+  for(let i=0;i<=count;i++)bar('red',len*i/count-.52,len*i/count+.52,lo,hi,1.65)
+  for(let j=0;j<=lights;j++)bar('red',0,len,lo+(hi-lo)*j/lights-.021,lo+(hi-lo)*j/lights+.021,1.15)
+  bar('glass',0,len,lo,hi,.44)
+}
+const A=2.72,B=5.1,C=7.22
+// Bedrock supports and lower piers, access bridge and stepped approach.
+for(const a of [300,373,442]){
+  stone(a,351,a+9,450,-3.85,-.46)
+  core(a-1,372,a+10,475,-1.34,-.46)
+}
+stone(518,284,535,424,-3.45,0)
+stone(537,372,705,410,-3.5,-.05)
+stone(260,254,331,374,-3.7,0)
+rect('site','ochre',805,401,895,615,-.54,-.055)
+for(const i of [805,890])stone(i,410,i+5,596,-.1,.55)
+for(const j of [407,583])stone(804,j,896,j+11,-3.87,-.53)
+rect('site','flag',546,342,814,403,-.16,-.024)
+stone(569,341,705,348,-.25,.84)
+for(let i=0;i<8;i++)core(579+i*6,350,585+i*6,378,-.1,.03+i*.105)
+// Main platform and two terraces, cut through at the suspended stair.
+for(const t of [[234,451,307,544],[307,377,461,544],[461,377,599,459],[461,498,599,544],
+  [528,459,599,498],[321,262,535,377],[240,220,321,323],[178,228,240,278]])tray(...t,0)
+rail(234,539,599,544,0,1.02)
+rail(234,451,239,540,0,1.02)
+rail(234,451,307,455,0,1.02)
+rail(594,378,599,541,0,1.02)
+rail(531,377,598,381,0,1.02)
+// Rock core, living room hearth and corner mullions
+stone(308,320,317,380,0,1.0)
+stone(317,321,331,334,0,.91)
+stone(317,368,331,380,0,.91)
+stone(308,320,331,380,.91,9.78)
+rect('ornament','black',317,334,318,368,.015,.903)
+stone(307,447,324,460,0,2.26)
+stone(449,447,467,460,0,2.26)
+stone(506,323,535,336,0,2.26)
+stone(518,337,535,410,0,2.26)
+stone(450,301,456,335,0,2.26)
+stone(456,329,471,336,0,2.26)
+stone(393,270,505,279,0,2.26)
+stone(326,250,391,258,0,2.26)
+stone(385,258,393,278,0,2.26)
+stone(241,222,252,322,0,5.1)
+stone(282,220,327,228,0,7.35)
+stone(321,228,328,270,0,5.1)
+stone(321,290,328,320,0,5.1)
+glazing(177,229,177,278,0,2.1,3)
+glazing(178,278,240,278,.28,2.1,4)
+glazing(178,229,240,229,.28,2.1,4)
+glazing(252,226,282,226,0,2.26,2)
+glazing(252,321,310,321,0,2.26,3)
+glazing(307,379,307,447,0,2.26,4,2)
+glazing(320,459,320,493,0,2.26,2,1)
+glazing(320,517,320,538,0,2.26,1,1)
+glazing(320,537,458,537,1,2.26,9,1)
+glazing(458,497,458,538,0,2.26,2,1)
+glazing(466,452,528,452,0,2.26,3,3)
+glazing(528,411,528,432,0,2.26,1,1)
+glazing(330,259,385,259,.75,2.26,4)
+glazing(470,330,506,330,0,2.26,2,2)
+// Hanging stair and sliding glazed hatch. Open half reveals the descent.
+for(let i=0;i<16;i++){
+  const y=-(i+1)*.172
+  const x=461+i*4.05
+  core(x,460,x+4.4,497,y-.067,y,1,.012)
+  for(const z of [460.6,496.4])steel(x+.6,z,x+1.24,z+.64,y-.055,.26)
+}
+core(521,459,545,498,-2.845,-2.75)
+for(const z of [459,497]){
+  steel(459,z,528,z+1,.235,.28)
+  steel(459,z,528,z+1,-.027,.023)
+  rect('envelope','glass',459,z+.27,528,z+.64,.023,.24)
+}
+for(let i=0;i<4;i++){
+  const x=492+i*9
+  rect('envelope','glass',x,460,x+9,497,.269,.292)
+  steel(x,459,x+.57,497,.24,.31)
+}
+// Upper storey, master terrace and open trellis over the stream.
+for(const t of [[317,407,465,581],[307,303,463,407],[463,326,707,416],
+  [241,222,390,323],[390,226,530,250],[464,250,530,326],[390,284,464,303],
+  [73,202,241,304],[430,110,473,250]])tray(...t,A)
+rail(317,577,465,581,A,.82)
+rail(317,407,321,579,A,.82)
+rail(460,415,465,578,A,.82)
+rail(544,412,707,416,A,.82)
+rail(702,344,707,414,A,.82)
+rail(73,202,78,304,A,.95)
+rail(74,299,241,304,A,.95)
+rail(73,202,240,207,A,.95)
+core(532,411,537,580,A-.44,A-.24)
+for(let j=0;j<10;j++)core(464,415+j*17.65,535,418+j*17.65,A-.44,A-.24)
+for(let i=0;i<3;i++)core(122+26*i,165,125+26*i,203,A-.45,A-.13)
+stone(416,304,423,403,A,4.76)
+stone(463,306,470,410,A,4.76)
+stone(489,322,543,334,A,5.15)
+stone(533,333,543,403,A,5.15)
+stone(366,301,417,312,A,4.76)
+stone(322,272,337,299,A,4.76)
+stone(387,223,397,281,A,4.76)
+stone(531,290,613,304,A,4.76)
+glazing(313,383,313,404,A,4.76,1,2)
+glazing(318,405,360,405,A,4.76,3,1)
+glazing(383,405,417,405,A,4.76,2,1)
+glazing(417,412,532,412,A,4.76,7,3)
+glazing(246,227,246,285,A,4.76,4,3)
+glazing(248,322,308,322,A,4.76,4,3)
+glazing(335,225,388,225,A,4.76,3)
+glazing(398,279,432,279,A,4.76,2)
+// Upper gallery, study, dormitory wing and the projecting roof returns
+for(const t of [[267,378,730,426],[332,305,532,378],[242,222,335,325],
+  [331,221,474,253],[331,253,360,305],[360,286,488,305],[434,252,530,286],
+  [432,110,471,251]])tray(...t,B,.34,t[0]===267?'roof':'structure')
+rail(332,379,532,384,B,.96)
+rail(527,286,532,380,B,.96)
+rail(470,251,532,285,B,.76)
+stone(242,222,251,327,5.1,8.52)
+stone(251,222,283,232,5.1,8.52)
+stone(251,318,308,327,5.1,8.52)
+stone(319,227,329,283,B,7.24)
+stone(359,253,433,261,B,7.24)
+stone(464,254,472,279,B,7.24)
+glazing(252,326,308,326,B,7.18,4,3)
+glazing(331,305,398,305,B,7.18,4,1)
+glazing(420,305,485,305,B,7.18,4,2)
+glazing(358,261,358,286,B,7.18,2,2)
+glazing(246,246,246,314,5.11,7.18,4,3)
+tray(233,214,484,334,7.4,.22,'roof')
+tray(332,245,504,315,7.64,.25,'roof')
+tray(507,301,706,352,5.13,.37,'roof')
+tray(177,207,241,293,2.38,.29,'roof')
+for(const [a,b,c,d,y] of [[267,421,730,427,4.94],[531,334,706,343,4.94],[233,331,484,336,7.31],[309,300,331,378,9.87]])
+  rect('roof','ochre',a,b,c,d,y-.095,y+.094,1,.087)
+// Internal flights with open landings on either side of the chimney.
+for(const [y,end,x,z,dir,count] of [[0,A,469,282,-1,16],[A,B,365,260,1,14]]){
+  for(let i=0;i<count;i++){
+    const a=x+i*dir*4.55,h=y+(end-y)*(i+1)/count
+    rect('structure','wood',dir>0?a:a-4.55,z,dir>0?a+4.55:a,z+19,h-.12,h)
+  }
+}
+interiors((mat,g)=>emit('ornament',mat,g))
+for(const [i,x,z,u,v] of obstacles){
+  const y=[0,A,B][i]
+  walls.push([x,z,u,v,y,y+1.45])
+}
+writeVisit(folder+'house.bin',batches)
+writeFileSync('src/three/fallingwater/plan.json',JSON.stringify({walls,floors}))
