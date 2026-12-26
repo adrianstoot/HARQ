@@ -52,6 +52,9 @@ export const VillaSavoye3DScreen: React.FC<VillaSavoye3DScreenProps> = ({ settin
 
   const [drawer, setDrawer] = useState<DrawerTab>('none');
   const [showSheet, setShowSheet] = useState(false);
+  const [loading,setLoading] = useState<'loading'|'ready'|'error'>('loading');
+  const [tour,setTour] = useState<'idle'|'playing'|'paused'>('idle');
+  const [progress,setProgress] = useState(0);
   const [walking, setWalking] = useState(false);
   const [sunHour, setSunHour] = useState(14.5);
   const [section, setSection] = useState<SectionBoxState>(INITIAL_SECTION);
@@ -76,9 +79,15 @@ export const VillaSavoye3DScreen: React.FC<VillaSavoye3DScreenProps> = ({ settin
       theme: settings.theme,
       onPickElement: (info) => setSelectedInfo(info),
       onDoorsChange: (next) => setDoors(next),
+      onTourChange:setTour, onProgress:setProgress,
       onWalkChange: (w) => setWalking(w),
     });
     sceneRef.current = sc;
+    void sc.ready.then(() => {
+      if(sceneRef.current===sc) setLoading('ready');
+    }, () => {
+      if(sceneRef.current===sc) setLoading('error');
+    });
     return () => {
       sc.dispose();
       sceneRef.current = null;
@@ -105,7 +114,7 @@ export const VillaSavoye3DScreen: React.FC<VillaSavoye3DScreenProps> = ({ settin
       p1: { enabled: true, minX: -12, maxX: 12, minY: 3.15, maxY: 6.38, minZ: -11, maxZ: 11 },
       roof: { enabled: true, minX: -12, maxX: 12, minY: 6.38, maxY: 10.6, minZ: -11, maxZ: 11 },
       ramp: { enabled: true, minX: -0.1, maxX: 12, minY: -0.2, maxY: 10.6, minZ: -11, maxZ: 11 },
-      salon: { enabled: true, minX: -12, maxX: 12, minY: -0.2, maxY: 10.6, minZ: -11, maxZ: 1.4 },
+      salon: { enabled: true, minX: -12, maxX: 12, minY: -0.2, maxY: 10.6, minZ: -11, maxZ: 8.6 },
     };
     const next = map[preset];
     setSection(next);
@@ -118,7 +127,21 @@ export const VillaSavoye3DScreen: React.FC<VillaSavoye3DScreenProps> = ({ settin
     else sceneRef.current?.setCameraPreset('hero');
   };
 
+  const clearCut = () => {
+    setSection(INITIAL_SECTION);
+    sceneRef.current?.setSectionBox(INITIAL_SECTION);
+    setDrawer('none');
+    setShowSheet(false);
+    setSelectedInfo(null);
+  };
+
   const goPreset = (p: SavoyeCameraPreset) => {
+    if(p==='planPB'||p==='planP1'||p==='planRoof'){
+      applyPresetCut(p==='planPB'?'pb':p==='planP1'?'p1':'roof');
+      setDrawer('none');
+      return;
+    }
+    clearCut();
     sceneRef.current?.setCameraPreset(p);
   };
 
@@ -138,9 +161,9 @@ export const VillaSavoye3DScreen: React.FC<VillaSavoye3DScreenProps> = ({ settin
 
       {/* Title Plate */}
       <div className="vs3d-title">
-        <small>ESTUDIO 3D · 8.º MODELO ESTRELLA · SRC POISSY</small>
+        <small>HARQ  /  POISSY   ·   RECONSTRUCCIÓN 3D</small>
         <h1>Villa Savoye · «Les Heures Claires»</h1>
-        <p>48,9244° N · 2,0283° E · 21,5 × 19,0 m · 5 Puntos · Le Corbusier (1928–1931)</p>
+        <p>Le Corbusier y Pierre Jeanneret · 1928–1931</p>
       </div>
 
       {/* Top Right Quick Actions */}
@@ -148,13 +171,13 @@ export const VillaSavoye3DScreen: React.FC<VillaSavoye3DScreenProps> = ({ settin
         <button type="button" className={`vs3d-btn ${showSheet ? 'is-on' : ''}`} onClick={() => setShowSheet((v) => !v)}>
           <LayoutGrid size={13} /> Planta + 4 Alzados
         </button>
-        <button type="button" className="vs3d-btn is-on" onClick={() => sceneRef.current?.startPromenade()}>
-          <Play size={13} /> Promenade Rampa
+        <button type="button" className="vs3d-btn is-on" onClick={() => {clearCut(); sceneRef.current?.startPromenade()}}>
+          <Play size={13} /> {tour==='idle'?'Promenade':'Reiniciar'}
         </button>
         <button
           type="button"
           className={`vs3d-btn ${walking ? 'is-on' : ''}`}
-          onClick={() => sceneRef.current?.toggleWalk()}
+          onClick={() => {clearCut();sceneRef.current?.toggleWalk()}}
         >
           <Footprints size={13} /> {walking ? 'Salir Recorrido' : 'Recorrer'}
         </button>
@@ -174,16 +197,21 @@ export const VillaSavoye3DScreen: React.FC<VillaSavoye3DScreenProps> = ({ settin
             <button type="button" className="vs3d-chip" onClick={() => applyPresetCut('roof')}>Solárium</button>
           </div>
           {/* Interactive floorplan schematic */}
-          <svg viewBox="0 0 220 116" className="vs3d-sheet-svg" onClick={() => applyPresetCut('p1')}>
-            <rect x="20" y="14" width="180" height="88" fill="rgba(56,189,248,0.08)" stroke="#e0f6ff" strokeWidth="1.4" />
-            <rect x="116" y="14" width="84" height="40" fill="rgba(34,211,238,0.16)" stroke="#22d3ee" strokeDasharray="3 2" />
-            <rect x="98" y="34" width="18" height="46" fill="rgba(34,211,238,0.28)" stroke="#22d3ee" />
-            <circle cx="78" cy="54" r="9" fill="none" stroke="#e0f6ff" strokeWidth="1.2" />
-            <rect x="22" y="42" width="38" height="28" fill="rgba(62,164,179,0.45)" stroke="#38bdf8" />
-            <text x="158" y="37" fontSize="7" fill="#e0f6ff" textAnchor="middle" fontFamily="monospace">TERRAZA</text>
-            <text x="158" y="80" fontSize="7" fill="#e0f6ff" textAnchor="middle" fontFamily="monospace">SALÓN</text>
-            <text x="41" y="59" fontSize="6.5" fill="#e0f6ff" textAnchor="middle" fontFamily="monospace">BAÑO</text>
-            <text x="107" y="110" fontSize="7" fill="#7dd3fc" textAnchor="middle" fontFamily="monospace">PLANTA 1.ª · CLIC PARA CORTAR</text>
+          <svg viewBox="0 0 220 188" className="vs3d-sheet-svg" onClick={() => applyPresetCut('p1')}>
+            <g transform="translate(110 90) scale(7.5)" stroke="#e5dece" strokeWidth=".135" fill="none">
+              <rect x="-9.5" y="-10.75" width="19" height="21.5" strokeWidth=".25"/>
+              <path d="M1.56 -5.35 H9.5 V4.75 H0 V3.05 H1.56Z" fill="#d9b66d24"/>
+              <path d="M-5.72 -10.75V1.8 M-9.5 -5.55H-5.72 M-9.5 4.75H-1.72 M-4.75 4.75V10.75 M4.75 -10.75V-5.35"/>
+              <path d="M-4.77 -5.65H-1.56V-2.24H-4.77Z" fill="#428a9d77"/>
+              <path d="M-5.02 .4H-3a1.15 1.15 0 0 1 0 2.3H-5.02 M-5.02 1.55H-3"/>
+              <rect x="-1.56" y="-8.1" width="3.12" height="11.15" stroke="#e4c587"/>
+              <path d="M0 -6.6V3.05 M.75 3V-7.35H-.75V3m-.45-.75.45.75.45-.75" stroke="#e4c587"/>
+            </g>
+            <g fontSize="6.4" fill="#f3eddf" textAnchor="middle" fontFamily="monospace">
+              <text x="150" y="90">TERRAZA</text><text x="128" y="150">SALÓN</text>
+              <text x="86" y="63">BAÑO</text><text x="56" y="150">COCINA</text>
+              <text x="110" y="182" fill="#e4c587">PLANTA NOBLE · VER CORTE</text>
+            </g>
           </svg>
           {/* 4 True Elevation buttons + schematic */}
           <div className="vs3d-grid2">
@@ -270,6 +298,10 @@ export const VillaSavoye3DScreen: React.FC<VillaSavoye3DScreenProps> = ({ settin
                 ['hero', 'Perspectiva 3/4'],
                 ['aerialPoissy', 'Aérea SRC Poissy'],
                 ['pilotisClose', 'Pilotis y Curva'],
+                ['garage','Garaje · 2 CV'],
+                ['kitchen','Cocina'],
+                ['bedroom','Dormitorio'],
+                ['terrace','Terraza jardín'],
                 ['rampInterior', 'Rampa Interior'],
                 ['salonTerrace', 'Salón → Terraza'],
                 ['salonRoseWall', 'Salón (Pared Salmón)'],
@@ -350,8 +382,25 @@ export const VillaSavoye3DScreen: React.FC<VillaSavoye3DScreenProps> = ({ settin
         </article>
       )}
 
+      {loading!=='ready' && <div className="vs3d-loading" role="status">
+        {loading==='loading'?'Poissy · Preparando la visita…':'No se pudo cargar Villa Savoye. Vuelve a abrir la visita.'}
+      </div>}
+      {tour!=='idle' && <div className="vs3d-tour">
+        <span>{progress<.18?'01  /  Vestíbulo':progress<.54?'02  /  Rampa interior':progress<.59?'03  /  Planta noble':progress<.93?'04  /  Rampa al aire libre':'05  /  Solárium'}</span>
+        <input aria-label="Posición en la promenade" type="range" min="0" max="1" step=".001" value={progress}
+          onChange={e=>sceneRef.current?.seekPromenade(+e.target.value)} />
+        <button onClick={()=>sceneRef.current?.pausePromenade()}>{tour==='paused'?'Continuar':'Pausa'}</button>
+        <button onClick={()=>sceneRef.current?.stopPromenade()}>Salir</button>
+      </div>}
+      {walking && drawer==='none' && <div className="vs3d-tour vs3d-walk">
+        <span>WASD · Arrastra para mirar · Pulsa las puertas</span>
+        {([['←',-1,0],['↑',0,1],['↓',0,-1],['→',1,0]] as const).map(([label,side,forward])=>
+          <button key={label} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);sceneRef.current?.move(side,forward)}}
+            onLostPointerCapture={()=>sceneRef.current?.move(0,0)}>{label}</button>)}
+      </div>}
+
       {/* Floating Bottom Dock */}
-      <nav className="vs3d-dock" aria-label="Herramientas Villa Savoye 3D">
+      <nav hidden={tour!=='idle'} className="vs3d-dock" aria-label="Herramientas Villa Savoye 3D">
         <button type="button" onClick={() => goPreset('hero')}><Box size={13} /> 3D</button>
         <button type="button" className={drawer === 'section6d' ? 'is-on' : ''} onClick={() => setDrawer(drawer === 'section6d' ? 'none' : 'section6d')}>
           <Scissors size={13} /> Caja 6D

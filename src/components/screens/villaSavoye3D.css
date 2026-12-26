@@ -1,5 +1,5 @@
 /* ============================================================================
- * ARCHITOOL · VILLA SAVOYE 3D STUDIO (POISSY, 1928–1931)
+ * HARQ · VILLA SAVOYE 3D STUDIO (POISSY, 1928–1931)
  * Sharp 0px titanium-ice & electric-cyan HUD. Zero gold, zero clutter.
  * ============================================================================ */
 
@@ -298,3 +298,32 @@
   font: 700 10px ui-monospace, monospace;
 }
 .vs3d-sun-inline input { width: 72px; accent-color: #e4c587; }
+.vs3d-dock[hidden] {display:none}
+.vs3d-loading, .vs3d-tour {
+  position:absolute; z-index:20; background:#0f151bea; color:#f9f6ec;
+  display:flex; align-items:center; justify-content:center;
+  font:600 12px Manrope,system-ui,sans-serif; letter-spacing:.03em;
+}
+.vs3d-loading {inset:0; text-align:center}
+.vs3d-tour {
+  left:50%; transform:translateX(-50%); bottom:22px; padding:6px 9px;
+  max-width:96%; width:max-content; border:1px solid #e4c58763; gap:9px;
+}
+.vs3d-tour span {padding:0 6px}
+.vs3d-tour input {accent-color:#e4c587; width:min(30vw,340px)}
+.vs3d-tour button {cursor:pointer; touch-action:none; color:inherit; border:1px solid #ffffff36; padding:9px; background:#ffffff0b}
+.vs3d-tour button:hover {color:#ffd68b}
+.vs3d-walk {bottom:77px}
+.vs3d-walk button {font-size:18px; width:45px}
+@media(min-width:900px) and (pointer:fine){.vs3d-walk button {display:none}}
+@media(max-width:890px){
+ .vs3d-title {top:8px;left:8px;padding:6px}
+ .vs3d-title p,.vs3d-title small {display:none}
+ .vs3d-title h1 {font-size:12px}
+ .vs3d-top-actions {left:8px;right:5px;top:44px;gap:3px}
+ .vs3d-top-actions .vs3d-btn {font-size:9px;padding:7px 5px}
+ .vs3d-tour {flex-wrap:wrap;gap:4px}
+ .vs3d-tour span {text-align:center;width:100%;font-size:10px}
+ .vs3d-tour input {width:45vw}
+ .vs3d-sheet,.vs3d-drawer {max-height:calc(100% - 165px);overflow-y:auto}
+}

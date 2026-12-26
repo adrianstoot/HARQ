@@ -217,7 +217,9 @@ export async function exportWorkModelById(workId: string, format: ExportFormat3D
       sceneObj = new HagiaScene(host, opts);
     } else if (workId === 'villa-savoye') {
       const { VillaSavoyeScene } = await import('./VillaSavoyeScene');
-      sceneObj = new VillaSavoyeScene(host, { theme: 'dark' });
+      const villa = new VillaSavoyeScene(host, { theme: 'dark' });
+      sceneObj = villa;
+      await villa.ready;
     }
     if (!sceneObj) throw new Error(`No 3D model available for ${workId}`);
     await exportObject3D(sceneObj.getExportRoot(), workId, format);

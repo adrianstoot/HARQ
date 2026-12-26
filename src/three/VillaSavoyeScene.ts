@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import {
@@ -10,7 +11,8 @@ import {
 import { StudioSky } from './StudioSky';
 import { PantheonOptics } from './pantheonOptics';
 import { attachGeoreferencedBasePlane } from './shared/georeferencedBasePlane';
-import { VisitControls } from './VisitControls';
+import { SavoyeWalk, decodePoissy, tourPose, tourDuration, type TourState, type Wall } from './savoyeVisit';
+import { doors as doorPlan, floors } from './savoyePlan';
 
 export type SavoyeLayerKey =
   | 'pilotisGrid'
@@ -25,6 +27,7 @@ export type SavoyeLayerKey =
   | 'poissySite';
 
 export type SavoyeCameraPreset =
+  | 'bedroom' | 'kitchen' | 'garage' | 'terrace'
   | 'hero'
   | 'north'
   | 'south'
@@ -68,21 +71,37 @@ export interface SavoyeElementInfo {
 }
 
 export const SAVOYE_ELEMENT_INFO: Record<string, SavoyeElementInfo> = {
+  kitchen: {
+    id:'kitchen', name:'Cocina', pointTag:'Planta noble · Servicio',
+    material:'Acero, esmalte y cerámica', dimensions:'Equipamiento interpretativo',
+    functionText:'La encimera se sitúa bajo la ventana corrida. La isla central deja un paso a ambos lados entre la entrada de servicio y el comedor.',
+  },
+  bedroom: {
+    id:'bedroom', name:'Dormitorios', pointTag:'Planta noble · Zona privada',
+    material:'Parqué, madera y tejidos', dimensions:'Mobiliario interpretativo',
+    functionText:'Las habitaciones se distribuyen en torno al núcleo de circulación. La luz lateral de la ventana corrida contrasta con la luz cenital del baño.',
+  },
+  car: {
+    id:'car', name:'Citroën 2 CV', pointTag:'Ambientación posterior a 1931',
+    material:'Chapa pintada, capota de lona y cromados',
+    functionText:'El automóvil permite leer la escala de los pilotis y el acceso al garaje. Es una recreación posterior a la construcción de la casa.',
+    dimensions:'Modelo interpretativo',
+  },
   pilotis: {
     id: 'pilotis',
     name: 'Pilotis de Hormigón Armado',
     pointTag: '1.er Punto · Pilotis',
     material: 'Hormigón armado encofrado liso Ø 0,30 m con collarín de zócalo',
     functionText: 'Elevan el volumen principal 3,20 m sobre el prado de Poissy, liberando la planta baja para la circulación del automóvil y devolviendo el suelo verde al parque.',
-    dimensions: 'Retícula estructural 4,75 × 4,75 m (5 × 5 crujías)',
+    dimensions: 'Retícula estructural 4,75 × 4,75 m (4 × 4 crujías)',
   },
   groundCurve: {
     id: 'groundCurve',
-    name: 'Curva de Planta Baja (Giro Citroën)',
+    name: 'Entrada curva y garaje',
     pointTag: 'Planta Libre · Rez-de-Chaussée',
     material: 'Revoco verde salvia histórico y carpintería curva de acero negro',
-    functionText: 'Su radio (~4,75 m) nace del radio de giro mínimo de un Citroën de 1929. Aloja el vestíbulo acristalado con lavabo ritual, garaje para 3 vehículos y estancias de servicio.',
-    dimensions: 'Radio exterior ~4,75 m · Altura libre 3,10 m',
+    functionText: 'La entrada curva sigue el movimiento del automóvil. Aloja el vestíbulo acristalado con lavabo ritual, garaje para 3 vehículos y estancias de servicio.',
+    dimensions: 'Garaje de tres plazas · Altura libre 3,10 m',
   },
   ramp: {
     id: 'ramp',
@@ -90,7 +109,7 @@ export const SAVOYE_ELEMENT_INFO: Record<string, SavoyeElementInfo> = {
     pointTag: 'Eje Vertical · 0,08 → 6,70 m',
     material: 'Losa inclinada con pavimento gris pizarra, peto blanco y barandilla tubular',
     functionText: 'Columna vertebral espacial: enlaza de manera continua vestíbulo, Piano Nobile, Terrasse Suspendue y solárium flanqueada por cristalera horizontal de acero.',
-    dimensions: '2 tramos dobles en U · Pendiente ~16% · Ancho 1,38 m',
+    dimensions: '2 tramos dobles en U · Pendientes del modelo entre el 16,8 y el 17,5 %',
   },
   stair: {
     id: 'stair',
@@ -114,7 +133,7 @@ export const SAVOYE_ELEMENT_INFO: Record<string, SavoyeElementInfo> = {
     pointTag: '3.er Punto · Fachada Libre',
     material: 'Revoco de cal blanco purista, albardilla de zinc y vierteaguas metálico',
     functionText: 'Los voladizos permiten colgar la envolvente exterior sin muros de carga, generando un prisma depurado suspendido sobre el prado húmedo de Poissy.',
-    dimensions: 'Voladizo E/O 1,25 m · Peto continuo con remate de zinc',
+    dimensions: 'Voladizo de 1,25 m · Peto continuo con remate de zinc',
   },
   ribbonWindow: {
     id: 'ribbonWindow',
@@ -189,6 +208,8 @@ interface VillaSavoyeOptions {
   theme: 'dark' | 'light';
   onPickElement?: (info: SavoyeElementInfo | null) => void;
   onDoorsChange?: (doors: SavoyeDoorState[]) => void;
+  onTourChange?: (state: TourState) => void;
+  onProgress?: (progress: number) => void;
   onWalkChange?: (walking: boolean) => void;
 }
 
@@ -204,7 +225,7 @@ const DEFAULT_SECTION: SectionBoxState = {
 
 const PRESETS: Record<SavoyeCameraPreset, { pos: [number, number, number]; target: [number, number, number] }> = {
   // Exact Photo #1 low wide 3/4 framing (white curved bench in left foreground + full villa + trees!)
-  hero:              { pos: [24.2, 3.10, 27.2],  target: [0.2, 3.45, 0.5] },
+  hero:              { pos: [17.3, 3.24, 31.4],  target: [0.2, 3.45, 0.5] },
   north:             { pos: [0, 3.8, -32],       target: [0, 4.3, 0] },
   south:             { pos: [0, 3.8, 32],        target: [0, 4.3, 0] },
   east:              { pos: [34, 3.8, 0],        target: [0, 4.3, 0] },
@@ -212,28 +233,20 @@ const PRESETS: Record<SavoyeCameraPreset, { pos: [number, number, number]; targe
   planPB:            { pos: [0, 32, 0.2],        target: [0, 1.5, 0] },
   planP1:            { pos: [0, 30, 0.2],        target: [0, 4.8, 0] },
   planRoof:          { pos: [0, 30, 0.2],        target: [0, 7.2, 0] },
-  // Photo #4: Hall with spiral stair on left + ramp horizontal-barred glazing on right
-  rampInterior:      { pos: [-1.1, 1.95, 6.9],   target: [-0.45, 2.15, -2.5] },
-  // Photo #6: Cabinet framing left edge -> full turquoise S-curve chaise, tub, skylight, sink & radiator!
-  bathroomTurquoise: { pos: [-5.1, 4.95, 2.35],  target: [-8.9, 4.25, 0.90] },
-  // Photo #2: Clear Salon ochre floor -> LC4 chaise -> black waist rail -> Terrasse Suspendue & ramp!
-  salonTerrace:      { pos: [7.6, 4.68, 3.7],    target: [3.2, 4.60, -4.6] },
-  // Photo #5: Wide Salon view capturing salmon wall, suspended chrome light, brick fireplace, radiator shelf & LC2/LC3
-  salonRoseWall:     { pos: [2.8, 4.90, 7.6],    target: [9.8, 4.70, 3.6] },
-  solarium:          { pos: [9.2, 8.9, 8.8],     target: [-1.8, 7.5, -1.5] },
+  rampInterior:      { pos: [.6,1.68,6.35], target: [.5,2.1,0] },
+  bathroomTurquoise: { pos: [-3.9,5.04,-2.53], target: [-3.27,4.14,-4.41] },
+  salonTerrace:      { pos: [7.95,5.04,9.45], target: [3.1,4.88,3.2] },
+  salonRoseWall:     { pos: [1.1,5,7.7], target: [8.8,4.7,7.2] },
+  solarium:          { pos: [-.75,8.29,3.38], target: [-.75,8.3,9.15] },
+  bedroom:           { pos: [-4.65,5,-6.32], target: [-2.65,4.36,-9.6] },
+  kitchen:           { pos: [-5.5,5,5.35], target: [-7.46,4.66,9.4] },
+  garage:            { pos: [9.16,1.35,8.35], target: [7.93,.84,3.8] },
+  terrace:           { pos: [8.3,5.04,2.52], target: [0,5.23,-1] },
   aerialPoissy:      { pos: [36, 28, 38],        target: [0, 2.5, 0] },
   pilotisClose:      { pos: [12.8, 2.0, 14.5],   target: [1.2, 2.1, 2.5] },
 };
 
-// Exact Villa Savoye metric constants (in meters)
-const W = 21.5;      // X total width (-10.75..+10.75)
-const D = 19.0;      // Z total depth (-9.50..+9.50)
-const Y_PB = 0.08;   // Ground floor slab top
-const Y_P1_B = 3.20; // Piano Nobile slab bottom
-const Y_P1 = 3.45;   // Piano Nobile finished floor
-const Y_RF_B = 6.45; // Roof slab bottom
-const Y_RF = 6.70;   // Roof terrace finished floor
-const Y_TOP = 9.45;  // Solarium screen crown
+const Y_P1 = floors[1], Y_RF_B = floors[2] - .25;
 
 function seededRand(seed: number) {
   let s = seed % 2147483647;
@@ -250,10 +263,13 @@ export class VillaSavoyeScene {
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
   private controls: OrbitControls;
-  private visit: VisitControls;
+  private visit: SavoyeWalk;
+  public readonly ready: Promise<void>;
+  private tourPaused = false;
   private textures: VillaSavoyeTextures;
   private skyAtlas: StudioSky;
   private optics: PantheonOptics | null;
+  private forestMap?: THREE.Texture;
   private skyEnv?: THREE.DataTexture;
   private lawnMesh!: THREE.Mesh;
   private leafInstMesh: THREE.InstancedMesh | null = null;
@@ -271,13 +287,14 @@ export class VillaSavoyeScene {
   private pointer = new THREE.Vector2();
   private downPos = { x: 0, y: 0 };
   private tween: { fromP: THREE.Vector3; toP: THREE.Vector3; fromT: THREE.Vector3; toT: THREE.Vector3; t: number } | null = null;
-  private promenadeCurve: THREE.CatmullRomCurve3;
-  private promenadeLook: THREE.CatmullRomCurve3;
   private promenadeActive = false;
   private promenadeT = 0;
   private walking = false;
   private themeMode: 'dark' | 'light';
   private movingUntil = 0;
+  private refresh = true;
+  private aerialMap?: THREE.Mesh | null;
+  private mapVisible = false;
   private skyDirty = true;
   private raf = 0;
   private lastTime = 0;
@@ -314,23 +331,27 @@ export class VillaSavoyeScene {
     // Pantheon-benchmark 12-view solid-angle sky-occlusion depth atlas
     this.skyAtlas = new StudioSky(44, false);
 
-    this.camera = new THREE.PerspectiveCamera(40, w / h, 0.14, 720);
+    this.camera = new THREE.PerspectiveCamera(40, w / h, 0.045, 720);
     this.camera.position.set(...PRESETS.hero.pos);
+    this.camera.fov = this.viewFov(40);
+    this.camera.updateProjectionMatrix();
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.068;
     this.controls.maxDistance = 155;
-    this.controls.minDistance = 1.4;
-    this.controls.maxPolarAngle = Math.PI * 0.495;
+    this.controls.minDistance = .25;
+    this.controls.maxPolarAngle = Math.PI * .96;
     this.controls.target.set(...PRESETS.hero.target);
     this.controls.addEventListener('change', () => { this.movingUntil = performance.now() + 180; });
-    this.controls.addEventListener('start', () => { this.tween = null; this.promenadeActive = false; });
+    this.controls.addEventListener('start', () => { this.tween = null; this.stopPromenade(); });
     this.controls.update();
 
-    this.visit = new VisitControls(this.renderer, this.camera, this.controls, 11, () => {
-      this.movingUntil = performance.now() + 180;
-    });
+    this.visit = new SavoyeWalk(this.renderer.domElement, this.camera, () =>
+      this.doors.map((d,i) => {
+        const a = d.group.rotation.y, {x,y,z} = d.group.position;
+        return [x,z,x+Math.cos(a)*doorPlan[i].w,z-Math.sin(a)*doorPlan[i].w,y,y+2.35,.04] as Wall;
+      }), () => this.toggleWalk());
 
     // Real Poly Haven partly-cloudy European sky HDRI (identical lighting mood to Photo #1!)
     this.scene.environment = null;
@@ -340,34 +361,38 @@ export class VillaSavoyeScene {
         hdr.mapping = THREE.EquirectangularReflectionMapping;
         this.skyEnv = hdr;
         this.scene.environment = hdr;
-        this.scene.environmentIntensity = 0.58;
+        this.scene.environmentIntensity = 0.25;
         this.applyAtmosphere(true);
         this.renderer.shadowMap.needsUpdate = true;
       })
       .catch((e) => console.warn('Savoye HDRI fallback', e));
 
     // Physically grounded sunlight & luminous sky/ground bounce for crisp bright Poissy architecture
-    this.hemi = new THREE.HemisphereLight(0xedf2f8, 0x5c644e, 0.72);
+    this.hemi = new THREE.HemisphereLight(0xedf2f8, 0x5c644e, 0.46);
     this.scene.add(this.hemi);
 
     this.sun = new THREE.DirectionalLight(0xfff6e8, 2.65);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(4096, 4096);
+    const resolution = w < 850 ? 1536 : w < 1400 ? 2048 : 4096;
+    this.sun.shadow.mapSize.set(resolution, resolution);
     this.sun.shadow.radius = 2.4;
     const sc = this.sun.shadow.camera;
     sc.left = -36; sc.right = 36; sc.top = 34; sc.bottom = -34; sc.near = 6; sc.far = 140;
     this.sun.shadow.bias = -0.00018;
-    this.sun.shadow.normalBias = 0.024;
+    this.sun.shadow.normalBias = 0.012;
     this.scene.add(this.sun, this.sun.target);
     this.sun.target.position.set(0, 3.5, 0);
 
     // Restrained daylight interior bounce fills (preserves tile grout, mosaic highlights & soft chiaroscuro!)
     const salonBounce = new THREE.PointLight(0xfff0d6, 9.5, 20, 1.45);
-    salonBounce.position.set(6.2, 5.75, 3.5);
+    salonBounce.position.set(4.4, 5.75, 7.5);
     const bathSky = new THREE.PointLight(0xecf7ff, 12.5, 14, 1.35);
-    bathSky.position.set(-7.8, 6.08, 1.05);
+    bathSky.position.set(-3.22, 6.08, -3.88);
     const hallBounce = new THREE.PointLight(0xfff8ef, 8.2, 17, 1.45);
     hallBounce.position.set(-0.9, 2.75, 2.8);
+    const kitchenFill = new THREE.PointLight(0xfff6e5, 5, 6, 1.65);
+    kitchenFill.position.set(-7.12,5.85,8.48);
+    this.scene.add(kitchenFill);
     const terrFill = new THREE.PointLight(0xeef6ff, 6.5, 14, 1.45);
     terrFill.position.set(5.5, 5.5, -4.5);
     this.scene.add(salonBounce, bathSky, hallBounce, terrFill);
@@ -415,52 +440,11 @@ export class VillaSavoyeScene {
     this.setSunHour(14.5);
     this.applyAtmosphere();
 
-    // Build full architectural & landscape scene
     this.buildPoissySiteAndWoodland();
-    this.buildPilotisGrid();
-    this.buildGroundCurveAndVestibule();
-    this.buildFloorSlabs();
-    this.buildRampAndHelicalStair();
-    this.buildPianoNobileEnvelopeAndRooms();
-    this.buildRibbonWindowsAndRampGlazing();
-    this.buildSolariumAndChimney();
     this.buildOperableDoors();
     this.buildInteriorsFurnitureAndBath();
-
-    // Georeferenced Poissy Esri World Imagery aerial perimeter (soft transition outside treeline!)
-    attachGeoreferencedBasePlane(this.scene, 'villa-savoye');
-
-    this.renderer.shadowMap.needsUpdate = true;
-
-    // Guided Promenade Architecturale spline
-    this.promenadeCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.0, 1.72, 16.5),
-      new THREE.Vector3(0.0, 1.72, 10.6),
-      new THREE.Vector3(0.0, 1.72, 6.2),
-      new THREE.Vector3(0.75, 2.35, 2.4),
-      new THREE.Vector3(0.75, 3.35, -3.8),
-      new THREE.Vector3(-0.75, 3.65, -4.4),
-      new THREE.Vector3(-0.75, 4.95, 1.6),
-      new THREE.Vector3(4.2, 4.90, 4.0),
-      new THREE.Vector3(3.8, 4.95, -2.5),
-      new THREE.Vector3(0.85, 6.25, -4.6),
-      new THREE.Vector3(-0.6, 8.15, 2.0),
-      new THREE.Vector3(-2.6, 8.20, 6.4),
-    ]);
-    this.promenadeLook = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.0, 2.8, 0.0),
-      new THREE.Vector3(0.0, 2.2, 4.0),
-      new THREE.Vector3(0.75, 2.7, -1.0),
-      new THREE.Vector3(0.75, 3.8, -6.5),
-      new THREE.Vector3(-0.75, 4.0, -6.0),
-      new THREE.Vector3(-0.75, 5.2, 4.5),
-      new THREE.Vector3(6.8, 4.8, 2.2),
-      new THREE.Vector3(1.8, 5.0, -5.0),
-      new THREE.Vector3(-1.0, 7.6, -2.0),
-      new THREE.Vector3(-3.0, 8.0, 5.5),
-      new THREE.Vector3(-6.0, 8.1, 10.0),
-      new THREE.Vector3(-12.0, 7.8, 18.0),
-    ]);
+    this.aerialMap = attachGeoreferencedBasePlane(this.scene, 'villa-savoye');
+    this.ready = Promise.resolve().then(() => !this.disposed ? this.loadPoissy() : undefined);
 
     const el = this.renderer.domElement;
     el.addEventListener('pointerdown', this.onPointerDown);
@@ -471,7 +455,7 @@ export class VillaSavoyeScene {
 
     this.opts.onDoorsChange?.(this.getDoorsState());
     this.lastTime = performance.now();
-    this.loop(this.lastTime);
+    void this.ready.then(() => this.loop(performance.now()), () => {});
   }
 
   private applyAtmosphere(force = false) {
@@ -606,7 +590,7 @@ export class VillaSavoyeScene {
       normalScale: new THREE.Vector2(1.15, 1.15),
       roughnessMap: this.textures.meadowGrass.roughnessMap,
       roughness: 0.96,
-      color: 0x8fa17b, // realistic damp Île-de-France moss-olive meadow (not neon green!)
+      color: 0x85a278, // realistic damp Île-de-France moss-olive meadow (not neon green!)
       alphaMap: lawnAlpha,
       transparent: true,
       side: THREE.DoubleSide,
@@ -646,14 +630,22 @@ export class VillaSavoyeScene {
     };
 
     const gravelMat = new THREE.MeshStandardMaterial({
-      color: 0xbcb6aa, // crisp cool limestone gravel pebbles with rich normal relief (Photo #1!)
+      color: 0xc3b9ab, // crisp cool limestone gravel pebbles with rich normal relief (Photo #1!)
       normalMap: this.textures.gravelRoad.normalMap,
-      normalScale: new THREE.Vector2(1.45, 1.45),
+      normalScale: new THREE.Vector2(.56, .56),
       roughnessMap: this.textures.gravelRoad.roughnessMap,
       roughness: 0.96,
       clippingPlanes: this.sectionPlanes,
       clipShadows: true,
     });
+    // Retain photographic grain while taking the red cast out of the drive.
+    gravelMat.map = this.textures.gravelRoad.map;
+    gravelMat.onBeforeCompile = shader => {
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+        float pebble=dot(texture2D(map,vMapUv).rgb,vec3(.299,.587,.114));
+        diffuseColor.rgb *= clamp(.37+pebble*1.65,.4,1.0);
+      `);
+    };
     this.box(24.0, 0.032, 21.8, 0, 0.008, 0.2, gravelMat, L, 'site', false);
 
     const curbMat = pigment(0xb7b3aa, this.textures.concreteWall, { roughness: 0.9 }, { scale: 0.4, amount: 0.14, streakAmount: 0, baseDirtStrength: 0.18, cacheId: 'sav-curb' });
@@ -662,6 +654,9 @@ export class VillaSavoyeScene {
     this.box(0.14, 0.075, 22.0, 12.05, 0.025, 0.2, curbMat, L, 'site', true);
     this.box(0.14, 0.075, 22.0, -12.05, 0.025, 0.2, curbMat, L, 'site', true);
 
+    // Continuation of the access road toward the edge of the clearing.
+    this.box(3.85,.024,23,9.58,.003,-22.3,gravelMat,L,'site',false);
+    this.box(3.85,.024,23,-9.58,.003,-22.3,gravelMat,L,'site',false);
     const driveShape = new THREE.Shape();
     driveShape.absellipse(0, 0, 12.8, 12.2, -0.35, Math.PI + 0.35, false, 0);
     const driveHole = new THREE.Path();
@@ -749,6 +744,56 @@ export class VillaSavoyeScene {
     });
 
     const rnd = seededRand(1929);
+
+    // Reuse the local distant tree atlas from the Ronchamp visit. Each tree
+    // faces the clearing. Only the near edge needs individual branches.
+    const forest = new THREE.TextureLoader().load('assets/ronchamp/datos/forest.webp', () => {
+      this.renderer.shadowMap.needsUpdate = true;
+    });
+    this.forestMap = forest;
+    forest.colorSpace = THREE.SRGBColorSpace;
+    const forestMat = new THREE.MeshBasicMaterial({
+      map:forest, vertexColors:true, alphaTest:.39, side:THREE.DoubleSide, toneMapped:false
+    });
+    const pos:number[]=[], uv:number[]=[], colors:number[]=[], ids:number[]=[];
+    for (let i=0;i<190;i++) {
+      const a=i*2.39996, c=Math.cos(a), s=Math.sin(a);
+      const dist=33+rnd()*23, size=9+rnd()*15, shade=.52+rnd()*.44;
+      const col=i%4, row=Math.floor(rnd()*3);
+      for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
+        pos.push(c*dist-s*(u-.5)*size,(v-.095)*size,s*dist+c*(u-.5)*size);
+        uv.push((col+.008+u*.984)/4,(row+.008+v*.984)/3);
+        colors.push(shade*.94,shade,shade*.82);
+      }
+      const k=i*4;
+      ids.push(k,k+1,k+2,k,k+2,k+3);
+    }
+    const belt = new THREE.BufferGeometry();
+    belt.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    belt.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    belt.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+    belt.setIndex(ids);
+    L.add(new THREE.Mesh(belt,forestMat));
+
+    // Tufts along the gravel edge and out into the meadow.
+    const blades = new THREE.BufferGeometry();
+    blades.setAttribute('position',new THREE.Float32BufferAttribute([-.012,0,0,.012,0,0,.035,.095,0,0,0,-.013,0,0,.013,-.012,.077,.034],3));
+    blades.computeVertexNormals();
+    const grass = new THREE.InstancedMesh(blades,new THREE.MeshLambertMaterial({side:THREE.DoubleSide}),16000);
+    const tuft = new THREE.Object3D();
+    for(let i=0;i<grass.count;i++){
+      const side=i%4;
+      const x=(rnd()-.5)*42, z=12.4+Math.pow(rnd(),2)*9;
+      tuft.position.set(side===0?z:side===1?-z:x,-.01,side===2?z:side===3?-z:x);
+      if(tuft.position.z < -10.6 && Math.abs(Math.abs(tuft.position.x)-9.58)<1.95)tuft.position.x+=4;
+      tuft.rotation.y=rnd()*Math.PI*2;
+      tuft.scale.setScalar(.5+rnd()*.91);
+      tuft.updateMatrix();
+      grass.setMatrixAt(i,tuft.matrix);
+      grass.setColorAt(i,new THREE.Color().setHSL(.19+rnd()*.05,.44,.10+.17*rnd()));
+    }
+    grass.receiveShadow = true;
+    L.add(grass);
     // Natural perimeter tree placements matching Photo #1 (clear lawn foreground + towering backdrop forest!)
     const trees: [number, number, number][] = [
       // Left framing oak/chestnuts (casting long dappled shadows across bench & facade!)
@@ -781,15 +826,15 @@ export class VillaSavoyeScene {
       if (depth <= 1) {
         const cards = depth === 0 ? 5 : 2;
         for (let c = 0; c < cards; c++) {
-          const spreadR = depth === 0 ? 0.95 : 0.6;
-          const offset = new THREE.Vector3((rnd() - 0.5) * spreadR, (rnd() - 0.35) * 0.85, (rnd() - 0.5) * spreadR);
+          const spreadR = depth === 0 ? 2.9 : 2.55;
+          const offset = new THREE.Vector3((rnd() - 0.5) * spreadR, (rnd() - 0.8) * 3.75, (rnd() - 0.5) * spreadR);
           dummy.position.copy(end).add(offset);
           dummy.rotation.set((rnd() - 0.5) * 0.85, rnd() * Math.PI * 2, (rnd() - 0.5) * 0.65);
-          const sz = depth === 0 ? 2.5 + rnd() * 1.5 : 2.1 + rnd() * 1.2;
+          const sz = depth === 0 ? 5.3 + rnd() * 3.2 : 5.2 + rnd() * 2.8;
           dummy.scale.set(sz, sz * (0.88 + rnd() * 0.24), sz);
           dummy.updateMatrix();
           leafMatrices.push(dummy.matrix.clone());
-          const tint = new THREE.Color().setHSL(0.24 + (rnd() - 0.5) * 0.08, 0.14 + rnd() * 0.15, 0.78 + rnd() * 0.28);
+          const tint = new THREE.Color().setHSL(0.24 + (rnd() - 0.5) * 0.08, 0.14 + rnd() * 0.15, 0.54 + rnd() * 0.34);
           leafColors.push(tint);
         }
       }
@@ -809,7 +854,7 @@ export class VillaSavoyeScene {
     trees.forEach(([tx, tz, sc]) => {
       const start = new THREE.Vector3(tx, 0, tz);
       const lean = new THREE.Vector3((rnd() - 0.5) * 0.08, 1, (rnd() - 0.5) * 0.08).normalize();
-      addBranch(start, lean, (3.8 + rnd() * 1.8) * sc, 0.56 * sc, 2);
+      addBranch(start, lean, (2.45 + rnd() * 2.25) * sc, 0.23 * sc, 2);
     });
 
     // Instanced tree trunks/boughs/limbs
@@ -839,591 +884,103 @@ export class VillaSavoyeScene {
     L.add(leafInst);
   }
 
-    // ─── 2. EXACT 5×5 PILOTIS GRID (BRIGHT CHALK CONCRETE + GREY BASE COLLARS — PHOTOS #1, #2 & #4!) ───
-  private buildPilotisGrid() {
-    const L = this.layers.pilotisGrid;
-    const pilMat = this.pigment(0xeeede7, this.textures.concreteWall, {
-      roughness: 0.78, normalScale: new THREE.Vector2(0.14, 0.14),
-    }, { scale: 0.55, amount: 0.10, streakAmount: 0.06, baseDirtHeight: 0.45, baseDirtStrength: 0.24, skyBounce: 0.55, cacheId: 'sav-pilotis' });
-    const collarMat = this.pigment(0xa9a69f, this.textures.concreteWall, {
-      roughness: 0.88,
-    }, { scale: 0.8, amount: 0.14, streakAmount: 0, baseDirtHeight: 0.18, baseDirtStrength: 0.22, cacheId: 'sav-collar' });
-
-    const xs = [-9.5, -4.75, 0, 4.75, 9.5];
-    const zs = [-9.5, -4.75, 0, 4.75, 9.5];
-
-    xs.forEach((x) => {
-      zs.forEach((z) => {
-        if (Math.abs(x) < 0.2 && Math.abs(z) < 0.2) return;
-        const isPerimeter = Math.abs(x) >= 9.4 || Math.abs(z) >= 9.4;
-        const h = isPerimeter ? Y_P1_B : Y_RF_B;
-        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.162, h, 24), pilMat);
-        col.position.set(x, h / 2, z);
-        L.add(col);
-        this.tag(col, 'pilotis');
-
-        // Authentic chamfered grey concrete collar at floor datum (Photo #2 & #4!)
-        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.215, 0.13, 24), collarMat);
-        collar.position.set(x, 0.065, z);
-        L.add(collar);
-        this.tag(collar, 'pilotis');
-
-        // Piano Nobile interior pilotis collar ring
-        if (!isPerimeter) {
-          const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.11, 24), collarMat);
-          c2.position.set(x, Y_P1 + 0.055, z);
-          L.add(c2);
-          this.tag(c2, 'pilotis');
-        }
-      });
-    });
-  }
-
-  // ─── 3. CURVED REZ-DE-CHAUSSÉE (MUTED SAGE-TEAL STUCCO — PHOTO #1!) ───
-  private buildGroundCurveAndVestibule() {
-    const L = this.layers.groundCurve;
-    const oliveMat = this.pigment(0x5d8276, this.textures.oliveStucco, {
-      roughness: 0.70, normalScale: new THREE.Vector2(0.16, 0.16),
-    }, { scale: 0.35, amount: 0.14, streakAmount: 0.10, baseDirtHeight: 0.55, baseDirtStrength: 0.24, skyBounce: 0.35, cacheId: 'sav-olive' });
-    const steel = this.steelMat(0x161a1e, 0.32, 0.8);
-    const gMat = this.glassMat(0.32, 0x9ab3c0);
-    const white = this.pigment(0xf3f1eb, this.textures.whiteStucco, { roughness: 0.82 }, { scale: 0.4, amount: 0.08, streakAmount: 0, baseDirtStrength: 0, skyBounce: 0.0, cacheId: 'sav-inwhite' });
-    const porc = new THREE.MeshPhysicalMaterial({ color: 0xf0eee9, roughness: 0.14, clearcoat: 0.9, clippingPlanes: this.sectionPlanes });
-
-    // North curved steel-mullioned glazed vestibule facing Citroën drive (+Z)
-    const curveR = 4.75;
-    const arcSegs = 28;
-    for (let i = 0; i < arcSegs; i++) {
-      const a0 = -Math.PI * 0.44 + (i / arcSegs) * Math.PI * 0.88;
-      const a1 = -Math.PI * 0.44 + ((i + 1) / arcSegs) * Math.PI * 0.88;
-      const am = (a0 + a1) / 2;
-      const segW = 2 * curveR * Math.sin((a1 - a0) / 2) + 0.015;
-      const px = Math.sin(am) * curveR;
-      const pz = 4.5 + Math.cos(am) * curveR;
-
-      if (i === 13 || i === 14) {
-        const tr = this.box(segW, 0.72, 0.12, px, 2.84, pz, steel, L, 'groundCurve');
-        tr.rotation.y = am;
-        continue;
-      }
-
-      // Low plinth curb + reflective glass pane + dense horizontal factory muntin bars (Photo #1!)
-      const curb = this.box(segW, 0.28, 0.16, px, 0.18, pz, oliveMat, L, 'groundCurve');
-      curb.rotation.y = am;
-      const pane = this.box(segW - 0.03, 2.66, 0.03, px, 1.65, pz, gMat, L, 'groundCurve', false);
-      pane.rotation.y = am;
-      const mull = this.box(0.048, Y_P1_B - 0.06, 0.11, px - Math.cos(am) * (segW / 2), 1.64, pz + Math.sin(am) * (segW / 2), steel, L, 'groundCurve');
-      mull.rotation.y = am;
-      // 4 crisp horizontal steel transoms wrapping the curved entry glazing
-      [0.85, 1.55, 2.25, 2.95].forEach((hy) => {
-        const bar = this.box(segW, 0.032, 0.075, px, hy, pz, steel, L, 'groundCurve');
-        bar.rotation.y = am;
-      });
+  private async loadPoissy() {
+    const response = await fetch('assets/savoye/poissy.bin');
+    if (!response.ok) throw Error('Villa Savoye · ' + response.status);
+    const data = await response.arrayBuffer();
+    if (this.disposed) return;
+    const {batches, blocks} = decodePoissy(data);
+    this.visit.walls = blocks;
+    const t = this.textures;
+    for (const set of [t.whiteStucco,t.oliveStucco,t.concretePavers,t.salonOchreTiles,t.hallWhiteTiles,t.parquet]) {
+      for (const tex of Object.values(set)) if (tex instanceof THREE.Texture) tex.repeat.set(.5,.5);
     }
-
-    // Muted sage-teal solid ground volume wrapping East/South/West service rooms & garage (Photo #1 right!)
-    this.box(0.24, Y_P1_B, 9.8, 4.75, Y_P1_B / 2, -0.3, oliveMat, L, 'groundCurve');
-    this.box(0.24, Y_P1_B, 9.8, -4.75, Y_P1_B / 2, -0.3, oliveMat, L, 'groundCurve');
-    this.box(9.5, Y_P1_B, 0.24, 0, Y_P1_B / 2, -5.2, oliveMat, L, 'groundCurve');
-    this.box(4.2, Y_P1_B, 0.24, -6.8, Y_P1_B / 2, -5.2, oliveMat, L, 'groundCurve');
-    this.box(0.24, Y_P1_B, 4.8, -8.8, Y_P1_B / 2, -2.8, oliveMat, L, 'groundCurve');
-    // Subtle recessed expansion seams along the teal side facade (Photo #1 vertical lines!)
-    [-2.5, 0.0, 2.5].forEach((sz) => {
-      this.box(0.035, Y_P1_B - 0.1, 0.035, 4.88, Y_P1_B / 2, sz, this.steelMat(0x2d3f39, 0.85, 0.1), L, 'groundCurve', false);
-    });
-    // Lintel above 3-bay garage doors
-    this.box(0.32, 0.65, 6.2, -4.75, 2.88, 2.4, oliveMat, L, 'groundCurve');
-    // Vestibule steel overhang drip canopy
-    this.box(3.1, 0.09, 1.35, 0, 2.98, 9.3, steel, L, 'groundCurve');
-
-    // Iconic freestanding ritual washbasin inside curved entrance vestibule (Photo #4 detail!)
-    const basinPed = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.78, 16), porc);
-    basinPed.position.set(1.9, Y_PB + 0.39, 6.4);
-    const basinBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.14, 0.18, 20), porc);
-    basinBowl.position.set(1.9, Y_PB + 0.82, 6.4);
-    L.add(basinPed, basinBowl);
-    this.tag(basinPed, 'groundCurve');
-    this.tag(basinBowl, 'groundCurve');
-
-    // Doormat inside main entry + light switch plate on hall wall (Photo #4!)
-    const matMesh = this.box(1.15, 0.02, 0.65, 0, Y_PB + 0.01, 7.6, this.steelMat(0x3a3733, 0.98, 0.0), L, 'groundCurve', false);
-    void matMesh;
-    this.box(0.09, 0.16, 0.03, 1.68, 1.35, 5.2, white, L, 'groundCurve', false);
-
-    // Dark-umber rear corridor accent wall (Photo #4 background!)
-    this.box(2.2, Y_P1_B - 0.1, 0.18, -3.4, Y_P1_B / 2, -2.5, this.steelMat(0x3c2c24, 0.9, 0.0), L, 'groundCurve');
-  }
-
-  // ─── 4. FLOOR SLABS (LUMINOUS OCHRE SALON, CREAM HALL, CONCRETE PAVERS TERRACE!) ───
-  private buildFloorSlabs() {
-    const L = this.layers.floorSlabs;
-    const soffitMat = this.pigment(0xeeece6, this.textures.whiteStucco, {
-      roughness: 0.86, normalScale: new THREE.Vector2(0.12, 0.12),
-    }, { scale: 0.3, amount: 0.08, streakAmount: 0, baseDirtStrength: 0, skyBounce: 0.35, cacheId: 'sav-soffit' });
-    const hallTiles = this.pigment(0xdcd8ce, this.textures.hallWhiteTiles, {
-      roughness: 0.36, normalScale: new THREE.Vector2(0.85, 0.85),
-    });
-    const ochreTiles = this.pigment(0xc99642, this.textures.salonOchreTiles, {
-      roughness: 0.28, metalness: 0.03, normalScale: new THREE.Vector2(0.82, 0.82),
-    });
-    const pavers = this.pigment(0xd4cfc4, this.textures.concretePavers, {
-      roughness: 0.86, normalScale: new THREE.Vector2(0.75, 0.75),
-    }, { scale: 0.3, amount: 0.16, streakAmount: 0, baseDirtStrength: 0.08, skyBounce: 0.5, cacheId: 'sav-pavers' });
-    const parquetMat = this.pbr(this.textures.parquet, {
-      color: 0xe6c89d, roughness: 0.38, normalScale: new THREE.Vector2(0.42, 0.42),
-    });
-
-    // Rez-de-chaussée cream ceramic tiled plinth (Photo #4!)
-    this.box(16.0, 0.16, 15.6, -1.2, Y_PB - 0.08, 1.2, hallTiles, L, 'slabs');
-
-    // Piano Nobile Slab (split cleanly around central ramp well X:-1.55..+1.55, Z:-4.6..+4.0)
-    this.box(9.2, 0.25, D, -6.15, Y_P1 - 0.125, 0, soffitMat, L, 'slabs');
-    // Dressing / bedrooms oak parquet + bath wet tile floor
-    this.box(9.1, 0.035, 13.6, -6.15, Y_P1 + 0.018, -2.5, parquetMat, L, 'slabs');
-    this.box(9.1, 0.035, 5.2, -6.15, Y_P1 + 0.018, 6.7, hallTiles, L, 'slabs');
-
-    // East wing: Salon honey-ochre tile floor (Photo #2 & #5!) + Terrasse Suspendue weathered concrete pavers (Photo #2 & #3!)
-    this.box(9.2, 0.25, D, 6.15, Y_P1 - 0.125, 0, soffitMat, L, 'slabs');
-    this.box(9.1, 0.035, 10.6, 6.15, Y_P1 + 0.018, 4.1, ochreTiles, L, 'salon');
-    this.box(9.1, 0.035, 8.0, 6.15, Y_P1 + 0.018, -5.4, pavers, L, 'terrace');
-
-    // Hall bridges around ramp opening
-    this.box(3.1, 0.25, 5.5, 0, Y_P1 - 0.125, 6.75, soffitMat, L, 'slabs');
-    this.box(3.1, 0.035, 5.5, 0, Y_P1 + 0.018, 6.75, hallTiles, L, 'slabs');
-    this.box(3.1, 0.25, 4.9, 0, Y_P1 - 0.125, -7.05, soffitMat, L, 'slabs');
-
-    // Roof / Toit-Terrasse Slab — OPEN sky cutout above Terrasse Suspendue!
-    this.box(12.3, 0.25, D, -4.6, Y_RF - 0.125, 0, soffitMat, L, 'slabs');
-    this.box(9.2, 0.25, 10.6, 6.15, Y_RF - 0.125, 4.2, soffitMat, L, 'slabs');
-    // Weathered concrete paver deck finish on roof terrace (Photo #3!)
-    this.box(11.8, 0.035, D - 0.6, -4.6, Y_RF + 0.018, 0, pavers, L, 'terrace');
-    this.box(8.8, 0.035, 10.0, 6.15, Y_RF + 0.018, 4.2, pavers, L, 'terrace');
-
-    // Carved skylight aperture frame over Madame's turquoise bathroom (Photo #6!)
-    const skFrame = this.steelMat(0x2a2f34, 0.4, 0.72);
-    this.box(1.5, 0.34, 0.08, -7.8, Y_RF - 0.08, 0.25, skFrame, L, 'bath');
-    this.box(1.5, 0.34, 0.08, -7.8, Y_RF - 0.08, 1.85, skFrame, L, 'bath');
-    this.box(0.08, 0.34, 1.6, -8.55, Y_RF - 0.08, 1.05, skFrame, L, 'bath');
-    this.box(0.08, 0.34, 1.6, -7.05, Y_RF - 0.08, 1.05, skFrame, L, 'bath');
-    this.box(1.42, 0.04, 1.52, -7.8, Y_RF + 0.10, 1.05, this.glassMat(0.24, 0xe8f6ff), L, 'bath', false);
-  }
-
-  // ─── 5. DOUBLE-FLIGHT PROMENADE RAMP (ZERO Z-FIGHTING + CRISP WHITE STUCCO!) ───
-  private buildRampAndHelicalStair() {
-    const L = this.layers.rampAndStair;
-    const white = this.pigment(0xf4f2ec, this.textures.whiteStucco, {
-      roughness: 0.80, normalScale: new THREE.Vector2(0.12, 0.12),
-    }, { scale: 0.4, amount: 0.07, streakAmount: 0.06, baseDirtHeight: 0.28, baseDirtStrength: 0.14, skyBounce: 0.25, cacheId: 'sav-ramp' });
-    const slateTread = new THREE.MeshStandardMaterial({
-      color: 0x3b4046, roughness: 0.68, metalness: 0.04, clippingPlanes: this.sectionPlanes,
-    });
-    const whiteRail = new THREE.MeshStandardMaterial({
-      color: 0xf1f1ec, roughness: 0.32, metalness: 0.35, clippingPlanes: this.sectionPlanes,
-    });
-    const blackRail = this.steelMat(0x16191c, 0.34, 0.72);
-    const skirtMat = this.pigment(0x9b9993, this.textures.concreteWall, { roughness: 0.88 });
-
-    const makeRampFlight = (x: number, z0: number, y0: number, z1: number, y1: number, w = 1.38, doubleWhiteTop = false) => {
-      const dz = z1 - z0;
-      const dy = y1 - y0;
-      const len = Math.hypot(dz, dy);
-      const ang = Math.atan2(dy, dz);
-      const grp = new THREE.Group();
-      grp.position.set(x, (y0 + y1) / 2, (z0 + z1) / 2);
-      grp.rotation.x = -ang;
-
-      // Structural slab cleanly BELOW dark slate tread (prevents z-fighting!)
-      const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.18, len), white);
-      slab.position.set(0, -0.11, 0);
-      grp.add(slab);
-      const tread = new THREE.Mesh(new THREE.BoxGeometry(w - 0.04, 0.032, len), slateTread);
-      tread.position.set(0, 0.012, 0);
-      grp.add(tread);
-
-      [-w / 2 - 0.06, w / 2 + 0.06].forEach((ox) => {
-        if (doubleWhiteTop) {
-          // Authentic upper terrace double-rail white tubular steel balustrade (Photo #2 & #3!)
-          const curb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, len), white);
-          curb.position.set(ox, 0.07, 0);
-          grp.add(curb);
-          [0.52, 0.96].forEach((ry) => {
-            const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len, 10), whiteRail);
-            pipe.rotation.x = Math.PI / 2;
-            pipe.position.set(ox, ry, 0);
-            grp.add(pipe);
-          });
-          for (let pz = -len / 2 + 0.3; pz <= len / 2 - 0.2; pz += 1.6) {
-            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.96, 8), whiteRail);
-            post.position.set(ox, 0.48, pz);
-            grp.add(post);
-          }
-        } else {
-          // Solid white Purist parapet wall with crisp dark steel top rail (Photo #2 & #3!)
-          const par = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.96, len), white);
-          par.position.set(ox, 0.45, 0);
-          grp.add(par);
-          const coping = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.035, len), skirtMat);
-          coping.position.set(ox, 0.945, 0);
-          grp.add(coping);
-        }
-      });
-      L.add(grp);
-      this.tag(grp, 'ramp');
+    const palette:Record<string,THREE.MeshStandardMaterial> = {
+      chalk:this.pigment(0xf7f5eb,t.whiteStucco,{}, {scale:.45,amount:.085,streakAmount:.04,baseDirtStrength:.12,cacheId:'poissy-render'}),
+      sage:this.pigment(0x647e6b,t.oliveStucco),
+      rose:this.pigment(0xd29182,t.whiteStucco),
+      blue:this.pigment(0x749eae,t.whiteStucco),
+      zinc:this.steelMat(0x939998,.43,.48), iron:this.steelMat(0x242827,.42,.46),
+      chrome:this.steelMat(0xc8cccf,.16,.94), china:this.steelMat(0xfbf9f1,.16,0),
+      glass:this.glassMat(.17), smoke:this.glassMat(.43,0x40525b),
+      tile:this.pbr(t.hallWhiteTiles,{roughness:.36}),
+      ochre:this.pbr(t.salonOchreTiles,{roughness:.43}),
+      oak:this.pbr(t.parquet,{roughness:.51}), walnut:this.pbr(t.parquet,{color:0x9d6943}),
+      paving:this.pigment(0xbab5a8,t.concreteWall), slate:this.pigment(0x616362,t.concreteWall),
+      enamel:this.steelMat(0xece7db,.32,.1), linen:this.pbr(t.linenFabric),
+      canvas:this.pbr(t.linenFabric,{color:0x7496a0}), rust:this.steelMat(0xae4928,.64,0),
+      soil:this.steelMat(0x40342c,.96,0), rubber:this.steelMat(0x1e2022,.85,0),
+      paint:this.steelMat(0x426e78,.23,.42), softTop:this.pbr(t.linenFabric,{color:0x333333}),
+      lamp:this.steelMat(0xfde5b1,.16,.27),
     };
-
-    // Lower interior double-flight ramp (PB → Landing → P1)
-    makeRampFlight(0.75, 4.0, Y_PB, -4.4, 1.78, 1.38, false);
-    this.box(2.9, 0.20, 1.55, 0, 1.70, -4.95, slateTread, L, 'ramp');
-    makeRampFlight(-0.75, -4.2, 1.78, 3.8, Y_P1, 1.38, false);
-
-    // Upper Terrasse Suspendue exterior ramp (STRICTLY outside Salon glass Z: -1.6..-8.4 — exact Photo #2!)
-    makeRampFlight(2.55, -1.65, Y_P1, -7.8, 5.08, 1.32, false);
-    this.box(2.9, 0.20, 1.35, 1.7, 5.0, -8.45, white, L, 'ramp');
-    makeRampFlight(0.85, -7.8, 5.08, -1.65, Y_RF, 1.32, true);
-
-    // ─── HELICAL SCULPTURAL WHITE STAIRCASE (Photo #4 exact ribbon geometry + black rail!) ───
-    const stX = -2.85, stZ = 2.1, rIn = 0.22, rOut = 1.24;
-    const steps = 38;
-    for (let i = 0; i < steps; i++) {
-      const f = i / steps;
-      const ang = f * Math.PI * 3.1;
-      const sy = Y_PB + f * (Y_RF - Y_PB);
-      const tread = new THREE.Mesh(new THREE.BoxGeometry(rOut - rIn, 0.13, 0.30), white);
-      tread.position.set(stX + Math.cos(ang) * ((rIn + rOut) / 2), sy, stZ + Math.sin(ang) * ((rIn + rOut) / 2));
-      tread.rotation.y = -ang;
-      L.add(tread);
-      this.tag(tread, 'stair');
-    }
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, Y_RF - Y_PB, 20), white);
-    core.position.set(stX, (Y_RF + Y_PB) / 2, stZ);
-    L.add(core);
-    this.tag(core, 'stair');
-
-    // Continuous smooth curved white ribbon balustrade wall + grey concrete baseboard skirting (Photo #4!)
-    const ribPts: THREE.Vector3[] = [];
-    for (let i = 0; i <= 48; i++) {
-      const f = i / 48;
-      const a = 0.4 + f * Math.PI * 2.15;
-      ribPts.push(new THREE.Vector3(stX + Math.cos(a) * rOut, Y_PB + 0.96 + f * (Y_P1 - Y_PB), stZ + Math.sin(a) * rOut));
-    }
-    const ribCurve = new THREE.CatmullRomCurve3(ribPts);
-    const railTube = new THREE.Mesh(new THREE.TubeGeometry(ribCurve, 72, 0.025, 10, false), blackRail);
-    L.add(railTube);
-    this.tag(railTube, 'stair');
-    // Vertical black-steel stanchion posts connecting curved handrail down to ribbon balustrade / treads
-    for (let si = 0; si <= 10; si++) {
-      const rp = ribCurve.getPoint(si / 10);
-      const postH = 0.65;
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, postH, 8), blackRail);
-      post.position.set(rp.x, rp.y - postH / 2, rp.z);
-      L.add(post);
-      this.tag(post, 'stair');
-    }
-
-    // Solid curved sculptural guard drum (with double-sided material + grey base plinth ring!)
-    const drumRibMat = white.clone();
-    drumRibMat.side = THREE.DoubleSide;
-    const lowerRib = new THREE.Mesh(new THREE.CylinderGeometry(rOut, rOut, 1.15, 42, 1, true, 0.35, Math.PI * 1.48), drumRibMat);
-    lowerRib.position.set(stX, Y_PB + 0.58, stZ);
-    L.add(lowerRib);
-    this.tag(lowerRib, 'stair');
-    const skirtRib = new THREE.Mesh(new THREE.CylinderGeometry(rOut + 0.015, rOut + 0.015, 0.12, 42, 1, true, 0.35, Math.PI * 1.48), skirtMat);
-    skirtRib.position.set(stX, Y_PB + 0.06, stZ);
-    L.add(skirtRib);
-    const upperRib = new THREE.Mesh(new THREE.CylinderGeometry(rOut, rOut, 1.25, 42, 1, true, 2.2, Math.PI * 1.55), drumRibMat);
-    upperRib.position.set(stX, Y_P1 + 0.62, stZ);
-    L.add(upperRib);
-    this.tag(upperRib, 'stair');
-  }
-
-  // ─── 6. PIANO NOBILE ENVELOPE (LUMINOUS CHALK-WHITE PURIST STUCCO — PHOTO #1!) ───
-  private buildPianoNobileEnvelopeAndRooms() {
-    const L = this.layers.pianoNobileWalls;
-    const white = this.pigment(0xf5f3ed, this.textures.whiteStucco, {
-      roughness: 0.84, normalScale: new THREE.Vector2(0.14, 0.14),
-    }, { scale: 0.28, amount: 0.10, streakAmount: 0.09, baseDirtHeight: 0.4, baseDirtStrength: 0.08, skyBounce: 0.72, cacheId: 'sav-facade' });
-    const roseWall = this.pigment(0xeab49a, this.textures.oliveStucco, {
-      roughness: 0.82, normalScale: new THREE.Vector2(0.16, 0.16),
-    }, { scale: 0.4, amount: 0.06, streakAmount: 0, baseDirtStrength: 0, skyBounce: 0.0, cacheId: 'sav-rose' });
-    // Crisp glossy off-white rectangular ceramic bathroom tiles (Photo #6!)
-    const bathTileWall = new THREE.MeshPhysicalMaterial({
-      color: 0xf4f4ef,
-      normalMap: this.textures.bathWallTiles.normalMap,
-      normalScale: new THREE.Vector2(0.55, 0.55),
-      roughnessMap: this.textures.bathWallTiles.roughnessMap,
-      roughness: 0.18,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.12,
-      clippingPlanes: this.sectionPlanes,
-      clipShadows: true,
-    });
-    const turq = this.pbr(this.textures.turquoiseMosaic, {
-      roughness: 0.14, metalness: 0.05, bumpScale: 0.018,
-    });
-    const zinc = this.steelMat(0xadb4b8, 0.36, 0.78);
-
-    const hBandLow = 1.05;
-    const hBandHigh = 0.72;
-    const yLow = Y_P1 + hBandLow / 2;
-    const yHigh = Y_RF_B - hBandHigh / 2;
-    const tWall = 0.26;
-
-    // 4 Continuous Cantilevered Facades (Photo #1 exact horizontal box!)
-    [D / 2 - tWall / 2, -D / 2 + tWall / 2].forEach((fz) => {
-      this.box(W, hBandLow, tWall, 0, yLow, fz, white, L, 'facade');
-      this.box(W, hBandHigh, tWall, 0, yHigh, fz, white, L, 'facade');
-    });
-    [W / 2 - tWall / 2, -W / 2 + tWall / 2].forEach((fx) => {
-      this.box(tWall, hBandLow, D, fx, yLow, 0, white, L, 'facade');
-      this.box(tWall, hBandHigh, D, fx, yHigh, 0, white, L, 'facade');
-    });
-
-    // Corner solid piers cleanly framing ribbon windows (Photo #1 corners!)
-    [[-10.12, 9.37], [10.12, 9.37], [-10.12, -9.37], [10.12, -9.37]].forEach(([px, pz]) => {
-      this.box(1.26, Y_RF_B - Y_P1, 0.28, px, (Y_P1 + Y_RF_B) / 2, pz, white, L, 'facade');
-    });
-    [[-10.62, 8.85], [10.62, 8.85], [-10.62, -8.85], [10.62, -8.85]].forEach(([px, pz]) => {
-      this.box(0.28, Y_RF_B - Y_P1, 1.26, px, (Y_P1 + Y_RF_B) / 2, pz, white, L, 'facade');
-    });
-
-    // Roof Parapet coping wall + galvanized zinc cap flashing rim
-    const pH = 0.88;
-    [D / 2 - 0.13, -D / 2 + 0.13].forEach((fz) => {
-      this.box(W, pH, 0.26, 0, Y_RF + pH / 2, fz, white, L, 'facade');
-      this.box(W + 0.04, 0.045, 0.30, 0, Y_RF + pH + 0.02, fz, zinc, L, 'facade', false);
-    });
-    [W / 2 - 0.13, -W / 2 + 0.13].forEach((fx) => {
-      this.box(0.26, pH, D, fx, Y_RF + pH / 2, 0, white, L, 'facade');
-      this.box(0.30, 0.045, D + 0.04, fx, Y_RF + pH + 0.02, 0, zinc, L, 'facade', false);
-    });
-
-    // Interior Partitions — Piano Nobile (free-plan non-loadbearing!)
-    const hIn = Y_RF_B - Y_P1;
-    const yIn = Y_P1 + hIn / 2;
-
-    // Salon iconic pale peach / salmon-rose far end wall (Photo #5!)
-    this.box(0.18, hIn, 7.6, 10.42, yIn, 3.0, roseWall, L, 'salon');
-    // Salon -> Terrasse wall pier beside giant sliding window
-    this.box(3.4, hIn, 0.18, 9.0, yIn, -1.35, white, L, 'salon');
-    // Chambre Madame / Turquoise Bathroom glazed rectangular ceramic walls (Photo #6!)
-    this.box(0.14, hIn, 7.4, -3.5, yIn, 5.2, white, L, 'bath');
-    this.box(6.8, hIn, 0.14, -7.1, yIn, 3.8, white, L, 'bath');
-    // Glossy white rectangular ceramic tile liner + turquoise splash zone (Photo #6!)
-    this.box(0.08, hIn - 0.08, 4.5, -10.46, yIn, 1.5, bathTileWall, L, 'bath');
-    this.box(4.7, hIn - 0.08, 0.08, -8.15, yIn, -0.68, bathTileWall, L, 'bath');
-    this.box(0.06, 1.15, 2.3, -10.42, Y_P1 + 0.58, 0.85, turq, L, 'bath');
-    // Chambre Monsieur / Fils
-    this.box(6.6, hIn, 0.14, -7.1, yIn, -3.6, white, L, 'facade');
-    this.box(0.14, hIn, 5.6, -4.4, yIn, -6.4, white, L, 'facade');
-    // Solid masonry pier between Terrasse Suspendue and Ramp glazing with dark exterior door opening
-    this.box(0.20, hIn, 2.2, 1.65, yIn, -7.8, white, L, 'terrace');
-  }
-
-  // ─── 7. RECESSED RIBBON WINDOWS + DENSE HORIZONTAL-BAR RAMP CURTAIN GLAZING (PHOTOS #1–#4!) ───
-  private buildRibbonWindowsAndRampGlazing() {
-    const L = this.layers.ribbonWindows;
-    const blackSteel = this.steelMat(0x161a1e, 0.30, 0.82);
-    const whiteSash = new THREE.MeshStandardMaterial({ color: 0xe6e4dd, roughness: 0.42, metalness: 0.25, clippingPlanes: this.sectionPlanes });
-    const glass = this.glassMat(0.32, 0x99b6c7);
-    const sillZinc = this.steelMat(0x9ca4aa, 0.38, 0.72);
-
-    const winY = 5.11;
-    const winH = 1.24;
-
-    // North (+Z) continuous recessed glazed ribbon window (Photo #1 front-left!)
-    this.box(19.0, 0.04, 0.34, 0, winY - winH / 2 + 0.01, D / 2 - 0.13, sillZinc, L, 'ribbonWindow');
-    this.box(19.0, winH, 0.03, 0, winY, D / 2 - 0.18, glass, L, 'ribbonWindow', false);
-    for (let x = -9.4; x <= 9.4; x += 1.18) {
-      this.box(0.046, winH, 0.11, x, winY, D / 2 - 0.18, blackSteel, L, 'ribbonWindow');
-      // Subtle white inner sliding sash vertical divider (Photo #5!)
-      if (Math.abs(Math.round(x)) % 2 === 0) {
-        this.box(0.025, winH - 0.06, 0.06, x + 0.06, winY, D / 2 - 0.20, whiteSash, L, 'ribbonWindow', false);
-      }
-    }
-    this.box(19.1, 0.055, 0.12, 0, winY + winH / 2, D / 2 - 0.17, blackSteel, L, 'ribbonWindow');
-    this.box(19.1, 0.055, 0.12, 0, winY - winH / 2, D / 2 - 0.17, blackSteel, L, 'ribbonWindow');
-    // Continuous horizontal glazing transom bar mid-height for crisp architectural shadow
-    this.box(19.1, 0.028, 0.06, 0, winY - 0.12, D / 2 - 0.18, blackSteel, L, 'ribbonWindow', false);
-
-    // South (-Z) ribbon window (open-air unglazed right section overlooking Terrasse Suspendue!)
-    this.box(12.2, 0.04, 0.34, -3.6, winY - winH / 2 + 0.01, -D / 2 + 0.13, sillZinc, L, 'ribbonWindow');
-    this.box(12.2, winH, 0.03, -3.6, winY, -D / 2 + 0.18, glass, L, 'ribbonWindow', false);
-    for (let x = -9.4; x <= 2.4; x += 1.18) {
-      this.box(0.046, winH, 0.11, x, winY, -D / 2 + 0.18, blackSteel, L, 'ribbonWindow');
-    }
-    this.box(12.2, 0.055, 0.12, -3.6, winY + winH / 2, -D / 2 + 0.17, blackSteel, L, 'ribbonWindow');
-    this.box(12.2, 0.055, 0.12, -3.6, winY - winH / 2, -D / 2 + 0.17, blackSteel, L, 'ribbonWindow');
-
-    // East (+X) — Photo #1 RIGHT side: left bay glazed, right bays OPEN directly into Terrasse Suspendue!
-    this.box(0.34, 0.04, 18.8, W / 2 - 0.13, winY - winH / 2 + 0.01, 0, sillZinc, L, 'ribbonWindow');
-    this.box(0.03, winH, 9.8, W / 2 - 0.18, winY, 4.1, glass, L, 'ribbonWindow', false);
-    for (let z = -0.6; z <= 8.6; z += 1.18) {
-      this.box(0.11, winH, 0.046, W / 2 - 0.18, winY, z, blackSteel, L, 'ribbonWindow');
-    }
-    this.box(0.12, 0.055, 9.8, W / 2 - 0.17, winY + winH / 2, 4.1, blackSteel, L, 'ribbonWindow');
-    this.box(0.12, 0.055, 9.8, W / 2 - 0.17, winY - winH / 2, 4.1, blackSteel, L, 'ribbonWindow');
-
-    // West (-X) ribbon window
-    this.box(0.34, 0.04, 18.8, -W / 2 + 0.13, winY - winH / 2 + 0.01, 0, sillZinc, L, 'ribbonWindow');
-    this.box(0.03, winH, 16.8, -W / 2 + 0.18, winY, 0, glass, L, 'ribbonWindow', false);
-    for (let z = -8.4; z <= 8.4; z += 1.18) {
-      this.box(0.11, winH, 0.046, -W / 2 + 0.18, winY, z, blackSteel, L, 'ribbonWindow');
-    }
-
-    // ─── ICONIC TRAPEZOIDAL HORIZONTAL-BARRED RAMP CURTAIN WALL (EXACT PHOTOS #2, #3, #4!) ───
-    const rWallX = 1.65;
-    const zStart = -7.8, zEnd = -1.6;
-    const rLen = zEnd - zStart;
-    this.box(0.03, 2.9, rLen, rWallX, Y_P1 + 1.45, (zStart + zEnd) / 2, glass, L, 'ribbonWindow', false);
-    for (let b = 0; b <= 11; b++) {
-      const by = Y_P1 + 0.08 + (b / 11) * 2.82;
-      this.box(0.085, 0.028, rLen, rWallX, by, (zStart + zEnd) / 2, blackSteel, L, 'ribbonWindow');
-    }
-    [zStart, -5.7, -3.6, zEnd].forEach((pz) => {
-      this.box(0.09, 2.95, 0.055, rWallX, Y_P1 + 1.47, pz, blackSteel, L, 'ribbonWindow');
-    });
-  }
-
-  // ─── 8. ROOF SOLARIUM CURVED PURIST SCREENS + TALL CYLINDRICAL CHIMNEY FLUE (PHOTOS #1 & #3!) ───
-  private buildSolariumAndChimney() {
-    const L = this.layers.solariumWalls;
-    const white = this.pigment(0xf5f3ed, this.textures.whiteStucco, {
-      roughness: 0.84, normalScale: new THREE.Vector2(0.14, 0.14),
-    }, { scale: 0.28, amount: 0.10, streakAmount: 0.11, baseDirtHeight: 0.35, baseDirtStrength: 0.10, skyBounce: 0.65, cacheId: 'sav-sol' });
-    const rose = this.pigment(0xd89c8a, this.textures.oliveStucco, { roughness: 0.82 }, { scale: 0.35, amount: 0.08, streakAmount: 0.06, baseDirtStrength: 0.06, skyBounce: 0.4, cacheId: 'sav-solrose' });
-    const sky = this.pigment(0x98bdd4, this.textures.oliveStucco, { roughness: 0.82 }, { scale: 0.35, amount: 0.08, streakAmount: 0.06, baseDirtStrength: 0.06, skyBounce: 0.4, cacheId: 'sav-solsky' });
-    const zinc = this.steelMat(0xb2b8bc, 0.36, 0.78);
-
-    const sH = Y_TOP - Y_RF;
-    const makeCurve = (pts: [number, number][], height: number, mat: THREE.Material) => {
-      const curvePts = pts.map(([x, z]) => new THREE.Vector2(x, z));
-      const innerPts = pts.map(([x, z]) => new THREE.Vector2(x * 0.955, z - 0.26)).reverse();
-      const shape = new THREE.Shape();
-      shape.moveTo(curvePts[0].x, curvePts[0].y);
-      shape.splineThru(curvePts.slice(1));
-      shape.lineTo(innerPts[0].x, innerPts[0].y);
-      shape.splineThru(innerPts.slice(1));
-      shape.closePath();
-      const geo = new THREE.ExtrudeGeometry(shape, { depth: height, curveSegments: 42, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.018, bevelSegments: 2 });
-      const m = new THREE.Mesh(geo, mat);
-      m.rotation.x = -Math.PI / 2;
-      m.position.y = Y_RF;
-      L.add(m);
-      this.tag(m, 'solarium');
+    // World-scale paving joints across the terrace, ramps and landings.
+    palette.paving.onBeforeCompile = shader => {
+      shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+        #include <color_fragment>
+        vec2 coord = vNormalMapUv / vec2(1.6,1.44);
+        vec2 edge = abs(fract(coord - .5) - .5);
+        vec2 aa = max(fwidth(coord),vec2(.0001));
+        vec2 joint = smoothstep(vec2(.002),vec2(.002)+aa,edge);
+        diffuseColor.rgb *= 1.0 - .52 * (1.0 - min(joint.x,joint.y)) * min(1.0,.008/max(aa.x,aa.y));
+      `);
     };
-
-    // Main outer curved Purist white solarium wind-break drum (Photo #1 silhouette!)
-    makeCurve([[-5.8, -0.5], [-4.8, 3.2], [-2.0, 5.4], [1.6, 5.6], [4.2, 3.6], [4.8, 0.2]], sH, white);
-    // Secondary rear curved shell matching Photo #1 twin-drum roof skyline!
-    makeCurve([[-7.6, -5.2], [-5.2, -3.2], [-2.0, -3.4], [0.5, -5.0]], sH * 0.94, white);
-    // Inner Purist terracotta-rose accent screen
-    makeCurve([[-4.2, -1.6], [-2.8, 0.8], [-0.4, 1.5], [1.9, 0.8]], sH * 0.86, rose);
-    // Sky-blue baffle screen near ramp head
-    this.box(0.24, sH * 0.92, 3.6, -5.8, Y_RF + sH * 0.46, -3.2, sky, L, 'solarium');
-    // Framed Seine picture-window opening (Photo #1 rectangular niche!)
-    this.box(2.4, 0.24, 0.34, -2.6, Y_RF + sH - 0.12, 6.2, white, L, 'solarium');
-    this.box(2.44, 0.04, 0.38, -2.6, Y_RF + sH + 0.02, 6.2, zinc, L, 'solarium', false);
-    this.box(0.26, sH, 0.34, -3.8, Y_RF + sH / 2, 6.2, white, L, 'solarium');
-    this.box(0.26, sH, 0.34, -1.4, Y_RF + sH / 2, 6.2, white, L, 'solarium');
-
-    // Tall cylindrical white concrete chimney flue rising behind ramp glazing (Photo #3!)
-    const chim = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 4.9, 24), white);
-    chim.position.set(1.35, Y_RF + 2.45, -1.65);
-    L.add(chim);
-    this.tag(chim, 'solarium');
-    const chimCap = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.1, 24), zinc);
-    chimCap.position.set(1.35, Y_RF + 4.92, -1.65);
-    L.add(chimCap);
+    for (const {geometry,layer,element,material} of batches) {
+      const mat = palette[material];
+      mat.vertexColors = true;
+      mat.side = THREE.DoubleSide;
+      const mesh = new THREE.Mesh(geometry, mat);
+      mesh.name = element + ' · ' + material;
+      this.layers[layer as SavoyeLayerKey].add(this.tag(mesh,element,undefined,!mat.transparent));
+    }
+    this.skyDirty = this.renderer.shadowMap.needsUpdate = true;
   }
 
-  // ─── 9. CLICKABLE ANIMATED DOORS (SWING & SLIDE — SIGNATURE BLACK WAIST BAR ON PHOTO #2!) ───
   private buildOperableDoors() {
-    const L = this.layers.doorsOperable;
-    const steel = this.steelMat(0x161a1e, 0.30, 0.80);
-    const glass = this.glassMat(0.32, 0x99b6c7);
-    const oak = this.pbr(this.textures.parquet, { color: 0xa47b50, roughness: 0.56 });
-    const chrome = new THREE.MeshStandardMaterial({ color: 0xe6ebf0, metalness: 0.94, roughness: 0.14, clippingPlanes: this.sectionPlanes });
-
-    // 1. Main Glazed Steel Entry Door (curved RDC vestibule front)
-    const entryPivot = new THREE.Group();
-    entryPivot.position.set(-0.62, Y_PB, 9.25);
-    const eLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.24, 2.42, 0.08), steel);
-    eLeaf.position.set(0.62, 1.21, 0);
-    const eGlass = new THREE.Mesh(new THREE.BoxGeometry(0.96, 2.02, 0.10), glass);
-    eGlass.position.set(0.62, 1.25, 0);
-    const eBar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 10), chrome);
-    eBar.rotation.z = Math.PI / 2;
-    eBar.position.set(0.62, 1.05, 0.08);
-    entryPivot.add(eLeaf, eGlass, eBar);
-    L.add(entryPivot);
-    this.tag(entryPivot, 'door', 'door-main-entry');
-    this.doors.push({ id: 'door-main-entry', label: 'Entrada Principal (Vestíbulo)', kind: 'swing', group: entryPivot, open: false, progress: 0, closedVal: 0, openVal: -1.42 });
-
-    // 2. Giant Panoramic Sliding Glass Door (Salon <-> Terrasse Suspendue) WITH SIGNATURE BLACK WAIST BAR (Photo #2!)
-    const salonSlide = new THREE.Group();
-    salonSlide.position.set(5.4, Y_P1, -1.35);
-    const sFrameTop = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.09, 0.10), steel);
-    sFrameTop.position.set(0, 2.86, 0);
-    const sFrameBot = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.07, 0.10), steel);
-    sFrameBot.position.set(0, 0.035, 0);
-    const sGlass = new THREE.Mesh(new THREE.BoxGeometry(5.5, 2.80, 0.035), glass);
-    sGlass.position.set(0, 1.44, 0);
-    // Signature horizontal black steel waist rail across glass wall (Photo #2!)
-    const sWaist = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.11, 0.11), steel);
-    sWaist.position.set(0, 0.65, 0.01);
-    [-2.75, 0, 2.75].forEach((mx) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.9, 0.10), steel);
-      m.position.set(mx, 1.45, 0);
-      salonSlide.add(m);
-    });
-    salonSlide.add(sFrameTop, sFrameBot, sGlass, sWaist);
-    L.add(salonSlide);
-    this.tag(salonSlide, 'door', 'door-salon-terrace', false);
-    this.doors.push({ id: 'door-salon-terrace', label: 'Cristalera Corredera (Salón → Terraza)', kind: 'slide', group: salonSlide, open: false, progress: 0, closedVal: 5.4, openVal: 2.0 });
-
-    // 3. Tall Dark Charcoal Exterior Door on Terrasse Suspendue (Photos #2 & #3 left of ramp!)
-    const terrDoor = new THREE.Group();
-    terrDoor.position.set(1.65, Y_P1, -6.1);
-    const tLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.38, 0.96), steel);
-    tLeaf.position.set(0, 1.19, 0.48);
-    const tHandle = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), chrome);
-    tHandle.position.set(0.07, 1.05, 0.85);
-    terrDoor.add(tLeaf, tHandle);
-    L.add(terrDoor);
-    this.tag(terrDoor, 'door', 'door-terrace-ext');
-    this.doors.push({ id: 'door-terrace-ext', label: 'Puerta Exterior (Terraza Suspendida)', kind: 'swing', group: terrDoor, open: false, progress: 0, closedVal: 0, openVal: 1.45 });
-
-    // 4. 3-Bay Garage Swing Doors (West RDC)
-    [0.6, 2.4, 4.2].forEach((gz, idx) => {
-      const gp = new THREE.Group();
-      gp.position.set(-4.75, Y_PB, gz - 0.78);
-      const gl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.45, 1.54), oak);
-      gl.position.set(0, 1.225, 0.77);
-      const gh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.05), chrome);
-      gh.position.set(-0.07, 1.15, 1.38);
-      gp.add(gl, gh);
-      L.add(gp);
-      const did = `door-garage-${idx + 1}`;
-      this.tag(gp, 'door', did);
-      this.doors.push({ id: did, label: `Puerta Garaje ${idx + 1} (Citroën)`, kind: 'swing', group: gp, open: false, progress: 0, closedVal: 0, openVal: 1.45 });
-    });
-
-    // 5. Madame's Bathroom White Lacquered Door (Photo #6!)
-    const bathPivot = new THREE.Group();
-    bathPivot.position.set(-5.8, Y_P1, 3.8);
-    const bLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.25, 0.07), new THREE.MeshStandardMaterial({ color: 0xeae8e2, roughness: 0.48, clippingPlanes: this.sectionPlanes }));
-    bLeaf.position.set(0.475, 1.125, 0);
-    const bKnob = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), chrome);
-    bKnob.position.set(0.84, 1.05, 0.08);
-    bathPivot.add(bLeaf, bKnob);
-    L.add(bathPivot);
-    this.tag(bathPivot, 'door', 'door-bath');
-    this.doors.push({ id: 'door-bath', label: 'Puerta Baño Turquesa (Madame)', kind: 'swing', group: bathPivot, open: false, progress: 0, closedVal: 0, openVal: -1.45 });
+    const metal = this.steelMat(0x242b2d,.36,.48), handle = this.steelMat(0xc5c9cc,.17,.85);
+    const wood = this.steelMat(0xe6e1d3,.54,0), sage = this.steelMat(0x526d61,.43,.16);
+    const glass = this.glassMat(.22);
+    for (const spec of doorPlan) {
+      const {id,label,x,y,z,w,angle,travel} = spec;
+      const slide = id==='salon-terrace', garage = id.startsWith('garage');
+      const glazed = slide || id==='main-entry';
+      const h = slide ? 3 : garage ? 2.45 : glazed ? 2.4 : 2.21;
+      const group = new THREE.Group();
+      group.name = label;
+      group.position.set(x,floors[y],z);
+      group.rotation.y = angle;
+      function part(width:number,height:number,depth:number,u:number,v:number,d:number,mat:THREE.Material) {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),mat);
+        panel.position.set(u,v,d);
+        group.add(panel);
+      }
+      const frame = glazed ? metal : garage ? sage : wood;
+      part(w-.104,h-.108,glazed?.014:.047,w/2,h/2,0,glazed?glass:frame);
+      for (const u of [.027,w-.027]) part(.052,h,.068,u,h/2,0,frame);
+      for (const v of [.028,h-.028]) part(w-.104,.056,.067,w/2,v,0,frame);
+      if (glazed) part(w,.048,.07,w/2,.97,0,metal);
+      if (garage) for(let j=1;j<15;j++) part(.014,h-.108,.064,w*j/15,h/2,0,sage);
+      for(const sign of [-1,1]){
+        const u=slide?.065:w-.065;
+        part(.035,.05,.06,u,1,sign*.057,metal);
+        part(.18,.024,.024,u+(slide?.075:-.075),1,sign*.09,handle);
+      }
+      if(!slide) for(const v of [.23,h-.23]){
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.14,12),handle);
+        pin.position.set(0,v,0);
+        group.add(pin);
+      }
+      this.layers.doorsOperable.add(this.tag(group,'door',id));
+      group.children.forEach(o=>{if((o as THREE.Mesh).material===glass)o.castShadow=false});
+      const closedVal = slide ? x : angle;
+      this.doors.push({id,label,group,kind:slide?'slide':'swing',open:false,progress:0,closedVal,openVal:closedVal+travel});
+    }
   }
 
-  // ─── 10. PHOTO-EXACT INTERIORS (PHOTOS #2, #5 & #6!) ───
   private buildInteriorsFurnitureAndBath() {
-    const L = this.layers.interiorsFurniture;
+    let L = new THREE.Group();
+    this.layers.interiorsFurniture.add(L);
+    L.position.set(3.65,0,-4.95);
+    L.scale.set(.79,1,.87);
     const turq = this.pbr(this.textures.turquoiseMosaic, { roughness: 0.14, metalness: 0.06, bumpScale: 0.018 });
     const white = new THREE.MeshStandardMaterial({ color: 0xe9e7e0, roughness: 0.72, clippingPlanes: this.sectionPlanes });
     const porc = new THREE.MeshPhysicalMaterial({ color: 0xf2f0eb, roughness: 0.12, clearcoat: 0.92, clippingPlanes: this.sectionPlanes });
@@ -1441,7 +998,7 @@ export class VillaSavoyeScene {
       side: THREE.DoubleSide,
       clippingPlanes: this.sectionPlanes,
     });
-    const soil = new THREE.MeshStandardMaterial({ color: 0x3b2f23, roughness: 1.0, clippingPlanes: this.sectionPlanes });
+    const water = this.glassMat(.6,0x68a7a5);
     const shrubMat = new THREE.MeshStandardMaterial({
       map: this.textures.shrubClusterMap,
       alphaTest: 0.36,
@@ -1449,10 +1006,6 @@ export class VillaSavoyeScene {
       roughness: 0.88,
       clippingPlanes: this.sectionPlanes,
     });
-    const water = new THREE.MeshPhysicalMaterial({
-      color: 0x4b747a, roughness: 0.05, metalness: 0.15, reflectivity: 1.0, clearcoat: 1.0, transparent: true, opacity: 0.82, clippingPlanes: this.sectionPlanes,
-    });
-
     // ─── PHOTO #6: MADAME'S ICONIC TURQUOISE MOSAIC BATHROOM ───
     // Sunken rectangular mosaic bathtub (hollowed turquoise rim framing recessed porcelain basin!)
     this.box(2.15, 0.56, 0.16, -8.8, Y_P1 + 0.28, 0.175, turq, L, 'bath');
@@ -1482,7 +1035,7 @@ export class VillaSavoyeScene {
     this.tag(chaise, 'bath');
 
     // Hollowed built-in white wooden shelving niche cabinet framing left edge of Photo #6!
-    const cabX = -7.0, cabZ = 2.65;
+    const cabX = -7.23, cabZ = 2.65;
     this.box(0.06, 2.22, 0.44, cabX - 0.42, Y_P1 + 1.11, cabZ, white, L, 'bath'); // left side
     this.box(0.06, 2.22, 0.44, cabX + 0.42, Y_P1 + 1.11, cabZ, white, L, 'bath'); // right side
     this.box(0.90, 0.06, 0.44, cabX, Y_P1 + 2.19, cabZ, white, L, 'bath'); // top cap
@@ -1523,25 +1076,28 @@ export class VillaSavoyeScene {
     this.box(0.36, 0.42, 0.18, -6.9, Y_P1 + 0.62, -0.44, porc, L, 'bath');
     L.add(sinkPed, sinkBowl, sinkRim, sinkFaucet, toiletBase, toiletSeat);
     for (let ri = 0; ri < 10; ri++) {
-      this.box(0.035, 0.56, 0.16, -6.2 + ri * 0.06, Y_P1 + 0.34, -0.52, white, L, 'bath');
+      this.box(0.035, 0.56, 0.16, -7.34 + ri * 0.06, Y_P1 + 0.34, -0.52, white, L, 'bath');
     }
 
+    L = new THREE.Group();
+    this.layers.interiorsFurniture.add(L);
+    L.position.set(-1.28,0,1.3);
     // ─── PHOTO #5: SALON SUSPENDED CHROME LIGHTING TROUGH, BRICK FIREPLACE & RADIATOR SHELF ───
     // Iconic suspended polished-chrome linear lighting trough down Salon centerline (Photo #5!)
     const trough = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 7.6, 16, 1, false, Math.PI, Math.PI), chrome);
     trough.rotation.z = Math.PI / 2;
-    trough.rotation.y = Math.PI / 2;
-    trough.position.set(6.4, Y_RF_B - 0.52, 3.0);
+
+    trough.position.set(4, Y_RF_B - 0.52, 6.8);
     L.add(trough);
     [0.8, 5.2].forEach((rz) => {
       const rodS = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.52, 8), chrome);
-      rodS.position.set(6.4, Y_RF_B - 0.26, rz);
+      rodS.position.set(rz+1, Y_RF_B - 0.26, 6.8);
       L.add(rodS);
     });
 
     // Dark timber/black horizontal shelf & ribbed radiator enclosure beneath Salon ribbon window (Photo #5!)
-    this.box(7.8, 0.05, 0.42, 6.4, Y_P1 + 0.94, 9.1, black, L, 'salon');
-    this.box(3.2, 0.78, 0.26, 6.4, Y_P1 + 0.46, 9.16, black, L, 'salon');
+    this.box(7.8, 0.05, 0.42, 6.4, Y_P1 + 0.94, 8.94, black, L, 'salon');
+    this.box(3.2, 0.78, 0.26, 6.4, Y_P1 + 0.46, 8.96, black, L, 'salon');
 
     // Minimalist red-brick & black-steel fireplace with OPEN dark hearth cavity (Photo #5 lower-right!)
     this.box(0.75, 0.12, 1.48, 9.95, Y_P1 + 0.06, 5.5, black, L, 'salon'); // hearth base
@@ -1592,7 +1148,7 @@ export class VillaSavoyeScene {
     const crossBar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.055, 0.48), black);
     crossBar.position.set(0.01, 0.03, 0);
     lc4.add(headrest, base1, base2, crossBar);
-    lc4.position.set(5.6, Y_P1, 0.4);
+    lc4.position.set(5.6, Y_P1, 4.52);
     lc4.rotation.y = 0.42;
     L.add(lc4);
     this.tag(lc4, 'salon');
@@ -1600,9 +1156,9 @@ export class VillaSavoyeScene {
     // LC2 tubular chrome + black leather sofa (Photo #5!)
     const makeSofa = (w: number, x: number, z: number, ry: number, matCushion: THREE.Material) => {
       const sofa = new THREE.Group();
-      const cb = new THREE.Mesh(new THREE.BoxGeometry(w, 0.34, 0.72), matCushion); cb.position.y = 0.24;
-      const back = new THREE.Mesh(new THREE.BoxGeometry(w, 0.38, 0.20), matCushion); back.position.set(0, 0.54, -0.26);
-      const al = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.72), matCushion); al.position.set(-w / 2 + 0.08, 0.46, 0);
+      const cb = new THREE.Mesh(new RoundedBoxGeometry(w, .34, .72, 3, .058), matCushion); cb.position.y = 0.24;
+      const back = new THREE.Mesh(new RoundedBoxGeometry(w, .38, .20, 3, .046), matCushion); back.position.set(0, 0.54, -0.26);
+      const al = new THREE.Mesh(new RoundedBoxGeometry(.16, .34, .72, 3, .048), matCushion); al.position.set(-w / 2 + 0.08, 0.46, 0);
       const ar = al.clone(); ar.position.x = w / 2 - 0.08;
       const addT = (p0: [number, number, number], p1: [number, number, number]) => {
         const a = new THREE.Vector3(...p0), b = new THREE.Vector3(...p1);
@@ -1625,19 +1181,10 @@ export class VillaSavoyeScene {
       L.add(sofa);
       this.tag(sofa, 'salon');
     };
-    makeSofa(1.86, 6.2, 4.1, 0, leather);
-    makeSofa(0.92, 8.3, 6.9, -Math.PI * 0.6, cognac); // warm cognac LC3 armchair (Photo #5!)
+    makeSofa(1.86, 6.2, 6, 0, leather);
+    makeSofa(0.92, 8.3, 7.9, -Math.PI * 0.6, cognac); // warm cognac LC3 armchair (Photo #5!)
 
-    // ─── PHOTO #2 & #3: TERRASSE SUSPENDUE PLANTER BOXES, REFLECTING POOL & SHRUBS ───
-    // Concrete planter curb + dark soil + lush alpha-cutout shrubs + rectangular water basin
-    this.box(2.2, 0.42, 1.8, 3.8, Y_P1 + 0.21, -2.9, white, L, 'terrace');
-    this.box(1.9, 0.04, 1.5, 3.8, Y_P1 + 0.39, -2.9, soil, L, 'terrace', false);
-    this.box(1.8, 0.42, 1.3, 6.2, Y_P1 + 0.21, -2.9, white, L, 'terrace');
-    this.box(1.5, 0.03, 1.0, 6.2, Y_P1 + 0.37, -2.9, water, L, 'terrace', false); // reflecting pool (Photo #2!)
-    this.box(1.5, 0.38, 1.5, 8.4, Y_P1 + 0.19, -6.2, white, L, 'terrace');
-    this.box(1.25, 0.04, 1.25, 8.4, Y_P1 + 0.35, -6.2, soil, L, 'terrace', false);
-
-    // Real branching shrub sprays inside planter boxes (Photo #2 & #3!)
+    L = this.layers.interiorsFurniture;
     const placeShrub = (sx: number, sy: number, sz: number, scale: number) => {
       for (let k = 0; k < 5; k++) {
         const card = new THREE.Mesh(new THREE.PlaneGeometry(scale, scale), shrubMat);
@@ -1646,13 +1193,8 @@ export class VillaSavoyeScene {
         L.add(card);
       }
     };
-    placeShrub(3.8, Y_P1 + 0.38, -2.9, 1.15);
-    placeShrub(8.4, Y_P1 + 0.35, -6.2, 0.95);
-
-    // Outdoor concrete terrace table
-    this.box(2.2, 0.09, 1.0, 6.4, Y_P1 + 0.76, -5.2, white, L, 'terrace');
-    this.box(0.14, 0.74, 0.8, 5.55, Y_P1 + 0.37, -5.2, white, L, 'terrace');
-    this.box(0.14, 0.74, 0.8, 7.25, Y_P1 + 0.37, -5.2, white, L, 'terrace');
+    placeShrub(3.12,Y_P1+.55,-3.85,1.22);
+    placeShrub(4.01,Y_P1+.55,-3.64,.88);
   }
 
   // ─── PUBLIC API ───
@@ -1679,12 +1221,30 @@ export class VillaSavoyeScene {
     this.renderer.shadowMap.needsUpdate = true;
   }
 
+  private viewFov(degrees:number) {
+    // Preserve horizontal framing on portrait screens.
+    const extra = Math.max(1,1.15/this.camera.aspect);
+    return Math.min(98,2*THREE.MathUtils.radToDeg(Math.atan(extra*Math.tan(THREE.MathUtils.degToRad(degrees/2)))));
+  }
+
   public setCameraPreset(preset: SavoyeCameraPreset) {
-    this.promenadeActive = false;
+    this.stopPromenade();
+    this.controls.enabled = true;
+    const inside = ['bedroom','garage','kitchen','terrace','rampInterior','salonTerrace','salonRoseWall','bathroomTurquoise','solarium'].includes(preset);
+    this.camera.fov = this.viewFov(inside ? 66 : 40);
+    this.camera.updateProjectionMatrix();
     this.walking = false;
     this.visit.setWalking(false);
     this.opts.onWalkChange?.(false);
     const p = PRESETS[preset];
+    if (inside || this.isInsideHouse()) {
+      this.tween = null;
+      this.camera.position.set(...p.pos);
+      this.controls.target.set(...p.target);
+      this.controls.update();
+      this.refresh = true;
+      return;
+    }
     this.tween = {
       fromP: this.camera.position.clone(),
       toP: new THREE.Vector3(...p.pos),
@@ -1746,23 +1306,54 @@ export class VillaSavoyeScene {
     this.walking = false;
     this.visit.setWalking(false);
     this.opts.onWalkChange?.(false);
-    this.setAllDoors(true);
-    this.promenadeT = 0;
-    this.promenadeActive = true;
     this.tween = null;
+    this.controls.enabled = false;
+    this.camera.fov = this.viewFov(68);
+    this.camera.updateProjectionMatrix();
+    this.promenadeActive = true;
+    this.tourPaused = false;
+    if (!this.doors[0].open) this.toggleDoor('main-entry');
+    this.seekPromenade(0);
+    this.opts.onTourChange?.('playing');
+  }
+
+  public seekPromenade(progress: number) {
+    this.refresh = true;
+    this.promenadeT = progress;
+    const {position,target} = tourPose(progress);
+    this.camera.position.copy(position);
+    this.controls.target.copy(target);
+    this.camera.lookAt(target);
+    this.opts.onProgress?.(progress);
+  }
+
+  public pausePromenade() {
+    this.tourPaused = !this.tourPaused;
+    this.opts.onTourChange?.(this.tourPaused ? 'paused' : 'playing');
   }
 
   public stopPromenade() {
+    if (!this.promenadeActive) return;
     this.promenadeActive = false;
+    this.controls.enabled = true;
+    this.opts.onTourChange?.('idle');
+  }
+
+  public move(side:number,forward:number) {
+    this.visit.move(side,forward);
   }
 
   public toggleWalk(): boolean {
-    this.promenadeActive = false;
-    const next = !this.walking;
-    this.walking = next;
-    this.visit.setWalking(next);
-    this.opts.onWalkChange?.(next);
-    return next;
+    this.stopPromenade();
+    this.tween = null;
+    this.walking = !this.walking;
+    this.controls.enabled = !this.walking;
+    this.camera.fov = this.viewFov(68);
+    this.camera.updateProjectionMatrix();
+    this.visit.setWalking(this.walking);
+    if (!this.walking) this.controls.target.copy(this.camera.position).addScaledVector(this.camera.getWorldDirection(new THREE.Vector3()),2);
+    this.opts.onWalkChange?.(this.walking);
+    return this.walking;
   }
 
   public getExportRoot(): THREE.Object3D {
@@ -1774,13 +1365,17 @@ export class VillaSavoyeScene {
   };
 
   private onPointerUp = (e: PointerEvent) => {
+    if (this.promenadeActive) return;
     if (Math.hypot(e.clientX - this.downPos.x, e.clientY - this.downPos.y) > 5) return;
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const hits = this.raycaster.intersectObjects(this.pickables, true);
-    const hit = hits.find((h) => h.object.visible && h.object.userData.elementId);
+    const hit = hits.find(({object}) => {
+      for (let o: THREE.Object3D | null = object; o; o = o.parent) if (!o.visible) return false;
+      return object.userData.elementId;
+    });
     if (!hit) {
       this.opts.onPickElement?.(null);
       return;
@@ -1794,7 +1389,10 @@ export class VillaSavoyeScene {
   private resize() {
     const w = this.container.clientWidth || 1280;
     const h = this.container.clientHeight || 720;
+    this.refresh = true;
+    const inside = this.camera.fov > this.viewFov(40)+1;
     this.camera.aspect = w / h;
+    this.camera.fov = this.viewFov(inside ? 68 : 40);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
   }
@@ -1806,7 +1404,10 @@ export class VillaSavoyeScene {
 
   private loop = (now: number) => {
     if (this.disposed) return;
-    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+    const dt = Math.min(.1, (now - this.lastTime) / 1000);
+    const mapVisible = !!this.aerialMap?.visible;
+    const redraw = this.refresh || mapVisible!==this.mapVisible || this.renderer.shadowMap.needsUpdate || this.skyDirty;
+    this.mapVisible = mapVisible;
     this.lastTime = now;
 
     // Smoothly animate operable doors (update shadows only while swinging/sliding!)
@@ -1832,16 +1433,10 @@ export class VillaSavoyeScene {
     }
 
     if (this.promenadeActive) {
-      this.promenadeT += dt * 0.045;
-      if (this.promenadeT >= 1) this.promenadeActive = false;
-      else {
-        this.camera.position.copy(this.promenadeCurve.getPointAt(this.promenadeT));
-        this.controls.target.copy(this.promenadeLook.getPointAt(this.promenadeT));
-      }
-    }
-
-    this.visit.tick();
-    this.controls.update();
+      if (!this.tourPaused) this.seekPromenade(Math.min(1,this.promenadeT + dt/tourDuration));
+      if (this.promenadeT >= 1) this.stopPromenade();
+    } else if (this.walking) this.visit.tick(dt);
+    else this.controls.update();
 
     // Swap sky HDRI background cleanly vs clean aerial slate fog when high overhead
     this.applyAtmosphere();
@@ -1856,13 +1451,15 @@ export class VillaSavoyeScene {
       if (this.leafInstMesh) this.leafInstMesh.visible = leafPrev;
     }
 
-    const moving = now < this.movingUntil || !!this.tween || this.promenadeActive || doorsMoving || this.walking;
+    const moving = now < this.movingUntil || !!this.tween || (this.promenadeActive && !this.tourPaused) || doorsMoving || this.walking;
+    this.raf = requestAnimationFrame(this.loop);
+    if (!moving && !redraw && !this.refresh) return;
+    this.refresh = moving;
     if (this.optics) {
       this.optics.render(this.renderer, this.scene, this.camera, this.sun, this.isInsideHouse(), false, !moving);
     } else {
       this.renderer.render(this.scene, this.camera);
     }
-    this.raf = requestAnimationFrame(this.loop);
   };
 
   public dispose() {
@@ -1876,8 +1473,25 @@ export class VillaSavoyeScene {
     this.controls.dispose();
     this.optics?.dispose();
     this.skyAtlas.dispose();
+    this.forestMap?.dispose();
+    if (this.lawnMesh.material instanceof THREE.MeshStandardMaterial) this.lawnMesh.material.alphaMap?.dispose();
+    if (this.aerialMap?.material instanceof THREE.MeshBasicMaterial) {
+      this.aerialMap.material.alphaMap?.dispose();
+      this.aerialMap.material.map?.dispose();
+    }
+    this.leafInstMesh?.customDepthMaterial?.dispose();
     this.skyEnv?.dispose();
     this.textures.dispose();
+    const resources = new Set<THREE.BufferGeometry | THREE.Material>();
+    this.scene.traverse(obj => {
+      if (obj instanceof THREE.Mesh || obj instanceof THREE.Line) {
+        resources.add(obj.geometry);
+        for (const mat of [obj.material].flat()) resources.add(mat);
+        if (obj instanceof THREE.InstancedMesh) obj.dispose();
+      }
+    });
+    resources.forEach(resource => resource.dispose());
+    this.sun.shadow.dispose();
     this.renderer.renderLists.dispose();
     this.renderer.dispose();
     if (el.parentNode === this.container) this.container.removeChild(el);

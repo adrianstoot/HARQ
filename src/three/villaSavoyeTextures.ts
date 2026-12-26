@@ -363,21 +363,13 @@ export function createVillaSavoyeTextures(onLoad?: () => void): VillaSavoyeTextu
   const pending: Promise<void>[] = [];
 
   const loadTex = (path: string, rx: number, ry: number, isColor: boolean): THREE.Texture => {
-    const tex = loader.load(path, () => onLoad?.());
+    let finish!: () => void;
+    pending.push(new Promise<void>(resolve => { finish = resolve; }));
+    const tex = loader.load(path, () => { finish(); onLoad?.(); }, undefined, finish);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(rx, ry);
     tex.anisotropy = 8;
     if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
-    pending.push(
-      new Promise<void>((res) => {
-        const check = () => {
-          if (tex.image) res();
-          else setTimeout(check, 60);
-        };
-        setTimeout(check, 20);
-        setTimeout(res, 6000);
-      }),
-    );
     return tex;
   };
 
