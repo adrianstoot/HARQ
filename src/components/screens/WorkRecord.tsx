@@ -1,3 +1,4 @@
+import { AtlasAccess, atlasLink } from '@/components/ui/AtlasAccess';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -76,6 +77,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
   const dark = theme === 'dark';
   const es = lang === 'es';
   const ui = recordText(lang);
+  const atlas = atlasLink(work.id);
   const author = getWorkAuthor(work);
   const disputed = ['panteon', 'erecteion', 'sainte-chapelle', 'teatro-epidauro'].includes(work.id);
   const era = ERAS.find((e) => e.id === work.eraId);
@@ -894,7 +896,8 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
           <span className="wrh-dock-sep" aria-hidden />
 
           <div className="wrh-dock-actions">
-            {work.hasInteractive3D ? (
+            <AtlasAccess key={work.id} workId={work.id} lang={lang} />
+            {atlas?.qid && !atlas.studio ? null : work.hasInteractive3D ? (
               <button
                 type="button"
                 className="wrh-dock-3d is-ready"

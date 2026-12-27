@@ -1,3 +1,4 @@
+import { AtlasAccess } from '@/components/ui/AtlasAccess';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
@@ -646,6 +647,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
       <a className="awg-terrain-credit" href={import.meta.env.BASE_URL + 'assets/geo/terrain-credits.txt'}
         target="_blank" rel="noopener noreferrer">{lang === 'es' ? 'Relieve' : 'Terrain'} · Mapzen</a>
       <div ref={containerRef} className="awg-map" />
+      {!suspended && !showCity && <AtlasAccess lang={lang} globe={globe} />}
 
       {/* Top Floating Antique Header */}
       <div className="awg-topbar">

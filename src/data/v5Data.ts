@@ -27,6 +27,7 @@ export interface V5OfflinedLandmark {
   previewPath: string | null;
   harqWorkId: string | null;
   harqWorkTitle: string | null;
+  relatedOnly?: boolean;
   harqHas3D: boolean;
   conflictDistanceM: number | null;
   conflictReason: 'none' | 'id_name' | 'proximity';
@@ -50,6 +51,8 @@ export interface V5WalkableCity {
   licenseStatus: V5LicenseStatus;
   epistemicStatus: EpistemicStatus;
   bundleUrl: string | null;
+  bytes?: number;
+  qualityTier?: 'alta' | 'media' | 'ligera';
   bundleMB: number;
   ready: boolean;
   controls: BilingualText;
@@ -75,6 +78,7 @@ export interface V5AncientModernPair {
   harqWorkId?: string;
   ancientPreview?: string;
   modernPreview?: string;
+  photoCredit?: string;
   keyFacts: Array<{ label: BilingualText; ancient: BilingualText; modern: BilingualText }>;
 }
 
@@ -109,8 +113,8 @@ export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
     licenseStatus: 'verified',
     epistemicStatus: 'especulativo',
     bundleUrl: 'assets/v5/cities/alexandria/index.html',
-    bundleMB: 0,
-    ready: false,
+    bundleMB: 1.33,
+    ready: true,
     controls: { es: 'WASD / Flechas · Ratón · Táctil', en: 'WASD / Arrows · Mouse · Touch' },
     honestNote: {
       es: 'Interpretación urbana basada en fuentes sobre un distrito helenístico y el Mouseion (~250 a.C.), NO plano excavado ni catálogo recuperado.',
@@ -133,8 +137,8 @@ export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
     licenseStatus: 'verified',
     epistemicStatus: 'reconstruido',
     bundleUrl: 'assets/v5/cities/kowloon/index.html',
-    bundleMB: 0,
-    ready: false,
+    bundleMB: 5.07,
+    ready: true,
     controls: { es: 'E caminar · WASD · Ratón · Táctil', en: 'E walk · WASD · Mouse · Touch' },
     honestNote: {
       es: 'Reconstrucción procedural en Three.js de la ciudad amurallada de Kowloon (1989) y callejones interiores antes de su demolición (1993–1995).',
@@ -168,7 +172,7 @@ export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
   },
   {
     id: 'manhattan',
-    name: { es: 'Manhattan (Isla adelgazada)', en: 'Manhattan (Slimmed Island)' },
+    name: { es: 'Manhattan', en: 'Manhattan' },
     eraLabel: { es: 'Nueva York · OSM actual', en: 'New York · Current OSM' },
     year: 2026,
     lat: 40.7336,
@@ -181,9 +185,9 @@ export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
     license: 'MIT (código) · CC BY 4.0 (modelos Tripo) · CC0 (ambientCG) · ODbL (OSM)',
     licenseStatus: 'verified',
     epistemicStatus: 'documentado',
-    bundleUrl: null,
-    bundleMB: 0,
-    ready: false,
+    bundleUrl: 'assets/v5/cities/manhattan/index.html',
+    bundleMB: 46.57,
+    ready: true,
     controls: { es: 'WASD · Ratón · Bici / Vuelo', en: 'WASD · Mouse · Bike / Fly' },
     honestNote: {
       es: 'Paquete adelgazado sin carpeta xmas (148 MB eliminados) ni docs (76 MB). Base OSM real con licencias ODbL/CC0/CC BY 4.0 documentadas.',
@@ -192,12 +196,16 @@ export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
   },
 ];
 
+const historicalScenes = new Set(['alexandria', 'kowloon-1989']);
+export const V5_CURRENT_CITIES = V5_WALKABLE_CITIES.filter(city => city.ready && !historicalScenes.has(city.id));
+
 export const V5_ANCIENT_MODERN_PAIRS: V5AncientModernPair[] = [
   {
     id: 'athens-406',
+    modernPreview: 'assets/works/parthenon.jpg',
     city: { es: 'Atenas', en: 'Athens' },
     ancientTitle: { es: 'Atenas · 406 a.C.', en: 'Athens · 406 BCE' },
-    modernTitle: { es: 'Atenas · 2026', en: 'Athens · 2026' },
+    modernTitle: { es: 'Atenas', en: 'Athens' },
     ancientYear: -406,
     modernYear: 2026,
     lat: 37.9715,
@@ -227,9 +235,12 @@ export const V5_ANCIENT_MODERN_PAIRS: V5AncientModernPair[] = [
   },
   {
     id: 'alexandria-250',
+    ancientPreview: 'assets/v5/cities/alexandria/alexandria-city.jpg',
+    modernPreview: 'assets/v5/comparison/alexandria.jpg',
+    photoCredit: 'Bibliotheca Alexandrina · Mahmoud Saaid · CC BY 2.5',
     city: { es: 'Alejandría', en: 'Alexandria' },
     ancientTitle: { es: 'Alejandría · c. 250 a.C.', en: 'Alexandria · c. 250 BCE' },
-    modernTitle: { es: 'Alejandría · 2026', en: 'Alexandria · 2026' },
+    modernTitle: { es: 'Alejandría', en: 'Alexandria' },
     ancientYear: -250,
     modernYear: 2026,
     lat: 31.2001,
@@ -257,9 +268,12 @@ export const V5_ANCIENT_MODERN_PAIRS: V5AncientModernPair[] = [
   },
   {
     id: 'babylon-575',
+    ancientPreview: 'assets/miniatures3d/jardines-babilonia.webp',
+    modernPreview: 'assets/v5/comparison/babylon.jpg',
+    photoCredit: 'Babylon Walls · Qayssar B. Hussein · CC BY-SA 4.0',
     city: { es: 'Babilonia', en: 'Babylon' },
     ancientTitle: { es: 'Babilonia · 575 a.C.', en: 'Babylon · 575 BCE' },
-    modernTitle: { es: 'Hillah / Sitio arqueológico · 2026', en: 'Hillah / Archaeological site · 2026' },
+    modernTitle: { es: 'Hillah / Sitio arqueológico', en: 'Hillah / Archaeological site' },
     ancientYear: -575,
     modernYear: 2026,
     lat: 32.5425,
@@ -286,9 +300,10 @@ export const V5_ANCIENT_MODERN_PAIRS: V5AncientModernPair[] = [
   },
   {
     id: 'constantinople-1150',
+    modernPreview: 'assets/works/hagia-sophia.jpg',
     city: { es: 'Constantinopla / Estambul', en: 'Constantinople / Istanbul' },
     ancientTitle: { es: 'Constantinopla · 1150 d.C.', en: 'Constantinople · 1150 CE' },
-    modernTitle: { es: 'Estambul (Sultanahmet) · 2026', en: 'Istanbul (Sultanahmet) · 2026' },
+    modernTitle: { es: 'Estambul (Sultanahmet)', en: 'Istanbul (Sultanahmet)' },
     ancientYear: 1150,
     modernYear: 2026,
     lat: 41.0086,
@@ -318,9 +333,11 @@ export const V5_ANCIENT_MODERN_PAIRS: V5AncientModernPair[] = [
   },
   {
     id: 'giza-2560',
+    modernPreview: 'assets/works/piramide-guiza.jpg',
+    harqWorkId: 'piramide-guiza',
     city: { es: 'Giza', en: 'Giza' },
     ancientTitle: { es: 'Meseta de Giza · 2560 a.C.', en: 'Giza Plateau · 2560 BCE' },
-    modernTitle: { es: 'Giza / Gran El Cairo · 2026', en: 'Giza / Greater Cairo · 2026' },
+    modernTitle: { es: 'Giza / Gran El Cairo', en: 'Giza / Greater Cairo' },
     ancientYear: -2560,
     modernYear: 2026,
     lat: 29.9792,
@@ -349,9 +366,10 @@ export const V5_ANCIENT_MODERN_PAIRS: V5AncientModernPair[] = [
   },
   {
     id: 'roma-125',
+    modernPreview: 'assets/works/pantheon.jpg',
     city: { es: 'Roma', en: 'Rome' },
     ancientTitle: { es: 'Campo de Marte · 125 d.C.', en: 'Campus Martius · 125 CE' },
-    modernTitle: { es: 'Piazza della Rotonda · 2026', en: 'Piazza della Rotonda · 2026' },
+    modernTitle: { es: 'Piazza della Rotonda', en: 'Piazza della Rotonda' },
     ancientYear: 125,
     modernYear: 2026,
     lat: 41.8986,
@@ -380,10 +398,35 @@ export const V5_ANCIENT_MODERN_PAIRS: V5AncientModernPair[] = [
     ],
   },
   {
+    id: 'coliseo-80',
+    city: { es: 'Roma', en: 'Rome' },
+    ancientTitle: { es: 'Coliseo · 80 d.C.', en: 'Colosseum · 80 CE' },
+    modernTitle: { es: 'Coliseo · Roma', en: 'Colosseum · Rome' },
+    ancientYear: 80, modernYear: 2026, lat: 41.8902, lng: 12.4922, zoom: 16, pitch: 55,
+    epistemicStatus: 'reconstruido', harqWorkId: 'coliseo', offlinedQid: 'Q10285',
+    ancientPreview: 'assets/miniatures3d/coliseo.webp', modernPreview: 'assets/works/colosseum.jpg',
+    epistemicNote: { es: 'Lectura del anfiteatro flavio y de las partes conservadas.', en: 'Study of the Flavian amphitheatre and surviving fabric.' },
+    keyFacts: [{ label: { es: 'Arena', en: 'Arena' }, ancient: { es: 'Suelo de madera y arena', en: 'Timber floor and sand' }, modern: { es: 'Hipogeo visible', en: 'Exposed hypogeum' } }],
+  },
+  {
+    id: 'beijing-1420',
+    city: { es: 'Pekín', en: 'Beijing' },
+    ancientTitle: { es: 'Ciudad Prohibida · 1420', en: 'Forbidden City · 1420' },
+    modernTitle: { es: 'Museo del Palacio', en: 'Palace Museum' },
+    ancientYear: 1420, modernYear: 2026, lat: 39.9163, lng: 116.3972, zoom: 15, pitch: 54,
+    epistemicStatus: 'documentado', harqWorkId: 'ciudad-prohibida', offlinedQid: 'Q80290',
+    ancientPreview: 'assets/v5/offlined/previews/Q80290.jpg', modernPreview: 'assets/works/ciudad-prohibida.jpg',
+    epistemicNote: { es: 'Maqueta del conjunto conservado para estudiar el eje imperial. La fábrica ha cambiado desde 1420.', en: 'Model of the surviving complex to study the imperial axis. The buildings have changed since 1420.' },
+    keyFacts: [{ label: { es: 'Uso', en: 'Use' }, ancient: { es: 'Corte imperial Ming', en: 'Ming imperial court' }, modern: { es: 'Museo', en: 'Museum' } }],
+  },
+  {
     id: 'kowloon-pair',
+    ancientPreview: 'assets/v5/cities/kowloon/opening.jpg',
+    modernPreview: 'assets/v5/comparison/kowloon.jpg',
+    photoCredit: 'Kowloon Walled City Park · 姒姓賢寧 · CC0',
     city: { es: 'Kowloon', en: 'Kowloon' },
     ancientTitle: { es: 'Ciudad Amurallada · 1989', en: 'Walled City · 1989' },
-    modernTitle: { es: 'Kowloon Walled City Park · 2026', en: 'Kowloon Walled City Park · 2026' },
+    modernTitle: { es: 'Kowloon Walled City Park', en: 'Kowloon Walled City Park' },
     ancientYear: 1989,
     modernYear: 2026,
     lat: 22.3321,

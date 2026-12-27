@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import type { Language } from '@/types/harq';
 import {
-  V5_WALKABLE_CITIES,
+  V5_CURRENT_CITIES,
   V5_ANCIENT_MODERN_PAIRS,
   V5_PENDING_LICENSES,
   type V5OfflinedLandmark,
@@ -34,8 +34,6 @@ interface V5PanelProps {
   layers: V5LayersState;
   offlinedItems: V5OfflinedLandmark[];
   offlinedLoading: boolean;
-  manhattanReady: boolean;
-  manhattanMB: number;
   onToggleOpen: () => void;
   onClose: () => void;
   onChangeLayers: (patch: Partial<V5LayersState>) => void;
@@ -78,8 +76,6 @@ export const V5Panel: React.FC<V5PanelProps> = ({
   layers,
   offlinedItems,
   offlinedLoading,
-  manhattanReady,
-  manhattanMB,
   onToggleOpen,
   onClose,
   onChangeLayers,
@@ -99,25 +95,7 @@ export const V5Panel: React.FC<V5PanelProps> = ({
     probeRenderBackend().then(setBackendCap).catch(() => {});
   }, []);
 
-  const cities = useMemo(
-    () =>
-      V5_WALKABLE_CITIES.map((c) => {
-        if (c.id === 'alexandria') return { ...c, ready: true, bundleMB: 1.33 };
-        if (c.id === 'kowloon-1989') return { ...c, ready: true, bundleMB: 5.07 };
-        if (c.id === 'forbidden-city') return { ...c, ready: true, bundleMB: 8.29 };
-        if (c.id === 'manhattan') {
-          return {
-            ...c,
-            ready: manhattanReady,
-            bundleUrl: manhattanReady ? 'assets/v5/cities/manhattan/index.html' : null,
-            bundleMB: manhattanMB,
-          };
-        }
-        return c;
-      }),
-    [manhattanReady, manhattanMB],
-  );
-
+  const cities = V5_CURRENT_CITIES;
   const filteredOfflined = useMemo(() => {
     const q = query.trim().toLowerCase();
     return offlinedItems.filter((item) => {
@@ -357,7 +335,7 @@ export const V5Panel: React.FC<V5PanelProps> = ({
                               <div className="text-[10.5px] font-medium text-[#f5ecd9] truncate">{item.name}</div>
                               <div className="text-[9px] font-mono text-white/55 truncate">
                                 {item.qid} · {(item.bytes / 1048576).toFixed(2)} MB
-                                {item.harqHas3D ? ' · v1/v2' : item.harqWorkId ? ' · link' : ''}
+                                {item.harqHas3D ? ' · v1/v2' : item.relatedOnly ? '' : item.harqWorkId ? ' · HARQ' : ''}
                                 {item.rightsStatus === 'protected' ? ' · prot.' : ''}
                                 {item.desmontable ? ' · desm.' : ''}
                               </div>

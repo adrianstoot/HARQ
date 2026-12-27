@@ -1,0 +1,393 @@
+{
+  "coliseo": {
+    "nearby": [
+      {
+        "qid": "Q5786",
+        "title": "Arco di Costantino (Arch of Constantine)"
+      }
+    ],
+    "qid": "Q10285",
+    "studio": true
+  },
+  "partenon": {
+    "nearby": [],
+    "qid": "Q10288",
+    "studio": true
+  },
+  "catedral-toledo": {
+    "nearby": [
+      {
+        "qid": "Q1324080",
+        "title": "Mezquita del Cristo de la Luz"
+      },
+      {
+        "qid": "Q1326589",
+        "title": "Alcázar de Toledo"
+      },
+      {
+        "qid": "Q581532",
+        "title": "Puente de Alcántara"
+      }
+    ],
+    "qid": "Q1123180",
+    "studio": false
+  },
+  "fronton-recoletos": {
+    "nearby": [
+      {
+        "qid": "Q1140634",
+        "title": "Puerta de Alcalá"
+      },
+      {
+        "qid": "Q1849031",
+        "title": "Palacio de Cibeles"
+      },
+      {
+        "qid": "Q2736564",
+        "title": "Fuente de Cibeles"
+      },
+      {
+        "qid": "Q2919969",
+        "title": "Torres de Colón"
+      },
+      {
+        "qid": "Q6057871",
+        "title": "Palacio de Biblioteca y Museos Nacionales"
+      }
+    ]
+  },
+  "burj-khalifa": {
+    "nearby": [],
+    "qid": "Q12495",
+    "studio": false
+  },
+  "santa-sofia": {
+    "nearby": [],
+    "qid": "Q12506",
+    "studio": true
+  },
+  "primitiva-san-pedro": {
+    "nearby": [
+      {
+        "qid": "Q12512",
+        "title": "St Peter's Basilica"
+      }
+    ]
+  },
+  "templo-del-cielo": {
+    "nearby": [],
+    "qid": "Q125445",
+    "studio": false
+  },
+  "sinagoga-santa-maria-blanca": {
+    "nearby": [
+      {
+        "qid": "Q1289106",
+        "title": "Monasterio de San Juan de los Reyes"
+      },
+      {
+        "qid": "Q1518670",
+        "title": "Puente de San Martín"
+      }
+    ],
+    "qid": "Q1568115",
+    "studio": false
+  },
+  "catedral-san-basilio": {
+    "nearby": [],
+    "qid": "Q129846",
+    "studio": false
+  },
+  "alcazar-segovia": {
+    "nearby": [
+      {
+        "qid": "Q1499912",
+        "title": "Catedral de Segovia"
+      }
+    ],
+    "qid": "Q557337",
+    "studio": false
+  },
+  "hipodromo-zarzuela": {
+    "nearby": [],
+    "qid": "Q1620086",
+    "studio": false
+  },
+  "palacio-topkapi": {
+    "nearby": [],
+    "qid": "Q170495",
+    "studio": false
+  },
+  "catedral-san-pablo-londres": {
+    "nearby": [],
+    "qid": "Q173882",
+    "studio": false
+  },
+  "mezquita-suleymaniye": {
+    "nearby": [],
+    "qid": "Q178643",
+    "studio": false
+  },
+  "sinagoga-del-transito": {
+    "nearby": [],
+    "qid": "Q1811506",
+    "studio": false
+  },
+  "panteon": {
+    "nearby": [
+      {
+        "qid": "Q185382",
+        "title": "Fontana di Trevi"
+      }
+    ],
+    "qid": "Q99309",
+    "studio": true
+  },
+  "museo-merida": {
+    "nearby": [
+      {
+        "qid": "Q18808444",
+        "title": "Templo de Diana (Mérida)"
+      },
+      {
+        "qid": "Q2360379",
+        "title": "Anfiteatro de Mérida"
+      }
+    ]
+  },
+  "sainte-genevieve": {
+    "nearby": [],
+    "qid": "Q188856",
+    "studio": false
+  },
+  "santa-maria-fiore": {
+    "nearby": [
+      {
+        "qid": "Q208633",
+        "title": "Ponte Vecchio"
+      },
+      {
+        "qid": "Q271928",
+        "title": "Palazzo Vecchio"
+      }
+    ],
+    "qid": "Q191739",
+    "studio": true
+  },
+  "mezquita-cordoba": {
+    "nearby": [
+      {
+        "qid": "Q212625",
+        "title": "Alcázar de los Reyes Cristianos"
+      },
+      {
+        "qid": "Q2643179",
+        "title": "Sinagoga de Córdoba"
+      },
+      {
+        "qid": "Q9064500",
+        "title": "Puerta de Almodóvar"
+      },
+      {
+        "qid": "Q97625199",
+        "title": "Torre de la Calahorra"
+      },
+      {
+        "qid": "Q97625652",
+        "title": "Puente romano de Córdoba"
+      }
+    ],
+    "qid": "Q33200",
+    "studio": true
+  },
+  "estacion-atocha": {
+    "nearby": [],
+    "qid": "Q23093",
+    "studio": false
+  },
+  "catedral-sevilla": {
+    "nearby": [
+      {
+        "qid": "Q477051",
+        "title": "Archivo General de Indias"
+      },
+      {
+        "qid": "Q498261",
+        "title": "Real Alcázar de Sevilla"
+      },
+      {
+        "qid": "Q943873",
+        "title": "Torre del Oro"
+      }
+    ],
+    "qid": "Q231606",
+    "studio": false
+  },
+  "torre-eiffel": {
+    "nearby": [],
+    "qid": "Q243",
+    "studio": false
+  },
+  "acueducto-segovia": {
+    "nearby": [],
+    "qid": "Q244947",
+    "studio": false
+  },
+  "teatro": {
+    "nearby": [],
+    "qid": "Q2700544",
+    "studio": true
+  },
+  "palacio-dolmabahce": {
+    "nearby": [],
+    "qid": "Q274141",
+    "studio": false
+  },
+  "el-escorial": {
+    "nearby": [],
+    "qid": "Q28471",
+    "studio": false
+  },
+  "versalles": {
+    "nearby": [],
+    "qid": "Q2946",
+    "studio": true
+  },
+  "notre-dame": {
+    "nearby": [],
+    "qid": "Q2981",
+    "studio": true
+  },
+  "piramide-guiza": {
+    "nearby": [],
+    "qid": "Q37200",
+    "studio": false
+  },
+  "torre-pisa": {
+    "nearby": [],
+    "qid": "Q39054",
+    "studio": false
+  },
+  "stonehenge": {
+    "nearby": [],
+    "qid": "Q39671",
+    "studio": false
+  },
+  "palacio-neuschwanstein": {
+    "nearby": [],
+    "qid": "Q4152",
+    "studio": false
+  },
+  "castillo-windsor": {
+    "nearby": [],
+    "qid": "Q42646",
+    "studio": false
+  },
+  "angkor-wat": {
+    "nearby": [],
+    "qid": "Q43473",
+    "studio": false
+  },
+  "puente-golden-gate": {
+    "nearby": [],
+    "qid": "Q44440",
+    "studio": false
+  },
+  "opera-sidney": {
+    "nearby": [],
+    "qid": "Q45178",
+    "studio": false
+  },
+  "alhambra": {
+    "nearby": [
+      {
+        "qid": "Q97603021",
+        "title": "El Bañuelo"
+      },
+      {
+        "qid": "Q98501260",
+        "title": "Torres Bermejas"
+      }
+    ],
+    "qid": "Q47476",
+    "studio": true
+  },
+  "sagrada-familia": {
+    "nearby": [],
+    "qid": "Q48435",
+    "studio": false
+  },
+  "capitolio": {
+    "nearby": [
+      {
+        "qid": "Q506234",
+        "title": "Altare della Patria (Vittoriano)"
+      }
+    ]
+  },
+  "torre-londres": {
+    "nearby": [
+      {
+        "qid": "Q83125",
+        "title": "Tower Bridge"
+      }
+    ],
+    "qid": "Q62378",
+    "studio": false
+  },
+  "big-ben": {
+    "nearby": [],
+    "qid": "Q62408",
+    "studio": false
+  },
+  "arco-triunfo-paris": {
+    "nearby": [],
+    "qid": "Q64436",
+    "studio": false
+  },
+  "anfiteatro-italica": {
+    "nearby": [],
+    "qid": "Q648075",
+    "studio": false
+  },
+  "machu-picchu": {
+    "nearby": [],
+    "qid": "Q676203",
+    "studio": false
+  },
+  "cristo-redentor": {
+    "nearby": [],
+    "qid": "Q79961",
+    "studio": false
+  },
+  "ciudad-prohibida": {
+    "nearby": [],
+    "qid": "Q80290",
+    "studio": false
+  },
+  "mezquita-azul": {
+    "nearby": [],
+    "qid": "Q80541",
+    "studio": false
+  },
+  "puerta-brandeburgo": {
+    "nearby": [],
+    "qid": "Q82425",
+    "studio": false
+  },
+  "taj-mahal": {
+    "nearby": [],
+    "qid": "Q9141",
+    "studio": false
+  },
+  "empire-state": {
+    "nearby": [],
+    "qid": "Q9188",
+    "studio": false
+  },
+  "estatua-libertad": {
+    "nearby": [],
+    "qid": "Q9202",
+    "studio": false
+  }
+}

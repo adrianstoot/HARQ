@@ -1,0 +1,18 @@
+.period-switch,.past-atlas button,.past-atlas select,.atlas-around,.atlas-wait {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:40px; border:1px solid #e6d6b74a; border-radius:24px;
+  background:#181712e6; color:#f3e5c7; padding:6px 16px; font-size:13px;
+  pointer-events:auto; cursor:pointer; backdrop-filter:blur(16px);
+}
+.past-atlas {position:absolute; left:16px; top:82px; z-index:18; color:#fff9ed; max-width:calc(100% - 32px)}
+.past-atlas section {display:grid; gap:10px; margin-top:8px; padding:18px; width:min(320px,100%); background:#12110fee; backdrop-filter:blur(24px); border:1px solid #edc48347; border-radius:22px; max-height:calc(100dvh - 230px); overflow:auto; overscroll-behavior:contain}
+.past-atlas section>* {min-width:0;}
+.past-atlas :is(strong,section>span) {font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;color:#eac587}
+.past-atlas p {font:14px/1.45 system-ui;color:#ded9ce;margin:0}
+.past-atlas .past-focus {position:relative;overflow:hidden;padding:0;min-height:110px;border-radius:12px}
+.past-focus img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.past-focus span {position:absolute;right:6px;bottom:6px;display:flex;gap:4px;padding:4px 8px;border-radius:13px;background:#100e0bde;font:12px monospace}
+.past-atlas .past-enter {background:#e5c590;color:#211912}
+.atlas-around {max-width:130px}
+.atlas-wait {position:fixed;inset:45% auto auto 50%;transform:translateX(-50%);z-index:3200}
+@media(max-width:900px){.past-atlas{top:84px;left:8px}.period-switch,.past-atlas button,.past-atlas select{min-height:44px}.past-atlas section{max-height:calc(100dvh - 232px)}}

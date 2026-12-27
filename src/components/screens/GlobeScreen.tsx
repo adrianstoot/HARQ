@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import './globeHud.css';
 import { AppSettings, ArchCategoryId, DistinctionFilter, EraId, WorkItem } from '@/types/harq';
-import { ERAS, MAPPED_WORKS as WORKS, WORKS as ALL_CATALOG_WORKS } from '@/data/catalog';
+import { ERAS, MAPPED_WORKS, WORKS as ALL_CATALOG_WORKS } from '@/data/catalog';
 import { GlobeBasemapStyle, GlobeCitySelection, GlobeMarkerMode, GlobeScene, GlobeZoomTier } from '@/three/GlobeScene';
 import { GhostOverlayMode, VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
 import {
@@ -60,7 +60,7 @@ import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
 import { GeoPetPalette, type GeoLayersState } from '@/components/ui/GeoPetPalette';
 import { V5Panel, type V5LayersState } from '@/components/ui/V5Panel';
 import {
-  V5_WALKABLE_CITIES,
+  V5_WALKABLE_CITIES, V5_CURRENT_CITIES,
   V5_ANCIENT_MODERN_PAIRS,
   type V5OfflinedLandmark,
   type V5WalkableCity,
@@ -71,6 +71,10 @@ import { MelisAssistant } from '@/components/ui/MelisAssistant';
 const LazyTrueSize = React.lazy(() =>
   import('@/components/screens/GeoTrueSizeScreen').then((m) => ({ default: m.GeoTrueSizeScreen })),
 );
+const WORKS = MAPPED_WORKS.filter(w => !VANISHED_WONDER_IDS.has(w.id)
+  && w.conservationState !== 'lost' && w.study?.kind !== 'lost' && w.study?.kind !== 'unbuilt'
+  && !['crystal-palace', 'fronton-recoletos', 'primitiva-san-pedro', 'pabellon-vidrio-colonia', 'bauakademie'].includes(w.id));
+
 const LazyV5ModelViewer = React.lazy(() =>
   import('@/components/ui/V5ModelViewer').then((m) => ({ default: m.V5ModelViewer })),
 );
@@ -342,19 +346,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const v5LayersRef = useRef<V5LayersState>({ offlined: false, cities: true });
   const activeV5CityRef = useRef<V5WalkableCity | null>(null);
 
-  const v5ReadyCities = useMemo<V5WalkableCity[]>(
-    () =>
-      V5_WALKABLE_CITIES.map((c) => {
-        if (c.id === 'alexandria') return { ...c, ready: true, bundleMB: 1.33 };
-        if (c.id === 'kowloon-1989') return { ...c, ready: true, bundleMB: 5.07 };
-        if (c.id === 'forbidden-city') return { ...c, ready: true, bundleMB: 8.29 };
-        if (c.id === 'manhattan') {
-          return { ...c, ready: true, bundleUrl: 'assets/v5/cities/manhattan/index.html', bundleMB: 46.57 };
-        }
-        return c;
-      }),
-    [],
-  );
+  const v5ReadyCities = V5_CURRENT_CITIES;
 
   React.useEffect(() => {
     v5ItemsRef.current = v5OfflinedItems;
@@ -1785,6 +1777,11 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
             {/* LEFT ORGANIC GLASS WING STACK: 1. GEO · 2. VIAJE EN EL TIEMPO · 3. ATLAS V5 · 4. RETO DIARIO */}
             <div className="hq-gwing-wrap is-left">
+              {!suspended && !v5PanelOpen && !leftRailOpen && !geoPaletteOpen && (
+                <button className="period-switch" onClick={() => { window.location.hash = '#/mundo-antiguo'; }}>
+                  {lang === 'es' ? 'Mundo antiguo' : 'Ancient world'} ↗
+                </button>
+              )}
               {!suspended && !v5PanelOpen && (
                 <GeoPetPalette
                   open={geoPaletteOpen}
@@ -1984,8 +1981,6 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   layers={v5Layers}
                   offlinedItems={v5OfflinedItems}
                   offlinedLoading={v5OfflinedLoading}
-                  manhattanReady={true}
-                  manhattanMB={46.57}
                   onToggleOpen={() => {
                     setV5PanelOpen(true);
                     setGeoPaletteOpen(false);
@@ -2868,7 +2863,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             onClose={() => setActiveV5Pair(null)}
             onFlyToGlobe={(lat, lng, zoom, pitch) => sceneRef.current?.flyTo(lat, lng, zoom, pitch, 0, 1050)}
             onOpenWalkableCity={(cid) => {
-              const c = v5ReadyCities.find((x) => x.id === cid);
+              const c = V5_WALKABLE_CITIES.find((x) => x.id === cid);
               if (c) launchV5City(c, false);
             }}
             onOpenOfflinedQid={async (qid) => {

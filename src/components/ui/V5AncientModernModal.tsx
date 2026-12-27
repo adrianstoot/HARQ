@@ -30,10 +30,9 @@ export const V5AncientModernModal: React.FC<V5AncientModernModalProps> = ({
   onOpenHarqWork,
 }) => {
   const es = lang === 'es';
-  const [blend, setBlend] = useState(25); // 0 = antiguo, 100 = actual
+  const [blend, setBlend] = useState(50); // 0 = antiguo, 100 = actual
   const badge = STATUS_BADGE[pair.epistemicStatus];
-  const interpYear = Math.round(pair.ancientYear + ((pair.modernYear - pair.ancientYear) * blend) / 100);
-  const yearLabel = interpYear < 0 ? `${Math.abs(interpYear)} ${es ? 'a.C.' : 'BCE'}` : `${interpYear} ${es ? 'd.C.' : 'CE'}`;
+  const yearLabel = blend + '%';
 
   return (
     <div
@@ -73,9 +72,11 @@ export const V5AncientModernModal: React.FC<V5AncientModernModalProps> = ({
           <div className="relative h-56 sm:h-64 rounded-xl overflow-hidden border border-white/15 bg-[#0e1420]">
             {/* Modern side (base right) */}
             <div className="absolute inset-0 flex flex-col justify-end p-4 bg-gradient-to-br from-[#102033] via-[#0c1420] to-[#080c14]">
-              <div className="ml-auto text-right max-w-[65%]">
+              {pair.modernPreview && <img className="absolute inset-0 w-full h-full object-cover" src={'./' + pair.modernPreview} alt={es ? pair.modernTitle.es : pair.modernTitle.en} />}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
+              <div className="relative ml-auto text-right max-w-[48%]">
                 <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-sky-300">
-                  {es ? 'Actual' : 'Modern'} · {pair.modernYear}
+                  {es ? 'Actual' : 'Modern'}
                 </div>
                 <div className="text-sm sm:text-base font-semibold text-white">
                   {es ? pair.modernTitle.es : pair.modernTitle.en}
@@ -99,7 +100,7 @@ export const V5AncientModernModal: React.FC<V5AncientModernModalProps> = ({
                 />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex flex-col justify-end p-4">
-                <div className="max-w-[70%]">
+                <div className="max-w-[48%]">
                   <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#f0d295]">
                     {es ? 'Época antigua' : 'Ancient era'} ·{' '}
                     {pair.ancientYear < 0 ? `${Math.abs(pair.ancientYear)} a.C.` : `${pair.ancientYear} d.C.`}
@@ -122,6 +123,7 @@ export const V5AncientModernModal: React.FC<V5AncientModernModalProps> = ({
             </div>
           </div>
 
+          <p className="text-xs text-stone-300">{es ? 'Estudio interpretativo ↔ Vista actual' : 'Interpretive study ↔ Present-day view'}{pair.photoCredit && ' · ' + pair.photoCredit}</p>
           {/* Temporal Slider */}
           <div className="space-y-1.5">
             <div className="flex justify-between text-[10.5px] font-mono text-white/75">

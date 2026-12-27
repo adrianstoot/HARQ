@@ -438,7 +438,7 @@ export const V5ModelViewer: React.FC<V5ModelViewerProps> = ({
             </div>
 
             {/* Comparator v1 HARQ vs v2 Offlined CC BY 4.0 (Non-destructive!) */}
-            {landmark.harqWorkId && (
+            {landmark.harqWorkId && !landmark.relatedOnly && (
               <div className="rounded-xl border border-[#e4c587]/35 bg-[#e4c587]/[0.06] p-3 space-y-2">
                 <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#e4c587]">
                   {landmark.harqHas3D
@@ -520,10 +520,10 @@ export const V5ModelViewer: React.FC<V5ModelViewerProps> = ({
                 <span className="text-white/50">{es ? 'Compresión:' : 'Compression:'}</span>{' '}
                 {(landmark.origBytes / 1048576).toFixed(2)} MB → {(landmark.bytes / 1048576).toFixed(2)} MB (Draco)
               </div>
-              {landmark.notes && <p className="text-[10.5px] text-white/60 pt-1">{landmark.notes}</p>}
+              {landmark.notes && !/wiki|https?:|sketchfab/i.test(landmark.notes) && <p className="text-[10.5px] text-white/60 pt-1">{landmark.notes}</p>}
               {landmark.sourcesTitles.length > 0 && (
                 <ul className="pt-1 space-y-0.5 text-[10px] text-white/50 list-disc pl-4">
-                  {landmark.sourcesTitles.slice(0, 4).map((st, i) => (
+                  {landmark.sourcesTitles.filter(st => !/wiki|https?:|sketchfab/i.test(st)).slice(0, 4).map((st, i) => (
                     <li key={i}>{st}</li>
                   ))}
                 </ul>

@@ -4,7 +4,7 @@
   "source": "OfflinedLandmarks3D (MIT code / CC-BY-4.0 models, Álvaro C. Chulvi & contributors)",
   "count": 173,
   "conflictsCount": 80,
-  "conflictsWith3D": 32,
+  "conflictsWith3D": 10,
   "origMB": 354.9,
   "compressedMB": 29.46,
   "previewsMB": 9.12,
@@ -303,7 +303,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 313,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q1141262",
@@ -484,7 +485,7 @@
       "previewPath": "assets/v5/offlined/previews/Q12495.jpg",
       "harqWorkId": "burj-khalifa",
       "harqWorkTitle": "Burj Khalifa (Sistema «Bundled Buttressed Core»)",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 25,
       "conflictReason": "proximity",
       "qualityTier": "media"
@@ -561,7 +562,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 4,
       "conflictReason": "proximity",
-      "qualityTier": "alta"
+      "qualityTier": "alta",
+      "relatedOnly": true
     },
     {
       "qid": "Q125445",
@@ -635,7 +637,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 164,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q1297922",
@@ -782,7 +785,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 393,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q1326589",
@@ -819,7 +823,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 281,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q13444093",
@@ -1148,7 +1153,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 642,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q15108264",
@@ -1220,7 +1226,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 327,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q1540732",
@@ -1846,7 +1853,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 473,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q185382",
@@ -1880,10 +1888,11 @@
       "previewPath": "assets/v5/offlined/previews/Q185382.jpg",
       "harqWorkId": "panteon",
       "harqWorkTitle": "Panteón de Roma",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 592,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q18808444",
@@ -1919,7 +1928,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 508,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q188856",
@@ -2173,10 +2183,11 @@
       "previewPath": "assets/v5/offlined/previews/Q208633.jpg",
       "harqWorkId": "santa-maria-fiore",
       "harqWorkTitle": "Cúpula de Santa Maria del Fiore",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 610,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q2092717",
@@ -2250,7 +2261,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 762008,
       "conflictReason": "id_name",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q211252",
@@ -2321,10 +2333,11 @@
       "previewPath": "assets/v5/offlined/previews/Q212625.jpg",
       "harqWorkId": "mezquita-cordoba",
       "harqWorkTitle": "Mezquita de Córdoba",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 308,
       "conflictReason": "proximity",
-      "qualityTier": "ligera"
+      "qualityTier": "ligera",
+      "relatedOnly": true
     },
     {
       "qid": "Q223665",
@@ -2505,7 +2518,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 76,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q243",
@@ -2538,7 +2552,7 @@
       "previewPath": "assets/v5/offlined/previews/Q243.jpg",
       "harqWorkId": "torre-eiffel",
       "harqWorkTitle": "Torre Eiffel (Exposición Universal de 1889)",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 15,
       "conflictReason": "proximity",
       "qualityTier": "alta"
@@ -2684,10 +2698,11 @@
       "previewPath": "assets/v5/offlined/previews/Q2643179.jpg",
       "harqWorkId": "mezquita-cordoba",
       "harqWorkTitle": "Mezquita de Córdoba",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 367,
       "conflictReason": "proximity",
-      "qualityTier": "ligera"
+      "qualityTier": "ligera",
+      "relatedOnly": true
     },
     {
       "qid": "Q2657591",
@@ -2795,10 +2810,11 @@
       "previewPath": "assets/v5/offlined/previews/Q271928.jpg",
       "harqWorkId": "santa-maria-fiore",
       "harqWorkTitle": "Cúpula de Santa Maria del Fiore",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 422,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q2736564",
@@ -2834,7 +2850,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 471,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q274141",
@@ -3091,7 +3108,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 366,
       "conflictReason": "proximity",
-      "qualityTier": "ligera"
+      "qualityTier": "ligera",
+      "relatedOnly": true
     },
     {
       "qid": "Q2946",
@@ -3346,7 +3364,7 @@
       "previewPath": "assets/v5/offlined/previews/Q37200.jpg",
       "harqWorkId": "piramide-guiza",
       "harqWorkTitle": "Gran Pirámide de Guiza (Keops)",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 4,
       "conflictReason": "proximity",
       "qualityTier": "alta",
@@ -3602,7 +3620,7 @@
       "previewPath": "assets/v5/offlined/previews/Q39671.jpg",
       "harqWorkId": "stonehenge",
       "harqWorkTitle": "Stonehenge (Crómlech Neolítico)",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 5,
       "conflictReason": "proximity",
       "qualityTier": "alta"
@@ -3894,7 +3912,7 @@
       "previewPath": "assets/v5/offlined/previews/Q43473.jpg",
       "harqWorkId": "angkor-wat",
       "harqWorkTitle": "Templo-Montaña de Angkor Wat",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 9,
       "conflictReason": "proximity",
       "qualityTier": "alta"
@@ -3968,7 +3986,7 @@
       "previewPath": "assets/v5/offlined/previews/Q45178.jpg",
       "harqWorkId": "opera-sidney",
       "harqWorkTitle": "Ópera de Sídney",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 38,
       "conflictReason": "proximity",
       "qualityTier": "alta"
@@ -4081,7 +4099,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 159,
       "conflictReason": "proximity",
-      "qualityTier": "alta"
+      "qualityTier": "alta",
+      "relatedOnly": true
     },
     {
       "qid": "Q48435",
@@ -4115,7 +4134,7 @@
       "previewPath": "assets/v5/offlined/previews/Q48435.jpg",
       "harqWorkId": "sagrada-familia",
       "harqWorkTitle": "Basílica de la Sagrada Familia",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 4,
       "conflictReason": "proximity",
       "qualityTier": "alta"
@@ -4228,7 +4247,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 308,
       "conflictReason": "proximity",
-      "qualityTier": "alta"
+      "qualityTier": "alta",
+      "relatedOnly": true
     },
     {
       "qid": "Q506234",
@@ -4261,10 +4281,11 @@
       "previewPath": "assets/v5/offlined/previews/Q506234.jpg",
       "harqWorkId": "capitolio",
       "harqWorkTitle": "Plaza del Capitolio",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 149,
       "conflictReason": "proximity",
-      "qualityTier": "alta"
+      "qualityTier": "alta",
+      "relatedOnly": true
     },
     {
       "qid": "Q513846",
@@ -4628,10 +4649,11 @@
       "previewPath": "assets/v5/offlined/previews/Q5786.jpg",
       "harqWorkId": "coliseo",
       "harqWorkTitle": "Coliseo (Anfiteatro Flavio)",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 136,
       "conflictReason": "proximity",
-      "qualityTier": "alta"
+      "qualityTier": "alta",
+      "relatedOnly": true
     },
     {
       "qid": "Q5803317",
@@ -4705,7 +4727,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 640,
       "conflictReason": "proximity",
-      "qualityTier": "ligera"
+      "qualityTier": "ligera",
+      "relatedOnly": true
     },
     {
       "qid": "Q5830463",
@@ -4849,7 +4872,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 97,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q62378",
@@ -5176,7 +5200,7 @@
       "previewPath": "assets/v5/offlined/previews/Q676203.jpg",
       "harqWorkId": "machu-picchu",
       "harqWorkTitle": "Ciudadela Inca de Machu Picchu",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 20,
       "conflictReason": "proximity",
       "qualityTier": "alta"
@@ -5436,7 +5460,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 290,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q83973",
@@ -5652,10 +5677,11 @@
       "previewPath": "assets/v5/offlined/previews/Q9064500.jpg",
       "harqWorkId": "mezquita-cordoba",
       "harqWorkTitle": "Mezquita de Córdoba",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 451,
       "conflictReason": "proximity",
-      "qualityTier": "ligera"
+      "qualityTier": "ligera",
+      "relatedOnly": true
     },
     {
       "qid": "Q9067027",
@@ -5763,7 +5789,7 @@
       "previewPath": "assets/v5/offlined/previews/Q9141.jpg",
       "harqWorkId": "taj-mahal",
       "harqWorkTitle": "Taj Mahal",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 10,
       "conflictReason": "proximity",
       "qualityTier": "alta"
@@ -5835,7 +5861,7 @@
       "previewPath": "assets/v5/offlined/previews/Q9188.jpg",
       "harqWorkId": "empire-state",
       "harqWorkTitle": "Empire State Building",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 6,
       "conflictReason": "proximity",
       "qualityTier": "media"
@@ -5947,7 +5973,8 @@
       "harqHas3D": false,
       "conflictDistanceM": 526,
       "conflictReason": "proximity",
-      "qualityTier": "ligera"
+      "qualityTier": "ligera",
+      "relatedOnly": true
     },
     {
       "qid": "Q953610",
@@ -6159,10 +6186,11 @@
       "previewPath": "assets/v5/offlined/previews/Q97603021.jpg",
       "harqWorkId": "alhambra",
       "harqWorkTitle": "La Alhambra",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 507,
       "conflictReason": "proximity",
-      "qualityTier": "ligera"
+      "qualityTier": "ligera",
+      "relatedOnly": true
     },
     {
       "qid": "Q97625199",
@@ -6195,10 +6223,11 @@
       "previewPath": "assets/v5/offlined/previews/Q97625199.jpg",
       "harqWorkId": "mezquita-cordoba",
       "harqWorkTitle": "Mezquita de Córdoba",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 439,
       "conflictReason": "proximity",
-      "qualityTier": "ligera"
+      "qualityTier": "ligera",
+      "relatedOnly": true
     },
     {
       "qid": "Q97625652",
@@ -6231,10 +6260,11 @@
       "previewPath": "assets/v5/offlined/previews/Q97625652.jpg",
       "harqWorkId": "mezquita-cordoba",
       "harqWorkTitle": "Mezquita de Córdoba",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 285,
       "conflictReason": "proximity",
-      "qualityTier": "media"
+      "qualityTier": "media",
+      "relatedOnly": true
     },
     {
       "qid": "Q98501260",
@@ -6267,10 +6297,11 @@
       "previewPath": "assets/v5/offlined/previews/Q98501260.jpg",
       "harqWorkId": "alhambra",
       "harqWorkTitle": "La Alhambra",
-      "harqHas3D": true,
+      "harqHas3D": false,
       "conflictDistanceM": 477,
       "conflictReason": "proximity",
-      "qualityTier": "ligera"
+      "qualityTier": "ligera",
+      "relatedOnly": true
     },
     {
       "qid": "Q989733",
