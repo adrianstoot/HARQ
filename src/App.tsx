@@ -193,6 +193,10 @@ export const App: React.FC = () => {
   // Sync era-based subtle procedural ambience when sound is enabled
   useEffect(() => {
     if (screen === 'concrete') return;
+    if (top.page === 'quizz') {
+      ambientAudio.setScene('silent');
+      return;
+    }
     if (top.page === 'ancient-globe') {
       ambientAudio.setScene('era-antiquity');
       return;
@@ -318,6 +322,8 @@ export const App: React.FC = () => {
   }, [trail, top, settingsOpen, entering, back]);
 
   function renderPage(frame: Frame, suspended: boolean) {
+    const fromQuiz = trail[trail.findIndex((entry) => entry.key === frame.key) - 1]?.page === 'quizz';
+    const returnToOrigin = fromQuiz ? back : () => navigate('globe');
     switch (frame.page) {
       case 'catalog':
         return (
@@ -388,19 +394,19 @@ export const App: React.FC = () => {
       case 'geo':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
-            <GeoTrueSizeScreen settings={settings} suspended={suspended} onBack={() => navigate('globe')} />
+            <GeoTrueSizeScreen settings={settings} suspended={suspended} onBack={returnToOrigin} />
           </Suspense>
         );
       case 'daily':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
-            <DailyChallengeScreen settings={settings} suspended={suspended} onBack={() => navigate('globe')} onOpenRecord={openRecord} />
+            <DailyChallengeScreen settings={settings} suspended={suspended} onBack={returnToOrigin} onOpenRecord={openRecord} />
           </Suspense>
         );
       case 'timeline':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
-            <LivingTimelineScreen settings={settings} suspended={suspended} onBack={() => navigate('globe')} onOpenRecord={openRecord} />
+            <LivingTimelineScreen settings={settings} suspended={suspended} onBack={returnToOrigin} onOpenRecord={openRecord} />
           </Suspense>
         );
       case 'worlds':
@@ -409,7 +415,7 @@ export const App: React.FC = () => {
             <WorldsScreen
               settings={settings}
               initialWorldId={frame.worldId as import('@/data/harqWorlds').HarqWorldSlug | undefined}
-              onBack={() => navigate('globe')}
+              onBack={returnToOrigin}
               onOpenRecord={openRecord}
             />
           </Suspense>
@@ -419,7 +425,7 @@ export const App: React.FC = () => {
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
             <CampaignScreen
               settings={settings}
-              onBack={() => navigate('globe')}
+              onBack={returnToOrigin}
               onOpenRecord={openRecord}
             />
           </Suspense>
@@ -429,7 +435,7 @@ export const App: React.FC = () => {
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
             <CivilizationsScreen
               settings={settings}
-              onBack={() => navigate('globe')}
+              onBack={returnToOrigin}
               onOpenRecord={openRecord}
               onOpenAuthor={openAuthor}
             />
@@ -438,7 +444,7 @@ export const App: React.FC = () => {
       case 'concepts':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
-            <ConceptsScreen settings={settings} onBack={() => navigate('globe')} />
+            <ConceptsScreen settings={settings} onBack={returnToOrigin} />
           </Suspense>
         );
       case 'constructor':
@@ -492,7 +498,11 @@ export const App: React.FC = () => {
       case 'quizz':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
-            <QuizzScreen settings={settings} suspended={suspended} onOpenRecord={openRecord} />
+            <QuizzScreen
+              settings={settings} suspended={suspended || paletteOpen} onOpenRecord={openRecord}
+              onOpen3D={openWork3D}
+              onExplore={(page) => page === 'worlds' ? push({ page, worldId: 'nuevo-mundo' }) : push({ page })}
+            />
           </Suspense>
         );
       case 'notfound':

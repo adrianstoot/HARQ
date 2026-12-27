@@ -6,9 +6,7 @@ import {
   Building2,
   Check,
   ChevronDown,
-  Compass,
   LayoutGrid,
-  Lightbulb,
   Lock,
   Maximize2,
   Menu,
@@ -18,7 +16,6 @@ import {
   Search,
   Settings,
   Sun,
-  Swords,
   Trophy,
   Users,
   Volume2,
@@ -168,7 +165,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   }, [mobileDrawerOpen]);
 
   const globeActive = ['globe', 'ancient-globe', 'community', 'admin'].includes(screen);
-  const harqActive = ['catalog', 'cities', 'codex', 'quizz', 'campaign', 'civilizations', 'concepts'].includes(screen);
+  const harqActive = ['catalog', 'cities', 'codex', 'quizz', 'daily', 'geo', 'timeline', 'campaign', 'civilizations', 'concepts'].includes(screen);
 
   const go = (s: AppScreen) => {
     closeMenuNow();
@@ -431,7 +428,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           )}
         </div>
 
-        {/* Primary HARQ tab (sibling of HARTE) — dropdown: Obras · Ciudades · Códice · Quiz */}
+        {/* Primary HARQ tab (sibling of HARTE) — dropdown: Ciudades · Arquitectos · Obras · Quiz */}
         <div
           ref={harqDropRef}
           className="hq-nav-drop at-harq-drop"
@@ -494,21 +491,11 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                 <button
                   type="button"
                   role="menuitem"
-                  data-harq-nav="catalog"
-                  aria-current={screen === 'catalog' ? 'page' : undefined}
-                  onClick={() => go('catalog')}
-                >
-                  <LayoutGrid size={13} />
-                  <span>{t(UI_TEXT.navWorks, lang)}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
                   data-harq-nav="cities"
                   aria-current={screen === 'cities' ? 'page' : undefined}
                   onClick={() => go('cities')}
                 >
-                  <Building2 size={13} />
+                  <Building2 size={16} />
                   <span>{t(UI_TEXT.navCities, lang)}</span>
                 </button>
                 <button
@@ -518,8 +505,18 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                   aria-current={screen === 'codex' ? 'page' : undefined}
                   onClick={() => go('codex')}
                 >
-                  <BookOpen size={13} />
-                  <span>{t(UI_TEXT.navCodex, lang)}</span>
+                  <BookOpen size={16} />
+                  <span>{L(lang, { es: 'Arquitectos', en: 'Architects', fr: 'Architectes', de: 'Architekten', pt: 'Arquitetos', ar: 'المعماريون', zh: '建筑师' })}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="catalog"
+                  aria-current={screen === 'catalog' ? 'page' : undefined}
+                  onClick={() => go('catalog')}
+                >
+                  <LayoutGrid size={16} />
+                  <span>{t(UI_TEXT.navWorks, lang)}</span>
                 </button>
                 <button
                   type="button"
@@ -528,42 +525,8 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                   aria-current={screen === 'quizz' ? 'page' : undefined}
                   onClick={() => go('quizz')}
                 >
-                  <Trophy size={13} />
-                  <span>{t(UI_TEXT.navQuizz, lang)}</span>
-                </button>
-                <button type="button" role="menuitem" onClick={() => location.assign('duelo.html')}>
-                  <Swords size={13} />
-                  <span>{es ? 'Duelo de Reinos' : 'Duel of Kingdoms · ES'}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  data-harq-nav="campaign"
-                  aria-current={screen === 'campaign' ? 'page' : undefined}
-                  onClick={() => go('campaign')}
-                >
-                  <Swords size={13} />
-                  <span>{es ? 'Campaña' : 'Campaign'}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  data-harq-nav="civilizations"
-                  aria-current={screen === 'civilizations' ? 'page' : undefined}
-                  onClick={() => go('civilizations')}
-                >
-                  <Compass size={13} />
-                  <span>{es ? 'Civilizaciones' : 'Civilizations'}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  data-harq-nav="concepts"
-                  aria-current={screen === 'concepts' ? 'page' : undefined}
-                  onClick={() => go('concepts')}
-                >
-                  <Lightbulb size={13} />
-                  <span>{es ? 'Conceptos' : 'Concepts'}</span>
+                  <Trophy size={16} />
+                  <span>Quiz</span>
                 </button>
               </div>
             </div>
@@ -702,18 +665,14 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           <>
             <div className="hq-mobile-drawer-backdrop" onClick={() => setMobileDrawerOpen(false)} />
             <aside className="hq-cad-frame hq-mobile-drawer" data-mobile-drawer-panel aria-label={es ? 'Menú móvil HARQ' : 'HARQ mobile menu'}>
-              <button type="button" className="hq-mobile-drawer-item" onClick={() => location.assign('duelo.html')}>
-                <Swords size={15} /> {es ? 'Duelo de Reinos' : 'Duel of Kingdoms · ES'}
-              </button>
               {([
                 ['start', es ? 'Inicio' : 'Start'],
                 ['globe', 'Globo 360°'],
-                ['catalog', es ? 'Obras (487)' : 'Works (487)'],
                 ['cities', es ? 'Ciudades' : 'Cities'],
                 ['codex', es ? 'Arquitectos' : 'Architects'],
+                ['catalog', t(UI_TEXT.navWorks, lang)],
+                ['quizz', 'Quiz'],
                 ['harte', 'HARTE'],
-                ['quizz', 'Quiz 143'],
-                ['daily', es ? 'Reto Diario' : 'Daily Challenge'],
                 ['downloads', es ? 'Descargas' : 'Downloads'],
                 ['community', es ? 'Portal comunidad' : 'Community Portal'],
                 ['admin', 'Back office'],

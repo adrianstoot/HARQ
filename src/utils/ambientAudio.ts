@@ -20,6 +20,7 @@ export type AudioScene =
   | 'era-contemporary'
   | 'silent';
 export type AudioSfxKind =
+  | 'quiz-pulse' | 'quiz-lock' | 'quiz-win' | 'quiz-miss' | 'quiz-step' | 'quiz-finale'
   | 'click'
   | 'hover'
   | 'confirm'
@@ -36,6 +37,16 @@ export type AudioSfxKind =
 class AmbientAudioEngine {
   private audio: HTMLAudioElement | null = null;
   private ctx: AudioContext | null = null;
+  private output: GainNode | null = null;
+
+  // One switch for every scheduled oscillator, including delayed notes.
+  private bus(ctx: AudioContext) {
+    if (!this.output) {
+      this.output = ctx.createGain();
+      this.output.connect(ctx.destination);
+    }
+    return this.output;
+  }
   private noiseBuf: AudioBuffer | null = null;
   private fadeTimer: number | null = null;
   private enabled = false;
@@ -146,7 +157,7 @@ class AmbientAudioEngine {
             : 0.06
     );
     master.gain.linearRampToValueAtTime(level, ctx.currentTime + 0.9);
-    master.connect(ctx.destination);
+    master.connect(this.bus(ctx));
     this.ambMaster = master;
 
     const nodes: AudioNode[] = [];
@@ -229,7 +240,7 @@ class AmbientAudioEngine {
         gg.gain.exponentialRampToValueAtTime(0.0001, t0 + (kind === 'factory' ? 0.42 : 0.12));
         burst.connect(filt);
         filt.connect(gg);
-        gg.connect(c.destination);
+        gg.connect(this.bus(c));
         burst.start(t0);
         burst.stop(t0 + 0.5);
       }, kind === 'factory' ? 4200 : 7800);
@@ -265,11 +276,13 @@ class AmbientAudioEngine {
 
   private applyRouting() {
     if (!this.enabled) {
+      this.output?.disconnect();
+      this.output = null;
       this.stopAmbientSynth();
+      this.clearFade();
       if (this.audio) {
-        this.fadeMusic(0, 480, () => {
-          if (!this.enabled && this.audio) this.audio.pause();
-        });
+        this.audio.volume = 0;
+        this.audio.pause();
       }
       return;
     }
@@ -357,7 +370,7 @@ class AmbientAudioEngine {
       g.gain.linearRampToValueAtTime(amp * vol, t0 + delay + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + dur);
       o.connect(g);
-      g.connect(ctx.destination);
+      g.connect(this.bus(ctx));
       o.start(t0 + delay);
       o.stop(t0 + delay + dur + 0.02);
     };
@@ -375,12 +388,36 @@ class AmbientAudioEngine {
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + dur);
       s.connect(f);
       f.connect(g);
-      g.connect(ctx.destination);
+      g.connect(this.bus(ctx));
       s.start(t0 + delay);
       s.stop(t0 + delay + dur + 0.05);
     };
 
     switch (kind) {
+      case 'quiz-pulse':
+        tone(88, 59, 0.18, 0.082);
+        tone(95, 56, 0.10, 0.038, 'sine', 0.15);
+        break;
+      case 'quiz-lock':
+        noise(2450, 3.2, 0.07, 0.095);
+        tone(515, 120, 0.08, 0.045, 'triangle', 0.04);
+        break;
+      case 'quiz-win':
+        for (const hz of [330, 495, 660, 825]) tone(hz, hz, 0.52, 0.034);
+        break;
+      case 'quiz-miss':
+        tone(165, 54, 0.16, 0.095, 'triangle');
+        noise(780, 1, 0.12, 0.085);
+        break;
+      case 'quiz-step':
+        tone(550, 550, 0.16, 0.032, 'triangle');
+        tone(825, 825, 0.31, 0.029, 'sine', 0.09);
+        break;
+      case 'quiz-finale':
+        [220, 330, 440, 550, 660, 880].forEach((hz, i) => {
+          tone(hz, hz, 1.18 - i * 0.065, 0.04, 'triangle', i * 0.095);
+        });
+        break;
       case 'hover': tone(1180, 1420, 0.035, 0.012, 'triangle'); break;
       case 'click': tone(920, 320, 0.048, 0.032, 'triangle'); break;
       case 'confirm':

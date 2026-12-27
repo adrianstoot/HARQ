@@ -1,67 +1,27 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight,
-  ArrowUpRight,
-  Award,
-  CheckCircle2,
-  Clock,
-  Crown,
-  Flame,
-  GraduationCap,
-  Image as ImageIcon,
-  Layers,
-  Lightbulb,
-  Lock,
-  Pause,
-  Play,
-  RotateCcw,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  Trophy,
-  UserCheck,
-  XCircle,
-  Zap,
+  ArrowRight, ArrowUpRight, ArrowLeft, Crown, Flame, Lightbulb, Lock, Pause,
+  Play, RotateCcw, Trash2, Trophy, Zap, Globe2, Landmark, Swords, CalendarDays,
+  History, Ship, BookOpen, Box, SkipForward, Check, X, Clock, ChevronRight,
 } from 'lucide-react';
 import type { AppSettings, ArchiveWork } from '@/types/harq';
-import { ERAS, WORKS } from '@/data/catalog';
+import { WORKS } from '@/data/catalog';
 import { CODEX_DIRECTORY, LE_CORBUSIER_PROFILE } from '@/data/codex';
 import { PORTRAITS } from '@/data/architectMedia';
-import { isRtlLanguage, L, t } from '@/data/translations';
+import { isRtlLanguage, t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
 import { GoldenPackOpener, type GoldenPackReveal } from '@/components/ui/GoldenPackOpener';
 import './quizz.css';
-import './quizzOrganic.css';
+import { availableFormats, recognitionDeck, shuffle, type QuizCategory, type QuizQuestion, type Mode } from './quizChallenges';
+import { QuizMap } from './QuizMap';
+import './quizHub.css';
 
 interface QuizzScreenProps {
   settings: AppSettings;
   suspended: boolean;
   onOpenRecord: (work: ArchiveWork) => void;
-}
-
-type QuizCategory = 'all' | 'works-photo' | 'works-plan' | 'architects';
-type QuizzView = 'arena' | 'album';
-
-interface QuizOption {
-  id: string;
-  label: string;
-  sublabel?: string;
-}
-
-interface QuizQuestion {
-  id: string;
-  category: Exclude<QuizCategory, 'all'>;
-  prompt: string;
-  visualSrc: string;
-  visualKind: 'photo' | 'plan';
-  badge: string;
-  hint?: string;
-  options: QuizOption[];
-  correctId: string;
-  debriefTitle: string;
-  debriefMeta: string;
-  debriefSummary: string;
-  linkedWork?: ArchiveWork;
+  onOpen3D: (workId: string) => void;
+  onExplore: (page: 'daily' | 'geo' | 'timeline' | 'worlds' | 'campaign' | 'civilizations' | 'concepts') => void;
 }
 
 interface SavedQuizzState {
@@ -85,11 +45,17 @@ interface ArchitectSetDef {
 const STORAGE_KEY = 'harq_quizz_collection_v1';
 const QUESTION_DURATION_MS = 10000;
 
-// Regla de Jalal: el Quiz solo usa obras de obligado reconocimiento del
-// programa docente (143). Ni herramientas/técnicas, ni emperadores/imperios/
-// ciudades, ni edificios fuera del programa, ni siquiera como distractores.
+// Recognition and its distractors use only mandatory works, including in author drills.
 const MANDATORY_WORKS = WORKS.filter((w) => w.isMandatoryRecognition && Boolean(w.image));
-const MANDATORY_PLAN_WORKS = MANDATORY_WORKS.filter((w) => Boolean(w.planImage));
+const FORMATS = ['all', ...availableFormats(MANDATORY_WORKS)] as QuizCategory[];
+const STEPS = [
+  ['Aprendiz', 'Apprentice'], ['Delineante', 'Draftsperson'], ['Cantero', 'Stonemason'],
+  ['Oficial', 'Artisan'], ['Alarife', 'Master builder'], ['Geómetra', 'Geometer'],
+  ['Topógrafo', 'Surveyor'], ['Proyectista', 'Designer'], ['Maestro de obras', 'Master mason'],
+  ['Vitruvio', 'Vitruvius'], ['Arquitecto', 'Architect'], ['Urbanista', 'Urbanist'],
+  ['Teórico', 'Theorist'], ['Académico', 'Scholar'], ['Maestro Universal', 'Universal Master'],
+];
+const ROUNDS = STEPS.length;
 
 function loadSavedState(): SavedQuizzState {
   try {
@@ -110,15 +76,6 @@ function loadSavedState(): SavedQuizzState {
   return { unlockedWorkIds: [], bestScore: 0, bestStreak: 0, totalCorrect: 0, totalAnswered: 0 };
 }
 
-function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 const ARCHITECT_DECK_CONFIG: { id: string; name: string; pattern: RegExp }[] = [
   { id: 'le-corbusier', name: 'Le Corbusier', pattern: /le corbusier/i },
   { id: 'frank-lloyd-wright', name: 'Frank Lloyd Wright', pattern: /frank lloyd wright/i },
@@ -134,14 +91,20 @@ const ARCHITECT_DECK_CONFIG: { id: string; name: string; pattern: RegExp }[] = [
   { id: 'zaha-hadid', name: 'Zaha Hadid', pattern: /zaha hadid/i },
 ];
 
-export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, onOpenRecord }) => {
-  const { lang, theme } = settings;
-  const dark = theme === 'dark';
+type Stage = 'hub' | 'play' | 'review' | 'album';
+type Aid = 'half' | 'hint' | 'swap';
+type Entry = { question: QuizQuestion; pick: string | null; earned: number };
+
+export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, onOpenRecord, onOpen3D, onExplore }) => {
+  const { lang } = settings;
+
   const es = lang === 'es';
   const rtl = isRtlLanguage(lang);
-
-  // View & Game Config
-  const [view, setView] = useState<QuizzView>('arena');
+  const copy = (esText: string, enText: string) => es ? esText : enText;
+  const [view, setView] = useState<Stage>('hub');
+  const [mode, setMode] = useState<Mode>('recognition');
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [category, setCategory] = useState<QuizCategory>('all');
   const [timed, setTimed] = useState(true);
   const [focusedArchitectId, setFocusedArchitectId] = useState<string | null>(null);
@@ -152,22 +115,47 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
   const [packReveal, setPackReveal] = useState<GoldenPackReveal | null>(null);
   const [chestOpen, setChestOpen] = useState(false);
 
-  // Active Match State
-  const [score, setScore] = useState(0);
-  const [streak, setStreak] = useState(0);
-  const [roundNum, setRoundNum] = useState(1);
-  const [correctInRun, setCorrectInRun] = useState(0);
-  const [question, setQuestion] = useState<QuizQuestion | null>(null);
-  const [imageReady, setImageReady] = useState(false);
-  const [pickedId, setPickedId] = useState<string | null>(null);
-  const [timedOut, setTimedOut] = useState(false);
-  const [remainingMs, setRemainingMs] = useState(QUESTION_DURATION_MS);
-  const [matchStarted, setMatchStarted] = useState(false);
+  const [deck, setDeck] = useState<QuizQuestion[]>([]);
+  const [round, setRound] = useState(0);
+  const [log, setLog] = useState<Entry[]>([]);
+  const [used, setUsed] = useState<Aid[]>([]);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [hint, setHint] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [hintOpen, setHintOpen] = useState(false);
-  const [toastCard, setToastCard] = useState<{ kind: 'work' | 'gold'; title: string; subtitle: string } | null>(null);
-  const recentIdsRef = useRef<string[]>([]);
-
+  const [imageReady, setImageReady] = useState(false);
+  const [imageError, setImageError] = useState(false);
+  const [time, setTime] = useState(QUESTION_DURATION_MS);
+  const [choice, setChoice] = useState<string | null>(null);
+  const [bonus, setBonus] = useState('');
+  const mainRef = useRef<HTMLElement>(null);
+  const remaining = useRef(QUESTION_DURATION_MS);
+  const question = deck[round];
+  const answered = log.length > round;
+  const score = log.reduce((sum, record) => sum + record.earned, 0);
+  const hits = log.filter((entry) => entry.earned).length;
+  const streak = log.reduce((run, entry) => entry.earned ? run + 1 : 0, 0);
+  const active = !suspended && view === 'play' && !paused && !answered;
+  const canAnswer = active && imageReady && choice === null;
+  const menu = [
+    { id: 'recognition', label: copy('Reconocimiento Oficial', 'Official recognition'), icon: Landmark, image: 'pantheon-interior.jpg',
+      caption: copy('143 obras obligatorias', '143 mandatory works'), detail: copy('Identifica la obra por su forma, un detalle, el autor o el lugar.', 'Identify works by their forms, details, authors and locations.') },
+    { id: 'daily', label: copy('Reto Diario', 'Daily challenge'), icon: CalendarDays, image: 'villa-rotonda.jpg',
+      caption: copy('Desafío del día', 'Today’s challenge'), detail: copy('Descubre qué obras te esperan hoy y conserva tu racha.', 'Discover today’s works and build a streak.') },
+    { id: 'atlas', label: copy('Atlas & Geografía', 'Atlas & Geography'), icon: Globe2, image: 'alhambra.jpg',
+      caption: copy('Relieve y territorio', 'Terrain and territory'), detail: copy('Localiza capitales, sigue cuencas y compara el tamaño real de los países.', 'Find capitals, trace river basins and compare the true size of countries.') },
+    { id: 'expeditions', label: copy('Conquistadores & Expediciones', 'Conquistadors & Expeditions'), icon: Ship, image: 'colosseum-aerial-plate.jpg',
+      caption: copy('Travesías marítimas', 'Sea journeys'), detail: copy('Lee las rutas del atlas y estima sus distancias y fechas de partida.', 'Read routes in the atlas and estimate their lengths and departure dates.') },
+    { id: 'chronology', label: copy('Cronología Viva', 'Living chronology'), icon: History, image: 'parthenon.jpg',
+      caption: copy('Tiempo y civilizaciones', 'Time and civilizations'), detail: copy('Relaciona obras, imperios y movimientos arquitectónicos en el tiempo.', 'Place works, empires and architectural movements in time.') },
+    { id: 'duel', label: copy('Duelo', 'Duel'), icon: Swords, image: 'colosseum.jpg',
+      caption: copy('Duelo de Reinos', 'Duel of Kingdoms · ES'), detail: copy('Abre el tablero de estrategia de HARQ.', 'Open the HARQ strategy board in Spanish.') },
+  ] as const;
+  const selected = menu.find((item) => item.id === mode)!;
+  const arena = mode !== 'daily' && mode !== 'duel';
+  const formats: Record<QuizCategory, string> = {
+    all: copy('Mixto', 'Mixed'), 'works-photo': copy('Fotografía', 'Photo'), 'works-plan': copy('Plano / Sección', 'Plan / Section'),
+    zoom: 'Zoom ×2', site: copy('Emplazamiento', 'Location'), preview: copy('Modelo 3D', '3D model'), architects: copy('Autoría', 'Attribution'),
+  };
   // Persist saved collection
   useEffect(() => {
     try {
@@ -216,301 +204,141 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
     }
     return set;
   }, [architectSets, unlockedSet]);
+  const drill = architectSets.find((a) => a.id === focusedArchitectId);
 
-  // Filtered work pools
-  const photoPool = useMemo(() => {
-    if (focusedArchitectId) {
-      const set = architectSets.find((a) => a.id === focusedArchitectId);
-      if (set && set.works.length > 0) return set.works;
-    }
-    return MANDATORY_WORKS;
-  }, [focusedArchitectId, architectSets]);
-
-  // Hoy ninguna obra de obligado reconocimiento tiene planImage, así que la
-  // categoría de plantas queda oculta hasta que el programa docente las tenga.
-  const planPool = useMemo(() => {
-    if (focusedArchitectId) {
-      const set = architectSets.find((a) => a.id === focusedArchitectId);
-      const archPlans = set?.works.filter((w) => Boolean(w.planImage)) ?? [];
-      if (archPlans.length >= 1) return archPlans;
-    }
-    return MANDATORY_PLAN_WORKS;
-  }, [focusedArchitectId, architectSets]);
-
-  const eraById = useMemo(() => new Map(ERAS.map((e) => [e.id, e])), []);
-
-  const pickNonRecent = useCallback(<T extends { id: string }>(pool: T[]): T => {
-    const fresh = pool.filter((item) => !recentIdsRef.current.includes(item.id));
-    const source = fresh.length > 0 ? fresh : pool;
-    const chosen = source[Math.floor(Math.random() * source.length)];
-    recentIdsRef.current = [...recentIdsRef.current.slice(-14), chosen.id];
-    return chosen;
-  }, []);
-
-  // Generate dynamic interactive question (mandatory-recognition works only)
-  const generateQuestion = useCallback(
-    (cat: QuizCategory): QuizQuestion => {
-      const availableCats: Exclude<QuizCategory, 'all'>[] = [
-        'works-photo',
-        'architects',
-        ...(planPool.length >= 4 ? (['works-plan'] as const) : []),
-      ];
-      const resolvedCat: Exclude<QuizCategory, 'all'> =
-        focusedArchitectId || (cat === 'works-plan' && planPool.length < 4)
-          ? 'works-photo'
-          : cat === 'all'
-            ? availableCats[Math.floor(Math.random() * availableCats.length)]
-            : cat;
-
-      // 1. PHOTO RECOGNITION
-      if (resolvedCat === 'works-photo') {
-        const target = pickNonRecent(photoPool);
-        const sameEra = MANDATORY_WORKS.filter((w) => w.id !== target.id && w.eraId === target.eraId);
-        const other = MANDATORY_WORKS.filter((w) => w.id !== target.id && w.eraId !== target.eraId);
-        const distractors = shuffle([...shuffle(sameEra).slice(0, 2), ...shuffle(other)]).slice(0, 3);
-        const options = shuffle([target, ...distractors]).map((w) => ({
-          id: w.id,
-          label: t(w.title, lang),
-          sublabel: `${t(w.city, lang)} · ${t(w.dateLabel, lang)}`,
-        }));
-        return {
-          id: `q-photo-${target.id}-${Date.now()}`,
-          category: 'works-photo',
-          prompt: es
-            ? '¿Qué obra arquitectónica aparece en esta fotografía?'
-            : 'Which architectural masterpiece is shown in this photograph?',
-          visualSrc: target.image,
-          visualKind: 'photo',
-          badge: target.isMandatoryRecognition
-            ? (es ? 'OBRA UNI · FOTO' : 'UNI EXAM · PHOTO')
-            : (es ? 'RECONOCIMIENTO FOTOGRÁFICO' : 'PHOTO RECOGNITION'),
-          hint: `${t(target.country, lang)} · ${t(eraById.get(target.eraId)?.name ?? { es: '', en: '' }, lang)}`,
-          options,
-          correctId: target.id,
-          debriefTitle: t(target.title, lang),
-          debriefMeta: `${t(target.architect, lang)} · ${t(target.city, lang)} · ${t(target.dateLabel, lang)}`,
-          debriefSummary: t(target.summary, lang),
-          linkedWork: target,
-        };
-      }
-
-      // 2. ORTHOGRAPHIC CAD FLOOR PLAN RECOGNITION (NO PDFs — crisp vector SVGs!)
-      if (resolvedCat === 'works-plan') {
-        const target = pickNonRecent(planPool);
-        const sameEra = planPool.filter((w) => w.id !== target.id && w.eraId === target.eraId);
-        const other = MANDATORY_PLAN_WORKS.filter((w) => w.id !== target.id);
-        const distractors = shuffle([...shuffle(sameEra).slice(0, 2), ...shuffle(other).filter((w) => !sameEra.some((s) => s.id === w.id))]).slice(0, 3);
-        const options = shuffle([target, ...distractors]).map((w) => ({
-          id: w.id,
-          label: t(w.title, lang),
-          sublabel: t(w.typology, lang),
-        }));
-        return {
-          id: `q-plan-${target.id}-${Date.now()}`,
-          category: 'works-plan',
-          prompt: es
-            ? 'Lee la planta constructiva CAD: ¿a qué edificio corresponde?'
-            : 'Read the orthographic CAD floor plan: which building is it?',
-          visualSrc: target.planImage!,
-          visualKind: 'plan',
-          badge: target.isMandatoryRecognition
-            ? (es ? 'OBRA UNI · PLANTA CAD' : 'UNI EXAM · CAD PLAN')
-            : (es ? 'LECTURA DE PLANTA CAD' : 'CAD FLOOR PLAN'),
-          hint: `${t(target.country, lang)} · ${t(eraById.get(target.eraId)?.name ?? { es: '', en: '' }, lang)}`,
-          options,
-          correctId: target.id,
-          debriefTitle: t(target.title, lang),
-          debriefMeta: `${t(target.architect, lang)} · ${t(target.dimensions, lang)}`,
-          debriefSummary: `${t(target.materials, lang)} — ${t(target.summary, lang)}`,
-          linkedWork: target,
-        };
-      }
-
-      // 3. ARCHITECT ATTRIBUTION (only mandatory-recognition works)
-      {
-        const namedWorks = photoPool.filter(
-          (w) => !/anónimo|desconocid|escuela|talleres|varios|unknown|anonymous/i.test(w.architect.es),
-        );
-        const target = pickNonRecent(namedWorks.length >= 4 ? namedWorks : photoPool);
-        const targetArch = t(target.architect, lang);
-        const allArchNames = Array.from(
-          new Set(
-            MANDATORY_WORKS.map((w) => t(w.architect, lang)).filter(
-              (name) => name !== targetArch && !/anónimo|desconocid|unknown|anonymous/i.test(name),
-            ),
-          ),
-        );
-        const distractors = shuffle(allArchNames).slice(0, 3);
-        const options = shuffle([targetArch, ...distractors]).map((name) => ({
-          id: name,
-          label: name,
-        }));
-        return {
-          id: `q-arch-${target.id}-${Date.now()}`,
-          category: 'architects',
-          prompt: es
-            ? `¿Quién proyectó «${t(target.title, lang)}» (${t(target.dateLabel, lang)})?`
-            : `Who designed “${t(target.title, lang)}” (${t(target.dateLabel, lang)})?`,
-          visualSrc: target.image,
-          visualKind: 'photo',
-          badge: es ? 'MAESTROS DE LA ARQUITECTURA' : 'MASTER ARCHITECTS',
-          hint: `${t(target.city, lang)}, ${t(target.country, lang)}`,
-          options,
-          correctId: targetArch,
-          debriefTitle: `${targetArch} — ${t(target.title, lang)}`,
-          debriefMeta: `${t(target.city, lang)} · ${t(target.dateLabel, lang)}`,
-          debriefSummary: t(target.summary, lang),
-          linkedWork: target,
-        };
-      }
-    },
-    [photoPool, planPool, focusedArchitectId, pickNonRecent, lang, es, eraById],
-  );
-
-  // Deal initial question whenever filters change
-  const dealNext = useCallback(
-    (nextCat: QuizCategory = category, bumpRound = false) => {
-      const next = generateQuestion(nextCat);
-      setImageReady(false);
-      // Preload/decode the question image before the countdown can start.
-      const preload = new Image();
-      preload.src = next.visualSrc;
-      preload.decode?.().then(() => setImageReady(true)).catch(() => setImageReady(true));
-      setQuestion(next);
-      setPickedId(null);
-      setTimedOut(false);
-      setHintOpen(false);
-      setPaused(false);
-      setRemainingMs(QUESTION_DURATION_MS);
-      if (bumpRound) setRoundNum((r) => r + 1);
-    },
-    [category, generateQuestion],
-  );
-
-  useEffect(() => {
-    dealNext(category, false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, focusedArchitectId]);
-
-  // 10-Second Precision Countdown Loop (never runs before Start, pauses on P/Pause, waits for image decode)
-  const answered = pickedId !== null || timedOut;
-  useEffect(() => {
-    if (!matchStarted || paused || !timed || answered || view !== 'arena' || suspended || !question || !imageReady) return;
-    let raf = 0;
-    let last = performance.now();
-    const step = (now: number) => {
-      const dt = now - last;
-      last = now;
-      setRemainingMs((prev) => {
-        const next = Math.max(0, prev - dt);
-        if (next === 0) {
-          setTimedOut(true);
-          setStreak(0);
-          setSaved((s) => ({ ...s, totalAnswered: s.totalAnswered + 1 }));
-        }
-        return next;
-      });
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [matchStarted, paused, timed, answered, view, suspended, question, imageReady]);
-
-  // Keyboard P to pause/resume active quiz
-  useEffect(() => {
-    if (view !== 'arena' || !matchStarted || answered) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const tg = e.target as HTMLElement | null;
-      if (tg?.closest('input,textarea,select,[contenteditable="true"]')) return;
-      if (e.key.toLowerCase() === 'p') {
-        e.preventDefault();
-        setPaused((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [view, matchStarted, answered]);
-
-  // Handle Answer Selection + Unlock Collectible Work Cards & Golden Architect Cards!
-  const handlePick = (optId: string) => {
-    if (!question || answered || !matchStarted || paused) return;
-    setPickedId(optId);
-    const isCorrect = optId === question.correctId;
-    ambientAudio.playSubtleClick();
-
-    if (isCorrect) {
-      const speedBonus = timed ? Math.round((remainingMs / QUESTION_DURATION_MS) * 60) : 20;
-      const nextStreak = streak + 1;
-      const gained = 100 + speedBonus + Math.min(100, (nextStreak - 1) * 20);
-      const nextScore = score + gained;
-      setScore(nextScore);
-      setStreak(nextStreak);
-      setCorrectInRun((c) => c + 1);
-
-      setSaved((prev) => {
-        const alreadyHadWork = question.linkedWork ? prev.unlockedWorkIds.includes(question.linkedWork.id) : true;
-        const nextUnlocked =
-          question.linkedWork && !alreadyHadWork
-            ? [...prev.unlockedWorkIds, question.linkedWork.id]
-            : prev.unlockedWorkIds;
-
-        // Check if this unlock completes an Architect's Golden Card!
-        if (question.linkedWork && !alreadyHadWork) {
-          const nextSet = new Set(nextUnlocked);
-          const newlyCompletedArch = architectSets.find(
-            (a) =>
-              a.works.some((w) => w.id === question.linkedWork!.id) &&
-              a.works.every((w) => nextSet.has(w.id)) &&
-              !a.works.every((w) => prev.unlockedWorkIds.includes(w.id)),
-          );
-          if (newlyCompletedArch) {
-            setToastCard({
-              kind: 'gold',
-              title: es ? `¡CARTA DORADA DESBLOQUEADA! · ${newlyCompletedArch.name}` : `GOLDEN CARD UNLOCKED! · ${newlyCompletedArch.name}`,
-              subtitle: es ? 'Has coleccionado todas sus obras clave' : 'All signature works collected',
-            });
-          } else {
-            setToastCard({
-              kind: 'work',
-              title: es ? `+ Carta desbloqueada: ${t(question.linkedWork.title, lang)}` : `+ Card unlocked: ${t(question.linkedWork.title, lang)}`,
-              subtitle: `${t(question.linkedWork.architect, lang)} · ${t(question.linkedWork.city, lang)}`,
-            });
-          }
-        }
-
-        return {
-          unlockedWorkIds: nextUnlocked,
-          bestScore: Math.max(prev.bestScore, nextScore),
-          bestStreak: Math.max(prev.bestStreak, nextStreak),
-          totalCorrect: prev.totalCorrect + 1,
-          totalAnswered: prev.totalAnswered + 1,
-        };
-      });
-    } else {
-      setStreak(0);
-      setSaved((prev) => ({ ...prev, totalAnswered: prev.totalAnswered + 1 }));
-    }
-  };
-
-  // Auto-dismiss card unlock toast
-  useEffect(() => {
-    if (!toastCard) return;
-    const id = window.setTimeout(() => setToastCard(null), 4200);
-    return () => window.clearTimeout(id);
-  }, [toastCard]);
-
-  const handleRestartMatch = () => {
-    setScore(0);
-    setStreak(0);
-    setRoundNum(1);
-    setCorrectInRun(0);
+  function resetRound() {
+    setChoice(null);
+    setImageReady(false);
+    setImageError(false);
     setPaused(false);
-    setHintOpen(false);
-    recentIdsRef.current = [];
-    dealNext(category, false);
-    ambientAudio.playSubtleClick();
-  };
+    setHint(false);
+    setHidden([]);
+    setBonus('');
+    remaining.current = QUESTION_DURATION_MS;
+    setTime(QUESTION_DURATION_MS);
+  }
+
+  async function start() {
+    if (mode === 'daily') return onExplore('daily');
+    if (mode === 'duel') return window.location.assign('duelo.html');
+    setLoading(true);
+    setFailed(false);
+    try {
+      const questions = mode === 'recognition' ? recognitionDeck(MANDATORY_WORKS, category, lang, drill?.works)
+        : mode === 'expeditions' ? await (await import('./quizAtlas')).expeditionsDeck(lang)
+        : mode === 'atlas' ? (await import('./quizAtlas')).atlasDeck(lang)
+        : (await import('./quizAtlas')).chronologyDeck(MANDATORY_WORKS, lang);
+      setDeck(questions);
+      setView('play');
+      setRound(0);
+      setLog([]);
+      setUsed([]);
+      resetRound();
+      ambientAudio.playSfx('quiz-step');
+    } catch {
+      setFailed(true);
+    } finally { setLoading(false); }
+  }
+
+  function useAid(aid: Aid) {
+    if (!canAnswer || used.includes(aid)) return;
+    setUsed([...used, aid]);
+    if (aid === 'hint') setHint(true);
+    if (aid === 'half') setHidden(shuffle(question.answers.filter((a) => a !== question.solution)).slice(0, 2));
+    if (aid === 'swap') {
+      // Preserve round number and score. The last question becomes playable.
+      setDeck(deck.filter((_, i) => i !== round));
+      resetRound();
+    }
+  }
+
+  useEffect(() => { mainRef.current?.scrollTo(0, 0); }, [view, round]);
+
+  useEffect(() => {
+    if (view !== 'play') return;
+    if (!question.visualSrc) { setImageReady(true); return; }
+    let cancelled = false;
+    const preload = new Image();
+    preload.src = question.visualSrc;
+    preload.decode().then(() => { if (!cancelled) setImageReady(true); })
+      .catch(() => { if (!cancelled) setImageError(true); });
+    return () => { cancelled = true; };
+  }, [question, view]);
+
+  useEffect(() => {
+    if (!active && !paused) return;
+    const toggle = (e: KeyboardEvent) => {
+      if (suspended || choice || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.key.toLowerCase() !== 'p') return;
+      e.preventDefault();
+      setPaused((v) => !v);
+    };
+    const blur = () => { if (document.hidden && !choice) setPaused(true); };
+    window.addEventListener('keydown', toggle);
+    document.addEventListener('visibilitychange', blur);
+    return () => {
+      window.removeEventListener('keydown', toggle);
+      document.removeEventListener('visibilitychange', blur);
+    };
+  }, [active, paused, choice, suspended]);
+
+  useEffect(() => {
+    if (!canAnswer || !timed) return;
+    const deadline = performance.now() + remaining.current;
+    const id = window.setInterval(() => {
+      const next = Math.max(0, deadline - performance.now());
+      if (next > 0 && next < 5100 && Math.ceil(next / 1000) < Math.ceil(remaining.current / 1000)) ambientAudio.playSfx('quiz-pulse');
+      remaining.current = next;
+      setTime(next);
+      if (!next) {
+        window.clearInterval(id);
+        setChoice('');
+      }
+    }, 75);
+    return () => window.clearInterval(id);
+  }, [canAnswer, timed, question]);
+
+  useEffect(() => {
+    if (choice === null || !active) return;
+    const timer = window.setTimeout(() => {
+      const win = choice === question.solution;
+      const earned = win ? 100 + (timed ? Math.round(remaining.current / 200) : 0) + streak * 10 : 0;
+      setLog([...log, { question, pick: choice || null, earned }]);
+      const work = win && mode === 'recognition' ? question.linkedWork : undefined;
+      const unlocked = [...saved.unlockedWorkIds];
+      if (work && !unlocked.includes(work.id)) {
+        unlocked.push(work.id);
+        const author = architectSets.find((a) => a.works.some((w) => w.id === work.id) && a.works.every((w) => unlocked.includes(w.id)));
+        setBonus(author ? copy('Carta dorada · ', 'Golden card · ') + author.name : copy('Nueva carta en el álbum', 'New card in album'));
+      }
+      setSaved({
+        unlockedWorkIds: unlocked, totalAnswered: saved.totalAnswered + 1,
+        totalCorrect: saved.totalCorrect + Number(win), bestScore: Math.max(saved.bestScore, score + earned),
+        bestStreak: Math.max(saved.bestStreak, win ? streak + 1 : 0),
+      });
+      ambientAudio.playSfx(win ? 'quiz-win' : 'quiz-miss');
+    }, choice ? 820 : 80);
+    return () => window.clearTimeout(timer);
+  }, [active, choice, question, score, streak, log, saved, architectSets, es, timed, mode]);
+
+  function finish() {
+    if (log.length === ROUNDS) ambientAudio.playSfx('quiz-finale');
+    setView(log.length ? 'review' : 'hub');
+    setPaused(false);
+  }
+
+  function next() {
+    if (log.length >= ROUNDS) return finish();
+    if (choice === question.solution) ambientAudio.playSfx('quiz-step');
+    setRound(round + 1);
+    resetRound();
+  }
+
+  function workLinks(work?: ArchiveWork) {
+    return work && <div className="q51-tools">
+      <button onClick={() => onOpenRecord(work)}><ArrowUpRight size={16} />{copy('Ficha', 'Record')}</button>
+      {work.hasInteractive3D && <button onClick={() => onOpen3D(work.id)}><Box size={16} />3D</button>}
+    </div>;
+  }
 
   const handleResetCollection = () => {
     if (!confirmResetAlbum) {
@@ -521,556 +349,152 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
     const clean: SavedQuizzState = { unlockedWorkIds: [], bestScore: 0, bestStreak: 0, totalCorrect: 0, totalAnswered: 0 };
     setSaved(clean);
     setConfirmResetAlbum(false);
-    handleRestartMatch();
+    setLog([]);
   };
 
-  const pctTime = timed ? (remainingMs / QUESTION_DURATION_MS) * 100 : 100;
-  const timerColor = pctTime > 52 ? '#34d399' : pctTime > 26 ? '#f59e0b' : '#ef4444';
-  const uniCount = MANDATORY_WORKS.length;
-
-  const categories: { id: QuizCategory; label: string; icon: React.ComponentType<{ size?: number | string }> }[] = [
-    { id: 'all', label: L(lang, { es: 'Mix Total', en: 'All Mix', fr: 'Mix Total', pt: 'Mix Total', de: 'Alle', ar: 'الكل', zh: '全类综合' }), icon: Sparkles },
-    { id: 'works-photo', label: L(lang, { es: 'Obras (Foto)', en: 'Works (Photo)', fr: 'Œuvres (Photo)', pt: 'Obras (Foto)', de: 'Werke (Foto)', ar: 'المعالم (صور)', zh: '实景识图' }), icon: ImageIcon },
-    ...(planPool.length >= 4
-      ? [{ id: 'works-plan' as QuizCategory, label: L(lang, { es: 'Plantas CAD', en: 'CAD Plans', fr: 'Plans CAD', pt: 'Plantas CAD', de: 'Grundrisse', ar: 'المخططات', zh: '平面识图' }), icon: Layers }]
-      : []),
-    { id: 'architects', label: L(lang, { es: 'Arquitectos', en: 'Architects', fr: 'Architectes', pt: 'Arquitetos', de: 'Architekten', ar: 'المعماريون', zh: '建筑大师' }), icon: UserCheck },
-  ];
-
+  const level = hits ? STEPS[hits - 1][es ? 0 : 1] : '—';
+  const review = log.filter((entry) => !entry.earned);
+  const number = (n: number) => String(n).padStart(2, '0');
   return (
-    <main
-      dir={rtl ? 'rtl' : 'ltr'}
-      className={`hq-quizz ${dark ? 'is-dark' : 'is-light'}`}
-      data-harq-quizz
-    >
-      <div className="hq-qz-glow-l" />
-      <div className="hq-qz-glow-r" />
-
-      {/* TOP COMMAND HEADER */}
-      <header className="hq-qz-header">
-        <div className="hq-qz-brand">
-          <span className="hq-qz-kicker">
-            <Zap size={12} /> HARQ · {es ? 'DESAFÍO ARQUITECTÓNICO & EXAMEN UNI' : 'ARCHITECTURAL QUIZ & EXAM ARENA'}
-          </span>
-          <h1>
-            {view === 'arena'
-              ? (es ? 'Quiz Interactivo 10 s' : '10-Second Interactive Quiz')
-              : (es ? 'Álbum de Cartas y Maestros Dorados' : 'Collectible Card Album & Golden Masters')}
-          </h1>
-        </div>
-
-        <div className="hq-qz-top-stats">
-          <button type="button" className="hq-qz-action" onClick={() => location.assign('duelo.html')}>
-            <Crown size={15} /> {es ? 'Duelo de Reinos' : 'Duel of Kingdoms · ES'}
-          </button>
-          <div className="hq-qz-stat">
-            <Trophy size={14} />
-            <div>
-              <b>{score}</b>
-              <small>{es ? 'Puntos' : 'Score'}</small>
-            </div>
-          </div>
-          <div className="hq-qz-stat is-fire">
-            <Flame size={14} />
-            <div>
-              <b>{streak}×</b>
-              <small>{es ? 'Racha' : 'Streak'}</small>
-            </div>
-          </div>
-          <div className="hq-qz-stat is-gold">
-            <Crown size={14} />
-            <div>
-              <b>{goldenUnlockedIds.size}/{architectSets.length}</b>
-              <small>{es ? 'Doradas' : 'Golden'}</small>
-            </div>
-          </div>
-
-          <div className="hq-qz-view-tabs" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === 'arena'}
-              className={view === 'arena' ? 'is-active' : ''}
-              onClick={() => setView('arena')}
-              data-quizz-tab="arena"
-            >
-              <Play size={13} />
-              <span>{es ? 'Jugar Quiz' : 'Play Quiz'}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === 'album'}
-              className={view === 'album' ? 'is-active' : ''}
-              onClick={() => setView('album')}
-              data-quizz-tab="album"
-            >
-              <Award size={13} />
-              <span>
-                {es ? `Álbum (${saved.unlockedWorkIds.length})` : `Album (${saved.unlockedWorkIds.length})`}
-              </span>
-            </button>
-          </div>
+    <main ref={mainRef} dir={rtl ? 'rtl' : 'ltr'} className={'q51 ' + (view === 'album' ? 'hq-quizz is-dark' : '')} data-harq-quizz>
+      <header className="q51-top">
+        {view === 'hub' ? <h1>HARQ <i>/</i> Quiz</h1>
+          : <button data-quizz-tab="arena" disabled={view === 'play' && choice !== null && !answered}
+              onClick={() => view === 'play' ? finish() : setView('hub')}>
+            <ArrowLeft size={16}/>{view === 'play' && log.length ? copy('Terminar', 'End run') : 'Quiz'}</button>}
+        <div className="q51-tools">
+          <span title={copy('Puntuación', 'Score')}><Trophy size={16}/>{view === 'hub' ? saved.bestScore : score}</span>
+          <span title={copy('Racha', 'Streak')}><Flame size={16}/>{view === 'hub' ? saved.bestStreak : streak}×</span>
+          {view === 'hub' && <button data-quizz-tab="album" onClick={() => setView('album')}><BookOpen size={16}/>{copy('Álbum', 'Album')}</button>}
+          {view === 'album' && <button data-quizz-reset-album onClick={handleResetCollection}><Trash2 size={16}/>{confirmResetAlbum ? copy('Confirmar', 'Confirm') : copy('Borrar', 'Reset')}</button>}
+          {view === 'play' && <button data-quizz-pause-toggle onClick={() => setPaused(!paused)} disabled={answered || choice !== null}>
+            {paused ? <Play size={16}/> : <Pause size={16}/>} P</button>}
         </div>
       </header>
-
-      {/* FILTER & CONTROLS BAR */}
-      <section className="hq-qz-toolbar">
-        <div className="hq-qz-cats">
-          {categories.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              className={`hq-qz-cat${category === id && !focusedArchitectId ? ' is-active' : ''}`}
-              onClick={() => {
-                setFocusedArchitectId(null);
-                setCategory(id);
-                setView('arena');
-              }}
-              data-quizz-cat={id}
-            >
-              <Icon size={13} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="hq-qz-switches">
-          <button
-            type="button"
-            className="hq-qz-pill is-uni-on"
-            aria-pressed="true"
-            data-quizz-uni-toggle
-            title={es ? `El Quiz solo usa las ${uniCount} obras de obligado reconocimiento del programa docente` : `The Quiz only uses the ${uniCount} mandatory-recognition works from the teaching programme`}
-          >
-            <GraduationCap size={14} />
-            <span>{es ? `Solo obligado reconocimiento (${uniCount})` : `Mandatory recognition only (${uniCount})`}</span>
-          </button>
-
-          <button
-            type="button"
-            className={`hq-qz-pill${timed ? ' is-timer-on' : ''}`}
-            onClick={() => {
-              setTimed((v) => !v);
-              setRemainingMs(QUESTION_DURATION_MS);
-            }}
-            data-quizz-timer-toggle
-          >
-            <Clock size={14} />
-            <span>{timed ? (es ? 'Contrarreloj 10 s' : '10s Blitz') : (es ? 'Modo Estudio' : 'Study Mode')}</span>
-          </button>
-
-          {timed && (
-            <span
-              style={{
-                fontFamily: 'var(--at-mono)',
-                fontSize: 9.5,
-                color: '#f8df9c',
-                padding: '4px 10px',
-                background: 'rgba(238, 198, 120, 0.14)',
-                border: '1px solid rgba(238, 198, 120, 0.35)',
-              }}
-            >
-              {es ? '⏱ El reloj corre al mostrarse la foto' : '⏱ Clock starts on photo load'}
-            </span>
-          )}
-
-          {matchStarted && view === 'arena' && !answered && (
-            <button
-              type="button"
-              className="hq-qz-action"
-              data-quizz-pause-toggle
-              aria-pressed={paused}
-              aria-label={paused
-                ? L(lang, { es: 'Reanudar partida', en: 'Resume game', fr: 'Reprendre', pt: 'Retomar', de: 'Fortsetzen', ar: 'استئناف', zh: '继续' })
-                : L(lang, { es: 'Pausar partida', en: 'Pause game', fr: 'Pause', pt: 'Pausar', de: 'Pause', ar: 'إيقاف مؤقت', zh: '暂停' })}
-              onClick={() => setPaused((v) => !v)}
-              style={{ minHeight: '44px' }}
-            >
-              {paused ? <Play size={13} /> : <Pause size={13} />}
-              <span>{paused ? L(lang, { es: 'Reanudar', en: 'Resume', fr: 'Reprendre', pt: 'Retomar', de: 'Weiter', ar: 'استئناف', zh: '继续' }) : L(lang, { es: 'Pausa', en: 'Pause', fr: 'Pause', pt: 'Pausa', de: 'Pause', ar: 'إيقاف', zh: '暂停' })}</span>
-            </button>
-          )}
-
-          <button type="button" className="hq-qz-action" onClick={handleRestartMatch} data-quizz-restart>
-            <RotateCcw size={13} />
-            <span>{es ? 'Reiniciar partida' : 'Restart game'}</span>
-          </button>
-
-          <button
-            type="button"
-            className={`hq-qz-action is-danger${confirmResetAlbum ? ' is-confirm' : ''}`}
-            onClick={handleResetCollection}
-            data-quizz-reset-album
-          >
-            <Trash2 size={13} />
-            <span>
-              {confirmResetAlbum
-                ? (es ? 'Confirmar reset' : 'Confirm reset')
-                : (es ? 'Reset colección' : 'Reset album')}
-            </span>
-          </button>
-        </div>
-      </section>
-
-      {/* CARD UNLOCK CELEBRATION TOAST */}
-      {toastCard && (
-        <div className={`hq-qz-toast ${toastCard.kind === 'gold' ? 'is-gold' : ''}`} role="status">
-          {toastCard.kind === 'gold' ? <Crown size={18} /> : <Sparkles size={16} />}
-          <div>
-            <strong>{toastCard.title}</strong>
-            <small>{toastCard.subtitle}</small>
-          </div>
-        </div>
+      {view === 'hub' && (
+        <section className="q51-hub" data-quizz-start-screen>
+          <nav aria-label={copy('Modos de juego', 'Game modes')}>
+            {menu.map(({ id, label, icon: Icon }, index) => (
+              <button key={id} disabled={loading} data-quiz-mode={id} aria-pressed={id === mode}
+                onClick={() => {setMode(id); setFailed(false); setFocusedArchitectId(null);}}>
+                <small>{number(index + 1)}</small><Icon size={20} strokeWidth={1.5}/><strong>{label}</strong><ChevronRight size={17}/>
+              </button>
+            ))}
+          </nav>
+          <article className="q51-hero">
+            <img key={mode} src={'assets/works/' + selected.image} alt="" />
+            <div className="q51-info">
+              <small>{selected.caption}{arena && ' · 15 ' + copy('preguntas', 'questions')}</small>
+              <h2>{drill?.name ?? selected.label}</h2>
+              <p>{selected.detail}</p>
+              {mode === 'recognition' && <div className="q51-tools q51-formats">
+                {drill ? <button onClick={() => setFocusedArchitectId(null)}><X size={15}/>{copy('Quitar filtro', 'Clear filter')}</button>
+                  : FORMATS.map((id) => <button key={id} data-quizz-cat={id} aria-pressed={category === id}
+                    onClick={() => setCategory(id)}>{formats[id]}</button>)}
+              </div>}
+              <div className="q51-tools">
+                <button className="q51-gold" data-quizz-start-btn onClick={start} disabled={loading}>
+                  {loading ? copy('Preparando…', 'Preparing…') : copy('Jugar', 'Play')} <ArrowRight size={18}/></button>
+                {arena && <button data-quizz-timer-toggle aria-pressed={timed} onClick={() => setTimed(!timed)}>
+                  <Clock size={16}/>{timed ? '10 s' : copy('Sin tiempo', 'Untimed')}</button>}
+                {mode === 'atlas' && <button onClick={() => onExplore('geo')}>True Size <ArrowUpRight size={15}/></button>}
+                {mode === 'expeditions' && <button onClick={() => onExplore('worlds')}>{copy('Nuevo Mundo', 'New World')} <ArrowUpRight size={15}/></button>}
+                {mode === 'chronology' && <button onClick={() => onExplore('timeline')}>{copy('Línea del tiempo', 'Timeline')} <ArrowUpRight size={15}/></button>}
+              </div>
+              {failed && <p role="alert">{copy('No se pudo cargar el reto. Vuelve a intentarlo.', 'Could not load challenge. Please try again.')}</p>}
+            </div>
+          </article>
+          <footer className="q51-tools">
+            <small>{copy('Explorar', 'Explore')}</small>
+            <button onClick={() => onExplore('campaign')}>{copy('Campaña', 'Campaign')}</button>
+            <button onClick={() => onExplore('civilizations')}>{copy('Civilizaciones', 'Civilizations')}</button>
+            <button onClick={() => onExplore('concepts')}>{copy('Conceptos', 'Concepts')}</button>
+          </footer>
+        </section>
       )}
-
-      {/* MAIN STAGE: START GATE vs LIVE ARENA vs COLLECTIBLE CARD ALBUM */}
-      {view === 'arena' && !matchStarted ? (
-        <section
-          data-quizz-start-screen
-          style={{
-            maxWidth: '580px',
-            margin: '32px auto',
-            padding: '32px 28px',
-            borderRadius: '20px',
-            border: '1px solid rgba(228,197,135,0.42)',
-            background: 'linear-gradient(160deg, rgba(16,18,24,0.92), rgba(10,12,16,0.96))',
-            boxShadow: '0 24px 64px rgba(0,0,0,0.52)',
-            textAlign: 'center',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '16px',
-          }}
-        >
-          <span
-            style={{
-              fontFamily: 'var(--at-mono)',
-              fontSize: '11px',
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              color: '#e4c587',
-            }}
-          >
-            {L(lang, {
-              es: `${uniCount} obras obligatorias · Cronómetro detenido`,
-              en: `${uniCount} mandatory works · Timer stopped`,
-              fr: `${uniCount} œuvres obligatoires · Chrono arrêté`,
-              pt: `${uniCount} obras obrigatórias · Cronômetro parado`,
-              de: `${uniCount} Pflichtwerke · Timer gestoppt`,
-              ar: `${uniCount} معلماً إلزامياً · المؤقت متوقف`,
-              zh: `${uniCount} 项必考作品 · 计时未开始`,
-            })}
-          </span>
-          <h2
-            style={{
-              margin: 0,
-              fontFamily: "'Cormorant Garamond', Georgia, serif",
-              fontSize: 'clamp(28px, 4vw, 38px)',
-              fontWeight: 500,
-              color: '#fffbf2',
-            }}
-          >
-            {L(lang, {
-              es: '¿Listo para el reconocimiento visual?',
-              en: 'Ready for visual recognition?',
-              fr: 'Prêt pour la reconnaissance visuelle ?',
-              pt: 'Pronto para o reconhecimento visual?',
-              de: 'Bereit für die Bilderkennung?',
-              ar: 'هل أنت مستعد للتعرف البصري؟',
-              zh: '准备好进行识图挑战了吗？',
-            })}
-          </h2>
-          <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.55, color: 'rgba(234,227,210,0.76)' }}>
-            {L(lang, {
-              es: `Modo: ${timed ? 'Contrarreloj 10 s' : 'Estudio sin límite'} · Pulsa P para pausar en cualquier momento. La pista solo aparece si la pides.`,
-              en: `Mode: ${timed ? '10s Blitz' : 'Untimed Study'} · Press P to pause anytime. Hints appear only on demand.`,
-              fr: `Mode : ${timed ? '10 s chrono' : 'Étude libre'} · Touche P pour mettre en pause. Indice sur demande.`,
-              pt: `Modo: ${timed ? '10 s' : 'Estudo livre'} · Prima P para pausar. Dica apenas a pedido.`,
-              de: `Modus: ${timed ? '10 s Blitz' : 'Lernmodus'} · Drücke P für Pause. Hinweis nur auf Abruf.`,
-              ar: `الوضع: ${timed ? '10 ثوانٍ' : 'دراسة حرة'} · اضغط P للإيقاف المؤقت. التلميح عند الطلب فقط.`,
-              zh: `模式：${timed ? '10 秒限时' : '自由练习'} · 按 P 键随时暂停，提示按需显示。`,
-            })}
-          </p>
-          <button
-            type="button"
-            data-quizz-start-btn
-            onClick={() => {
-              setMatchStarted(true);
-              setPaused(false);
-              setRemainingMs(QUESTION_DURATION_MS);
-              ambientAudio.playSubtleClick();
-            }}
-            style={{
-              marginTop: '6px',
-              minHeight: '46px',
-              padding: '0 32px',
-              borderRadius: '9999px',
-              border: '1.5px solid rgba(242,208,136,0.9)',
-              background: 'linear-gradient(135deg, rgba(228,197,135,0.34), rgba(164,126,62,0.22))',
-              color: '#fff6de',
-              fontFamily: 'var(--at-mono)',
-              fontSize: '12px',
-              fontWeight: 600,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              cursor: 'pointer',
-              boxShadow: '0 0 26px rgba(228,197,135,0.28)',
-            }}
-          >
-            <Play size={14} />
-            <span>
-              {L(lang, { es: 'Empezar', en: 'Start', fr: 'Commencer', pt: 'Começar', de: 'Starten', ar: 'ابدأ', zh: '开始' })}
-            </span>
-          </button>
-        </section>
-      ) : view === 'arena' && question ? (
-        <section className="hq-qz-arena" data-quizz-arena>
-          {/* LEFT: VISUAL SPECIMEN STAGE (PHOTO / CAD PLAN / 3D TOOL / ROMAN BUST) */}
-          <div className={`hq-qz-visual-card is-${question.visualKind}`}>
-            <div className="hq-qz-visual-top">
-              <span className="hq-qz-qbadge">{question.badge}</span>
-              <span className="hq-qz-round">
-                {es ? `Pregunta #${roundNum}` : `Question #${roundNum}`}
-                {focusedArchitectId ? ` · ${architectSets.find((a) => a.id === focusedArchitectId)?.name}` : ''}
-              </span>
-            </div>
-
-            {/* 10-SECOND CYAN WAVE COUNTDOWN BAR */}
-            <div className="hq-qz-timer-wrap">
-              <div className="hq-qz-timer-track">
-                <div
-                  className="hq-qz-timer-fill"
-                  style={{ width: `${pctTime}%`, background: timerColor, color: timerColor }}
-                />
-                <svg className="hq-qz-timer-wave" viewBox="0 0 360 18" preserveAspectRatio="none" aria-hidden="true">
-                  <path
-                    d="M0 9 Q 30 2, 60 9 T 120 9 T 180 9 T 240 9 T 300 9 T 360 9"
-                    fill="none"
-                    stroke={timerColor}
-                    strokeWidth="1.2"
-                    strokeOpacity="0.65"
-                  />
-                  <path
-                    d="M0 9 Q 30 16, 60 9 T 120 9 T 180 9 T 240 9 T 300 9 T 360 9"
-                    fill="none"
-                    stroke="#d8fff9"
-                    strokeWidth="0.9"
-                    strokeOpacity="0.5"
-                  />
-                </svg>
+      {view === 'play' && (
+        <section className="q51-arena" data-quizz-arena>
+          {paused ? <div data-quizz-paused-overlay className="q51-paused">
+            <Pause size={32}/><h2>{copy('En pausa', 'Paused')}</h2>
+            <button className="q51-gold" onClick={() => setPaused(false)}>{copy('Continuar', 'Continue')} · P</button>
+          </div> : <>
+            <div className="q51-main">
+              <div className="q51-line"><small>{number(round + 1)} / 15 · {question.badge}</small>
+                <span>{timed ? Math.ceil(time / 1000) + ' s' : '∞'}</span>
               </div>
-              <span className="hq-qz-timer-num" style={{ color: timerColor }}>
-                {timed ? `${(remainingMs / 1000).toFixed(1)} s / 10 s` : '∞'}
-              </span>
-            </div>
-
-            {paused && !answered && (
-              <div
-                data-quizz-paused-overlay
-                style={{
-                  position: 'relative',
-                  margin: '8px 0',
-                  padding: '10px 14px',
-                  borderRadius: '12px',
-                  border: '1px solid rgba(228,197,135,0.48)',
-                  background: 'rgba(12,14,20,0.92)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '12px',
-                  zIndex: 5,
-                }}
-              >
-                <span style={{ fontFamily: 'var(--at-mono)', fontSize: '11.5px', letterSpacing: '0.12em', color: '#f5d996' }}>
-                  {L(lang, { es: 'EN PAUSA · RELOJ DETENIDO', en: 'PAUSED · CLOCK STOPPED', fr: 'EN PAUSE', pt: 'EM PAUSA', de: 'PAUSIERT', ar: 'متوقف مؤقتاً', zh: '已暂停' })}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPaused(false)}
-                  style={{
-                    minHeight: '44px',
-                    padding: '0 16px',
-                    borderRadius: '9999px',
-                    border: '1px solid rgba(228,197,135,0.75)',
-                    background: 'rgba(228,197,135,0.18)',
-                    color: '#fff6de',
-                    fontSize: '12px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {L(lang, { es: 'Reanudar', en: 'Resume', fr: 'Reprendre', pt: 'Retomar', de: 'Fortsetzen', ar: 'استئناف', zh: '继续' })}
-                </button>
-              </div>
-            )}
-
-            <div className="hq-qz-media-frame">
-              <img src={question.visualSrc} alt="" draggable={false} onLoad={() => setImageReady(true)} onError={() => setImageReady(true)} />
-              {question.visualKind === 'plan' && !answered && (
-                <div className="hq-qz-plan-mask" aria-hidden="true">
-                  <span>{es ? 'CAJETÍN CAD OCULTO HASTA RESPONDER' : 'CAD TITLE BLOCK HIDDEN UNTIL ANSWERED'}</span>
-                </div>
-              )}
-              {question.visualKind === 'plan' && (
-                <span className="hq-qz-cad-stamp">HARQ · ORTHOGRAPHIC CAD FLOOR PLAN</span>
-              )}
-              <span className="hq-qz-reticle tl" />
-              <span className="hq-qz-reticle tr" />
-              <span className="hq-qz-reticle bl" />
-              <span className="hq-qz-reticle br" />
-            </div>
-
-            {question.hint && (
-              hintOpen || answered ? (
-                <div className="hq-qz-hint-bar" data-quizz-hint-visible>
-                  <ShieldCheck size={13} />
-                  <span>{question.hint}</span>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  data-quizz-hint-btn
-                  className="hq-qz-hint-bar"
-                  onClick={() => setHintOpen(true)}
-                  aria-label={L(lang, { es: 'Mostrar pista', en: 'Show hint', fr: 'Afficher un indice', pt: 'Mostrar dica', de: 'Hinweis zeigen', ar: 'عرض التلميح', zh: '显示提示' })}
-                  style={{ cursor: 'pointer', width: '100%', minHeight: '44px', justifyContent: 'center' }}
-                >
-                  <Lightbulb size={13} />
-                  <span>{L(lang, { es: 'Ver pista', en: 'Show hint', fr: 'Voir l’indice', pt: 'Ver dica', de: 'Hinweis anzeigen', ar: 'إظهار التلميح', zh: '查看提示' })}</span>
-                </button>
-              )
-            )}
-          </div>
-
-          {/* RIGHT: INTERACTIVE QUESTION, 4 CHOICES & INSTANT DEBRIEF */}
-          <div className="hq-qz-control-col">
-            <div className="hq-qz-prompt-card">
+              <div className="q51-meter"><span style={{ width: time / QUESTION_DURATION_MS * 100 + '%' }} /></div>
+              <figure className={'q51-photo ' + question.visualKind}>
+                {question.points && <QuizMap points={question.points} />}
+                {question.visualSrc && imageReady && <img src={question.visualSrc} alt={answered ? question.meta : question.badge}/>}
+                {question.visualKind === 'preview' && <figcaption>Álvaro C. Chulvi · CC BY 4.0</figcaption>}
+                {!imageReady && !imageError && <small>{copy('Preparando imagen…', 'Preparing image…')}</small>}
+                {imageError && <button onClick={() => {
+                  setDeck(deck.map((q, idx) => idx === round ? {...q, visualSrc: q.linkedWork?.image, visualKind: 'photo'} : q));
+                  setImageError(false);
+                }}>{copy('Recargar fotografía', 'Reload photo')}</button>}
+              </figure>
               <h2>{question.prompt}</h2>
-              {focusedArchitectId && (
-                <button
-                  type="button"
-                  className="hq-qz-clear-focus"
-                  onClick={() => setFocusedArchitectId(null)}
-                >
-                  {es ? 'Salir del entrenamiento por arquitecto ×' : 'Exit architect focus ×'}
-                </button>
-              )}
-            </div>
-
-            <div className="hq-qz-options" role="radiogroup">
-              {question.options.map((opt, idx) => {
-                const isPicked = pickedId === opt.id;
-                const isRight = opt.id === question.correctId;
-                let stateCls = '';
-                if (answered) {
-                  if (isRight) stateCls = 'is-correct';
-                  else if (isPicked) stateCls = 'is-wrong';
-                  else stateCls = 'is-dim';
-                }
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    disabled={answered || paused || !imageReady}
-                    className={`hq-qz-opt ${stateCls}`}
-                    onClick={() => handlePick(opt.id)}
-                    data-quizz-option={idx}
-                  >
-                    <span className="hq-qz-opt-key">{idx + 1}</span>
-                    <span className="hq-qz-opt-text">
-                      <strong>{opt.label}</strong>
-                      {opt.sublabel && <small>{opt.sublabel}</small>}
-                    </span>
-                    {answered && isRight ? (
-                      <CheckCircle2 size={18} className="hq-qz-ico-ok" />
-                    ) : answered && isPicked && !isRight ? (
-                      <XCircle size={18} className="hq-qz-ico-bad" />
-                    ) : (
-                      <span className="hq-qz-opt-dot" aria-hidden="true" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* EDUCATIONAL DEBRIEF + NEXT ROUND BUTTON */}
-            {answered ? (
-              <div className={`hq-qz-debrief ${pickedId === question.correctId ? 'is-win' : 'is-miss'}`} data-quizz-debrief>
-                <div className="hq-qz-debrief-head">
-                  <span className="hq-qz-debrief-status">
-                    {pickedId === question.correctId
-                      ? (es ? '¡RESPUESTA CORRECTA!' : 'CORRECT ANSWER!')
-                      : timedOut
-                        ? (es ? 'TIEMPO AGOTADO (10 s)' : 'TIME UP (10 s)')
-                        : (es ? 'RESPUESTA INCORRECTA' : 'INCORRECT')}
-                  </span>
-                  {question.linkedWork && (
-                    <button
-                      type="button"
-                      className="hq-qz-open-work"
-                      onClick={() => onOpenRecord(question.linkedWork!)}
-                    >
-                      <span>{es ? 'Abrir ficha completa' : 'Open full record'}</span>
-                      <ArrowUpRight size={13} />
-                    </button>
-                  )}
+              {!answered && <div className="q51-tools q51-lifelines">
+                <button data-quiz-half disabled={!canAnswer || used.includes('half')} onClick={() => useAid('half')}>50:50</button>
+                <button data-quizz-hint-btn disabled={!canAnswer || used.includes('hint')} onClick={() => useAid('hint')}>
+                  <Lightbulb size={16}/>{copy('Pista', 'Hint')}</button>
+                <button data-quiz-swap disabled={!canAnswer || used.includes('swap')} onClick={() => useAid('swap')}>
+                  <SkipForward size={16}/>{copy('Cambiar', 'Swap')}</button>
+              </div>}
+              {hint && !answered && <p data-quizz-hint-visible>{question.hint}</p>}
+              <div className="q51-answers">
+                {question.answers.map((answer, idx) => {
+                  const picked = answer === choice;
+                  const correct = answered && answer === question.solution;
+                  const removed = hidden.includes(answer);
+                  return <button key={idx} data-quizz-option={idx} disabled={!canAnswer || removed}
+                    onClick={() => {setChoice(answer); ambientAudio.playSfx('quiz-lock');}}
+                    className={correct ? 'win' : picked ? answered ? 'miss' : 'locked' : removed ? 'out' : ''}>
+                    <b>{'ABCD'[idx]}</b>{removed ? '—' : answer}{correct ? <Check size={18}/> : answered && picked ? <X size={18}/> : null}
+                  </button>;
+                })}
+              </div>
+              {answered && <article className="q51-explain" data-quizz-debrief aria-live="polite">
+                <div className="q51-line">
+                  <strong>{log[round].earned ? '+' + log[round].earned + ' · ' + STEPS[hits - 1][es ? 0 : 1]
+                    : !choice ? copy('Tiempo agotado', 'Time is up') : copy('Respuesta incorrecta', 'Incorrect answer')}</strong>
+                  <button className="q51-gold" data-quizz-next onClick={next}>
+                    {log.length === ROUNDS ? copy('Resultados', 'Results') : copy('Siguiente', 'Next')}<ArrowRight size={17}/></button>
                 </div>
-                <h3>{question.debriefTitle}</h3>
-                {pickedId === question.correctId && (
-                  <div
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      marginBottom: 6,
-                      padding: '5px 11px',
-                      background: 'linear-gradient(90deg, rgba(16, 86, 62, 0.6), rgba(44, 34, 14, 0.5))',
-                      borderLeft: '2px solid #7eeab9',
-                      fontSize: 11,
-                      color: '#d8fff0',
-                    }}
-                  >
-                    <strong>🎉</strong>
-                    <span>
-                      {/le corbusier/i.test(question.debriefMeta)
-                        ? 'Le Corbusier: «Formidable ! C’est l’esprit nouveau.»'
-                        : /gaud[íi]/i.test(question.debriefMeta)
-                          ? 'Antoni Gaudí: «¡Magnífico! La naturaleza guía la forma.»'
-                          : /mies/i.test(question.debriefMeta)
-                            ? 'Mies van der Rohe: «Weniger ist mehr — exacto.»'
-                            : (es ? `¡Excelente! Racha ${streak}× · +${100 + Math.min(streak * 25, 150)} XP` : `Brilliant! Streak ${streak}×`)}
-                    </span>
-                  </div>
-                )}
-                <div className="hq-qz-debrief-meta">{question.debriefMeta}</div>
-                <p>{question.debriefSummary}</p>
-
-                <button
-                  type="button"
-                  className="hq-qz-next-btn"
-                  onClick={() => dealNext(category, true)}
-                  data-quizz-next
-                >
-                  <span>{es ? 'Siguiente pregunta' : 'Next question'}</span>
-                  <ArrowRight size={16} />
-                </button>
-              </div>
-            ) : (
-              <div className="hq-qz-run-footer">
-                <span>
-                  {es
-                    ? `Aciertos en partida: ${correctInRun} · Récord histórico: ${saved.bestScore} pts · ${uniCount} obras de obligado reconocimiento`
-                    : `Run hits: ${correctInRun} · All-time high: ${saved.bestScore} pts · ${uniCount} mandatory-recognition works`}
-                </span>
-              </div>
-            )}
-          </div>
+                <h3>{question.solution}</h3>
+                <p>{question.meta}</p><p>{question.summary}</p>{bonus && <small>{bonus}</small>}
+                {workLinks(question.linkedWork)}
+              </article>}
+            </div>
+            <aside className="q51-ladder">
+              <small><Crown size={16}/> {hits} / 15 · {copy('Aciertos', 'Correct')}</small>
+              <ol>{STEPS.map((titles, i) => <li key={i} className={i < hits ? 'done' : i === hits ? 'current' : ''}>
+                <span>{number(i + 1)}</span>{titles[es ? 0 : 1]}{i < hits && <Check size={14}/>}
+              </li>)}</ol>
+            </aside>
+          </>}
         </section>
-      ) : (
-        /* ═══════════════ COLLECTIBLE CARD ALBUM & GOLDEN ARCHITECT CARDS ═══════════════ */
+      )}
+      {view === 'review' && (
+        <section data-quiz-results className="q51-review">
+          <small>{selected.label} · {copy('Resultados', 'Results')}</small>
+          <h2>{hits ? level : copy('Sigue practicando', 'Keep practising')}</h2>
+          <p>{hits} / {log.length} {copy('aciertos', 'correct')} · {score} {copy('puntos', 'points')}</p>
+          <div className="q51-tools">
+            <button className="q51-gold" data-quizz-restart disabled={loading} onClick={start}><RotateCcw size={16}/>{copy('Otra partida', 'Play again')}</button>
+            <button onClick={() => setView('hub')}>{copy('Cambiar de modo', 'Change mode')}</button>
+          </div>
+          <h3>{review.length ? copy('Repaso de fallos', 'Review mistakes') : copy('Sin fallos', 'Perfect accuracy')}</h3>
+          {(review.length ? review : log).map(({ question: q, pick, earned }, i) => <article key={i}>
+            {q.visualSrc && <img src={q.visualSrc} alt="" />}
+            <div><p>{q.prompt}</p>
+              {!earned && <p><s>{pick || copy('Tiempo agotado', 'Time is up')}</s></p>}
+              <strong>{q.solution}</strong><p>{q.meta}</p></div>
+            {workLinks(q.linkedWork)}
+          </article>)}
+        </section>
+      )}
+      {view === 'album' && (
         <section className="hq-qz-album" data-quizz-album>
           <div className="hq-qz-album-banner">
             <div>
@@ -1125,7 +549,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
                   border: '1px solid #fff2c6',
                   color: '#141008',
                   fontFamily: 'var(--at-mono)',
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: 700,
                   letterSpacing: '0.12em',
                   textTransform: 'uppercase',
@@ -1145,7 +569,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
                   border: '1px solid rgba(145, 198, 242, 0.42)',
                   color: '#d9ecff',
                   fontFamily: 'var(--at-mono)',
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: 600,
                   letterSpacing: '0.1em',
                   textTransform: 'uppercase',
@@ -1192,7 +616,8 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
                         className="hq-gold-train"
                         onClick={() => {
                           setFocusedArchitectId(arch.id);
-                          setView('arena');
+                          setMode('recognition');
+                          setView('hub');
                         }}
                       >
                         <Zap size={12} />
@@ -1214,7 +639,8 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
                             if (unlocked) onOpenRecord(w);
                             else {
                               setFocusedArchitectId(arch.id);
-                              setView('arena');
+                              setMode('recognition');
+                          setView('hub');
                             }
                           }}
                         >
@@ -1265,7 +691,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
               clipPath: 'polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px)',
             }}
           >
-            <div style={{ fontFamily: 'var(--at-mono)', fontSize: 10, letterSpacing: '0.18em', color: '#e4c587', textTransform: 'uppercase' }}>
+            <div style={{ fontFamily: 'var(--at-mono)', fontSize: 12, letterSpacing: '0.18em', color: '#e4c587', textTransform: 'uppercase' }}>
               {es ? 'RECOMPENSA DEL ÁLBUM · MODELOS LOCALES HARQ' : 'ALBUM REWARD · LOCAL HARQ MODELS'}
             </div>
             <h3 style={{ margin: '4px 0 8px', fontSize: 22, color: '#f6f2ea' }}>
@@ -1297,7 +723,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
                   }}
                 >
                   <strong style={{ display: 'block', fontSize: 13 }}>{m.label}</strong>
-                  <small style={{ color: '#e4c587', fontFamily: 'var(--at-mono)', fontSize: 10 }}>{m.sub} →</small>
+                  <small style={{ color: '#e4c587', fontFamily: 'var(--at-mono)', fontSize: 12 }}>{m.sub} →</small>
                 </button>
               ))}
             </div>
@@ -1308,7 +734,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
                 style={{
                   padding: '6px 14px', background: 'transparent',
                   border: '1px solid rgba(145,198,242,0.35)', color: '#d7e7f7',
-                  fontFamily: 'var(--at-mono)', fontSize: 10, cursor: 'pointer',
+                  fontFamily: 'var(--at-mono)', fontSize: 12, cursor: 'pointer',
                 }}
               >
                 {es ? 'Cerrar' : 'Close'}
