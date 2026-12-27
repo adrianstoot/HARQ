@@ -340,7 +340,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [activeV5City, setActiveV5City] = useState<V5WalkableCity | null>(null);
   const [activeV5Pair, setActiveV5Pair] = useState<V5AncientModernPair | null>(null);
   const v5SavedCamRef = useRef<{ lng: number; lat: number; zoom: number; bearing: number; pitch: number } | null>(null);
-  const v5AutoLandCooldownRef = useRef(0);
+  const v5LastLanding = useRef<string | null>(null);
   const v5LandingTimerRef = useRef<number | null>(null);
   const v5ItemsRef = useRef<V5OfflinedLandmark[]>([]);
   const v5LayersRef = useRef<V5LayersState>({ offlined: false, cities: true });
@@ -414,13 +414,11 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const exitV5City = React.useCallback(() => {
     const city = activeV5CityRef.current;
     const saved = v5SavedCamRef.current;
-    v5AutoLandCooldownRef.current = Date.now() + 2600;
+    v5LastLanding.current = city?.id ?? null;
     setActiveV5City(null);
     if (saved) {
-      const safeZoom = city ? Math.min(saved.zoom, city.zoomTrigger - 1.15) : saved.zoom;
-      window.setTimeout(() => {
-        sceneRef.current?.flyTo(saved.lat, saved.lng, Math.max(2, safeZoom), saved.pitch, saved.bearing, 850);
-      }, 60);
+      sceneRef.current?.flyTo(saved.lat, saved.lng, saved.zoom, saved.pitch, saved.bearing, 0);
+      v5SavedCamRef.current = null;
     }
   }, []);
 
@@ -779,17 +777,17 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
           v5LayersRef.current.cities &&
           !activeV5CityRef.current &&
           v5LandingTimerRef.current === null &&
-          Date.now() > v5AutoLandCooldownRef.current &&
-          cam.zoom >= 14.3
+          cam.zoom >= 14
         ) {
           const hit = v5ReadyCities.find(
             (c) =>
               c.ready &&
-              cam.zoom >= c.zoomTrigger &&
-              Math.abs(cam.lat - c.lat) < 0.02 &&
-              Math.abs(cam.lng - c.lng) < 0.025,
+              cam.zoom >= c.streetZoom &&
+              Math.abs(cam.lat - c.lat) < 0.0007 &&
+              Math.abs(cam.lng - c.lng) < 0.0009,
           );
-          if (hit) launchV5City(hit, true);
+          if (!hit) v5LastLanding.current = null;
+          else if (hit.id !== v5LastLanding.current) launchV5City(hit, true);
         }
       },
       onSelectV5Offlined: (qid) => {
@@ -1374,7 +1372,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
           cameraRef={orbitalCameraRef}
           dark={dark}
           historicalMode={historicalMode}
-          suspended={suspended}
+          suspended={suspended || !!activeV5City || !!activeV5Landmark}
         />
         <div ref={mountRef} className="relative z-10 w-full h-full overflow-hidden bg-transparent" />
 

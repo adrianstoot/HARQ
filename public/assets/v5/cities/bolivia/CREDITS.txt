@@ -1,0 +1,22 @@
+Bolivia en 3D · Catedral de Santa Cruz
+https://miguelflores.dev/bolivia-3d/
+© 2026 Miguel Angel Flores — CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+HARQ uses the original mobile model, cover and five panoramic renders.
+Source https://github.com/miguelangelflores1993/bolivia-3d
+Model and panoramas checked against tools/recursos.json, release v1.0.0.
+Files unchanged. HARQ adds camera controls, model lighting, bilingual
+navigation and an offline viewer. This is a digital reconstruction.
+
+© OpenStreetMap contributors (ODbL 1.0)
+https://www.openstreetmap.org/copyright
+Location based on OSM way 302935722, as documented in the source survey.
+Original project code MIT (LICENSE.txt).
+Original notices in LICENSE-MEDIA.txt, CC-BY-4.0.txt and CREDITOS.txt.
+Comparison photographs, film, sound and raw survey data are not bundled.
+
+The local vendor.js bundle contains Three.js 0.173.0 (WebGL renderer,
+OrbitControls and GLTFLoader) with the meshoptimizer decoder (0.18.1),
+minified with esbuild for this viewer. Both MIT. See LICENSE-THREE.txt
+and LICENSE-MESHOPT.txt.

@@ -1,0 +1,32 @@
+# Créditos y fuentes
+
+**Bolivia en 3D · Catedral de Santa Cruz** es un proyecto de [Miguel Angel Flores](https://miguelflores.dev/). Abarca la reconstrucción exterior, la programación, el recorrido de cámara, las imágenes, la composición y el montaje. El desarrollo y la composición se hicieron con asistencia de IA. El [código](LICENSE) y los [materiales originales](LICENSE-MEDIA.md) se distribuyen con licencias diferentes.
+
+## Arquitectura y fotografías
+
+El relevamiento de Víctor Hugo Limpias Ortiz, [Aportes espaciales y tecnológicos de la Catedral Metropolitana de Santa Cruz de la Sierra, Bolivia](https://cicopperu.com/wp-content/uploads/2021/09/memoria-congreso-patrimonio-iberoamericano-2021.pdf#page=175), orientó las proporciones y la planta. La vista nocturna interpreta el encuadre de Felipe Zabala para Ícaro (2015). Otra referencia fue la vista de Víctor Hugo Limpias (2021). El libro, los planos y esas dos fotografías se consultaron como fuentes y quedan fuera de las descargas.
+
+El comparador incluye dos fotos de Wikimedia Commons. Cada imagen se guarda por separado, se ajusta de tamaño, se convierte a WebP y se muestra con un recorte móvil. Las dos copias se ofrecen bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). Si las adaptás y compartís, conservá su atribución e indicá los cambios y la licencia compatible que corresponda.
+
+| Archivo | Autor y original |
+| --- | --- |
+| `comparacion/portal-foto.webp` | Alhen · [Cathedral Basilica of St. Lawrence, Santa Cruz de la Sierra](https://commons.wikimedia.org/wiki/File:Cathedral_Basilica_of_St._Lawrence,_Santa_Cruz_de_la_Sierra.jpg) |
+| `comparacion/plaza-foto.webp` | EEJCC · [Catedral basílica de San Lorenzo, Santa Cruz de la Sierra](https://commons.wikimedia.org/wiki/File:Catedral_bas%C3%ADlica_de_San_Lorenzo,_Santa_Cruz_de_la_Sierra.jpg) |
+
+El [catálogo de fotografías](https://github.com/miguelangelflores1993/bolivia-3d/blob/main/lugares/catedral-santa-cruz/research/PHOTOGRAPHS.md) identifica las demás referencias. La [memoria del modelado](https://github.com/miguelangelflores1993/bolivia-3d/blob/main/lugares/catedral-santa-cruz/research/SOURCES.md) documenta medidas, hipótesis y diferencias con el edificio real.
+
+## Cartografía, luz y figuras
+
+- Trazado urbano y datos de referencia © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright). Los extractos de la base de datos, incluidos `osm.json`, `streets.json` y `plaza.json`, conservan la [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Mantené esta atribución al reutilizar esos datos o las vistas que los incorporan.
+- Entornos de iluminación [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) y [Kloppenheim 06](https://polyhaven.com/a/kloppenheim_06_puresky), Greg Zaal y Jarod Guest, [Poly Haven, CC0](https://polyhaven.com/license).
+- Dieciséis figuras humanas de [Mint](https://github.com/mintdotgg/free-3d-models), CC0. El [inventario](https://github.com/miguelangelflores1993/bolivia-3d/blob/main/lugares/catedral-santa-cruz/research/measurements/figures.json) identifica los modelos.
+
+## Sonido
+
+«Entre palmas y campanas» se compuso para este recorrido, con ritmo de taquirari. Las campanas, los vehículos y la plaza se recrearon mediante síntesis. Las muestras de notas de [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound/tree/main/systems/instruments/meta-nylon-guitar), [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) y [Versilian Community Sample Library](https://github.com/sgossner/VCSL) se distribuyen bajo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). El [proceso musical](https://github.com/miguelangelflores1993/bolivia-3d/tree/main/lugares/catedral-santa-cruz/musica) incluye referencias e instrucciones.
+
+## Código y tipografías
+
+- El visor incluye [Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) y [meshoptimizer](https://github.com/zeux/meshoptimizer/blob/master/LICENSE.md) bajo MIT. Los avisos completos se conservan en `plaza.js`.
+- [Manrope](https://github.com/googlefonts/manrope) y [Newsreader](https://github.com/productiontype/Newsreader) se incluyen con sus respectivas licencias SIL Open Font License 1.1 en la carpeta `fonts` de la web. En el repositorio están en [web/fonts](https://github.com/miguelangelflores1993/bolivia-3d/tree/main/web/fonts).
+- Blender, Python, Node.js y las herramientas de construcción conservan las licencias de sus autores.

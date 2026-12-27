@@ -1,0 +1,15 @@
+# Licencia de los materiales originales
+
+© 2026 Miguel Angel Flores. La geometría y los materiales de elaboración propia, la composición musical «Entre palmas y campanas», el diseño sonoro, las imágenes generadas y los videos originales de [Bolivia en 3D](https://miguelflores.dev/bolivia-3d/) se comparten bajo [Creative Commons Atribución 4.0 Internacional](https://creativecommons.org/licenses/by/4.0/deed.es). Rige el [texto legal de CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.es).
+
+Podés copiar, adaptar y distribuir estos aportes, incluso con fines comerciales. Acreditá al autor, incluí un enlace al material y a su licencia e indicá si hiciste cambios. Conservá los avisos aplicables. Evitá sugerir que el autor respalda tu uso.
+
+Una atribución breve para la obra original puede quedar así.
+
+> [Bolivia en 3D · Catedral de Santa Cruz](https://miguelflores.dev/bolivia-3d/) de Miguel Angel Flores, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Si publicás una adaptación, agregá, por ejemplo, «Adapté la iluminación y el recorrido de la cámara».
+
+La licencia alcanza los derechos que el autor puede otorgar. Las fotografías de referencia, los datos cartográficos, las tipografías, las muestras de instrumentos, las bibliotecas y otros recursos ajenos conservan sus condiciones. Revisá [créditos y licencias](CREDITOS.md) para identificar cuáles corresponden a tu uso.
+
+El código y su documentación se ofrecen bajo la [licencia MIT](LICENSE).

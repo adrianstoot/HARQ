@@ -1,0 +1,84 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: dark;
+  --gold: #f0cd89;
+  --margin: clamp(14px, 3.2vw, 56px);
+  --bottom: max(var(--margin), env(safe-area-inset-bottom));
+  font: 14px/1.35 system-ui, sans-serif;
+  color: #fffaf0;
+  background: #080e13;
+}
+body { margin: 0; overflow: hidden }
+#viewer, #world, canvas, #still, #world::after { position: absolute; inset: 0; width: 100%; height: 100% }
+#world { overflow: hidden; touch-action: none; user-select: none; cursor: grab }
+#world:active { cursor: grabbing }
+#world::after {
+  content: ''; pointer-events: none;
+  background: linear-gradient(180deg, #06091255, transparent 22%, transparent 58%, #02071336 68%, #030810e8);
+}
+#world.model { background: linear-gradient(#6990b0, #cddbdc 52%, #dcd0b8 72%) }
+#still { object-fit: contain; pointer-events: none; user-select: none }
+[hidden] { display: none !important }
+button, select {
+  color: inherit; background: transparent; padding: 0; margin: 0;
+  font: 600 14px/1 system-ui, sans-serif; min-height: 44px; min-width: 44px;
+  border: none; border-radius: 22px; cursor: pointer; touch-action: manipulation;
+}
+button { display: inline-flex; align-items: center; justify-content: center; gap: 7px }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px }
+button:active, button:hover, button[aria-pressed=true] { color: var(--gold); background: #f0cd891c }
+button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+.glass {
+  border-radius: 30px; background: rgb(9 15 22 / 88%);
+  border: 1px solid #efd19a62; backdrop-filter: blur(20px);
+  box-shadow: 0 6px 24px #02050840;
+}
+#back { position: absolute; top: 16px; left: 16px; padding: 0 16px; color: var(--gold) }
+#status {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  padding: 12px 20px; text-align: center; color: var(--gold); pointer-events: none;
+}
+#details { position: absolute; left: var(--margin); bottom: var(--bottom); text-shadow: 0 2px 6px #030609; pointer-events: none }
+#label, #measure {
+  color: var(--gold); font: bold 11px/1.55 ui-monospace, Consolas, monospace;
+  text-transform: uppercase; letter-spacing: .12em;
+}
+#label::before { content: ''; display: inline-block; height: 1px; width: 32px; vertical-align: middle; background: var(--gold); margin-right: 10px }
+h1 { margin: 4px 0 8px; font: 400 clamp(30px, 3.35vw, 62px)/1.04 Georgia, serif; text-wrap: balance }
+#measure { font-size: 10px; letter-spacing: .06em; color: #ffe9bb }
+#credit { margin-top: 6px; font-size: 11px; color: #f4ede0 }
+#dock { position: absolute; right: var(--margin); bottom: var(--bottom); display: flex; gap: 10px; align-items: center }
+#steps, #tools { display: flex; align-items: center; padding: 3px }
+#tools { position: absolute; right: var(--margin); top: 48%; transform: translateY(-50%); flex-direction: column }
+select { padding: 0 8px; max-width: 222px; color: var(--gold) }
+option { color: #fff; background: #070e15; font-size: 14px }
+#jump { padding: 0 15px; background: var(--gold); color: #231b13; box-shadow: 0 4px 16px #0304083b }
+@media (max-width: 1080px) {
+  #details { bottom: calc(var(--bottom) + 72px); max-width: calc(100vw - 90px) }
+  #dock { left: var(--margin); right: auto; max-width: calc(100% - var(--margin) * 2) }
+  h1 { font-size: clamp(26px, 5vw, 40px) }
+}
+@media (max-width: 590px) {
+  #label, #measure { font-size: 10px; letter-spacing: .05em }
+  #label::before { width: 14px; margin-right: 6px }
+  #credit { font-size: 10px }
+  #dock { width: calc(100% - var(--margin) * 2); gap: 6px }
+  #steps, select { flex: 1; min-width: 0; max-width: 100% }
+  select { font-size: 12px; padding: 0 }
+  #jump { padding: 0 10px; font-size: 12px }
+  #jump svg { display: none }
+  #tools { top: 43% }
+  #details { max-width: calc(100vw - var(--margin) * 2) }
+}
+@media (max-height: 520px) {
+  :root { --margin: 10px }
+  #details { bottom: var(--bottom); max-width: 46vw }
+  #dock { bottom: var(--bottom); left: auto; right: var(--margin); max-width: 50vw }
+  #tools { flex-direction: row; top: 78px; transform: none }
+  #steps, select { min-width: 0; max-width: 100% }
+  select { font-size: 12px; padding: 0 }
+  h1 { font-size: 23px }
+  #label, #measure, #credit { font-size: 10px }
+  #jump { padding: 0 10px }
+  #jump svg { display: none }
+}

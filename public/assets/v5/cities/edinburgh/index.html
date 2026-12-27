@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Edinburgh Old Town · HARQ</title>
+  <link rel="stylesheet" href="./visit.css">
+</head>
+<body>
+  <main id="viewer"></main>
+  <script type="module">
+    import { visit } from './visit.js';
+    visit({
+      title: 'Edinburgh Old Town',
+      credit: 'w1379',
+      coords: '55.9501° N · 3.1904° W',
+      scenes: [
+        { name: 'Waverley Bridge', cube: '01', pitch: 3, fov: 57 },
+        { name: 'Cockburn Street', cube: '06', pitch: 6, fov: 92 },
+        { name: 'Waverley Bridge', still: '01-waverley-bridge.webp', lens: '107.6 mm' },
+        { name: 'Cockburn Hotel', still: '04-cockburn-hotel.webp', lens: '22.4 mm' },
+        { name: 'The Malt Shovel', still: '06-malt-shovel.webp', lens: '35.5 mm' },
+        { name: 'The Devil’s Advocate', still: '09-devils-advocate.webp', lens: '20.5 mm' },
+        { name: 'St Giles’ Cathedral', still: '11-st-giles.webp', lens: '27.5 mm' },
+        { name: 'Scott Monument', still: '13-scott-monument.webp', lens: '55.7 mm' },
+        { name: 'Princes Street', still: '14-princes-street.webp', lens: '40.2 mm' },
+      ]
+    });
+  </script>
+</body>
+</html>

@@ -75,6 +75,49 @@ for (const forbidden of ['athens', 'sagrada', 'constantinople', 'babylon', 'chro
   }
 }
 
+// Evaluate the same static TypeScript registries that Vite ships, without a second manifest.
+const ts = (await import('typescript')).default;
+const loadRegistry = (file, deps = {}) => {
+  const source = fs.readFileSync(path.join(ROOT, 'src/data', file), 'utf8');
+  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
+  const result = {};
+  Function('exports', 'require', js.outputText)(result, name => deps[name]);
+  return result;
+};
+const { V5_WALKABLE_CITIES: cities, V5_CURRENT_CITIES: modern, V5_ANCIENT_MODERN_PAIRS: pairs } =
+  loadRegistry('v5Data.ts', { './v51Cities': loadRegistry('v51Cities.ts') });
+const cityIds = ['edinburgh', 'bolivia', 'alexandria', 'kowloon-1989', 'manhattan', 'forbidden-city'];
+for (const id of cityIds) {
+  const city = cities.find(c => c.id === id);
+  const dir = id === 'kowloon-1989' ? 'kowloon' : id;
+  const root = path.join(citiesDir, dir);
+  if (!city || cities.filter(c => c.id === id).length !== 1 || !city.ready || !city.author ||
+    !['alta','media','ligera'].includes(city.qualityTier) || !city.license.includes('MIT') ||
+    city.licenseStatus !== 'verified' || !Number.isFinite(city.lat + city.lng) ||
+    Math.abs(city.lat) > 90 || Math.abs(city.lng) > 180 ||
+    city.bundleUrl !== 'assets/v5/cities/' + dir + '/index.html' || !fs.existsSync(path.join(root, 'index.html'))) {
+    fail('Invalid city registration: ' + id);
+    continue;
+  }
+  if (modern.includes(city) === ['alexandria', 'kowloon-1989'].includes(id)) fail(id + ' in wrong epoch');
+  const files = fs.readdirSync(root, { recursive: true, withFileTypes: true }).filter(f => f.isFile());
+  const bytes = files.reduce((total, f) => total + fs.statSync(path.join(f.parentPath, f.name)).size, 0);
+  if (bytes !== city.bytes || files.some(f => /\.(mp4|zip)$/i.test(f.name))) fail(id + ' unexpected package contents or bytes ' + bytes);
+  if (['edinburgh','bolivia'].includes(id) && !city.license.includes('CC BY 4.0')) fail(id + ' media attribution');
+  console.log('city ', id, bytes, city.qualityTier, city.license);
+}
+for (const p of pairs) {
+  for (const img of [p.ancientPreview, p.modernPreview]) {
+    if (!img?.startsWith('assets/') || !fs.existsSync(path.join(ROOT,'public',img))) fail('Missing preview ' + p.id + ' ' + img);
+  }
+  if (p.offlinedQid && !seen.has(p.offlinedQid)) fail('Unknown model ' + p.offlinedQid);
+}
+const links = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/v51Links.json'), 'utf8'));
+for (const m of data.items) {
+  if (m.harqHas3D && (m.relatedOnly || !links[m.harqWorkId]?.studio)) fail('False studio ' + m.qid);
+  if (m.harqWorkId && !m.relatedOnly && links[m.harqWorkId]?.qid !== m.qid) fail('Broken work link ' + m.qid);
+}
+
 if (failures === 0) {
   console.log(`ok    V5 registry gate passed: ${data.items.length} GLBs (${(totalModelBytes / 1048576).toFixed(2)} MB), ${data.conflictsCount} HARQ links (${data.conflictsWith3D} with 3D comparator), ${protectedCount} protected tagged, 0 missing, 0 external URLs`);
 } else {

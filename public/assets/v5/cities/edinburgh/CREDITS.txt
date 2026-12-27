@@ -1,0 +1,22 @@
+Edinburgh Through the Lens — w1379
+https://github.com/w1379/Edinburgh-Through-the-Lens
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+
+HARQ uses two panoramic renders (01 Waverley Bridge, 06 Cockburn Street)
+from https://w1379.com/works/edinburgh/panos/ and seven camera studies
+from docs/gallery in the supplied repository. Frames and cube faces are
+unchanged. HARQ adds the offline viewer, interactive framing, bilingual
+labels, optical information and navigation. These are digital reconstructions.
+
+© OpenStreetMap contributors (ODbL 1.0)
+https://www.openstreetmap.org/copyright
+Contains Scottish Government data © Crown copyright.
+Contains public sector information licensed under the Open Government
+Licence v3.0 https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+Contains OS data © Crown copyright and database right.
+© Copyright and database rights Ordnance Survey Limited 2016.
+All rights reserved.
+
+Original code and documentation MIT (LICENSE.txt).
+Full original third-party notices in THIRD_PARTY.txt and LICENSES/.
+Reference photographs, raw survey data, fonts, film and sound are not bundled.

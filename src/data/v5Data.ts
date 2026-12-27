@@ -1,3 +1,4 @@
+import { V51_CITIES } from './v51Cities';
 import type { BilingualText } from '@/types/harq';
 
 export type EpistemicStatus = 'documentado' | 'reconstruido' | 'especulativo' | 'pendiente';
@@ -113,7 +114,7 @@ export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
     licenseStatus: 'verified',
     epistemicStatus: 'especulativo',
     bundleUrl: 'assets/v5/cities/alexandria/index.html',
-    bundleMB: 1.33,
+    bundleMB: 1.33, bytes: 1390147, qualityTier: 'ligera',
     ready: true,
     controls: { es: 'WASD / Flechas · Ratón · Táctil', en: 'WASD / Arrows · Mouse · Touch' },
     honestNote: {
@@ -137,7 +138,7 @@ export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
     licenseStatus: 'verified',
     epistemicStatus: 'reconstruido',
     bundleUrl: 'assets/v5/cities/kowloon/index.html',
-    bundleMB: 5.07,
+    bundleMB: 5.07, bytes: 5316708, qualityTier: 'media',
     ready: true,
     controls: { es: 'E caminar · WASD · Ratón · Táctil', en: 'E walk · WASD · Mouse · Touch' },
     honestNote: {
@@ -147,7 +148,7 @@ export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
   },
   {
     id: 'forbidden-city',
-    name: { es: 'Ciudad Prohibida (Pekín)', en: 'Forbidden City (Beijing)' },
+    name: { es: 'Ciudad Prohibida · Juego de ficción', en: 'Forbidden City · Fictional game' },
     eraLabel: { es: 'Ming / Qing · 1420–1911', en: 'Ming / Qing · 1420–1911' },
     year: 1420,
     lat: 39.9163,
@@ -161,7 +162,7 @@ export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
     licenseStatus: 'verified',
     epistemicStatus: 'reconstruido',
     bundleUrl: 'assets/v5/cities/forbidden-city/index.html',
-    bundleMB: 8.29,
+    bundleMB: 8.29, bytes: 8698502, qualityTier: 'media',
     ready: true,
     controls: { es: 'WASD · Ratón · Escena autónoma', en: 'WASD · Mouse · Standalone scene' },
     honestNote: {
@@ -186,7 +187,7 @@ export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
     licenseStatus: 'verified',
     epistemicStatus: 'documentado',
     bundleUrl: 'assets/v5/cities/manhattan/index.html',
-    bundleMB: 46.57,
+    bundleMB: 46.57, bytes: 48834132, qualityTier: 'alta',
     ready: true,
     controls: { es: 'WASD · Ratón · Bici / Vuelo', en: 'WASD · Mouse · Bike / Fly' },
     honestNote: {
@@ -194,6 +195,7 @@ export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
       en: 'Slimmed package with xmas (148 MB) and docs (76 MB) removed. Real OSM footprint with ODbL/CC0/CC BY 4.0 licenses documented.',
     },
   },
+  ...V51_CITIES,
 ];
 
 const historicalScenes = new Set(['alexandria', 'kowloon-1989']);

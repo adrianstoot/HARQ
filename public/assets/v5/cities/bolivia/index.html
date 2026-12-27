@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bolivia en 3D · Santa Cruz de la Sierra · HARQ</title>
+  <link rel="stylesheet" href="../edinburgh/visit.css">
+</head>
+<body>
+  <main id="viewer"></main>
+  <script type="module">
+    import { visit } from '../edinburgh/visit.js';
+    visit({
+      title: 'Santa Cruz de la Sierra',
+      credit: 'Miguel Angel Flores',
+      coords: '17.78425° S · 63.18175° W',
+      scenes: [
+        { name: 'Plaza 24 de Septiembre', pano: 'plaza.webp', yaw: 4.34, pitch: 21.85, fov: 92 },
+        { name: 'Atrio de San Lorenzo', pano: 'atrio.webp', yaw: -.26, pitch: 29.5, fov: 81 },
+        { name: 'Esquina', en: 'Corner', pano: 'esquina-sm.webp', yaw: 1.8, pitch: 15.1, fov: 58 },
+        { name: 'Cruce', en: 'Crossing', pano: 'cruce-sm.webp', yaw: 14, pitch: 9, fov: 51 },
+        { name: 'Plaza de noche', en: 'Plaza at night', pano: 'noche.webp', yaw: 4.34, pitch: 21.85, fov: 92 },
+        { name: 'Catedral de San Lorenzo', model: () => import('./model.js') },
+      ]
+    });
+  </script>
+</body>
+</html>

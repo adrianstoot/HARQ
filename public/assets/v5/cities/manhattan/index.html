@@ -9,6 +9,14 @@
     <link rel="preload" href="./city.json" as="fetch" crossorigin />
     <link rel="preload" href="./models/trees/tree-sprays.png" as="image" fetchpriority="low" crossorigin />
     <link rel="preload" href="./models/trees/tree-impostors.png" as="image" fetchpriority="low" crossorigin />
+    <script>
+      // The seasonal extension is not distributed with HARQ. Keep old deep links usable.
+      const current = new URL(location.href);
+      if (current.searchParams.get('start') === 'xmas') {
+        current.searchParams.set('start', 'ride');
+        history.replaceState(null, '', current);
+      }
+    </script>
     <script type="module" crossorigin src="./assets/index-CYqUxs0N.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CmURuqzJ.css">
   </head>
@@ -107,7 +115,6 @@
         <nav id="entrances" aria-label="Manhattan">
           <a href="?start=shops" id="browse-shops" data-en="Browse shops">逛全岛</a>
           <a href="?start=winter" data-route="winter" data-en="West 50th St">西 50 街</a>
-          <a href="?start=xmas" data-route="xmas" data-en="Christmas tree">圣诞树广场</a>
           <a href="?start=fly" data-route="fly" data-en="Free flight">自由飞行</a>
         </nav>
         <p class="quarter-help" data-en="W A S D  Move　·　Mouse  Look　·　J  Field notes　·　P  Photo　·　Esc  Pause">W A S D  移动　·　鼠标转向　·　J  街头手册　·　P  留影　·　Esc  暂停</p>

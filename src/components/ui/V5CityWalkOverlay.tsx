@@ -36,7 +36,18 @@ const EPISTEMIC_LABEL: Record<EpistemicStatus, { es: string; en: string; cls: st
 export const V5CityWalkOverlay: React.FC<V5CityWalkOverlayProps> = ({ city, lang, onExit }) => {
   const es = lang === 'es';
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const [infoOpen, setInfoOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(city.id === 'forbidden-city');
+  const nativeControls = ['edinburgh', 'bolivia', 'manhattan'].includes(city.id);
+  const closeRef = useRef(onExit);
+  closeRef.current = onExit;
+  const attachFrame = () => {
+    const frame = iframeRef.current?.contentWindow;
+    if (!frame) return;
+    frame.focus();
+    frame.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeRef.current();
+    }, true);
+  };
   const [backendCap, setBackendCap] = useState<BackendCapabilities | null>(null);
   const [touchPad, setTouchPad] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false,
@@ -50,8 +61,16 @@ export const V5CityWalkOverlay: React.FC<V5CityWalkOverlayProps> = ({ city, lang
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onExit();
     };
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin === window.location.origin && event.source === iframeRef.current?.contentWindow
+        && event.data?.type === 'harq:exit-city') onExit();
+    };
+    window.addEventListener('message', onMessage);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [onExit]);
 
   const dispatchKey = (key: string, code: string, type: 'keydown' | 'keyup') => {
@@ -79,10 +98,11 @@ export const V5CityWalkOverlay: React.FC<V5CityWalkOverlayProps> = ({ city, lang
       {srcUrl ? (
         <iframe
           ref={iframeRef}
-          src={srcUrl}
+          onLoad={attachFrame}
+          src={srcUrl + (city.id === 'manhattan' ? '?lang=en&start=ride&island=1' : es ? '?lang=es' : '?lang=en')}
           title={es ? city.name.es : city.name.en}
           className="w-full h-full border-0 flex-1"
-          allow="fullscreen; pointer-lock"
+          allow="fullscreen"
         />
       ) : (
         <div className="flex-1 flex items-center justify-center p-6 text-sm font-mono text-[#e4c587]">
@@ -106,7 +126,7 @@ export const V5CityWalkOverlay: React.FC<V5CityWalkOverlayProps> = ({ city, lang
               {es ? city.name.es : city.name.en}
             </span>
             <span className="text-[10px] font-mono text-[#e4c587]/85">
-              {city.lat.toFixed(4)}°, {city.lng.toFixed(4)}° · {city.license}
+              {city.lat.toFixed(4)}°, {city.lng.toFixed(4)}° · {city.author} · {city.license}
             </span>
           </div>
         </div>
@@ -118,14 +138,14 @@ export const V5CityWalkOverlay: React.FC<V5CityWalkOverlayProps> = ({ city, lang
           <span className="hidden sm:inline-flex rounded-full border border-white/20 bg-[#090d14]/80 backdrop-blur-md px-2.5 py-1 text-[10px] font-mono text-white/80">
             {formatBackendBadge(backendCap, 'webgl2')}
           </span>
-          <button
+          {!nativeControls && <button
             type="button"
             onClick={() => setTouchPad((v) => !v)}
             aria-label={es ? 'Controles táctiles' : 'Touch controls'}
             className="w-9 h-9 rounded-full border border-white/25 bg-[#090d14]/82 backdrop-blur-md flex items-center justify-center text-[#e4c587] hover:border-[#e4c587]/60"
           >
             {touchPad ? <Keyboard size={15} /> : <Smartphone size={15} />}
-          </button>
+          </button>}
           <button
             type="button"
             onClick={() => setInfoOpen((v) => !v)}
@@ -154,7 +174,7 @@ export const V5CityWalkOverlay: React.FC<V5CityWalkOverlayProps> = ({ city, lang
       )}
 
       {/* Bottom compact controls strip */}
-      <div className="pointer-events-none fixed bottom-3 left-3 right-3 z-[1310] flex items-end justify-center sm:justify-between gap-2">
+      {!nativeControls && <div style={{ bottom: city.id === 'kowloon-1989' ? 'clamp(100px, 17vh, 185px)' : undefined }} className="pointer-events-none fixed bottom-3 left-3 right-3 z-[1310] flex items-end justify-center sm:justify-between gap-2">
         <div className="pointer-events-none hidden sm:flex items-center gap-2 rounded-full border border-[#e4c587]/35 bg-[#090d14]/82 backdrop-blur-md px-3.5 py-1.5 text-[10.5px] font-mono text-white/85 mx-auto">
           <span>{es ? city.controls.es : city.controls.en}</span>
           <span className="opacity-40">·</span>
@@ -173,6 +193,7 @@ export const V5CityWalkOverlay: React.FC<V5CityWalkOverlayProps> = ({ city, lang
                 type="button"
                 onPointerDown={() => dispatchKey(b.k, b.c, 'keydown')}
                 onPointerUp={() => dispatchKey(b.k, b.c, 'keyup')}
+                onPointerCancel={() => dispatchKey(b.k, b.c, 'keyup')}
                 onPointerLeave={() => dispatchKey(b.k, b.c, 'keyup')}
                 className="w-11 h-11 rounded-xl border border-[#e4c587]/40 bg-[#e4c587]/15 text-[#f6e4bc] text-sm font-mono active:bg-[#e4c587]/40"
               >
@@ -190,6 +211,7 @@ export const V5CityWalkOverlay: React.FC<V5CityWalkOverlayProps> = ({ city, lang
                 type="button"
                 onPointerDown={() => dispatchKey(b.k, b.c, 'keydown')}
                 onPointerUp={() => dispatchKey(b.k, b.c, 'keyup')}
+                onPointerCancel={() => dispatchKey(b.k, b.c, 'keyup')}
                 onPointerLeave={() => dispatchKey(b.k, b.c, 'keyup')}
                 className="w-11 h-11 rounded-xl border border-[#e4c587]/40 bg-[#e4c587]/15 text-[#f6e4bc] text-sm font-mono active:bg-[#e4c587]/40"
               >
@@ -198,7 +220,7 @@ export const V5CityWalkOverlay: React.FC<V5CityWalkOverlayProps> = ({ city, lang
             ))}
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 };
