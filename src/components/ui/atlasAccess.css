@@ -16,3 +16,19 @@
 .atlas-around {max-width:130px}
 .atlas-wait {position:fixed;inset:45% auto auto 50%;transform:translateX(-50%);z-index:3200}
 @media(max-width:900px){.past-atlas{top:84px;left:8px}.period-switch,.past-atlas button,.past-atlas select{min-height:44px}.past-atlas section{max-height:calc(100dvh - 232px)}}
+
+.atlas-site {position:fixed; z-index:52; left:50%; transform:translateX(-50%); bottom:108px; display:flex; align-items:center; gap:12px; max-width:calc(100vw - 20px); padding:8px 12px; color:#f9f4e9; background:#161411ed; border:1px solid #e6c89157; border-radius:24px; backdrop-filter:blur(16px)}
+.atlas-site img {height:54px;width:54px;object-fit:cover;border-radius:16px}
+.atlas-site>div {min-width:0}
+.atlas-site strong,.atlas-site small {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atlas-site strong {font:500 19px/1.5 Georgia,serif}
+.atlas-site small {font:12px monospace;color:#dbc294}
+.atlas-site button {display:grid;place-items:center;flex:none;min-height:44px;min-width:44px;font-size:13px;border:1px solid #ffffff30}
+.atlas-site button:first-of-type {padding:0 14px;background:#e6c891;color:#1c1710}
+#root .at-globe-ui:has(.atlas-site) [data-globe-onboarding-hint] {display:none!important}
+@media(max-width:899px){
+  .atlas-site {width:calc(100% - 24px);top:126px;bottom:auto;gap:6px;padding:8px;justify-content:space-between}
+  .atlas-site img {display:none}
+  .atlas-site strong {font-size:16px}
+  #root .at-globe-ui:has(.atlas-site) .hq-gwing-wrap {display:none!important}
+}

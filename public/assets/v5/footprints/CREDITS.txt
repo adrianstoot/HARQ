@@ -1,0 +1,12 @@
+Offlined Landmarks 3D · https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D
+Álvaro C. Chulvi https://github.com/Aruvaro-Chulvi
+Model meshes CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Metadata CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+HARQ converted terrain cut-outs to WGS84, sampled the model silhouettes
+into simplified height bands and traced contour lines from the local DEM.
+Source locations © OpenStreetMap contributors ODbL 1.0 https://www.openstreetmap.org/copyright
+MDT05 © Instituto Geográfico Nacional de España (CC BY 4.0, scne.es)
+Terrain Tiles (registry.opendata.aws/terrain-tiles): SRTM, GMTED2010 and 3DEP courtesy of the U.S. Geological Survey; ETOPO1 U.S. National Oceanic and Atmospheric Administration; EU-DEM produced using Copernicus data and information funded by the European Union
+Terrain Tiles (registry.opendata.aws/terrain-tiles): SRTM, GMTED2010 and 3DEP courtesy of the U.S. Geological Survey; ETOPO1 U.S. National Oceanic and Atmospheric Administration
+3DEP data courtesy of the U.S. Geological Survey
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md

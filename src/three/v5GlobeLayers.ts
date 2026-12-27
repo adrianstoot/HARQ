@@ -1,5 +1,6 @@
 import type * as maplibregl from 'maplibre-gl';
 import type { V5OfflinedLandmark, V5WalkableCity } from '@/data/v5Data';
+import type { V5Footprints } from './v5Footprints';
 
 const OFF_SRC = 'v5-offlined-src';
 const OFF_CLUSTER = 'v5-offlined-clusters';
@@ -13,6 +14,7 @@ const CITY_LABEL = 'v5-cities-labels';
 export interface V5GlobeLayerCallbacks {
   onSelectOfflined: (qid: string) => void;
   onSelectCity: (cityId: string) => void;
+  onSelectWork?: (workId: string) => boolean;
 }
 
 export class V5GlobeLayers {
@@ -24,6 +26,9 @@ export class V5GlobeLayers {
   private citiesData: V5WalkableCity[] = [];
   private showOfflined = false;
   private showCities = true;
+  private present = true;
+  private footprints?: V5Footprints;
+  private importing = false;
 
   constructor(map: maplibregl.Map, cbs: V5GlobeLayerCallbacks) {
     this.map = map;
@@ -42,11 +47,59 @@ export class V5GlobeLayers {
     this.sync();
   }
 
-  public sync() {
-    if (this.disposed || !this.map.isStyleLoaded()) return;
+  public setPresent(present: boolean) {
+    if (this.disposed || present === this.present) return;
+    this.present = present;
+    if (!present) {
+      this.footprints?.dispose();
+      this.footprints = undefined;
+      for (const id of [OFF_CLUSTER, OFF_CLUSTER_COUNT, OFF_PIN, CITY_RING, CITY_LABEL]) {
+        if (this.map.getLayer(id)) this.map.setLayoutProperty(id, 'visibility', 'none');
+      }
+    } else this.sync();
+  }
+
+  public updateDetail() {
+    if (this.disposed || !this.present || this.importing || this.map.getZoom() < 14.5 || !this.map.getSource(OFF_SRC)) return;
+    if (this.footprints) return this.footprints.update();
+    this.importing = true;
+    void import('./v5Footprints').then(({ V5Footprints }) => {
+      if (this.disposed || !this.present || !this.map.getSource(OFF_SRC)) return;
+      this.footprints = new V5Footprints(this.map);
+      this.footprints.update();
+    }).catch(error => console.warn('[V5]', error)).finally(() => { this.importing = false; });
+  }
+
+  // Only test live layers. A v5 click takes precedence over the country below.
+  public selectAt(point: maplibregl.PointLike): boolean {
+    if (this.disposed || !this.present) return false;
+    const layers = [CITY_RING, CITY_LABEL, OFF_PIN, OFF_CLUSTER].filter(id => this.map.getLayer(id));
+    const pin = layers.length ? this.map.queryRenderedFeatures(point, { layers })[0] : undefined;
+    if (pin) {
+      const { id, qid, cluster_id } = pin.properties;
+      if (typeof id === 'string') this.cbs.onSelectCity(id);
+      else if (typeof qid === 'string') this.cbs.onSelectOfflined(qid);
+      else if (typeof cluster_id === 'number' && pin.geometry.type === 'Point') {
+        const src = this.map.getSource<maplibregl.GeoJSONSource>(OFF_SRC);
+        const coords = pin.geometry.coordinates as [number, number];
+        src?.getClusterExpansionZoom(cluster_id).then(z => {
+          if (!this.disposed && this.present) this.map.easeTo({ center: coords, zoom: Math.min(z + .6, 15), duration: 600 });
+        }).catch(() => {});
+      }
+      return true;
+    }
+    const site = this.footprints?.hit(point);
+    if (typeof site?.workId === 'string') return this.cbs.onSelectWork?.(site.workId) ?? false;
+    if (typeof site?.qid !== 'string') return false;
+    this.cbs.onSelectOfflined(site.qid);
+    return true;
+  }
+
+  public sync(styleInstalled = false) {
+    if (this.disposed || !this.present || (!styleInstalled && !this.map.isStyleLoaded() && !this.map.getSource(OFF_SRC))) return;
     try {
       this.ensureSourcesAndLayers();
-      this.bindClicksOnce();
+      this.bindHoverOnce();
 
       const offSrc = this.map.getSource(OFF_SRC) as maplibregl.GeoJSONSource | undefined;
       if (offSrc) {
@@ -92,6 +145,7 @@ export class V5GlobeLayers {
       for (const id of [CITY_RING, CITY_LABEL]) {
         if (this.map.getLayer(id)) this.map.setLayoutProperty(id, 'visibility', cityVis);
       }
+      this.updateDetail();
     } catch {
       // Guard against transient style reload states
     }
@@ -199,30 +253,11 @@ export class V5GlobeLayers {
     }
   }
 
-  private bindClicksOnce() {
+  private bindHoverOnce() {
     if (this.bound) return;
     this.bound = true;
 
-    this.map.on('click', OFF_PIN, (e) => {
-      const qid = e.features?.[0]?.properties?.qid;
-      if (typeof qid === 'string') this.cbs.onSelectOfflined(qid);
-    });
-    this.map.on('click', OFF_CLUSTER, (e) => {
-      const feat = e.features?.[0];
-      const cid = feat?.properties?.cluster_id;
-      const src = this.map.getSource(OFF_SRC) as maplibregl.GeoJSONSource | undefined;
-      if (src && typeof cid === 'number' && feat?.geometry.type === 'Point') {
-        const coords = feat.geometry.coordinates as [number, number];
-        src.getClusterExpansionZoom(cid).then((z) => {
-          if (!this.disposed) this.map.easeTo({ center: coords, zoom: Math.min(z + 0.6, 15), duration: 600 });
-        }).catch(() => {});
-      }
-    });
-    this.map.on('click', CITY_RING, (e) => {
-      const id = e.features?.[0]?.properties?.id;
-      if (typeof id === 'string') this.cbs.onSelectCity(id);
-    });
-    for (const l of [OFF_PIN, OFF_CLUSTER, CITY_RING]) {
+    for (const l of [OFF_PIN, OFF_CLUSTER, CITY_RING, CITY_LABEL, 'v5-footprint-ground', 'v5-footprint-volume']) {
       this.map.on('mouseenter', l, () => {
         if (!this.disposed) this.map.getCanvas().style.cursor = 'pointer';
       });
@@ -234,5 +269,7 @@ export class V5GlobeLayers {
 
   public dispose() {
     this.disposed = true;
+    this.footprints?.dispose();
+    this.footprints = undefined;
   }
 }

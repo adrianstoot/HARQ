@@ -336,6 +336,13 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [v5Layers, setV5Layers] = useState<V5LayersState>({ offlined: false, cities: true });
   const [v5OfflinedItems, setV5OfflinedItems] = useState<V5OfflinedLandmark[]>([]);
   const [v5OfflinedLoading, setV5OfflinedLoading] = useState(false);
+  const [site, setSite] = useState<V5OfflinedLandmark | null>(null);
+  const locateSite = (item: V5OfflinedLandmark) => {
+    setV5PanelOpen(false);
+    setSite(item);
+    const zoom = item.qid === 'Q37200' ? 15.1 : item.qid === 'Q48435' ? 16.2 : 16;
+    sceneRef.current?.flyTo(item.lat, item.lng, zoom, 50, 0, settings.reduceMotion ? 0 : 1250);
+  };
   const [activeV5Landmark, setActiveV5Landmark] = useState<V5OfflinedLandmark | null>(null);
   const [activeV5City, setActiveV5City] = useState<V5WalkableCity | null>(null);
   const [activeV5Pair, setActiveV5Pair] = useState<V5AncientModernPair | null>(null);
@@ -793,6 +800,10 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
       onSelectV5Offlined: (qid) => {
         const found = v5ItemsRef.current.find((i) => i.qid === qid);
         if (found) setActiveV5Landmark(found);
+        else void ensureV5IndexLoaded().then(items => {
+          const selected = items.find(item => item.qid === qid);
+          if (selected && sceneRef.current === instance) setActiveV5Landmark(selected);
+        });
       },
       onSelectV5City: (cityId) => {
         const city = v5ReadyCities.find((c) => c.id === cityId);
@@ -1980,6 +1991,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   offlinedItems={v5OfflinedItems}
                   offlinedLoading={v5OfflinedLoading}
                   onToggleOpen={() => {
+                    setSite(null);
                     setV5PanelOpen(true);
                     setGeoPaletteOpen(false);
                     setLeftRailOpen(false);
@@ -1989,6 +2001,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   onClose={() => setV5PanelOpen(false)}
                   onChangeLayers={updateV5Layers}
                   onFlyTo={(lng, lat, z = 14, p = 56) => sceneRef.current?.flyTo(lat, lng, z, p, 0, 1000)}
+                  onLocateSite={locateSite}
                   onOpenOfflined={(item) => setActiveV5Landmark(item)}
                   onEnterCity={(city) => launchV5City(city, false)}
                   onOpenPair={(pair) => setActiveV5Pair(pair)}
@@ -2829,6 +2842,17 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             <LazyTrueSize settings={settings} suspended={false} onBack={() => setTrueSizeOpen(false)} />
           </React.Suspense>
         </div>
+      )}
+
+      {site && !historicalMode && !suspended && !activeV5Landmark && !activeV5City && (
+        <aside data-atlas-site={site.qid} className="atlas-site">
+          {site.previewPath && <img alt="" src={'./' + site.previewPath} />}
+          <div><strong>{site.name}</strong>
+            <small>{site.lat.toFixed(5)}° · {site.lng.toFixed(5)}° · {site.heading.toFixed(1)}°</small>
+          </div>
+          <button type="button" onClick={() => setActiveV5Landmark(site)}>{lang === 'es' ? 'Abrir 3D' : 'Open 3D'}</button>
+          <button type="button" aria-label={lang === 'es' ? 'Cerrar' : 'Close'} onClick={() => setSite(null)}><X size={16}/></button>
+        </aside>
       )}
 
       {activeV5Landmark && (

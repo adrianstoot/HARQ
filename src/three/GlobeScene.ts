@@ -587,6 +587,12 @@ export class GlobeScene {
     this.v5Layers = new V5GlobeLayers(this.map, {
       onSelectOfflined: (qid) => this.opts.onSelectV5Offlined?.(qid),
       onSelectCity: (cityId) => this.opts.onSelectV5City?.(cityId),
+      onSelectWork: (id) => {
+        const work = this.works.find(w => w.id === id);
+        if (!work) return false;
+        this.opts.onSelectWork(work);
+        return true;
+      },
     });
 
     // Track MapLibre style & tile loading cleanly with debounce + safety timeout
@@ -621,17 +627,18 @@ export class GlobeScene {
         this.clearEditorialMarkers();
         this.clearWorldEraMarkers();
         this.installHistoricalVectorLayers();
+        this.installAncientGhostLayers();
         this.rebuildHistoricalMarkers();
       } else {
         this.clearTacticalUnitMarkers();
         this.installEditorialOverlayLayers();
         this.installCountryPickLayers();
         this.installWorldEraLayers();
-        this.installAncientGhostLayers();
+        this.installSpotlight();
         installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
         installPeaksLayers(this.map, this.peaksVisible && !this.historicalMode);
         this.geoLayers?.reinstall();
-        this.v5Layers?.sync();
+        this.v5Layers?.sync(true);
         this.syncRomanRoadsLayer();
         this.syncPolarStationsLayer();
         this.syncInfluenceGraphLayer();
@@ -642,10 +649,13 @@ export class GlobeScene {
       }
     });
 
+    let closeRange = false;
     this.map.on('zoom', () => {
       if (this.disposed) return;
       if (this.historicalMode) return;
       const z = this.map.getZoom();
+      if (!closeRange && z >= 14.5) this.v5Layers?.updateDetail();
+      closeRange = z >= 14.5;
       const nextTier = this.getTierForZoom(z);
       const nextLights = this.markerMode === 'lights' || (nextTier === 'city' && z >= 12.2 && this.markerMode !== 'pins');
       if (nextTier !== this.currentTier || nextLights !== this.lastLightsOn) {
@@ -659,6 +669,7 @@ export class GlobeScene {
     });
 
     this.map.on('moveend', () => {
+      this.v5Layers?.updateDetail();
       if (this.disposed || this.historicalMode || this.reference) return;
       const z = this.map.getZoom();
       const nextTier = this.getTierForZoom(z);
@@ -676,17 +687,18 @@ export class GlobeScene {
         this.clearEditorialMarkers();
         this.clearWorldEraMarkers();
         this.installHistoricalVectorLayers();
+        this.installAncientGhostLayers();
         this.rebuildHistoricalMarkers();
       } else {
         this.clearTacticalUnitMarkers();
         this.installEditorialOverlayLayers();
         this.installCountryPickLayers();
         this.installWorldEraLayers();
-        this.installAncientGhostLayers();
+        this.installSpotlight();
         installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
         installPeaksLayers(this.map, this.peaksVisible && !this.historicalMode);
         this.geoLayers?.reinstall();
-        this.v5Layers?.sync();
+        this.v5Layers?.sync(true);
         this.syncRomanRoadsLayer();
         this.syncPolarStationsLayer();
         this.syncInfluenceGraphLayer();
@@ -736,6 +748,7 @@ export class GlobeScene {
         if (validPoint({ lat, lng })) this.opts.onCoordinate?.({ lat, lng }, work ?? undefined);
         return;
       }
+      if (!this.historicalMode && this.v5Layers?.selectAt(e.point)) return;
       if (this.polarVisible && this.map.getLayer('harq-polar-dots')) {
         const hitBox: [maplibregl.PointLike, maplibregl.PointLike] = [
           [e.point.x - 14, e.point.y - 14],
@@ -1695,6 +1708,7 @@ export class GlobeScene {
   public setWorldEraSnapshot(snapshot: WorldEraSnapshot | null) {
     this.worldEraSnapshot = snapshot;
     const isPast = Boolean(snapshot && snapshot.id !== 'present');
+    this.v5Layers?.setPresent(!isPast && !this.historicalMode);
     if (isPast && this.selectedCountryIso) {
       this.selectedCountryIso = null;
       this.updateCountrySelectionPaint();
@@ -2188,10 +2202,11 @@ export class GlobeScene {
     }
   }
 
-  // ═══════════════════ ANCIENT WONDERS GHOST LAYERS (ATLAS ACTUAL) ═══════════════════
+  // Vanished wonders belong to the historical globe. The present globe uses
+  // a separate work spotlight and the measured V5 outlines.
 
   private installAncientGhostLayers() {
-    if (this.disposed || this.historicalMode) return;
+    if (this.disposed || !this.historicalMode) return;
     const sourceId = 'ancient-wonders-ghost';
     if (!this.map.getSource(sourceId)) {
       this.map.addSource(sourceId, {
@@ -2232,6 +2247,26 @@ export class GlobeScene {
       });
     }
 
+    if (!this.map.getLayer('ancient-ghost-3d')) {
+      this.map.addLayer({
+        id: 'ancient-ghost-3d',
+        type: 'fill-extrusion',
+        source: sourceId,
+        paint: {
+          'fill-extrusion-color': ['get', 'color'],
+          'fill-extrusion-base': ['get', 'base'],
+          'fill-extrusion-height': ['get', 'height'],
+          'fill-extrusion-opacity': 0.56,
+          'fill-extrusion-vertical-gradient': true,
+        },
+        layout: {
+          visibility: this.ghostMode === '3d' ? 'visible' : 'none',
+        },
+      });
+    }
+  }
+
+  private installSpotlight() {
     if (!this.map.getSource('harq-spotlight')) {
       this.map.addSource('harq-spotlight', {
         type: 'geojson',
@@ -2265,28 +2300,10 @@ export class GlobeScene {
         },
       });
     }
-
-    if (!this.map.getLayer('ancient-ghost-3d')) {
-      this.map.addLayer({
-        id: 'ancient-ghost-3d',
-        type: 'fill-extrusion',
-        source: sourceId,
-        paint: {
-          'fill-extrusion-color': ['get', 'color'],
-          'fill-extrusion-base': ['get', 'base'],
-          'fill-extrusion-height': ['get', 'height'],
-          'fill-extrusion-opacity': 0.56,
-          'fill-extrusion-vertical-gradient': true,
-        },
-        layout: {
-          visibility: this.ghostMode === '3d' ? 'visible' : 'none',
-        },
-      });
-    }
   }
 
   private applyGhostVisibility() {
-    if (this.disposed || this.historicalMode) return;
+    if (this.disposed || !this.historicalMode) return;
     if (this.map.getLayer('ancient-ghost-3d')) {
       this.map.setLayoutProperty('ancient-ghost-3d', 'visibility', this.ghostMode === '3d' ? 'visible' : 'none');
     }
@@ -3110,6 +3127,7 @@ export class GlobeScene {
   ) {
     const modeChanged = this.historicalMode !== enabled;
     this.historicalMode = enabled;
+    this.v5Layers?.setPresent(!enabled && (!this.worldEraSnapshot || this.worldEraSnapshot.id === 'present'));
     this.syncCapitalVisibility();
     if (worldId) this.historicalWorldId = worldId;
     if (epoch) this.historicalEpoch = epoch;
@@ -3388,7 +3406,7 @@ export class GlobeScene {
   public setGhostMode(mode: GhostOverlayMode) {
     if (this.ghostMode === mode) return;
     this.ghostMode = mode;
-    if (!this.historicalMode) {
+    if (this.historicalMode) {
       this.applyGhostVisibility();
       if (this.selectedWorkId && VANISHED_WONDER_IDS.has(this.selectedWorkId)) {
         this.map.easeTo({

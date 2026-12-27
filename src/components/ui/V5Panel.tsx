@@ -38,6 +38,7 @@ interface V5PanelProps {
   onClose: () => void;
   onChangeLayers: (patch: Partial<V5LayersState>) => void;
   onFlyTo: (lng: number, lat: number, zoom?: number, pitch?: number) => void;
+  onLocateSite: (item: V5OfflinedLandmark) => void;
   onOpenOfflined: (item: V5OfflinedLandmark) => void;
   onEnterCity: (city: V5WalkableCity) => void;
   onOpenPair: (pair: V5AncientModernPair) => void;
@@ -80,6 +81,7 @@ export const V5Panel: React.FC<V5PanelProps> = ({
   onClose,
   onChangeLayers,
   onFlyTo,
+  onLocateSite,
   onOpenOfflined,
   onEnterCity,
   onOpenPair,
@@ -329,9 +331,9 @@ export const V5Panel: React.FC<V5PanelProps> = ({
                             <button
                               type="button"
                               onClick={() => {
-                                onFlyTo(item.lng, item.lat, 14.8, 56);
                                 onOpenOfflined(item);
                               }}
+                              data-atlas-model={item.qid}
                               className="text-left w-full"
                             >
                               <div className="text-[10.5px] font-medium text-[#f5ecd9] truncate">{item.name}</div>
@@ -343,6 +345,10 @@ export const V5Panel: React.FC<V5PanelProps> = ({
                               </div>
                             </button>
                           </div>
+                          <button type="button" className="rounded-full px-3 py-2 border border-white/20 text-xs text-[#ecd4a7]"
+                            data-locate-site={item.qid} onClick={() => onLocateSite(item)}>
+                            {es ? 'Huella' : 'Site'}
+                          </button>
                         </div>
                       ))}
                     </div>
