@@ -1,0 +1,121 @@
+/* Portada · shared materials, typography, focus and compact layouts */
+:root {
+  --pa-panel: rgba(22,20,17,.91);
+  --pa-border: rgba(238,224,195,.21);
+  --pa-ink: #f6f1e7;
+  --pa-soft: #d3ccbd;
+  --pa-accent: #e6c891;
+  --pa-display: var(--at-serif,Georgia,serif);
+  --pa-mono: var(--at-mono,ui-monospace,monospace);
+  --pa-depth: 0 14px 42px #0003, inset 0 1px 0 #fff1;
+}
+#root .hq-shell {--harq-r-outer:22px;--harq-r-inner:14px;--harq-r-button:22px;--at-gold-bright:var(--pa-accent)}
+#root :is(.hq-display,.hq-dialog h2,.hq-gwing h2,.hq-pet-title,.wrh-title,.city-title,.hq-tm-title,.hq-cs-title),
+:is([data-v5-model-viewer],[data-v5-ancient-modern]) h2 {
+  font-family:var(--pa-display);font-weight:500;letter-spacing:-.018em;
+}
+#root .hq-shell :is(.hq-kicker,.hq-pet-kicker,.hq-gwing-label,.hq-gtimeline-meta,.hq-gf-tab,.hq-tm-kicker,.wrh-kicker,.hq-cs-kicker) {
+  font:500 12px/1.35 var(--pa-mono)!important;letter-spacing:.065em!important;
+}
+#root .hq-shell :is(.hq-gwing,.hq-pet-palette,.hq-gfilter-bar,.hq-header,.hq-popover,.hq-mobile-drawer,.wrh-dock,.hq-gtimeline,.at-nav-pill,.hq-tools,.at-dock,.hq-country-org,.hq-dialog,.city-note,.hq-cs-card,.hq-eb-svg-card,.hq-tm-nav-pill,.hq-ar-rtabs,[data-melis-panel],[data-melis-toggle]),
+:is([data-v5-city-walk],[data-v5-ancient-modern],[data-v5-model-viewer],.past-atlas) {
+  scrollbar-color:#a79879 transparent;
+}
+#root .hq-shell :is(button,input:not([type=range],[type=checkbox],[type=radio]),select,textarea):not(.maplibregl-marker,.hq-card,.hq-pet-palette,.hq-unit,.hq-gwing) {
+  clip-path:none!important;
+  text-shadow:none;
+  transition:background-color .2s,border-color .2s,color .2s,box-shadow .25s,scale .25s cubic-bezier(.16,1,.3,1);
+}
+#root .hq-shell :is(button,select,input[type=text],input[type=search]):not(.maplibregl-marker,[class*=card],[class*=tile],[class*=slide],[class*=thumb],[class*=banner],[class*=row],[class*=item],[class*=photo],[class*=hero],[class*=image],[class*=plate],[class*=frame],[class*=route],[class*=scene],[class*=cover],[class*=choice],[class*=answer],[class*=quest],[class*=panel],[class*=mode],[class*=stage],[class*=artwork],[class*=poster],[class*=portrait],[class*=art-]) {
+  border-radius:999px!important;
+}
+#root .hq-shell :is(.hq-gwing,.hq-pet-palette,.hq-country-org,.hq-popover,.hq-mobile-drawer,.hq-dialog,[data-melis-panel],.hq-gf-results,.hq-cs-card,.hq-ar-spec-grid>div,.hq-eb-svg-card,.hq-tm-audit-card,.city-note,.city-register,.wrh-panel,.hq-cs-subbox,.hq-ar-rtabs,.hq-tm-nav-pill,.at-harq-dropdown),
+:is([data-v5-model-viewer],[data-v5-ancient-modern])>div:first-child {
+  clip-path:none!important; border:1px solid var(--pa-border)!important;
+  border-radius:20px!important;background:var(--pa-panel)!important;box-shadow:var(--pa-depth)!important;
+  color:var(--pa-ink)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(112%); backdrop-filter:blur(20px) saturate(112%);
+}
+#root .hq-shell :is(.hq-gfilter-bar,.at-nav-pill,.hq-tools,.wrh-dock,.hq-gtimeline,.hq-gwing-toggle,[data-melis-toggle]),
+[data-v5-city-walk] .pointer-events-auto {
+  border:1px solid var(--pa-border)!important; background:var(--pa-panel)!important; color:var(--pa-ink)!important;
+  border-radius:28px!important; backdrop-filter:blur(22px) saturate(115%)!important;
+  box-shadow:var(--pa-depth)!important;clip-path:none!important;
+}
+#root .hq-shell :is(.hq-primary,.hq-tt-cta,.hq-cs-cta,.hq-gpill.is-active,.hq-gf-tab.is-on,.past-enter,.wrh-dock-3d.is-ready,[data-harq-v5-wing] button[aria-pressed=true],[data-v5-city-exit]) {
+  background:var(--pa-accent)!important;color:#241e14!important;border-color:#eddbb6!important; box-shadow:none!important;
+}
+#root .hq-shell :is(.hq-gwing-svg,.hq-gwing-glass) {display:none!important}
+#root .hq-shell .hq-pet-palette::before,#root .hq-shell .hq-pet-palette::after,#root .hq-shell .wrh-dock::before{display:none!important}
+#root .hq-shell .hq-pet-palette {border-radius:18px!important;clip-path:none!important;height:auto!important;flex-shrink:0}
+#root .hq-shell :is(.hq-pet-ico,.hq-gwing-label,.hq-pet-go,.hq-pet-badge,.hq-current,.hq-tt-title,.hq-gwing .text-sky-300,.at-brand-subline) {color:var(--pa-accent)!important;text-shadow:none!important}
+#root .hq-shell .at-brand-subline-btn {box-shadow:none!important;background:#201e1bbd!important;border-color:var(--pa-border)!important}
+#root .hq-shell :is(.hq-pet-sub,.hq-pet-badge,.hq-pet-go,.hq-gwing button,.hq-gwing select,.hq-gwing input,.hq-gfilter-bar input,.hq-gfilter-bar button,.hq-gfilter-bar select,.hq-tools button,.at-nav-pill button,.wrh-dock button,.hq-nav-menu button,.hq-mobile-drawer button,[data-melis-toggle],.hq-gwing-toggle) {font-size:12px!important;letter-spacing:.015em!important}
+#root .hq-shell .hq-gwing {width:min(336px,calc(100vw - 28px))!important;padding:16px!important;max-height:min(680px, calc(100dvh - 218px))!important}
+#root .hq-shell .hq-gwing-inner {min-height:0;max-height:100%;overscroll-behavior:contain}
+#root .hq-shell [data-harq-v5-wing] .hq-gwing-inner {overflow:auto;padding:0!important}
+#root .hq-shell [data-harq-v5-wing] .hq-gwing-inner>.overflow-y-auto{min-height:132px}
+#root .hq-shell [data-atlas-city] {border-radius:15px!important;padding:12px!important;background:#ffffff06!important}
+#root .hq-shell [data-atlas-city] button {min-height:36px;font-family:inherit!important}
+#root .hq-shell .hq-gwing-wrap:has(.hq-gwing)>.hq-pet-palette {display:none!important}
+#root .hq-shell .hq-gwing-wrap:has(.hq-gwing) {z-index:49}
+#root .hq-shell .hq-gfilter-bar{gap:8px;max-width:calc(100vw - 24px)!important}
+#root .hq-shell .hq-gfilter-bar :is(.hq-gf-selects,.hq-gf-status){min-width:max-content;flex-shrink:0!important}
+#root .hq-shell .hq-gfilter-bar .hq-gfilter-search{min-width:174px!important}
+#root .hq-shell .hq-gf-results{position:fixed;left:2vw;top:125px;width:min(380px,96vw)}
+#root .hq-shell .hq-gtimeline{padding:9px 16px!important;max-width:calc(100vw - 260px)!important}
+#root .hq-shell .wrh-dock{width:max-content!important;max-width:calc(100vw - 18px)!important;overflow-x:auto!important;scrollbar-width:thin}
+#root .hq-shell .wrh-dock :is(.wrh-dock-group,.wrh-dock-actions,button){flex-shrink:0}
+#root .hq-shell .past-atlas {top:124px;z-index:25}
+#root .hq-shell .past-atlas section{width:min(322px,calc(100vw - 24px));max-height:calc(100dvh - 227px)}
+#root .hq-shell .past-focus {border-radius:14px!important}
+#root .hq-shell .hq-gwing-wrap>.period-switch {display:none}
+:is([data-v5-ancient-modern],[data-v5-model-viewer],[data-v5-city-walk],.hq-gwing,.wrh-dock,.hq-popover,.hq-dialog) :is([class*="text-[9"],[class*="text-[10"],[class*="text-[11"],[class*="text-[8"],small) {font-size:12px!important;line-height:1.4!important}
+:is([data-v5-ancient-modern],[data-v5-model-viewer],[data-v5-city-walk]) button {border-radius:20px!important;min-height:38px;min-width:38px}
+[data-v5-model-viewer] .min-h-\[260px\] {background:#171612}
+[data-v5-model-viewer] .overflow-y-auto {overscroll-behavior:contain}
+#root .hq-shell :is(.hq-gwing,.hq-pet-palette,.hq-gfilter-bar) :is(select,input){background:#151412c7!important;color:var(--pa-ink)!important;border-color:var(--pa-border)!important}
+#root .hq-shell :is(.hq-gwing,.hq-gfilter-bar,.hq-popover) option {background:#191714;color:var(--pa-ink)}
+#root :is(button,select,input,a,[tabindex]):focus-visible,body [role=dialog] button:focus-visible {outline:2px solid #f1ce8e!important;outline-offset:3px}
+@media (hover:hover) {
+  #root .hq-shell :is(.hq-pet-palette,.hq-gwing button,.at-nav-pill button,.wrh-dock button,.hq-gfilter-bar button,.period-switch,.hq-primary):hover:not(:disabled) {border-color:#e6c891ab!important;box-shadow:inset 0 0 0 1px #e6c89133!important}
+  #root .hq-shell .hq-pet-palette:hover {background:#2c2821f5!important}
+}
+@media(max-width:1400px) {
+  #root .hq-shell .hq-gfilter-bar {overflow-x:auto!important;justify-content:flex-start!important;scrollbar-width:none!important}
+}
+@media(max-width:899px){
+  #root .hq-shell .hq-gwing-wrap>.period-switch {display:flex;min-height:44px;width:100%;padding:5px;font-size:12px}
+  #root .hq-shell .hq-gwing-wrap {bottom:78px!important;gap:6px!important}
+  #root .hq-shell .hq-gwing-wrap:has(.hq-gwing) {width:calc(100vw - 20px)!important;max-width:420px!important;max-height:calc(100dvh - 198px)!important;bottom:76px!important;left:10px!important;right:auto!important;top:auto!important}
+  #root .hq-shell .hq-gwing-wrap:has(.hq-gwing)>.hq-gwing {width:100%!important;max-height:calc(100dvh - 208px)!important;min-height:0!important;overflow-y:auto!important}
+  #root .hq-shell [data-wing-open=left] .hq-gwing-wrap.is-right,
+  #root .hq-shell [data-wing-open=right] .hq-gwing-wrap.is-left,
+  #root .hq-shell:has(.at-globe-ui[data-wing-open]) :is([data-melis-toggle],[data-melis-panel],[data-globe-onboarding-hint]),
+  #root .hq-shell:has([data-v5-city-walk],[data-v5-model-viewer],[data-v5-ancient-modern]) [data-melis-toggle] {display:none!important}
+  #root .hq-shell .hq-gwing-wrap:not(:has(.hq-gwing)) .hq-pet-palette {min-height:46px!important;max-width:calc(50vw - 12px)!important;padding:8px 10px!important}
+  #root .hq-shell .hq-pet-kicker {font-size:12px!important;letter-spacing:0!important;white-space:normal!important}
+  #root .hq-shell .hq-pet-palette :is(.hq-pet-sub,.hq-pet-title,.hq-pet-foot,.hq-pet-swatches,.hq-pet-badge){display:none!important}
+  #root .hq-shell :is(.hq-gwing button,.hq-gfilter-bar button,.hq-gwing select,.hq-gfilter-bar input,.hq-gfilter-bar select,.hq-gwing-toggle,.hq-tools button,.hq-mobile-drawer button,.hq-gt-btn,.past-atlas button,.wrh-dock button,[data-melis-toggle]),
+  :is([data-v5-model-viewer],[data-v5-city-walk],[data-v5-ancient-modern]) button{min-height:44px!important;min-width:44px!important}
+  #root .hq-shell .hq-tools {gap:0!important;padding:1px 3px!important}
+  #root .hq-shell .hq-gfilter-bar {min-height:54px!important;top:62px!important;left:10px!important;right:auto!important;width:calc(100vw - 20px)!important;transform:none!important;padding:4px 6px!important}
+  #root .hq-shell .hq-gtimeline {left:6px!important;bottom:8px!important;width:calc(100vw - 106px)!important;max-width:none!important;transform:none!important;gap:6px!important;padding:2px 6px!important}
+  #root .hq-shell .hq-gtimeline-meta {display:none!important}
+  #root .hq-shell [data-melis-toggle]{right:6px!important;bottom:9px!important;max-width:90px;padding:4px 8px!important}
+  #root .hq-shell .past-atlas {top:142px}
+  #root .hq-shell .past-atlas section {max-height:calc(100dvh - 244px)}
+  [data-v5-model-viewer]>div:first-child{max-height:95dvh!important;overflow-y:auto!important}
+  [data-v5-model-viewer]>div:first-child>div:nth-child(2){flex:0 0 auto;overflow:visible}
+  [data-v5-model-viewer] .min-h-\[260px\]{height:38dvh;flex:none}
+  [data-v5-model-viewer]>div:first-child>div:first-child{position:sticky;top:0;z-index:3;background:#181611}
+}
+@media(prefers-reduced-motion:reduce){
+  #root .hq-shell :is(button,input,select,.hq-gwing,.hq-pet-palette,.hq-popover),[role=dialog] button{transition:none!important;animation:none!important}
+}
+
+#root .hq-shell [data-globe-onboarding-hint] {bottom:98px!important;font-size:12px!important;letter-spacing:.04em!important;border-radius:20px!important}
+#root .hq-shell .hq-gwing-inner :is(button,a,select) {border-radius:16px!important;clip-path:none!important}
+#root .hq-shell .hq-pet-palette {border-radius:16px!important}
+#root .hq-shell .at-brand-subline {font-size:12px!important;letter-spacing:.04em!important}
+@media (max-width:899px){#root .hq-shell [data-globe-onboarding-hint]{display:none!important}}

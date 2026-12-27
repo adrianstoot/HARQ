@@ -201,16 +201,17 @@ export const V5Panel: React.FC<V5PanelProps> = ({
           <div className="grid grid-cols-4 gap-1 border-b border-white/10 pb-1.5">
             {(
               [
-                { id: 'ciudades', lbl: es ? 'Camin.' : 'Walk', ico: Footprints },
-                { id: 'obras', lbl: '173', ico: Box },
-                { id: 'epocas', lbl: es ? 'Ant.' : 'Era', ico: Layers },
-                { id: 'licencias', lbl: es ? 'Reg.' : 'Lic.', ico: ShieldAlert },
+                { id: 'ciudades', lbl: es ? 'Visitas' : 'Walk', ico: Footprints },
+                { id: 'obras', lbl: '3D', ico: Box },
+                { id: 'epocas', lbl: es ? 'Épocas' : 'Eras', ico: Layers },
+                { id: 'licencias', lbl: es ? 'Créditos' : 'Credits', ico: ShieldAlert },
               ] as const
             ).map((t) => {
               const Icon = t.ico;
               return (
                 <button
                   key={t.id}
+                  aria-pressed={tab === t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
                   className={`flex flex-col items-center gap-0.5 rounded-lg py-1 text-[9.5px] font-mono transition ${
@@ -233,6 +234,7 @@ export const V5Panel: React.FC<V5PanelProps> = ({
                 {cities.map((c) => (
                   <div
                     key={c.id}
+                    data-atlas-city={c.id}
                     className="rounded-xl border border-white/10 bg-white/[0.03] p-2 space-y-1"
                   >
                     <div className="flex items-start justify-between gap-1.5">

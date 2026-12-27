@@ -490,8 +490,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   }, [capitalQuery, lang]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(true);
-  const [leftRailOpen, setLeftRailOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1060 : true));
-  const [rightRailOpen, setRightRailOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1140 : false));
+  const [leftRailOpen, setLeftRailOpen] = useState(false);
+  const [rightRailOpen, setRightRailOpen] = useState(false);
   const [timelineYear, setTimelineYear] = useState<number>(TIMELINE_MAX);
   const [dataDensity, setDataDensity] = useState<1 | 2 | 3>(3);
   const [timelineResIdx, setTimelineResIdx] = useState<number>(1);
@@ -1365,7 +1365,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const compDistKm = compWorkA && compWorkB ? haversineKm(compWorkA, compWorkB) : 0;
 
   return (
-    <div className="at-globe-ui relative flex-1 flex overflow-hidden select-none" onPointerDown={dismissHint}>
+    <div data-wing-open={v5PanelOpen || geoPaletteOpen || leftRailOpen ? "left" : rightRailOpen ? "right" : undefined} className="at-globe-ui relative flex-1 flex overflow-hidden select-none" onPointerDown={dismissHint}>
       {/* ─────────────── 360° GLOBE CANVAS + FLOATING LUXURY GLASS HUD ─────────────── */}
       <div className="relative flex-1 min-w-0 h-full overflow-hidden bg-[#03060c]">
         <OrbitalSpaceBackdrop

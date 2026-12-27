@@ -8,6 +8,7 @@ import './styles/futuristicHud.css';
 import './styles/architoolLuxury.css';
 import './styles/harqTasteSystem.css';
 import './styles/harqTokens.css';
+import './styles/portada.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

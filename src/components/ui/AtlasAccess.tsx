@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useHarqSpringEntrance } from '@/hooks/useHarqSpring';
 import { Box, MapPin, X } from 'lucide-react';
 import type { Map as Globe } from 'maplibre-gl';
 import type { Language } from '@/types/harq';
@@ -37,6 +38,8 @@ export function AtlasAccess({ lang, workId, globe }: { lang: Language; workId?: 
   const es = lang === 'es';
   const [view, setView] = useState<View>();
   const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLElement>(null);
+  useHarqSpringEntrance(panel, [open], { y: -7, scale: 0.99 });
   const [selected, select] = useState(pairs.find(p => p.id === 'alexandria-250')!);
   const origin = useRef<HTMLElement | null>(null);
   const link = workId && atlasLink(workId);
@@ -71,7 +74,7 @@ export function AtlasAccess({ lang, workId, globe }: { lang: Language; workId?: 
       <button className="period-switch" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <X size={15}/> : <MapPin size={15}/>} {es ? 'Atlas histórico' : 'Historical atlas'}
       </button>
-      {open && <section>
+      {open && <section ref={panel}>
         <span>{es ? 'Ciudad · Época' : 'City · Period'}</span>
         <select value={selected.id} aria-label={es ? 'Época' : 'Period'}
           onChange={e => focus(pairs.find(p => p.id === e.target.value)!)}>
