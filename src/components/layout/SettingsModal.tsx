@@ -35,13 +35,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
     >
       <div
         dir={rtl ? 'rtl' : 'ltr'}
-        className={`w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border shadow-2xl transition ${
+        className={`w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden rounded-2xl border shadow-2xl transition ${
           dark ? 'bg-[#111115] border-white/15 text-[#F5F5F7]' : 'bg-white border-black/15 text-[#09090B]'
         }`}
       >
         {/* Header */}
         <div
-          className={`flex items-center justify-between px-6 py-4 border-b ${
+          className={`shrink-0 flex items-center justify-between px-6 py-4 border-b ${
             dark ? 'border-white/10' : 'border-black/10'
           }`}
         >
@@ -60,7 +60,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
           </button>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-6 space-y-6 flex-1 min-h-0 overflow-y-auto">
           {/* 7 Languages with Authentic Flags (Morocco Flag for Arabic) */}
           <section className="space-y-2.5">
             <label className="text-xs font-medium uppercase tracking-wider opacity-60">
@@ -246,7 +246,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, set
 
         {/* Footer */}
         <div
-          className={`px-6 py-3.5 border-t flex justify-end ${
+          className={`shrink-0 px-6 py-3.5 border-t flex justify-end ${
             dark ? 'border-white/10 bg-white/[0.02]' : 'border-black/10 bg-black/[0.02]'
           }`}
         >

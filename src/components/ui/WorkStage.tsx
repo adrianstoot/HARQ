@@ -138,7 +138,8 @@ function Magnifier({ slide, lang, title, step, count }: {
 
 function Frame({ slide, title }: { slide:Slide; title:string }) {
   const plate = slide.plan || slide.src.includes('-plate.');
-  return <span className="ws-frame" data-sheet={plate} style={{'--ws-photo': `url("${slide.src}")`} as React.CSSProperties}>
+  return <span className="ws-frame" data-sheet={plate}>
+    {!plate && <img className="ws-underlay" src={slide.src} alt="" aria-hidden="true" draggable={false} />}
     <img className="ws-art" src={slide.src} alt={title} draggable={false} />
   </span>;
 }

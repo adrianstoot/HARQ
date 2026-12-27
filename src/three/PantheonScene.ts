@@ -596,11 +596,12 @@ export class PantheonScene {
   }
 
   private buildDimensions() {
-    this.dimLine(new THREE.Vector3(-R_IN, 49, 0), new THREE.Vector3(R_IN, 49, 0), 'Ø int. 43,30 m', new THREE.Vector3(0, 1.4, 0));
-    this.dimLine(new THREE.Vector3(-33.5, 0, 0), new THREE.Vector3(-33.5, 2 * R_IN, 0), 'H 43,30 m', new THREE.Vector3(-1.8, 0, 0));
-    this.dimLine(new THREE.Vector3(-R_OC, 46.6, 0), new THREE.Vector3(R_OC, 46.6, 0), 'Óculo Ø 8,90 m', new THREE.Vector3(0, 1.3, 0));
-    this.dimLine(new THREE.Vector3(19.6, PODIUM + SURVEY.colBaseH, ROW_Z[0]), new THREE.Vector3(19.6, PODIUM + SURVEY.colBaseH + SURVEY.colShaftH, ROW_Z[0]), 'Fuste 11,70 m', new THREE.Vector3(2.5, 0, 0));
-    this.dimLine(new THREE.Vector3(-17.1, 0, 51.8), new THREE.Vector3(17.1, 0, 51.8), 'Pórtico 34,20 m', new THREE.Vector3(0, 1.2, 0));
+    const en = typeof document !== 'undefined' && document.documentElement.lang === 'en';
+    this.dimLine(new THREE.Vector3(-R_IN, 49, 0), new THREE.Vector3(R_IN, 49, 0), en ? 'Ø int. 43.30 m' : 'Ø int. 43,30 m', new THREE.Vector3(0, 1.4, 0));
+    this.dimLine(new THREE.Vector3(-33.5, 0, 0), new THREE.Vector3(-33.5, 2 * R_IN, 0), en ? 'H 43.30 m' : 'H 43,30 m', new THREE.Vector3(-1.8, 0, 0));
+    this.dimLine(new THREE.Vector3(-R_OC, 46.6, 0), new THREE.Vector3(R_OC, 46.6, 0), en ? 'Oculus Ø 8.90 m' : 'Óculo Ø 8,90 m', new THREE.Vector3(0, 1.3, 0));
+    this.dimLine(new THREE.Vector3(19.6, PODIUM + SURVEY.colBaseH, ROW_Z[0]), new THREE.Vector3(19.6, PODIUM + SURVEY.colBaseH + SURVEY.colShaftH, ROW_Z[0]), en ? 'Shaft 11.70 m' : 'Fuste 11,70 m', new THREE.Vector3(2.5, 0, 0));
+    this.dimLine(new THREE.Vector3(-17.1, 0, 51.8), new THREE.Vector3(17.1, 0, 51.8), en ? 'Portico 34.20 m' : 'Pórtico 34,20 m', new THREE.Vector3(0, 1.2, 0));
   }
 
   // ───────────────────────────── INTERACTION & SELECTION ─────────────────────────────

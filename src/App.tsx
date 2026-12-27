@@ -6,18 +6,22 @@ import { TitleBar } from '@/components/layout/TitleBar';
 import { SettingsModal } from '@/components/layout/SettingsModal';
 import { StartScreen } from '@/components/screens/StartScreen';
 import type { GlobeLaunchIntent } from '@/components/screens/GlobeScreen';
-import { PortalScreen } from '@/components/screens/PortalScreen';
-import { HarteScreen } from '@/components/screens/HarteScreen';
-import { ConcreteSteelScreen } from '@/components/screens/ConcreteSteelScreen';
-import { AlarifeScreen } from '@/components/screens/AlarifeScreen';
-import { QuizzScreen } from '@/components/screens/QuizzScreen';
 import { ATELIER_MODEL_IDS } from '@/three/atelier/atelierIds';
 import { useArchiveNavigation, markWelcomeSeen, type Frame } from '@/components/layout/useArchiveNavigation';
 import { GlobeEscapeMenu } from '@/components/ui/GlobeEscapeMenu';
 import { SkyDropTransition } from '@/components/ui/SkyDropTransition';
 import { CommandPalette, recordRecentWork } from '@/components/ui/CommandPalette';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { WorkRecord } from '@/components/screens/WorkRecord';
 import { useMedia } from '@/components/ui/archiveUI';
+
+// Lazy-load secondary modules so initial shell stays lean and fast
+const PortalScreen = lazy(() => import('@/components/screens/PortalScreen').then((m) => ({ default: m.PortalScreen })));
+const HarteScreen = lazy(() => import('@/components/screens/HarteScreen').then((m) => ({ default: m.HarteScreen })));
+const ConcreteSteelScreen = lazy(() => import('@/components/screens/ConcreteSteelScreen').then((m) => ({ default: m.ConcreteSteelScreen })));
+const AlarifeScreen = lazy(() => import('@/components/screens/AlarifeScreen').then((m) => ({ default: m.AlarifeScreen })));
+const QuizzScreen = lazy(() => import('@/components/screens/QuizzScreen').then((m) => ({ default: m.QuizzScreen })));
+const NotFoundScreen = lazy(() => import('@/components/screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })));
 
 // Fase 5 performance: defer all heavy 3D studios, Rhodes ancient globe & GLB/OBJ/STL/USDZ exporters
 // so nothing 3D blocks the main globe on load.
@@ -158,10 +162,13 @@ export const App: React.FC = () => {
     };
   }, [entering, finishEntry, reduced]);
 
-  // Sync HTML dark class, language attribute & persist preferences
+  // Sync HTML dark class, language attribute, document title & persist preferences
   useEffect(() => {
     const root = document.documentElement;
     root.lang = settings.lang;
+    document.title = settings.lang === 'es'
+      ? 'HARQ — Atlas 3D de Arquitectura, Historia y Construcción'
+      : 'HARQ — 3D Atlas of Architecture, History & Construction';
     if (settings.theme === 'dark') {
       root.classList.add('dark');
     } else {
@@ -238,9 +245,14 @@ export const App: React.FC = () => {
     }
   };
 
-  // Record recent viewed monuments & sync native View Transitions / Presentation Mode
+  // Record recent viewed monuments & close floating modals when route changes
   useEffect(() => {
     if (top.page === 'record' && top.workId) recordRecentWork(top.workId);
+    if (top.page === 'constructor') {
+      window.history.replaceState(null, '', '#/globo');
+    }
+    setSettingsOpen(false);
+    setEscapeMenuOpen(false);
   }, [top]);
 
   useEffect(() => {
@@ -349,8 +361,12 @@ export const App: React.FC = () => {
         if (!recordWork) {
           return (
             <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
-              <GlobeScreen settings={settings} launchIntent={null} suspended={suspended}
-                onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords} />
+              <NotFoundScreen
+                path={`obra/${frame.workId}`}
+                settings={settings}
+                onGlobe={() => navigate('globe')}
+                onCatalog={() => navigate('catalog')}
+              />
             </Suspense>
           );
         }
@@ -362,9 +378,13 @@ export const App: React.FC = () => {
           onOpenHarte={() => push({page:'harte'})} />;
       }
       case 'harte':
-        return <HarteScreen settings={settings}
-          onOpenWork={workId => push({page:'record', workId})}
-          onOpenAuthor={openAuthor} />;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <HarteScreen settings={settings}
+              onOpenWork={workId => push({page:'record', workId})}
+              onOpenAuthor={openAuthor} />
+          </Suspense>
+        );
       case 'geo':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
@@ -430,9 +450,17 @@ export const App: React.FC = () => {
           </Suspense>
         );
       case 'community':
-        return <PortalScreen mode="community" settings={settings} onSwitchMode={(m) => navigate(m)} />;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <PortalScreen mode="community" settings={settings} onSwitchMode={(m) => navigate(m)} />
+          </Suspense>
+        );
       case 'admin':
-        return <PortalScreen mode="admin" settings={settings} onSwitchMode={(m) => navigate(m)} />;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <PortalScreen mode="admin" settings={settings} onSwitchMode={(m) => navigate(m)} />
+          </Suspense>
+        );
       case 'codex':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
@@ -443,9 +471,17 @@ export const App: React.FC = () => {
           </Suspense>
         );
       case 'concrete':
-        return <ConcreteSteelScreen settings={settings} suspended={suspended} />;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <ConcreteSteelScreen settings={settings} suspended={suspended} />
+          </Suspense>
+        );
       case 'alarife':
-        return <AlarifeScreen settings={settings} suspended={suspended} />;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <AlarifeScreen settings={settings} suspended={suspended} />
+          </Suspense>
+        );
       case 'downloads':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
@@ -454,7 +490,22 @@ export const App: React.FC = () => {
           </Suspense>
         );
       case 'quizz':
-        return <QuizzScreen settings={settings} suspended={suspended} onOpenRecord={openRecord} />;
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <QuizzScreen settings={settings} suspended={suspended} onOpenRecord={openRecord} />
+          </Suspense>
+        );
+      case 'notfound':
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <NotFoundScreen
+              path={frame.path}
+              settings={settings}
+              onGlobe={() => navigate('globe')}
+              onCatalog={() => navigate('catalog')}
+            />
+          </Suspense>
+        );
       case 'work3d': {
         if (frame.workId === 'presa-hoover') {
           return (
@@ -503,7 +554,7 @@ export const App: React.FC = () => {
     >
       {!entering && top.page !== 'start' && (
         <TitleBar
-          screen={screen}
+          screen={screen === 'notfound' ? 'globe' : screen}
           onNavigate={navigateWithTransition}
           onBack={trail.length > 1 ? back : undefined}
           settings={settings}
@@ -547,7 +598,9 @@ export const App: React.FC = () => {
 
       {screen !== 'start' && <div className="hq-pages">
         {trail.map(frame => <PageLayer active={frame === top} key={frame.key}>
-          {renderPage(frame, settingsOpen || escapeMenuOpen || frame !== top)}
+          <ErrorBoundary key={frame.key} scope={frame.page} lang={settings.lang} onHome={() => navigate('globe')}>
+            {renderPage(frame, settingsOpen || escapeMenuOpen || frame !== top)}
+          </ErrorBoundary>
         </PageLayer>)}
       </div>}
 

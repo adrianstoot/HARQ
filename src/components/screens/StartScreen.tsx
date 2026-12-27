@@ -4,6 +4,7 @@ import {
   Maximize,
   Minimize,
   Search,
+  Swords,
   VolumeX,
   X,
 } from 'lucide-react';
@@ -229,18 +230,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         <div className="hi-top-icons">
           <button
             type="button"
-            className={`hi-icon-btn ${soundEnabled ? 'is-active' : ''}`}
-            onClick={onToggleSound}
-            aria-pressed={soundEnabled}
-            aria-label={soundEnabled ? (es ? 'Silenciar ambiente' : 'Mute ambient sound') : (es ? 'Activar ambiente' : 'Enable ambient sound')}
-            title={soundEnabled ? (es ? 'Sonido ON' : 'Sound ON') : (es ? 'Sonido OFF' : 'Sound OFF')}
-            data-inicio-sound-top
-          >
-            {soundEnabled ? <AudioLines size={17} strokeWidth={1.65} /> : <VolumeX size={17} strokeWidth={1.65} />}
-          </button>
-
-          <button
-            type="button"
             className={`hi-icon-btn ${searchOpen ? 'is-active' : ''}`}
             onClick={() => setSearchOpen((v) => !v)}
             aria-expanded={searchOpen}
@@ -348,6 +337,10 @@ export const StartScreen: React.FC<StartScreenProps> = ({
           <span className="hi-enter-rim-top" aria-hidden="true" />
           <span className="hi-enter-rim-bot" aria-hidden="true" />
           <span className="hi-enter-label">ENTER</span>
+        </button>
+        <button type="button" className="hi-daily-pill" disabled={entering}
+          onClick={() => location.assign('duelo.html')}>
+          <Swords size={16} /> {es ? 'Duelo de Reinos' : 'Duel of Kingdoms · ES'}
         </button>
       </section>
 

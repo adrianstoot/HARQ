@@ -65,7 +65,7 @@ function Plate({ item, portrait }: { item: Exhibit; portrait: boolean }) {
   const [upright, setUpright] = useState(false);
   return <>
     {upright && <img className="orbit-underlay" src={item.image} alt="" draggable={false} />}
-    <img className="orbit-photo" data-vertical={upright} src={item.image} alt="" draggable={false}
+    <img className="orbit-photo" data-vertical={upright} src={item.image} alt={item.title} draggable={false}
       decoding="async" onLoad={e => setUpright(!portrait && e.currentTarget.naturalWidth < e.currentTarget.naturalHeight * .95)} />
   </>;
 }

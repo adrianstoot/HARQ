@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronLeft, ChevronRight, ExternalLink, ImageOff, Palette, Search, Sparkles } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronLeft, ChevronRight, ImageOff, Palette, Search, Sparkles } from 'lucide-react';
 import type { AppSettings } from '@/types/harq';
 import { ERAS, WORKS } from '@/data/catalog';
 import { HARTE_CATALOG, HARTE_TIPO_LABELS, type HarteItem, type HarteTipo } from '@/data/harteCatalog';
@@ -514,11 +514,11 @@ export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, 
               </div>
 
               <div className="hrt-sources">
-                <strong>{es ? 'Fuentes de museo (sin Wikipedia)' : 'Museum sources (no Wikipedia)'}</strong>
+                <strong>{es ? 'Fuentes documentales (sin enlaces externos)' : 'Documented sources (no external links)'}</strong>
                 {active.fuentes.map((f, idx) => (
-                  <a key={idx} href={f.url} target="_blank" rel="noreferrer">
-                    <ExternalLink size={11} /> {f.nombre}
-                  </a>
+                  <span key={idx} className="hrt-source-plain" style={{ fontSize: '12px', color: 'rgba(234,227,210,0.78)', display: 'block', padding: '2px 0' }}>
+                    · {f.nombre}
+                  </span>
                 ))}
               </div>
 

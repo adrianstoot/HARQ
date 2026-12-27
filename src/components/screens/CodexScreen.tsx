@@ -1061,9 +1061,9 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor,onOpenWork,on
           type="button"
           onClick={() => { pause(true); setShowChing(true); }}
           style={{ borderColor: 'rgba(228,197,135,0.48)', color: '#f5dfb0', background: 'rgba(228,197,135,0.08)' }}
-          title="Cronología Universal Comparada 3D (Ching Vol. I y II)"
+          title={lang === 'es' ? 'Cronología Universal Comparada 3D (Ching Vol. I y II)' : 'Comparative 3D World Timeline (Ching Vol. I & II)'}
         >
-          <Layers size={15}/><span>Cronología 3D · Ching</span>
+          <Layers size={15}/><span>{lang === 'es' ? 'Cronología 3D · Ching' : '3D Timeline · Ching'}</span>
         </button>
       </div>
     </div>

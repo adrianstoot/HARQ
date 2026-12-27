@@ -258,8 +258,8 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 5,
-                  padding: '4px 11px',
+                  gap: 6,
+                  padding: '5px 12px',
                   borderRadius: 9999,
                   border: '1px solid rgba(228,197,135,0.85)',
                   background: 'rgba(228,197,135,0.22)',
@@ -270,7 +270,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                 }}
               >
                 <Sparkles size={11} />
-                <span>{es ? 'Misión Restauración' : 'Restoration Mission'}</span>
+                <span>{es ? 'Misión Restauración · Antes / Después' : 'Restoration Mission · Before / After'}</span>
               </button>
             )}
 
@@ -880,6 +880,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                 key={tab.id}
                 type="button"
                 data-pet-tab={tab.id}
+                aria-label={tab.label}
                 aria-pressed={activeTab === tab.id}
                 onClick={() => toggleTab(tab.id)}
               >
@@ -898,6 +899,13 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                 type="button"
                 className="wrh-dock-3d is-ready"
                 data-record-studio
+                aria-label={
+                  work.id === 'coloso-rodas'
+                    ? (es ? 'Recorrer Rodas 3D' : 'Tour Rhodes in 3D')
+                    : work.id === 'ronchamp' || work.id === 'presa-hoover'
+                      ? (es ? 'Visita 3D' : '3D Visit')
+                      : work.hasFull3DStudio ? '3D 360°' : '3D'
+                }
                 onClick={() => onStudio(work.id)}
               >
                 <Box size={14} />
@@ -927,6 +935,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                 type="button"
                 className="wrh-dock-util"
                 data-dock-restoration-mission
+                aria-label={es ? 'Misión Restauración' : 'Restoration Mission'}
                 onClick={() => setRestorationOpen(true)}
                 style={{ borderColor: 'rgba(228,197,135,0.6)', color: '#f6e2b4' }}
                 title={es ? 'Misión Restauración' : 'Restoration Mission'}
@@ -940,17 +949,31 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
               type="button"
               className="wrh-dock-util"
               data-dock-export-pdf
-              onClick={() => { void exportEditorialSheetPdf(work, lang); }}
-              title={es ? 'Exportar lámina editorial A3 (PDF)' : 'Export A3 editorial plate (PDF)'}
+              aria-label={es ? 'Exportar portfolio A4 vertical (1 folio PDF)' : 'Export A4 portrait portfolio (1-sheet PDF)'}
+              onClick={() => { void exportEditorialSheetPdf(work, lang, 'single'); }}
+              title={es ? 'Portfolio editorial A4 vertical (1 folio)' : 'A4 portrait editorial portfolio (1 page)'}
             >
               <FileDown size={14} />
-              <span>{es ? 'Lámina PDF' : 'PDF Plate'}</span>
+              <span>{es ? 'PDF A4' : 'PDF A4'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="wrh-dock-util"
+              data-dock-export-pdf-extended
+              aria-label={es ? 'Exportar dossier técnico A4 vertical (5 folios PDF)' : 'Export extended A4 technical dossier (5-page PDF)'}
+              onClick={() => { void exportEditorialSheetPdf(work, lang, 'extended'); }}
+              title={es ? 'Dossier técnico A4 vertical (5 folios con plano y notas)' : '5-page A4 technical dossier with plan & notes'}
+            >
+              <FileDown size={14} />
+              <span>{es ? 'Dossier 5F' : '5P Dossier'}</span>
             </button>
 
             <button
               type="button"
               className="wrh-dock-util"
               data-dock-notes
+              aria-label={es ? 'Notas de estudio y Ruta de Clase' : 'Study notes & Class Route'}
               onClick={() => setNotesOpen((v) => !v)}
               title={es ? 'Notas de estudio (.harqnotes.json) y Ruta de Clase' : 'Study notes & Class Route'}
             >
@@ -961,6 +984,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
             <button
               type="button"
               className="wrh-dock-util"
+              aria-label={es ? 'Comparar a escala' : 'Compare scale'}
               onClick={() => setCompareOpen(true)}
               title={es ? 'Comparar a escala' : 'Compare scale'}
             >
@@ -972,6 +996,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
               <button
                 type="button"
                 className="wrh-dock-util"
+                aria-label={ui('map')}
                 onClick={() => onGlobe('atlas')}
                 title={ui('map')}
               >

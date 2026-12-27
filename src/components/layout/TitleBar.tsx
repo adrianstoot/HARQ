@@ -154,6 +154,19 @@ export const TitleBar: React.FC<TitleBarProps> = ({
     };
   }, [openMenu]);
 
+  useEffect(() => {
+    if (!mobileDrawerOpen) return;
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setMobileDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onEscape, true);
+    return () => window.removeEventListener('keydown', onEscape, true);
+  }, [mobileDrawerOpen]);
+
   const globeActive = ['globe', 'ancient-globe', 'community', 'admin'].includes(screen);
   const harqActive = ['catalog', 'cities', 'codex', 'quizz', 'campaign', 'civilizations', 'concepts'].includes(screen);
 
@@ -253,15 +266,25 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                 <span className="at-brand-wordmark">HARQ</span>
               </button>
               {isGlobe && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 3, marginTop: 2 }}>
                   <button
                     type="button"
                     data-harq-nav="ancient-globe"
                     className="at-brand-subline-btn"
                     onClick={() => go('ancient-globe')}
                     title={es ? 'Abrir Globo del Mundo Antiguo' : 'Open Ancient World Globe'}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '2px 9px',
+                      borderRadius: 9999,
+                      border: '1px solid rgba(228,197,135,0.48)',
+                      background: 'linear-gradient(135deg, rgba(228,197,135,0.18), rgba(14,18,26,0.72))',
+                      boxShadow: 'inset 0 1px 0 rgba(255,245,214,0.22), 0 4px 12px rgba(0,0,0,0.35)',
+                    }}
                   >
-                    <span className="at-brand-subline">
+                    <span className="at-brand-subline" style={{ color: '#f5dca0', fontSize: 9.5, letterSpacing: '0.14em' }}>
                       {L(lang, {
                         es: 'MUNDO ANTIGUO',
                         en: 'ANCIENT WORLD',
@@ -273,7 +296,6 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                       })}
                     </span>
                   </button>
-                  <span style={{ opacity: 0.34, fontSize: 9, color: '#e4c587' }} aria-hidden="true">·</span>
                   <button
                     type="button"
                     data-harq-nav="new-world"
@@ -283,8 +305,18 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                       window.location.hash = '#/mundos/nuevo-mundo';
                     }}
                     title={es ? 'Abrir Nuevo Mundo · Conquistadores y Rutas' : 'Open New World · Voyages & Empires'}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '2px 9px',
+                      borderRadius: 9999,
+                      border: '1px solid rgba(125,211,252,0.45)',
+                      background: 'linear-gradient(135deg, rgba(56,189,248,0.16), rgba(12,20,32,0.72))',
+                      boxShadow: 'inset 0 1px 0 rgba(224,242,254,0.22), 0 4px 12px rgba(0,0,0,0.35)',
+                    }}
                   >
-                    <span className="at-brand-subline" style={{ color: '#9ed6ff' }}>
+                    <span className="at-brand-subline" style={{ color: '#9ed6ff', fontSize: 9.5, letterSpacing: '0.14em' }}>
                       {L(lang, {
                         es: 'NUEVO MUNDO',
                         en: 'NEW WORLD',
@@ -499,6 +531,10 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                   <Trophy size={13} />
                   <span>{t(UI_TEXT.navQuizz, lang)}</span>
                 </button>
+                <button type="button" role="menuitem" onClick={() => location.assign('duelo.html')}>
+                  <Swords size={13} />
+                  <span>{es ? 'Duelo de Reinos' : 'Duel of Kingdoms · ES'}</span>
+                </button>
                 <button
                   type="button"
                   role="menuitem"
@@ -541,15 +577,6 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           onClick={() => go('harte')}
         >
           <span>HARTE</span>
-        </button>
-
-        <button
-          type="button"
-          data-harq-nav="geo"
-          aria-current={screen === 'geo' ? 'page' : undefined}
-          onClick={() => go('geo')}
-        >
-          <span>GEO</span>
         </button>
 
         <button
@@ -675,6 +702,9 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           <>
             <div className="hq-mobile-drawer-backdrop" onClick={() => setMobileDrawerOpen(false)} />
             <aside className="hq-cad-frame hq-mobile-drawer" data-mobile-drawer-panel aria-label={es ? 'Menú móvil HARQ' : 'HARQ mobile menu'}>
+              <button type="button" className="hq-mobile-drawer-item" onClick={() => location.assign('duelo.html')}>
+                <Swords size={15} /> {es ? 'Duelo de Reinos' : 'Duel of Kingdoms · ES'}
+              </button>
               {([
                 ['start', es ? 'Inicio' : 'Start'],
                 ['globe', 'Globo 360°'],
@@ -683,7 +713,6 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                 ['codex', es ? 'Arquitectos' : 'Architects'],
                 ['harte', 'HARTE'],
                 ['quizz', 'Quiz 143'],
-                ['geo', 'GEO · True Size'],
                 ['daily', es ? 'Reto Diario' : 'Daily Challenge'],
                 ['downloads', es ? 'Descargas' : 'Downloads'],
                 ['community', es ? 'Portal comunidad' : 'Community Portal'],

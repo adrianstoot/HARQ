@@ -1,7 +1,7 @@
 {
   "name": "HARQ — Let's rebuild the world",
   "short_name": "HARQ",
-  "description": "Atlas interactivo 3D de historia de la arquitectura, globo geopolítico por épocas y constructor del Panteón.",
+  "description": "Atlas interactivo 3D de historia de la arquitectura, globo geopolítico por épocas y estudios PBR por capas.",
   "start_url": "./#/bienvenida",
   "display": "standalone",
   "orientation": "any",

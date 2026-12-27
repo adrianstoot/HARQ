@@ -55,6 +55,7 @@
 }
 .ws-stage[data-sheet=true] .ws-canvas { inset:auto; position:relative; grid-row:2; }
 .ws-frame,.ws-frame img { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.ws-frame .ws-underlay { display:none; }
 .ws-frame img { object-fit:cover; }
 .ws-photo-pending { color:#b9b3a8; font-size:14px; padding:24px; }
 .ws-frame .ws-art { object-fit:cover; object-position:center; }
@@ -121,9 +122,12 @@
   .ws-reel { justify-content:center; }
 }
 @media (max-width:640px) {
-  .ws-frame[data-sheet=false]::before {
-    content:""; position:absolute; inset:-24px;
-    background:var(--ws-photo) center / cover no-repeat;
+  .ws-frame .ws-underlay {
+    display:block;
+    inset:-24px;
+    width:calc(100% + 48px);
+    height:calc(100% + 48px);
+    object-fit:cover;
     filter:blur(22px) brightness(.65);
   }
   .ws-frame[data-sheet=false] .ws-art { object-fit:contain; }

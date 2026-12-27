@@ -12,7 +12,10 @@
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  background: #040811;
+  background:
+    radial-gradient(ellipse 72% 52% at 50% 42%, rgba(28, 52, 86, 0.34), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 82% 84%, rgba(228, 197, 135, 0.14), transparent 68%),
+    #050912;
   color: #f4f1ea;
 }
 .hq-wd2-bg {

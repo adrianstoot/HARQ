@@ -110,7 +110,7 @@ html .hq-shell .hq-header.at-header button.at-brand-subline-btn:hover .at-brand-
 /* ───────────────────── HORIZONTAL COMMAND FILTER BAR (UNDER HEADER) ───────────────────── */
 .hq-gfilter-bar {
   position: fixed;
-  top: 64px;
+  top: 66px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 32;
@@ -118,20 +118,21 @@ html .hq-shell .hq-header.at-header button.at-brand-subline-btn:hover .at-brand-
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px;
-  background: linear-gradient(180deg, rgba(8, 15, 26, 0.82) 0%, rgba(5, 10, 18, 0.68) 100%);
-  border-top: 1px solid rgba(154, 204, 255, 0.22);
-  border-bottom: 1px solid rgba(232, 196, 120, 0.36);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(12, 20, 34, 0.84) 0%, rgba(7, 12, 22, 0.78) 100%);
+  border: 1px solid rgba(154, 204, 255, 0.24);
+  border-bottom-color: rgba(232, 196, 120, 0.42);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
   overflow: visible;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(162, 210, 255, 0.14);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 .hq-gfilter-bar::before {
   content: '';
   position: absolute;
-  left: 24px;
-  right: 24px;
+  left: 36px;
+  right: 36px;
   bottom: -1px;
   height: 1px;
   background: linear-gradient(90deg, transparent 0%, rgba(132, 196, 255, 0.5) 22%, rgba(240, 206, 132, 0.88) 50%, rgba(132, 196, 255, 0.5) 78%, transparent 100%);
@@ -148,9 +149,9 @@ html .hq-shell .hq-gfilter-bar input.hq-gf-input {
   width: 100%;
   height: 30px;
   padding: 0 26px 0 28px;
-  background: rgba(12, 20, 34, 0.55);
-  border: none;
-  border-bottom: 1px solid rgba(176, 212, 255, 0.32);
+  border-radius: 9999px;
+  background: rgba(16, 26, 44, 0.62);
+  border: 1px solid rgba(176, 212, 255, 0.22);
   color: #f4f7fb;
   font-size: 11.5px;
   outline: none;
@@ -898,6 +899,26 @@ html .hq-shell button.hq-pet-palette:hover .hq-pet-go svg {
   .hq-pet-sub { display: none; }
   .hq-gtimeline { bottom: 10px; width: calc(100vw - 20px); }
   .hq-gtimeline-meta { display: none; }
+}
+@media (max-width: 640px) {
+  .hq-gfilter-bar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start !important;
+    width: calc(100vw - 16px) !important;
+    padding: 4px 8px !important;
+  }
+  .hq-gfilter-bar::-webkit-scrollbar { display: none; }
+  .hq-gfilter-bar > * { flex: 0 0 auto; }
+  html .hq-shell button.hq-pet-palette,
+  html .hq-shell button.hq-pet-palette.is-timeline,
+  html .hq-shell button.hq-pet-palette.is-worlds {
+    width: calc(50vw - 14px) !important;
+    padding: 7px 9px !important;
+  }
+  .hq-gwing-wrap { bottom: 64px !important; }
 }
 
 /* ───────────────────── ORGANIC COUNTRY PET PALETTE ───────────────────── */

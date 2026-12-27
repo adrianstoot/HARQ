@@ -57,6 +57,12 @@ import { LivingLoadingScreen } from '@/components/ui/LivingLoadingScreen';
 import { getLoadingConfig } from '@/data/loadingScreens';
 import { WorldChronologyPalette } from '@/components/ui/WorldChronologyPalette';
 import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
+import { GeoPetPalette, type GeoLayersState } from '@/components/ui/GeoPetPalette';
+import { MelisAssistant } from '@/components/ui/MelisAssistant';
+
+const LazyTrueSize = React.lazy(() =>
+  import('@/components/screens/GeoTrueSizeScreen').then((m) => ({ default: m.GeoTrueSizeScreen })),
+);
 import {
   AncientWonderIcon,
   ModernWonderIcon,
@@ -303,7 +309,52 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [showPolar, setShowPolar] = useState(false);
   const [showInfluence, setShowInfluence] = useState(false);
   const [showRomanRoads, setShowRomanRoads] = useState(true);
+  const [geoPaletteOpen, setGeoPaletteOpen] = useState(false);
+  const [trueSizeOpen, setTrueSizeOpen] = useState(false);
+  const [geoLayers, setGeoLayers] = useState<GeoLayersState>({
+    geoMode: false,
+    hideWorksInGeo: false,
+    rivers: false,
+    deserts: false,
+    ranges: false,
+    peaks: false,
+    maritime: false,
+    geology: false,
+  });
   const [sliceMode, setSliceMode] = useState(false);
+
+  const updateGeoLayers = React.useCallback((patch: Partial<GeoLayersState>) => {
+    setGeoLayers((prev) => {
+      const next = { ...prev, ...patch };
+      sceneRef.current?.setGeoLayers({
+        rivers: next.rivers,
+        deserts: next.deserts,
+        ranges: next.ranges,
+        maritime: next.maritime,
+        geology: next.geology,
+      });
+      if ('peaks' in patch) {
+        setShowPeaks(next.peaks);
+        sceneRef.current?.setPeaksVisible(next.peaks);
+      }
+      if ('hideWorksInGeo' in patch) {
+        sceneRef.current?.setWorksMarkersVisible(!next.hideWorksInGeo);
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const openGeo = () => {
+      setGeoPaletteOpen(true);
+      if (window.innerWidth < 900) {
+        setLeftRailOpen(false);
+        setRightRailOpen(false);
+      }
+    };
+    window.addEventListener('harq:open-geo', openGeo);
+    return () => window.removeEventListener('harq:open-geo', openGeo);
+  }, []);
   const [sliceBounds, setSliceBounds] = useState<{ minLat: number; maxLat: number; minLng: number; maxLng: number } | null>(null);
   const [hintVisible, setHintVisible] = useState(() => {
     try { return localStorage.getItem('harq_globe_hint_seen_v1') !== '1'; } catch { return false; }
@@ -489,6 +540,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   }, [sliceBounds]);
   const pendingTotal = filteredWorks.length - readyTotal;
   const uniTotal = useMemo(() => WORKS.filter((w) => w.isMandatoryRecognition).length, []);
+  const uniCatalogTotal = useMemo(() => ALL_CATALOG_WORKS.filter((w) => w.isMandatoryRecognition).length, []);
   const modernWondersCount = useMemo(
     () => filteredWorks.filter((w) => w.wonderKind === 'modern' || w.wonderKind === 'both').length,
     [filteredWorks],
@@ -1491,7 +1543,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   [
                     { id: 'ALL', label: `${lang === 'es' ? 'Todas' : 'All'} (${filteredWorks.length})`, dot: null },
                     { id: 'READY', label: '3D', dot: '#22c55e' },
-                    { id: 'UNI', label: `UNI (${uniTotal})`, dot: '#a855f7' },
+                    { id: 'UNI', label: `UNI (${uniTotal}/${uniCatalogTotal})`, dot: '#a855f7' },
                     { id: 'PENDING', label: lang === 'es' ? 'Archivo' : 'Archive', dot: '#ef4444' },
                   ] as const
                 ).map((opt) => (
@@ -1505,12 +1557,35 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                       ? (lang === 'es'
                           ? `${WORKS.length} obras geolocalizadas en el globo de ${ALL_CATALOG_WORKS.length} totales en el catálogo (${ALL_CATALOG_WORKS.length - WORKS.length} sin coordenadas).`
                           : `${WORKS.length} mapped works on globe out of ${ALL_CATALOG_WORKS.length} catalog records (${ALL_CATALOG_WORKS.length - WORKS.length} without coordinates).`)
-                      : undefined}
+                      : opt.id === 'UNI' && uniCatalogTotal > uniTotal
+                        ? (lang === 'es'
+                            ? `${uniTotal} obras obligatorias geolocalizadas en el globo de ${uniCatalogTotal} totales (${uniCatalogTotal - uniTotal} sin coordenadas).`
+                            : `${uniTotal} geolocated mandatory works out of ${uniCatalogTotal} total (${uniCatalogTotal - uniTotal} without coordinates).`)
+                        : undefined}
                   >
                     {opt.dot && <span className="hq-gf-dot" style={{ background: opt.dot }} />}
                     <span>{opt.label}</span>
                   </button>
                 ))}
+                <button
+                  type="button"
+                  data-filter-bar-geo
+                  aria-pressed={geoPaletteOpen}
+                  onClick={() => {
+                    const next = !geoPaletteOpen;
+                    setGeoPaletteOpen(next);
+                    if (next && window.innerWidth < 900) {
+                      setLeftRailOpen(false);
+                      setRightRailOpen(false);
+                    }
+                  }}
+                  className={`hq-gf-tab ${geoPaletteOpen ? 'is-active' : ''}`}
+                  style={{ borderColor: 'rgba(125,211,252,0.52)', color: '#bae6fd' }}
+                  title={lang === 'es' ? 'Abrir Atlas Geográfico y Geología (ríos, relieve, desiertos, clima, True Size y juego)' : 'Open Geography & Geology Atlas'}
+                >
+                  <span className="hq-gf-dot" style={{ background: '#38bdf8' }} />
+                  <span>GEO</span>
+                </button>
                 {(hasActiveFilters || timelineYear < TIMELINE_MAX || dataDensity < 3) && (
                   <button
                     type="button"
@@ -1616,7 +1691,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                             onClick={() => setWorldId(id)}
                             className={`hq-gpill text-center ${id === worldId ? 'is-active' : ''}`}
                           >
-                            {id === 'roma' ? 'Roma' : id === 'marruecos' ? 'Marruecos' : id === 'espana' ? 'España' : id === 'otomano' ? 'Otomano' : id === 'reino-unido' ? 'UK' : 'Francia'}
+                            {id === 'roma' ? (lang === 'es' ? 'Roma' : 'Rome') : id === 'marruecos' ? (lang === 'es' ? 'Marruecos' : 'Morocco') : id === 'espana' ? (lang === 'es' ? 'España' : 'Spain') : id === 'otomano' ? (lang === 'es' ? 'Otomano' : 'Ottoman') : id === 'reino-unido' ? (lang === 'es' ? 'Reino Unido' : 'UK') : (lang === 'es' ? 'Francia' : 'France')}
                           </button>
                         ))}
                       </div>
@@ -2062,6 +2137,23 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                       </button>
                       <button
                         type="button"
+                        data-open-geo-palette
+                        aria-pressed={geoPaletteOpen}
+                        onClick={() => {
+                          const next = !geoPaletteOpen;
+                          setGeoPaletteOpen(next);
+                          if (next && window.innerWidth < 900) {
+                            setLeftRailOpen(false);
+                            setRightRailOpen(false);
+                          }
+                        }}
+                        className={`hq-gpill ${geoPaletteOpen ? 'is-active' : ''}`}
+                        style={{ borderColor: 'rgba(125,211,252,0.55)', color: '#bae6fd' }}
+                      >
+                        <Compass size={11} className="inline mr-1" /> GEO
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => sceneRef.current?.zoomBy(1.35)}
                         className="hq-gpill"
                         aria-label="Zoom +"
@@ -2154,7 +2246,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                             >
                               <span className="truncate text-[10px] text-[#f6efe2]">{t(sw.title, lang).split('(')[0].trim()}</span>
                               <span className="font-mono text-[8.5px] text-[#e4c587] shrink-0">
-                                {sw.yearSort < 0 ? `${Math.abs(sw.yearSort)} a.C.` : sw.yearSort}
+                                {sw.yearSort < 0 ? `${Math.abs(sw.yearSort)} ${lang === 'es' ? 'a.C.' : 'BC'}` : sw.yearSort}
                               </span>
                             </button>
                           ))
@@ -2282,8 +2374,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             {!suspended && (() => {
               const pct = Math.max(0, Math.min(100, ((timelineYear - TIMELINE_MIN) / (TIMELINE_MAX - TIMELINE_MIN)) * 100));
               const ticks = [
-                { y: -2000, label: '2000 a.C.' },
-                { y: -1000, label: '1000 a.C.' },
+                { y: -2000, label: lang === 'es' ? '2000 a.C.' : '2000 BC' },
+                { y: -1000, label: lang === 'es' ? '1000 a.C.' : '1000 BC' },
                 { y: 0, label: '0' },
                 { y: 1000, label: '1000' },
                 { y: 2000, label: '2000' },
@@ -2388,7 +2480,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   </div>
 
                   <span className="hq-gtimeline-meta">
-                    {timelineYear < 0 ? `${Math.abs(timelineYear)} a.C.` : timelineYear} · {filteredWorks.length} {lang === 'es' ? 'obras' : 'works'}
+                    {timelineYear < 0 ? `${Math.abs(timelineYear)} ${lang === 'es' ? 'a.C.' : 'BC'}` : timelineYear} · {filteredWorks.length} {lang === 'es' ? 'obras' : 'works'}
                   </span>
                   <button
                     type="button"
@@ -2487,6 +2579,75 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
           lang={lang}
           onComplete={() => setSimLoadingKey(null)}
         />
+      )}
+
+      <GeoPetPalette
+        open={geoPaletteOpen}
+        lang={lang}
+        layers={geoLayers}
+        currentLat={Number(liveCoords.match(/(-?\d+(?:\.\d+)?)/)?.[1] ?? 41.9) * (liveCoords.includes('S') ? -1 : 1)}
+        onClose={() => setGeoPaletteOpen(false)}
+        onChangeLayers={updateGeoLayers}
+        onFlyTo={(lng, lat, z = 4.2) => sceneRef.current?.flyToCoord(lng, lat, z)}
+        onOpenTrueSize={() => {
+          setGeoPaletteOpen(false);
+          setTrueSizeOpen(true);
+        }}
+      />
+
+      <MelisAssistant
+        lang={lang}
+        rightOffsetPx={geoPaletteOpen && typeof window !== 'undefined' && window.innerWidth >= 960 ? 392 : 16}
+        onNavigate={(sc) => {
+          if (sc === 'start' || sc === 'catalog' || sc === 'cities' || sc === 'daily' || sc === 'timeline' || sc === 'worlds') {
+            onNavigateSection?.(sc);
+          } else if (sc === 'quizz') {
+            window.location.hash = '#/quizz';
+          } else if (sc === 'codex') {
+            window.location.hash = '#/codex';
+          } else if (sc === 'harte') {
+            window.location.hash = '#/harte';
+          } else if (sc === 'ancient-globe') {
+            window.location.hash = '#/mundo-antiguo';
+          } else {
+            window.location.hash = `#/${sc}`;
+          }
+        }}
+        onOpenWork={(w) => {
+          if (w.lat !== null && w.lng !== null) onOpenRecord(w as WorkItem);
+          else window.location.hash = `#/obra/${encodeURIComponent(w.id)}`;
+        }}
+        onFlyTo={(lng, lat, z = 4.5) => sceneRef.current?.flyToCoord(lng, lat, z)}
+        onGeoAction={(act) => {
+          if (act === 'truesize') {
+            setGeoPaletteOpen(false);
+            setTrueSizeOpen(true);
+            return;
+          }
+          setGeoPaletteOpen(true);
+          if (window.innerWidth < 900) {
+            setLeftRailOpen(false);
+            setRightRailOpen(false);
+          }
+          if (act === 'rivers') updateGeoLayers({ rivers: true });
+          else if (act === 'deserts') updateGeoLayers({ deserts: true });
+          else if (act === 'ranges') updateGeoLayers({ ranges: true });
+          else if (act === 'peaks') updateGeoLayers({ peaks: true, ranges: true });
+          else if (act === 'maritime') updateGeoLayers({ maritime: true });
+          else if (act === 'geology') updateGeoLayers({ geology: true });
+          else if (act === 'hide-works') updateGeoLayers({ hideWorksInGeo: !geoLayers.hideWorksInGeo });
+        }}
+      />
+
+      {trueSizeOpen && (
+        <div
+          data-embedded-truesize
+          style={{ position: 'fixed', inset: 0, zIndex: 85, background: '#05080f' }}
+        >
+          <React.Suspense fallback={<div style={{ height: '100%', display: 'grid', placeItems: 'center', color: '#e4c587', fontFamily: 'var(--at-mono)' }}>LOADING TRUE SIZE…</div>}>
+            <LazyTrueSize settings={settings} suspended={false} onBack={() => setTrueSizeOpen(false)} />
+          </React.Suspense>
+        </div>
       )}
 
       {hudGuideOpen && (

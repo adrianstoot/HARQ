@@ -10,11 +10,16 @@
     "prebuild": "node scripts/prepare-rodas.mjs",
     "dev:vite": "vite --port 5179 --strictPort",
     "dev": "vite --port 5179",
+    "duelo": "node scripts/duel.mjs",
+    "test:duelo": "node --experimental-strip-types --test tests/duel.test.mjs",
     "build": "tsc -b && vite build",
     "desktop:dev": "concurrently -k \"npm run dev:vite\" \"wait-on http://localhost:5179 && electron .\"",
     "desktop": "npm run build && electron .",
     "start": "electron .",
-    "test:integrity": "node scripts/check-catalog-integrity.mjs"
+    "test:integrity": "node scripts/check-catalog-integrity.mjs",
+    "audit:media": "node scripts/audit-media.mjs",
+    "audit:plans": "node scripts/audit-plans.mjs",
+    "check:budgets": "node scripts/check-budgets.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

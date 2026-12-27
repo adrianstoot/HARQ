@@ -1,8 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ArrowLeft, Compass, RotateCcw, Search, Trash2, X } from 'lucide-react';
 import type { AppSettings } from '@/types/harq';
+import { loadWorldCountriesPick } from '@/utils/countriesPickCache';
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 import {
   CURATED_COUNTRY_FACTS,
   formatAreaKm2,
@@ -367,10 +371,11 @@ export const GeoTrueSizeScreen: React.FC<GeoTrueSizeScreenProps> = ({
     map.on('mouseup', onUp);
     window.addEventListener('mouseup', onUp);
 
-    fetch('assets/geo/world-countries-pick.json')
-      .then((r) => r.json())
-      .then((fc: { features: RawCountryFeature[] }) => {
-        const list = (fc.features ?? []).sort((a, b) => a.properties.name.localeCompare(b.properties.name));
+    loadWorldCountriesPick()
+      .then((fc) => {
+        const list = ((fc?.features ?? []) as unknown as RawCountryFeature[]).sort((a, b) =>
+          a.properties.name.localeCompare(b.properties.name),
+        );
         catalogRef.current = list;
         setCatalog(list);
         resetDefaults(list);

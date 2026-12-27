@@ -10,7 +10,9 @@ import {
   GraduationCap,
   Image as ImageIcon,
   Layers,
+  Lightbulb,
   Lock,
+  Pause,
   Play,
   RotateCcw,
   ShieldCheck,
@@ -160,6 +162,9 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [timedOut, setTimedOut] = useState(false);
   const [remainingMs, setRemainingMs] = useState(QUESTION_DURATION_MS);
+  const [matchStarted, setMatchStarted] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [hintOpen, setHintOpen] = useState(false);
   const [toastCard, setToastCard] = useState<{ kind: 'work' | 'gold'; title: string; subtitle: string } | null>(null);
   const recentIdsRef = useRef<string[]>([]);
 
@@ -374,6 +379,8 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
       setQuestion(next);
       setPickedId(null);
       setTimedOut(false);
+      setHintOpen(false);
+      setPaused(false);
       setRemainingMs(QUESTION_DURATION_MS);
       if (bumpRound) setRoundNum((r) => r + 1);
     },
@@ -385,10 +392,10 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category, focusedArchitectId]);
 
-  // 10-Second Precision Countdown Loop (starts after image decode)
+  // 10-Second Precision Countdown Loop (never runs before Start, pauses on P/Pause, waits for image decode)
   const answered = pickedId !== null || timedOut;
   useEffect(() => {
-    if (!timed || answered || view !== 'arena' || suspended || !question || !imageReady) return;
+    if (!matchStarted || paused || !timed || answered || view !== 'arena' || suspended || !question || !imageReady) return;
     let raf = 0;
     let last = performance.now();
     const step = (now: number) => {
@@ -407,11 +414,27 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [timed, answered, view, suspended, question, imageReady]);
+  }, [matchStarted, paused, timed, answered, view, suspended, question, imageReady]);
+
+  // Keyboard P to pause/resume active quiz
+  useEffect(() => {
+    if (view !== 'arena' || !matchStarted || answered) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tg = e.target as HTMLElement | null;
+      if (tg?.closest('input,textarea,select,[contenteditable="true"]')) return;
+      if (e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        setPaused((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [view, matchStarted, answered]);
 
   // Handle Answer Selection + Unlock Collectible Work Cards & Golden Architect Cards!
   const handlePick = (optId: string) => {
-    if (!question || answered) return;
+    if (!question || answered || !matchStarted || paused) return;
     setPickedId(optId);
     const isCorrect = optId === question.correctId;
     ambientAudio.playSubtleClick();
@@ -482,6 +505,8 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
     setStreak(0);
     setRoundNum(1);
     setCorrectInRun(0);
+    setPaused(false);
+    setHintOpen(false);
     recentIdsRef.current = [];
     dealNext(category, false);
     ambientAudio.playSubtleClick();
@@ -535,6 +560,9 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
         </div>
 
         <div className="hq-qz-top-stats">
+          <button type="button" className="hq-qz-action" onClick={() => location.assign('duelo.html')}>
+            <Crown size={15} /> {es ? 'Duelo de Reinos' : 'Duel of Kingdoms · ES'}
+          </button>
           <div className="hq-qz-stat">
             <Trophy size={14} />
             <div>
@@ -647,6 +675,23 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
             </span>
           )}
 
+          {matchStarted && view === 'arena' && !answered && (
+            <button
+              type="button"
+              className="hq-qz-action"
+              data-quizz-pause-toggle
+              aria-pressed={paused}
+              aria-label={paused
+                ? L(lang, { es: 'Reanudar partida', en: 'Resume game', fr: 'Reprendre', pt: 'Retomar', de: 'Fortsetzen', ar: 'استئناف', zh: '继续' })
+                : L(lang, { es: 'Pausar partida', en: 'Pause game', fr: 'Pause', pt: 'Pausar', de: 'Pause', ar: 'إيقاف مؤقت', zh: '暂停' })}
+              onClick={() => setPaused((v) => !v)}
+              style={{ minHeight: '44px' }}
+            >
+              {paused ? <Play size={13} /> : <Pause size={13} />}
+              <span>{paused ? L(lang, { es: 'Reanudar', en: 'Resume', fr: 'Reprendre', pt: 'Retomar', de: 'Weiter', ar: 'استئناف', zh: '继续' }) : L(lang, { es: 'Pausa', en: 'Pause', fr: 'Pause', pt: 'Pausa', de: 'Pause', ar: 'إيقاف', zh: '暂停' })}</span>
+            </button>
+          )}
+
           <button type="button" className="hq-qz-action" onClick={handleRestartMatch} data-quizz-restart>
             <RotateCcw size={13} />
             <span>{es ? 'Reiniciar partida' : 'Restart game'}</span>
@@ -679,8 +724,110 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
         </div>
       )}
 
-      {/* MAIN STAGE: LIVE ARENA vs COLLECTIBLE CARD ALBUM */}
-      {view === 'arena' && question ? (
+      {/* MAIN STAGE: START GATE vs LIVE ARENA vs COLLECTIBLE CARD ALBUM */}
+      {view === 'arena' && !matchStarted ? (
+        <section
+          data-quizz-start-screen
+          style={{
+            maxWidth: '580px',
+            margin: '32px auto',
+            padding: '32px 28px',
+            borderRadius: '20px',
+            border: '1px solid rgba(228,197,135,0.42)',
+            background: 'linear-gradient(160deg, rgba(16,18,24,0.92), rgba(10,12,16,0.96))',
+            boxShadow: '0 24px 64px rgba(0,0,0,0.52)',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '16px',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'var(--at-mono)',
+              fontSize: '11px',
+              letterSpacing: '0.18em',
+              textTransform: 'uppercase',
+              color: '#e4c587',
+            }}
+          >
+            {L(lang, {
+              es: `${uniCount} obras obligatorias · Cronómetro detenido`,
+              en: `${uniCount} mandatory works · Timer stopped`,
+              fr: `${uniCount} œuvres obligatoires · Chrono arrêté`,
+              pt: `${uniCount} obras obrigatórias · Cronômetro parado`,
+              de: `${uniCount} Pflichtwerke · Timer gestoppt`,
+              ar: `${uniCount} معلماً إلزامياً · المؤقت متوقف`,
+              zh: `${uniCount} 项必考作品 · 计时未开始`,
+            })}
+          </span>
+          <h2
+            style={{
+              margin: 0,
+              fontFamily: "'Cormorant Garamond', Georgia, serif",
+              fontSize: 'clamp(28px, 4vw, 38px)',
+              fontWeight: 500,
+              color: '#fffbf2',
+            }}
+          >
+            {L(lang, {
+              es: '¿Listo para el reconocimiento visual?',
+              en: 'Ready for visual recognition?',
+              fr: 'Prêt pour la reconnaissance visuelle ?',
+              pt: 'Pronto para o reconhecimento visual?',
+              de: 'Bereit für die Bilderkennung?',
+              ar: 'هل أنت مستعد للتعرف البصري؟',
+              zh: '准备好进行识图挑战了吗？',
+            })}
+          </h2>
+          <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.55, color: 'rgba(234,227,210,0.76)' }}>
+            {L(lang, {
+              es: `Modo: ${timed ? 'Contrarreloj 10 s' : 'Estudio sin límite'} · Pulsa P para pausar en cualquier momento. La pista solo aparece si la pides.`,
+              en: `Mode: ${timed ? '10s Blitz' : 'Untimed Study'} · Press P to pause anytime. Hints appear only on demand.`,
+              fr: `Mode : ${timed ? '10 s chrono' : 'Étude libre'} · Touche P pour mettre en pause. Indice sur demande.`,
+              pt: `Modo: ${timed ? '10 s' : 'Estudo livre'} · Prima P para pausar. Dica apenas a pedido.`,
+              de: `Modus: ${timed ? '10 s Blitz' : 'Lernmodus'} · Drücke P für Pause. Hinweis nur auf Abruf.`,
+              ar: `الوضع: ${timed ? '10 ثوانٍ' : 'دراسة حرة'} · اضغط P للإيقاف المؤقت. التلميح عند الطلب فقط.`,
+              zh: `模式：${timed ? '10 秒限时' : '自由练习'} · 按 P 键随时暂停，提示按需显示。`,
+            })}
+          </p>
+          <button
+            type="button"
+            data-quizz-start-btn
+            onClick={() => {
+              setMatchStarted(true);
+              setPaused(false);
+              setRemainingMs(QUESTION_DURATION_MS);
+              ambientAudio.playSubtleClick();
+            }}
+            style={{
+              marginTop: '6px',
+              minHeight: '46px',
+              padding: '0 32px',
+              borderRadius: '9999px',
+              border: '1.5px solid rgba(242,208,136,0.9)',
+              background: 'linear-gradient(135deg, rgba(228,197,135,0.34), rgba(164,126,62,0.22))',
+              color: '#fff6de',
+              fontFamily: 'var(--at-mono)',
+              fontSize: '12px',
+              fontWeight: 600,
+              letterSpacing: '0.16em',
+              textTransform: 'uppercase',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              cursor: 'pointer',
+              boxShadow: '0 0 26px rgba(228,197,135,0.28)',
+            }}
+          >
+            <Play size={14} />
+            <span>
+              {L(lang, { es: 'Empezar', en: 'Start', fr: 'Commencer', pt: 'Começar', de: 'Starten', ar: 'ابدأ', zh: '开始' })}
+            </span>
+          </button>
+        </section>
+      ) : view === 'arena' && question ? (
         <section className="hq-qz-arena" data-quizz-arena>
           {/* LEFT: VISUAL SPECIMEN STAGE (PHOTO / CAD PLAN / 3D TOOL / ROMAN BUST) */}
           <div className={`hq-qz-visual-card is-${question.visualKind}`}>
@@ -721,6 +868,45 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
               </span>
             </div>
 
+            {paused && !answered && (
+              <div
+                data-quizz-paused-overlay
+                style={{
+                  position: 'relative',
+                  margin: '8px 0',
+                  padding: '10px 14px',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(228,197,135,0.48)',
+                  background: 'rgba(12,14,20,0.92)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  zIndex: 5,
+                }}
+              >
+                <span style={{ fontFamily: 'var(--at-mono)', fontSize: '11.5px', letterSpacing: '0.12em', color: '#f5d996' }}>
+                  {L(lang, { es: 'EN PAUSA · RELOJ DETENIDO', en: 'PAUSED · CLOCK STOPPED', fr: 'EN PAUSE', pt: 'EM PAUSA', de: 'PAUSIERT', ar: 'متوقف مؤقتاً', zh: '已暂停' })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPaused(false)}
+                  style={{
+                    minHeight: '44px',
+                    padding: '0 16px',
+                    borderRadius: '9999px',
+                    border: '1px solid rgba(228,197,135,0.75)',
+                    background: 'rgba(228,197,135,0.18)',
+                    color: '#fff6de',
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {L(lang, { es: 'Reanudar', en: 'Resume', fr: 'Reprendre', pt: 'Retomar', de: 'Fortsetzen', ar: 'استئناف', zh: '继续' })}
+                </button>
+              </div>
+            )}
+
             <div className="hq-qz-media-frame">
               <img src={question.visualSrc} alt="" draggable={false} onLoad={() => setImageReady(true)} onError={() => setImageReady(true)} />
               {question.visualKind === 'plan' && !answered && (
@@ -738,10 +924,24 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
             </div>
 
             {question.hint && (
-              <div className="hq-qz-hint-bar">
-                <ShieldCheck size={13} />
-                <span>{question.hint}</span>
-              </div>
+              hintOpen || answered ? (
+                <div className="hq-qz-hint-bar" data-quizz-hint-visible>
+                  <ShieldCheck size={13} />
+                  <span>{question.hint}</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  data-quizz-hint-btn
+                  className="hq-qz-hint-bar"
+                  onClick={() => setHintOpen(true)}
+                  aria-label={L(lang, { es: 'Mostrar pista', en: 'Show hint', fr: 'Afficher un indice', pt: 'Mostrar dica', de: 'Hinweis zeigen', ar: 'عرض التلميح', zh: '显示提示' })}
+                  style={{ cursor: 'pointer', width: '100%', minHeight: '44px', justifyContent: 'center' }}
+                >
+                  <Lightbulb size={13} />
+                  <span>{L(lang, { es: 'Ver pista', en: 'Show hint', fr: 'Voir l’indice', pt: 'Ver dica', de: 'Hinweis anzeigen', ar: 'إظهار التلميح', zh: '查看提示' })}</span>
+                </button>
+              )
             )}
           </div>
 
@@ -774,7 +974,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
                   <button
                     key={opt.id}
                     type="button"
-                    disabled={answered || !imageReady}
+                    disabled={answered || paused || !imageReady}
                     className={`hq-qz-opt ${stateCls}`}
                     onClick={() => handlePick(opt.id)}
                     data-quizz-option={idx}

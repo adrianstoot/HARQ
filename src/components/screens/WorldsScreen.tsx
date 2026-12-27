@@ -577,7 +577,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
                     <p>{es ? w.subtitleEs : w.subtitleEn}</p>
                     <div className="hq-wd2-card-foot">
                       <span>{w.chapters.length} {es ? 'capítulos' : 'chapters'}</span>
-                      {w.hasConquistadores && <span className="text-[#f4cf7c]">⛵ 27 rutas</span>}
+                      {w.hasConquistadores && <span className="text-[#f4cf7c]">{es ? '⛵ 27 rutas' : '⛵ 27 routes'}</span>}
                     </div>
                   </div>
                 </button>

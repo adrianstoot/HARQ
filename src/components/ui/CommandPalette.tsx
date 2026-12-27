@@ -77,7 +77,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       { id: 'nav-harte', group: es ? 'Navegación' : 'Navigation', label: 'HARTE', meta: es ? 'Pintura y escultura' : 'Art & sculpture', action: () => onNavigate('harte') },
       { id: 'nav-quizz', group: es ? 'Navegación' : 'Navigation', label: 'Quiz 143', meta: es ? 'Contrarreloj 10 s' : '10 s challenge', action: () => onNavigate('quizz') },
       { id: 'nav-worlds', group: es ? 'Navegación' : 'Navigation', label: es ? 'Mundos · Nuevo Mundo' : 'Worlds · New World', meta: es ? 'Conquistadores · 27 rutas' : '27 routes', action: () => { window.location.hash = '#/mundos/nuevo-mundo'; } },
-      { id: 'nav-geo', group: es ? 'Navegación' : 'Navigation', label: 'GEO · True Size', meta: es ? 'Mercator real' : 'Mercator compare', action: () => onNavigate('geo') },
+      { id: 'nav-geo', group: es ? 'Navegación' : 'Navigation', label: es ? 'Atlas Geográfico · True Size' : 'Geography Atlas · True Size', meta: es ? 'Ríos · Relieve · Geología' : 'Rivers · Relief · Geology', action: () => { window.dispatchEvent(new CustomEvent('harq:open-geo')); onNavigate('globe'); } },
       { id: 'nav-daily', group: es ? 'Navegación' : 'Navigation', label: es ? 'Reto Diario' : 'Daily Challenge', meta: es ? 'Racha local' : 'Streak', action: () => onNavigate('daily') },
       { id: 'act-cine', group: es ? 'Acciones' : 'Actions', label: es ? 'Modo Presentación (HUD limpio)' : 'Presentation Mode (clean HUD)', meta: 'F', action: onTogglePresentation },
     ];

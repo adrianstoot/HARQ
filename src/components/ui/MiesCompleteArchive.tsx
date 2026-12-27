@@ -25,6 +25,7 @@ export const MiesCompleteArchive: React.FC<{ es: boolean }> = ({ es }) => {
   const [open, setOpen] = useState(true);
   const [etapa, setEtapa] = useState('Todas');
   const [q, setQ] = useState('');
+  const [limit, setLimit] = useState(50);
 
   const filtered = useMemo(() => {
     const norm = q.trim().toLowerCase();
@@ -88,7 +89,7 @@ export const MiesCompleteArchive: React.FC<{ es: boolean }> = ({ es }) => {
               <input
                 type="search"
                 value={q}
-                onChange={(e) => setQ(e.target.value)}
+                onChange={(e) => { setQ(e.target.value); setLimit(50); }}
                 placeholder={es ? 'Filtrar entre las 121 obras…' : 'Filter across all 121 works…'}
                 style={{
                   width: '100%',
@@ -106,7 +107,7 @@ export const MiesCompleteArchive: React.FC<{ es: boolean }> = ({ es }) => {
                 <button
                   key={et}
                   type="button"
-                  onClick={() => setEtapa(et)}
+                  onClick={() => { setEtapa(et); setLimit(50); }}
                   style={{
                     padding: '4px 10px',
                     background: etapa === et ? 'rgba(228,197,135,0.22)' : 'rgba(255,255,255,0.04)',
@@ -137,7 +138,7 @@ export const MiesCompleteArchive: React.FC<{ es: boolean }> = ({ es }) => {
               paddingRight: 4,
             }}
           >
-            {filtered.map((o) => (
+            {filtered.slice(0, limit).map((o) => (
               <article
                 key={o.id}
                 style={{
@@ -161,6 +162,30 @@ export const MiesCompleteArchive: React.FC<{ es: boolean }> = ({ es }) => {
               </article>
             ))}
           </div>
+          {filtered.length > limit && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 10 }}>
+              <button
+                type="button"
+                onClick={() => setLimit((n) => n + 50)}
+                style={{
+                  minHeight: 40,
+                  padding: '0 20px',
+                  borderRadius: 9999,
+                  border: '1px solid rgba(228,197,135,0.48)',
+                  background: 'rgba(228,197,135,0.12)',
+                  color: '#fff2d0',
+                  fontFamily: 'var(--at-mono)',
+                  fontSize: 10.5,
+                  letterSpacing: '0.12em',
+                  cursor: 'pointer',
+                }}
+              >
+                {es
+                  ? `Mostrar más (${filtered.length - limit} restantes)`
+                  : `Show more (${filtered.length - limit} remaining)`}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </section>

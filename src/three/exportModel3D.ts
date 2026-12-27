@@ -33,7 +33,7 @@ export const EXPORT_FORMAT_META: {
   {
     id: 'stl',
     ext: '.stl',
-    label: 'STL (Malla 3D)',
+    label: 'STL (3D Mesh)',
     badge: { es: 'Impresión 3D', en: '3D Printing' },
     desc: { es: 'Bambu Studio, PrusaSlicer, Cura · Listo para maqueta física 3D', en: 'Bambu Studio, PrusaSlicer, Cura · Ready for 3D scale maquettes' },
   },

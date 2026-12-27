@@ -97,7 +97,22 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
   const [eraFocus, setEraFocus] = useState<EraId>(periods[0].id);
   const [workFocus, setWorkFocus] = useState('');
   const [filters, setFilters] = useState<Filter>(clear);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => {
+    const qs = location.hash.split('?')[1];
+    return qs ? (new URLSearchParams(qs).get('q') ?? '') : '';
+  });
+  useEffect(() => {
+    const [base, existingQs] = location.hash.split('?');
+    if (!base.startsWith('#/obras')) return;
+    const params = new URLSearchParams(existingQs ?? '');
+    if (query.trim()) params.set('q', query.trim());
+    else params.delete('q');
+    const qs = params.toString();
+    const target = qs ? `${base}?${qs}` : base;
+    if (location.hash !== target) {
+      try { history.replaceState(history.state, '', target); } catch { /* ignore */ }
+    }
+  }, [query]);
   const [dynasty, setDynasty] = useState<string | null>(null);
   const [panel, setPanel] = useState<Panel>();
   const [techniquesEra, setTechniquesEra] = useState<EraId | null>(null);

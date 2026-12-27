@@ -1,0 +1,11 @@
+{
+  "name": "HARQ · Duelo de Reinos",
+  "short_name": "HARQ Duelo",
+  "start_url": "./duelo.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#121b25",
+  "background_color": "#101b28",
+  "lang": "es",
+  "icons": [{ "src": "assets/architool-emblem.jpg", "type": "image/jpeg", "sizes": "512x512" }]
+}

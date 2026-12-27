@@ -12,6 +12,7 @@ export type Visit =
   | { page: 'record'; workId: string }
   | { page: 'work3d'; workId: Work3DId }
   | { page: 'cities'; workId?: string }
+  | { page: 'notfound'; path: string }
   | { page: 'globe'; mode?: 'atlas' | 'reference' | 'historical-explore' | 'historical-documentary' | 'world-snapshot'; workId?: string; epochId?: string; snapshotId?: string };
 
 export type Frame = Visit & { key: number };
@@ -84,6 +85,8 @@ export function visitToHash(visit: Visit): string {
       return '#/hormigon';
     case 'alarife':
       return '#/alarife';
+    case 'notfound':
+      return `#/${visit.path}`;
     case 'work3d':
       return visit.workId === 'ronchamp' || visit.workId === 'presa-hoover'
         ? `#/obra/${visit.workId}/visita-3d`
@@ -92,7 +95,9 @@ export function visitToHash(visit: Visit): string {
 }
 
 export function parseHashToVisit(rawHash: string): Visit | null {
-  const clean = rawHash.replace(/^#\/?/, '').trim();
+  const rawClean = rawHash.replace(/^#\/?/, '').trim();
+  if (!rawClean) return null;
+  const clean = rawClean.split('?')[0];
   if (!clean) return null;
   const parts = clean.split('/').map((p) => {
     try { return decodeURIComponent(p); } catch { return p; }
@@ -129,7 +134,7 @@ export function parseHashToVisit(rawHash: string): Visit | null {
     case 'harte':
       return { page: 'harte' };
     case 'geo':
-      return { page: 'geo' };
+      return { page: 'globe', mode: 'atlas' };
     case 'daily':
     case 'reto-diario':
       return { page: 'daily' };
@@ -166,7 +171,7 @@ export function parseHashToVisit(rawHash: string): Visit | null {
     case '3d':
       return arg1 ? { page: 'work3d', workId: arg1 as Work3DId } : { page: 'globe' };
     default:
-      return null;
+      return { page: 'notfound', path: clean };
   }
 }
 
@@ -201,7 +206,8 @@ export function useArchiveNavigation() {
 
   const syncHash = useCallback((frame: Frame, replace: boolean) => {
     const targetHash = visitToHash(frame);
-    if (location.hash === targetHash) return;
+    const currentBase = location.hash.split('?')[0];
+    if (currentBase === targetHash) return;
     writingHash.current = true;
     try {
       const entry = { harqSession: session.current, trail: latest.current };

@@ -1,9 +1,11 @@
 ﻿import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import miniature3dIds from 'virtual:miniatures-3d';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Language, ThemeMode, WorkItem } from '@/types/harq';
 import { canonicalCityId } from '@/data/cityWorks';
 import { gridAround, toUTM, validPoint, type Point } from '@/geo/coordinates';
+import { loadWorldCountriesPick } from '@/utils/countriesPickCache';
 import {
   buildAncientWondersGhostGeoJSON,
   GhostOverlayMode,
@@ -44,6 +46,7 @@ import {
   removeCapitalLayers, setCapitalVisibility,
 } from '@/three/worldCapitalsLayer';
 import { installPeaksLayers, setPeaksVisibility } from '@/three/worldPeaksLayer';
+import { WorldGeographyLayerController, type GeoLayerState } from '@/three/worldGeographyLayers';
 import {
   getCachedClippedWorldEpoch,
   getCachedClippedWorldEra,
@@ -189,16 +192,19 @@ const MINIATURE_CLUSTER_ORDER = [
   'aula-magna-caracas',
 ];
 
-function getPure3DMiniatureUrl(workId: string): string {
-  return `assets/miniatures3d/${workId}.webp`;
+const AVAILABLE_MINIATURE_IDS = new Set<string>(miniature3dIds);
+
+function getPure3DMiniatureUrl(workId: string): string | null {
+  return AVAILABLE_MINIATURE_IDS.has(workId) ? `assets/miniatures3d/${workId}.webp` : null;
 }
 
 function pickMiniatureWorkForGroup(group: WorkItem[]): WorkItem | null {
   for (const id of MINIATURE_CLUSTER_ORDER) {
+    if (!AVAILABLE_MINIATURE_IDS.has(id)) continue;
     const found = group.find((w) => w.id === id);
     if (found) return found;
   }
-  return group[0] ?? null;
+  return group.find((w) => AVAILABLE_MINIATURE_IDS.has(w.id)) ?? null;
 }
 
 export interface GlobeClusterNode {
@@ -510,6 +516,8 @@ export class GlobeScene {
   private polarVisible = false;
   private influenceVisible = false;
   private romanRoadsVisible = true;
+  private worksMarkersVisible = true;
+  private geoLayers?: WorldGeographyLayerController;
   private sliceMode = false;
   private sliceAnchor: [number, number] | null = null;
   private sliceAnchorMarker?: maplibregl.Marker;
@@ -570,6 +578,7 @@ export class GlobeScene {
 
     this.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     this.overlay3d = new GlobeThreeOverlay(this.map);
+    this.geoLayers = new WorldGeographyLayerController(this.map, this.lang);
 
     // Track MapLibre style & tile loading cleanly with debounce + safety timeout
     this.setLoadingState(true, true);
@@ -612,6 +621,7 @@ export class GlobeScene {
         this.installAncientGhostLayers();
         installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
         installPeaksLayers(this.map, this.peaksVisible && !this.historicalMode);
+        this.geoLayers?.reinstall();
         this.syncRomanRoadsLayer();
         this.syncPolarStationsLayer();
         this.syncInfluenceGraphLayer();
@@ -665,6 +675,7 @@ export class GlobeScene {
         this.installAncientGhostLayers();
         installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
         installPeaksLayers(this.map, this.peaksVisible && !this.historicalMode);
+        this.geoLayers?.reinstall();
         this.syncRomanRoadsLayer();
         this.syncPolarStationsLayer();
         this.syncInfluenceGraphLayer();
@@ -1724,6 +1735,22 @@ export class GlobeScene {
     setPeaksVisibility(this.map, visible && !this.historicalMode && !isPast);
   }
 
+  public setGeoLayers(patch: Partial<GeoLayerState>) {
+    if (this.disposed) return;
+    this.geoLayers?.sync(patch);
+  }
+
+  public setWorksMarkersVisible(visible: boolean) {
+    if (this.worksMarkersVisible === visible) return;
+    this.worksMarkersVisible = visible;
+    if (this.disposed) return;
+    if (!visible) {
+      this.clearMarkers();
+    } else if (!this.historicalMode) {
+      this.rebuildMarkers(true);
+    }
+  }
+
   public setPolarStationsVisible(visible: boolean) {
     this.polarVisible = visible;
     if (this.disposed || !this.map.isStyleLoaded()) return;
@@ -1988,8 +2015,7 @@ export class GlobeScene {
   private ensureCountriesPickLoaded(): Promise<GeoJSON.FeatureCollection | null> {
     if (this.countriesPickGeo) return Promise.resolve(this.countriesPickGeo);
     if (this.countriesPickPromise) return this.countriesPickPromise;
-    this.countriesPickPromise = fetch('assets/geo/world-countries-pick.json')
-      .then((r) => (r.ok ? r.json() : null))
+    this.countriesPickPromise = loadWorldCountriesPick()
       .then((fc: GeoJSON.FeatureCollection | null) => {
         this.countriesPickGeo = fc;
         this.countriesPickPromise = null;
@@ -2639,7 +2665,7 @@ export class GlobeScene {
     this.opts.onTierChange?.(nextTier, zoom);
 
     this.clearMarkers();
-    if (this.reference) return;
+    if (!this.worksMarkersVisible || this.reference) return;
     const nodes = this.computeClusters(nextTier);
     const dark = this.theme === 'dark';
     const useCutouts = this.markerMode === 'cutouts';
@@ -3372,6 +3398,7 @@ export class GlobeScene {
       removeCapitalLayers(this.map, previousLang);
       installCapitalLayers(this.map, lang, this.shouldShowCapitals());
     }
+    this.geoLayers?.setLang(lang);
     if (this.historicalMode) {
       this.rebuildHistoricalMarkers();
     } else {
@@ -3578,6 +3605,8 @@ export class GlobeScene {
     this.explorerShipMarker = undefined;
     this.clearWorldEraMarkers();
     this.clearEditorialMarkers();
+    this.geoLayers?.dispose();
+    this.geoLayers = undefined;
     this.overlay3d?.dispose();
     this.overlay3d = undefined;
     this.map.remove();

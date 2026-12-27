@@ -278,3 +278,50 @@ html .hq-shell .hq-record-hud .wrh-dock button.wrh-dock-3d.is-ready {
   .hq-record-hud .ws-nav { padding-right: 68px !important; }
   .hq-record-hud .wrh-dock button span { display: none; }
 }
+@media (max-width: 640px) {
+  .hq-record-hud .wrh-title-hud {
+    top: 64px !important;
+    left: 12px !important;
+    right: 12px !important;
+    max-width: none !important;
+  }
+  .hq-record-hud .wrh-title-glass {
+    padding: 12px 14px !important;
+    border-radius: 18px !important;
+  }
+  .hq-record-hud .wrh-title-glass h1 {
+    font-size: 22px !important;
+  }
+  .hq-record-hud .wrh-summary-preview {
+    display: none;
+  }
+  .hq-record-hud .ws-nav {
+    padding: 10px 60px 10px 12px !important;
+  }
+  .hq-record-hud .ws-expand {
+    top: 10px;
+    right: 12px;
+  }
+  .hq-record-hud .wrh-dock {
+    bottom: 10px !important;
+    max-width: calc(100vw - 16px) !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start !important;
+    padding: 5px 6px !important;
+    gap: 4px !important;
+  }
+  .hq-record-hud .wrh-dock::-webkit-scrollbar {
+    display: none;
+  }
+  .hq-record-hud .wrh-dock button {
+    padding: 8px 10px !important;
+    min-width: 38px;
+    min-height: 38px;
+    flex-shrink: 0;
+  }
+  .hq-record-hud .ws-base {
+    padding-bottom: 72px !important;
+  }
+}

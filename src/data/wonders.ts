@@ -1,5 +1,5 @@
 import { WorkItem } from '@/types/harq';
-import { RHODES_ANCHOR } from '@/geo/rhodes';
+import { RHODES_ANCHOR } from '../geo/rhodes';
 
 const A = 'assets/works/';
 
