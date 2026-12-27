@@ -30,6 +30,8 @@ import { getLoadingConfig } from '@/data/loadingScreens';
 import { t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
 import './campaign.css';
+import './voyageHud.css';
+import { historicalStyle, paintCoast, duration, glide, navigateStrip } from '@/geo/voyageAtlas';
 
 interface CampaignScreenProps {
   settings: AppSettings;
@@ -65,32 +67,19 @@ export const CampaignScreen: React.FC<CampaignScreenProps> = ({
   const rankInfo = useMemo(() => getRankForCount(progress.completedCamps.length), [progress.completedCamps.length]);
   const worksById = useMemo(() => new Map(WORKS.map((w) => [w.id, w])), []);
 
+  useEffect(()=>{
+    if (!modal) return;
+    const close = (e:KeyboardEvent)=>{ if(e.key==='Escape'){ e.stopPropagation(); setModal(null); } };
+    window.addEventListener('keydown',close,true);
+    return ()=>window.removeEventListener('keydown',close,true);
+  },[modal]);
+
   // Mount 3D Globe showing chronological campaign road across the era
   useEffect(() => {
     if (view !== 'road' || !mapHostRef.current) return;
     const map = new maplibregl.Map({
       container: mapHostRef.current,
-      style: {
-        version: 8,
-        projection: { type: 'globe' },
-        sources: {
-          phys: {
-            type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}'],
-            tileSize: 256,
-            maxzoom: 8,
-          },
-        },
-        layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': '#030812' } },
-          {
-            id: 'phys-l',
-            type: 'raster',
-            source: 'phys',
-            paint: { 'raster-saturation': -0.5, 'raster-brightness-max': 0.54, 'raster-contrast': 0.22 },
-          },
-        ],
-      },
+      style: historicalStyle(),
       center: [12, 36],
       zoom: 2.3,
       pitch: 24,
@@ -99,6 +88,7 @@ export const CampaignScreen: React.FC<CampaignScreenProps> = ({
     mapRef.current = map;
 
     map.on('load', () => {
+      paintCoast(map);
       try {
         map.setSky({ 'sky-color': '#050d1d', 'horizon-color': '#18365c', 'atmosphere-blend': 0.6 } as Parameters<maplibregl.Map['setSky']>[0]);
       } catch { /* ignore */ }
@@ -132,6 +122,7 @@ export const CampaignScreen: React.FC<CampaignScreenProps> = ({
         btn.className = `hq-cmp-node ${done ? 'is-done' : ''}`;
         btn.textContent = done ? '✓' : String(c.index + 1);
         btn.title = t(c.work.title, settings.lang);
+        btn.ariaLabel = btn.textContent+' · '+btn.title;
         btn.onclick = () => openCamp(c);
         markers.push(new maplibregl.Marker({ element: btn }).setLngLat([c.work.lng, c.work.lat]).addTo(map));
       }
@@ -142,13 +133,13 @@ export const CampaignScreen: React.FC<CampaignScreenProps> = ({
           ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } }]
           : [],
       });
-      if (!b.isEmpty()) map.fitBounds(b, { padding: 72, maxZoom: 5.2, duration: 950 });
+      if (!b.isEmpty()) map.fitBounds(b, { padding: 52, maxZoom: 5.2, duration: duration(1100), easing: glide });
     };
 
-    if (map.isStyleLoaded()) paint();
+    if (map.getSource('cmp-road')) paint();
     else map.once('load', paint);
 
-    return () => markers.forEach((m) => m.remove());
+    return () => {map.off('load', paint); markers.forEach((m) => m.remove());};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [road, progress.completedCamps, view, settings.lang]);
 
@@ -196,7 +187,7 @@ export const CampaignScreen: React.FC<CampaignScreenProps> = ({
             <ArrowLeft size={12} /> {es ? 'Volver' : 'Back'}
           </button>
           <div>
-            <div className="hq-cmp-kicker">HARQ · {es ? 'MODO CAMPAÑA · 143 OBLIGATORIAS' : 'CAMPAIGN MODE · 143 MANDATORY'}</div>
+            <div className="hq-cmp-kicker">HARQ · {es?'CAMPAÑA':'CAMPAIGN'} · {CAMPAIGN_ROADS.reduce((n,r)=>n+r.camps.length,0)} {es?'OBRAS':'WORKS'}</div>
             <h1 className="hq-cmp-h1">{es ? 'Campaña de la Arquitectura' : 'Architecture Campaign'}</h1>
           </div>
         </div>
@@ -220,7 +211,7 @@ export const CampaignScreen: React.FC<CampaignScreenProps> = ({
       </header>
 
       {/* Era Roads Strip */}
-      <nav className="hq-cmp-eras" aria-label={es ? 'Rutas por época' : 'Era roads'}>
+      <nav className="hq-cmp-eras" onKeyDown={navigateStrip} aria-label={es ? 'Rutas por época' : 'Era roads'}>
         {CAMPAIGN_ROADS.map((r) => {
           const done = r.camps.filter((c) => progress.completedCamps.includes(c.work.id)).length;
           const bossOk = progress.defeatedBosses.includes(r.eraId);
@@ -229,6 +220,7 @@ export const CampaignScreen: React.FC<CampaignScreenProps> = ({
               key={r.eraId}
               type="button"
               data-campaign-era={r.eraId}
+              aria-pressed={r.eraId===selectedEraId}
               className={`hq-cmp-era-pill ${r.eraId === selectedEraId ? 'is-active' : ''}`}
               onClick={() => {
                 setSelectedEraId(r.eraId);
@@ -332,7 +324,7 @@ export const CampaignScreen: React.FC<CampaignScreenProps> = ({
 
       {/* CAMP STORY & MANDATORY DUEL MODAL */}
       {modal && (
-        <div className="hq-cmp-modal-scrim" role="dialog" aria-modal="true" data-campaign-modal>
+        <div className="hq-cmp-modal-scrim" role="dialog" aria-label={es?'Campaña':'Campaign'} aria-modal="true" data-campaign-modal>
           <div className="hq-cmp-modal">
             <div className="hq-cmp-modal-photo">
               <img

@@ -15,6 +15,8 @@ import { getLoadingConfig } from '@/data/loadingScreens';
 import { t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
 import './civilizations.css';
+import './voyageHud.css';
+import { historicalStyle, paintCoast, duration, glide, navigateStrip } from '@/geo/voyageAtlas';
 
 interface CivilizationsScreenProps {
   settings: AppSettings;
@@ -30,6 +32,7 @@ export const CivilizationsScreen: React.FC<CivilizationsScreenProps> = ({
   onOpenAuthor,
 }) => {
   const es = settings.lang === 'es';
+  const [panel,setPanel] = useState<'history'|'map'|'works'>('history');
   const [selectedId, setSelectedId] = useState<string>('roma');
   const [showLoader, setShowLoader] = useState(true);
 
@@ -51,32 +54,12 @@ export const CivilizationsScreen: React.FC<CivilizationsScreenProps> = ({
     }
   }, [civ.id, showLoader]);
 
-  // Mount 3D Globe with real deserts visible
+  // Use the same borderless globe as the other historical simulations.
   useEffect(() => {
     if (!mapHostRef.current) return;
     const map = new maplibregl.Map({
       container: mapHostRef.current,
-      style: {
-        version: 8,
-        projection: { type: 'globe' },
-        sources: {
-          phys: {
-            type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}'],
-            tileSize: 256,
-            maxzoom: 8,
-          },
-        },
-        layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': '#030812' } },
-          {
-            id: 'phys-l',
-            type: 'raster',
-            source: 'phys',
-            paint: { 'raster-saturation': -0.4, 'raster-brightness-max': 0.56, 'raster-contrast': 0.2 },
-          },
-        ],
-      },
+      style: historicalStyle(),
       center: [civ.camera.lng, civ.camera.lat],
       zoom: civ.camera.zoom,
       pitch: 24,
@@ -85,6 +68,7 @@ export const CivilizationsScreen: React.FC<CivilizationsScreenProps> = ({
     mapRef.current = map;
 
     map.on('load', () => {
+      paintCoast(map);
       try {
         map.setSky({ 'sky-color': '#050d1d', 'horizon-color': '#18365c', 'atmosphere-blend': 0.62 } as Parameters<maplibregl.Map['setSky']>[0]);
       } catch { /* ignore */ }
@@ -105,16 +89,19 @@ export const CivilizationsScreen: React.FC<CivilizationsScreenProps> = ({
     const map = mapRef.current;
     if (!map) return;
 
-    map.flyTo({ center: [civ.camera.lng, civ.camera.lat], zoom: civ.camera.zoom, pitch: 26, duration: 1100 });
+    map.flyTo({ center: [civ.camera.lng, civ.camera.lat], zoom: civ.camera.zoom, pitch: 26, duration: duration(1100), easing: glide });
 
     const markers: maplibregl.Marker[] = [];
+    let disposed = false;
     const sync = () => {
+      if(disposed) return;
       for (const w of bundle.works.slice(0, 32)) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'hq-civ-pin';
         btn.style.background = civ.accent;
         btn.title = t(w.title, settings.lang);
+        btn.ariaLabel=btn.title;
         btn.onclick = () => onOpenRecord(w);
         markers.push(new maplibregl.Marker({ element: btn }).setLngLat([w.lng, w.lat]).addTo(map));
       }
@@ -125,22 +112,22 @@ export const CivilizationsScreen: React.FC<CivilizationsScreenProps> = ({
         const ep = meta.epochs[meta.defaultExploreIndex] ?? meta.epochs[0];
         void loadClippedWorld(civ.empireWorldId).then((loaded) => {
           const data = loaded?.[ep.id];
-          if (data && empSrc) empSrc.setData(data.territories);
+          if (!disposed && data && empSrc) empSrc.setData(data.territories);
         });
       } else {
         empSrc?.setData({ type: 'FeatureCollection', features: [] });
       }
     };
 
-    if (map.isStyleLoaded()) sync();
+    if (map.getSource('civ-emp')) sync();
     else map.once('load', sync);
 
-    return () => markers.forEach((m) => m.remove());
+    return () => {disposed=true; map.off('load', sync); markers.forEach((m) => m.remove());};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [civ, bundle.works, settings.lang]);
 
   return (
-    <div className="hq-civ-shell" data-harq-civilizations-screen style={{ ['--civ-accent' as string]: civ.accent }}>
+    <div className="hq-civ-shell" data-harq-civilizations-screen data-voyage-panel={panel} style={{ ['--civ-accent' as string]: civ.accent }}>
       <div ref={mapHostRef} className="hq-civ-map" />
 
       {/* Top Organic Header + Civ Selector */}
@@ -155,13 +142,14 @@ export const CivilizationsScreen: React.FC<CivilizationsScreenProps> = ({
           </div>
         </div>
 
-        <nav className="hq-civ-strip" aria-label={es ? 'Civilizaciones' : 'Civilizations'}>
+        <nav className="hq-civ-strip" onKeyDown={navigateStrip} aria-label={es ? 'Civilizaciones' : 'Civilizations'}>
           {CIVILIZATION_UNITS.map((c) => (
             <button
               key={c.id}
               type="button"
               data-civ-btn={c.id}
               className={`hq-civ-btn ${c.id === civ.id ? 'is-active' : ''}`}
+              aria-pressed={c.id===selectedId}
               onClick={() => setSelectedId(c.id)}
             >
               <i className="hq-civ-dot" style={{ background: c.accent }} />
@@ -172,7 +160,13 @@ export const CivilizationsScreen: React.FC<CivilizationsScreenProps> = ({
       </header>
 
       {/* Left Organic Palette: The 4 Scientific Lenses */}
-      <aside className="hq-civ-left" data-harq-civ-lenses>
+      <nav className="voyage-switch" aria-label={es?'Vista':'View'}>
+        {(['history','map','works'] as const).map((id,i)=>
+          <button type="button" key={id} onClick={()=>setPanel(id)} aria-pressed={panel===id}>
+            {(es?['Historia','Globo','Obras']:['History','Globe','Works'])[i]}
+          </button>)}
+      </nav>
+      <aside key={'history-'+civ.id} className="hq-civ-left" data-harq-civ-lenses>
         <div className="hq-civ-rim" aria-hidden="true" />
         <div className="relative h-28 overflow-hidden bg-black">
           <img src={civ.heroImage} alt={civ.nameEs} className="w-full h-full object-cover" />
@@ -203,7 +197,7 @@ export const CivilizationsScreen: React.FC<CivilizationsScreenProps> = ({
       </aside>
 
       {/* Right Organic Palette: Linked Works, Cities, HARTE & Codex Figures */}
-      <aside className="hq-civ-right">
+      <aside key={'works-'+civ.id} className="hq-civ-right">
         <div className="hq-civ-rim" aria-hidden="true" />
         <div className="hq-civ-kicker"><Layers size={11} className="inline mr-1" /> {es ? 'OBRAS VINCULADAS' : 'LINKED WORKS'} ({bundle.works.length})</div>
         <div className="hq-civ-list">

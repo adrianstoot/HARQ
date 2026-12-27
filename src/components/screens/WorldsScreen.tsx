@@ -21,9 +21,10 @@ import type { AppSettings, ArchiveWork } from '@/types/harq';
 import { WORKS } from '@/data/catalog';
 import { HARQ_WORLDS, type HarqWorldSlug } from '@/data/harqWorlds';
 import { loadClippedWorld } from '@/geo/clippedEmpires';
-import { buildConqGeoJSON, loadSpainConquistadores, parseStartYear, type ConqDataset, type ConqRoute } from '@/data/explorersData';
-import { buildSeaSafeTrack, computeTrackDistanceKm, FLEET_METADATA } from '@/data/conqMaritimeFixes';
-import { sampleRouteAt } from '@/data/tacticalInvasions';
+import { loadSpainConquistadores, type ConqDataset, type ConqRoute } from '@/data/explorersData';
+import { FLEET_METADATA } from '@/data/conqMaritimeFixes';
+import { arrivalWorks, computeRouteStats, voyageLines } from '@/data/voyage';
+import { rates, useVoyage } from './useVoyage';
 import { GlobeThreeOverlay, inferMonumentKind, type OverlayMonumentInput } from '@/three/globe3d/GlobeThreeOverlay';
 import { voiceGuide } from '@/utils/voiceGuide';
 import { exportExpeditionDossierPdf } from '@/utils/exportDossierPdf';
@@ -34,6 +35,8 @@ import { getLoadingConfig } from '@/data/loadingScreens';
 import { t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
 import './worlds.css';
+import './voyageHud.css';
+import { historicalStyle, paintCoast, duration, glide, reducedMotion } from '@/geo/voyageAtlas';
 
 interface WorldsScreenProps {
   settings: AppSettings;
@@ -49,66 +52,6 @@ const WORLD_LOADERS: Record<HarqWorldSlug, string> = {
   'al-andalus-magreb': 'marruecos',
   'europa-moderna': 'francia',
 };
-
-/** Exact spherical great-circle Haversine distance in kilometers. */
-function haversineKm(a: [number, number], b: [number, number]): number {
-  const R = 6371;
-  const dLat = ((b[1] - a[1]) * Math.PI) / 180;
-  const dLng = ((b[0] - a[0]) * Math.PI) / 180;
-  const lat1 = (a[1] * Math.PI) / 180;
-  const lat2 = (b[1] * Math.PI) / 180;
-  const s =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-  return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
-}
-
-function computeRouteStats(route: ConqRoute) {
-  const validWps = route.waypoints.filter(
-    (w): w is typeof w & { coordinates: [number, number] } =>
-      Array.isArray(w.coordinates) && w.coordinates.length === 2,
-  );
-  const rawPts = validWps.map((w) => w.coordinates);
-  const isMar = /mar|global/i.test(route.type);
-  const seaTrack = buildSeaSafeTrack(rawPts, isMar);
-  const totalKm = computeTrackDistanceKm(seaTrack);
-  const legKm: number[] = [];
-  for (let i = 0; i < validWps.length; i++) {
-    if (i === 0) {
-      legKm.push(0);
-    } else {
-      legKm.push(computeTrackDistanceKm(buildSeaSafeTrack([validWps[i - 1].coordinates, validWps[i].coordinates], isMar)));
-    }
-  }
-  const hasPartial = validWps.length < route.waypoints.length;
-
-  // Estimate real voyage duration strictly from documented date range (YYYY-MM-DD/YYYY-MM-DD or YYYY-YYYY)
-  let durationLabel = '—';
-  const isoMatch = /(\d{4})-(\d{2})-(\d{2})\s*\/\s*(\d{4})-(\d{2})-(\d{2})/.exec(route.dates);
-  if (isoMatch) {
-    const start = Date.UTC(+isoMatch[1], +isoMatch[2] - 1, +isoMatch[3]);
-    const end = Date.UTC(+isoMatch[4], +isoMatch[5] - 1, +isoMatch[6]);
-    const days = Math.max(1, Math.round((end - start) / 86400000));
-    durationLabel = days > 400 ? `${(days / 365.25).toFixed(1)} años` : `${days} días`;
-  } else {
-    const yrs = route.dates.match(/\d{4}/g);
-    if (yrs && yrs.length >= 2) {
-      const diff = Math.max(0, Number(yrs[1]) - Number(yrs[0]));
-      durationLabel = diff === 0 ? '< 1 año' : `${diff} ${diff === 1 ? 'año' : 'años'}`;
-    } else if (yrs && yrs.length === 1) {
-      durationLabel = yrs[0];
-    }
-  }
-  return {
-    totalKm: Math.round(totalKm),
-    legKm,
-    validWps,
-    seaTrack,
-    isMar,
-    hasPartial,
-    durationLabel,
-  };
-}
 
 function classifyMode(typeStr: string): 'maritima' | 'terrestre' | 'mixta' {
   const s = typeStr.toLowerCase();
@@ -131,19 +74,13 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
   const [conqData, setConqData] = useState<ConqDataset | null>(null);
   const [activeConqId, setActiveConqId] = useState<string | null>(null);
   const [modeFilter, setModeFilter] = useState<'all' | 'maritima' | 'terrestre' | 'mixta'>('all');
-  const [voyagePlaying, setVoyagePlaying] = useState(true);
-  const [voyageSpeed, setVoyageSpeed] = useState<1 | 2 | 4>(1);
-  const [voyageProgress, setVoyageProgress] = useState(0);
-  const [followShip, setFollowShip] = useState(false);
+  const [panel,setPanel] = useState<'chapter'|'route'|'map'>('route');
   const [voiceOn, setVoiceOn] = useState(false);
 
   const mapHostRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const overlay3dRef = useRef<GlobeThreeOverlay | null>(null);
-  const followShipRef = useRef(false);
-  followShipRef.current = followShip;
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const progressRef = useRef(0);
   const dragStartXRef = useRef<number | null>(null);
   const wheelLockRef = useRef<number>(0);
   const orbitalCamRef = useRef<OrbitalCameraState>({ lng: -40, lat: 20, zoom: 2.2, bearing: 0, pitch: 24 });
@@ -151,6 +88,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
   // Keyboard navigation in gallery carousel or conquistadores carousel
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest('input, textarea, select, [contenteditable], .maplibregl-canvas') || e.defaultPrevented) return;
       if (!selectedSlug) {
         if (e.key === 'ArrowLeft') setCarouselIdx((i) => (i - 1 + HARQ_WORLDS.length) % HARQ_WORLDS.length);
         if (e.key === 'ArrowRight') setCarouselIdx((i) => (i + 1) % HARQ_WORLDS.length);
@@ -208,7 +146,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
   useEffect(() => {
     if (!activeConqId || !trackRef.current) return;
     const node = trackRef.current.querySelector<HTMLElement>(`[data-conq-card="${activeConqId}"]`);
-    node?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    node?.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', inline: 'center', block: 'nearest' });
   }, [activeConqId]);
 
   // Mount TRUE 3D GLOBE with atmospheric sky
@@ -216,27 +154,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
     if (!world || !chapter || !mapHostRef.current) return;
     const map = new maplibregl.Map({
       container: mapHostRef.current,
-      style: {
-        version: 8,
-        projection: { type: 'globe' },
-        sources: {
-          phys: {
-            type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}'],
-            tileSize: 256,
-            maxzoom: 8,
-          },
-        },
-        layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': 'rgba(3,8,18,0)' } },
-          {
-            id: 'phys-l',
-            type: 'raster',
-            source: 'phys',
-            paint: { 'raster-saturation': -0.32, 'raster-brightness-max': 0.64, 'raster-contrast': 0.24 },
-          },
-        ],
-      },
+      style: historicalStyle(),
       center: [chapter.camera.lng, chapter.camera.lat],
       zoom: chapter.camera.zoom,
       pitch: chapter.camera.pitch,
@@ -246,7 +164,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
     });
     mapRef.current = map;
     overlay3dRef.current = new GlobeThreeOverlay(map);
-    map.on('dragstart', () => setFollowShip(false));
+    map.on('dragstart', () => voyage.setFollow(false));
 
     map.on('move', () => {
       const c = map.getCenter();
@@ -258,6 +176,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
     });
 
     map.on('load', () => {
+      paintCoast(map);
       try {
         map.setSky({
           'sky-color': '#040a17',
@@ -274,12 +193,12 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
       // Planned full route (ultra-subtle hairline under 3D curved arc ribbon)
       map.addSource('wd-conq', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       map.addLayer({ id: 'wd-conq-glow', type: 'line', source: 'wd-conq', paint: { 'line-color': '#c48a5a', 'line-width': 3, 'line-blur': 4, 'line-opacity': 0.12 } });
-      map.addLayer({ id: 'wd-conq-line', type: 'line', source: 'wd-conq', paint: { 'line-color': 'rgba(235,228,214,0.16)', 'line-width': 1.0 } });
+      map.addLayer({ id: 'wd-conq-line', type: 'line', source: 'wd-conq', paint: { 'line-color': 'rgba(235,228,214,0.58)', 'line-width': 1.0 } });
 
       // Live subtle surface wake shadow beneath the 3D arc
       map.addSource('wd-conq-trail', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       map.addLayer({ id: 'wd-conq-trail-glow', type: 'line', source: 'wd-conq-trail', paint: { 'line-color': '#c48a5a', 'line-width': 5, 'line-blur': 5, 'line-opacity': 0.22 } });
-      map.addLayer({ id: 'wd-conq-trail-core', type: 'line', source: 'wd-conq-trail', paint: { 'line-color': 'rgba(255,243,200,0.42)', 'line-width': 1.5 } });
+      map.addLayer({ id: 'wd-conq-trail-core', type: 'line', source: 'wd-conq-trail', paint: { 'line-color': 'rgba(255,230,167,1)', 'line-width': 2.8 } });
     });
 
     return () => {
@@ -330,42 +249,31 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
         lblSpan.className = 'hq-wd3-wp-lbl';
         lblSpan.textContent = wp.name_historic;
         el.append(dotSpan, lblSpan);
-        el.onclick = () => map.flyTo({ center: wp.coordinates, zoom: Math.max(map.getZoom(), 4.8), duration: 950 });
+        el.dataset.stop = String(i);
+        el.ariaLabel = wp.name_historic + ' · ' + wp.date;
+        el.onclick = () => voyage.visit(i);
         markers.push(new maplibregl.Marker({ element: el, anchor: 'left', offset: [-5, 0] }).setLngLat(wp.coordinates).addTo(map));
       });
 
-      // Smoothly fit route — for global circumnavigations (>180° longitude span) frame Atlantic/Equator instead of Antarctica!
-      if (activeStats.validWps.length >= 2) {
-        const lngs = activeStats.validWps.map((wp) => wp.coordinates[0]);
-        const spanLng = Math.max(...lngs) - Math.min(...lngs);
-        if (spanLng > 180) {
-          map.flyTo({ center: [-36, 12], zoom: 1.58, pitch: 18, bearing: 0, duration: 1150 });
-        } else {
-          const bounds = new maplibregl.LngLatBounds(activeStats.validWps[0].coordinates, activeStats.validWps[0].coordinates);
-          activeStats.validWps.forEach((wp) => bounds.extend(wp.coordinates));
-          map.fitBounds(bounds, {
-            padding: { top: 96, bottom: 175, left: 325, right: 345 },
-            maxZoom: 5.2,
-            duration: 1150,
-          });
-        }
-      }
     } else {
       map.flyTo({
         center: [chapter.camera.lng, chapter.camera.lat],
         zoom: chapter.camera.zoom,
         pitch: chapter.camera.pitch,
         bearing: chapter.camera.bearing,
-        duration: 1150,
+        duration: duration(1150), easing: glide,
       });
     }
 
+    let disposed = false;
     const pushOverlays = () => {
+      if (disposed) return;
+      (map.getSource('wd-conq-trail') as maplibregl.GeoJSONSource | undefined)?.setData({type:'FeatureCollection',features:[]});
       if (chapter.empireRef) {
         const ref = chapter.empireRef;
         void loadClippedWorld(ref.worldId).then((loaded) => {
           const ep = loaded?.[ref.epochId];
-          if (ep && mapRef.current?.getSource('wd-emp')) {
+          if (!disposed && ep && mapRef.current?.getSource('wd-emp')) {
             (mapRef.current.getSource('wd-emp') as maplibregl.GeoJSONSource).setData(ep.territories);
           }
         });
@@ -374,123 +282,62 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
       }
 
       if (chapter.showConquistadores && conqData && activeConq && activeStats) {
-        const seaFeatures = activeStats.seaTrack.length >= 2
-          ? {
-              type: 'FeatureCollection' as const,
-              features: [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: activeStats.seaTrack } }],
-            }
-          : buildConqGeoJSON([activeConq], 1825, activeConq.id).lines;
+        const seaFeatures = voyageLines(activeStats);
         (map.getSource('wd-conq') as maplibregl.GeoJSONSource | undefined)?.setData(seaFeatures);
       } else {
         (map.getSource('wd-conq') as maplibregl.GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: [] });
       }
     };
 
-    if (map.isStyleLoaded()) pushOverlays();
+    if (map.getSource('wd-conq')) pushOverlays();
     else map.once('load', pushOverlays);
 
-    // Reset voyage playback to origin when switching expedition
-    progressRef.current = 0;
-    setVoyageProgress(0);
-
     return () => {
+      disposed = true;
+      map.off('load',pushOverlays);
       markers.forEach((m) => m.remove());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [world?.id, chapterIdx, conqData, activeConqId, settings.lang]);
 
-  // Smooth 60 FPS TRUE 3D caravel/standard + elevated 3D glowing ocean arc + optional chase camera!
-  useEffect(() => {
-    const map = mapRef.current;
-    const o3 = overlay3dRef.current;
-    if (!map || !chapter?.showConquistadores || !activeStats || activeStats.validWps.length < 2) {
-      o3?.setUnits([]);
-      o3?.setArcs([]);
-      o3?.setTradeWinds(false);
-      return;
-    }
-    o3?.setTradeWinds(activeStats.isMar);
-    const pts = activeStats.seaTrack;
-    const isMar = activeStats.isMar;
-    const routeId = activeConq?.id ?? 'active-voyage';
-
-    let raf = 0;
-    let last = performance.now();
-    let uiTimer = 0;
-    let camTimer = 0;
-
-    const updateTrail = (p: number) => {
-      const segs = Math.max(1, pts.length - 1);
-      const scaled = p * segs;
-      const whole = Math.min(segs - 1, Math.floor(scaled));
-      const coords: [number, number][] = pts.slice(0, whole + 1);
-      const head = sampleRouteAt(pts, p);
-      const ahead = sampleRouteAt(pts, Math.min(1, p + 0.015));
-      const headingDeg = (Math.atan2(ahead.lng - head.lng, ahead.lat - head.lat) * 180) / Math.PI;
-      coords.push([head.lng, head.lat]);
-
-      o3?.setUnits([{
-        id: 'active-voyage',
-        kind: isMar ? 'caravel' : 'legion',
-        lng: head.lng,
-        lat: head.lat,
-        headingDeg,
-        scale: isMar ? 1.25 : 1.0,
-        accent: isMar ? '#d8a65a' : '#c44d3a',
-      }]);
-      o3?.setArcs([{
-        id: routeId,
-        coords: pts,
-        progress: p,
-        color: isMar ? '#d8a65a' : '#c44d3a',
-        heightScale: isMar ? 34 : 15,
-        isMaritime: isMar,
-      }]);
-
-      const src = map.getSource('wd-conq-trail') as maplibregl.GeoJSONSource | undefined;
-      src?.setData({
-        type: 'FeatureCollection',
-        features: coords.length >= 2 ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } }] : [],
-      });
-      return head;
-    };
-
-    updateTrail(progressRef.current);
-
-    const loop = (now: number) => {
-      const dt = Math.min(0.08, (now - last) / 1000);
-      last = now;
-      if (voyagePlaying) {
-        progressRef.current = (progressRef.current + (dt * voyageSpeed) / 14) % 1;
-        const head = updateTrail(progressRef.current);
-        uiTimer += dt;
-        camTimer += dt;
-        if (uiTimer >= 0.14) {
-          uiTimer = 0;
-          setVoyageProgress(progressRef.current);
-        }
-        if (followShipRef.current && camTimer >= 0.24) {
-          camTimer = 0;
-          map.easeTo({
-            center: [head.lng, head.lat],
-            zoom: Math.max(map.getZoom(), isMar ? 3.2 : 4.2),
-            pitch: 44,
-            duration: 240,
-            easing: (k) => k,
-          });
-        }
+  // Keep the focus in the exposed part of the globe, including when a
+  // touch user switches from a detail sheet to the unobstructed map.
+  useEffect(()=>{
+    const map=mapRef.current;
+    if (!map || !chapter?.showConquistadores || !activeStats?.legs.length) return;
+    const points=activeStats.legs.flatMap(leg=>leg.points);
+    const bounds=new maplibregl.LngLatBounds(points[0],points[0]);
+    points.forEach(p=>bounds.extend(p));
+    const frame=()=>{
+      const {clientWidth:w,clientHeight:h}=map.getContainer();
+      const compact=w<=1000;
+      const bottom=compact ? Math.min(h-170,180+(panel==='map'?0:window.innerHeight*.34)) : Math.min(185,h*.35);
+      map.setPadding({left:0,right:0,top:compact?74:20,bottom:Math.max(0,bottom)});
+      const focus={pitch:10,bearing:0,duration:duration(1020),easing:glide};
+      if(bounds.getEast()-bounds.getWest()>180){
+        map.flyTo({...focus,center:points[0],zoom:compact?1:1.75});
+      }else{
+        const margin=compact?33:Math.min(360, w*.33);
+        map.fitBounds(bounds,{...focus,maxZoom:5.2,padding:{left:margin,right:margin,top:25,bottom:25}});
       }
-      raf = window.requestAnimationFrame(loop);
     };
-    raf = window.requestAnimationFrame(loop);
+    frame();
+    map.on('resize',frame);
+    return ()=>{map.off('resize',frame);};
+  },[activeStats,chapter,panel]);
 
-    return () => {
-      window.cancelAnimationFrame(raf);
-      o3?.setUnits([]);
-      o3?.setArcs([]);
-      o3?.setTradeWinds(false);
-    };
-  }, [chapter?.showConquistadores, activeStats, activeConq?.id, voyagePlaying, voyageSpeed]);
+  const voyage = useVoyage(chapter?.showConquistadores ? activeStats : null, Boolean(loadingSlug),mapRef,overlay3dRef);
+  const arrival = activeStats?.validWps[voyage.stop];
+  const standing = useMemo(()=>arrival ? arrivalWorks(WORKS,arrival) : [], [arrival]);
+  const society = arrival?.indigenous_name_or_people || conqData?.empire_layers.find(layer =>
+    layer.date_cutoff.startsWith(arrival?.date.slice(0,4) ?? '-') && layer.coordinates &&
+    layer.coordinates[0]===arrival?.coordinates[0] && layer.coordinates[1]===arrival?.coordinates[1])?.name;
+
+  useEffect(()=>{
+    mapHostRef.current?.querySelectorAll<HTMLButtonElement>('[data-stop]').forEach(button=>{
+      button.setAttribute('aria-current',String(Number(button.dataset.stop)===voyage.stop));
+    });
+  },[activeConqId,voyage.stop,chapterIdx]);
 
   const enterWorld = (slug: HarqWorldSlug) => {
     setChapterIdx(0);
@@ -624,6 +471,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
     <div
       className="hq-wd2-shell"
       data-harq-world-active={world.id}
+      data-voyage-panel={showConqDock ? panel : 'chapter'}
       style={{ ['--wd-accent' as string]: world.accent }}
     >
       {/* Orbital space starfield + atmospheric depth */}
@@ -637,6 +485,14 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
 
       <div ref={mapHostRef} className="hq-wd2-map" />
 
+      {showConqDock && (
+        <nav className="voyage-switch" aria-label={es ? 'Vista' : 'View'}>
+          {(['chapter','map','route'] as const).map((id,i)=>
+            <button type="button" key={id} onClick={()=>setPanel(id)} aria-pressed={id===panel}>
+              {(es?['Capítulo','Globo','Ruta']:['Chapter','Globe','Route'])[i]}
+            </button>)}
+        </nav>
+      )}
       {/* ── Left Organic Chapter Narration Wing ── */}
       <aside className={`hq-wd2-left ${showConqDock ? '' : 'is-full'}`}>
         <div className="flex items-center justify-between gap-2">
@@ -732,7 +588,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
 
       {/* ── Right Organic Expedition Telemetry & Historical Dossier Wing ── */}
       {showConqDock && activeConq && activeStats && (
-        <aside className="hq-wd2-right" data-harq-world-conquistadores>
+        <aside className="hq-wd2-right" key={activeConq.id} data-harq-world-conquistadores>
           <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-[#f4cf7c]">
             <span className="inline-flex items-center gap-1.5"><Compass size={12} /> {es ? 'EXPEDICIÓN ACTIVA' : 'ACTIVE VOYAGE'}</span>
             <span className="text-[#8ccaff]">{activeConq.type}</span>
@@ -744,71 +600,24 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
             <div className="text-[10.5px] text-amber-200/80 mt-0.5">{activeConq.protagonists}</div>
           </div>
 
-          {/* Real Haversine Distance & Duration KPI Strip */}
-          <div className="hq-wd3-kpi-grid">
-            <div className="hq-wd3-kpi">
-              <small>{es ? 'Distancia' : 'Distance'}</small>
-              <strong>
-                {activeStats.totalKm > 0
-                  ? `${activeStats.totalKm.toLocaleString('es-ES')} km`
-                  : '—'}
-              </strong>
-            </div>
-            <div className="hq-wd3-kpi">
-              <small>{es ? 'Duración' : 'Duration'}</small>
-              <strong>{activeStats.durationLabel}</strong>
-            </div>
-            <div className="hq-wd3-kpi">
-              <small>{es ? 'Escalas' : 'Stops'}</small>
-              <strong>{activeStats.validWps.length}/{activeConq.waypoints.length}</strong>
-            </div>
-          </div>
-
           {/* Voyage Simulation Playback & Scrubber */}
           <div className="hq-wd3-playbar">
             <button
               type="button"
               className="hq-wd2-btn"
-              onClick={() => setVoyagePlaying((v) => !v)}
-              aria-label={voyagePlaying ? 'Pausar viaje' : 'Simular viaje'}
-              style={{ padding: '4px 8px' }}
+              onClick={()=>voyage.play(voyage.speed ? 0 : 1)}
+              aria-label={voyage.speed ? (es?'Pausar viaje':'Pause voyage') : (es?'Simular viaje':'Play voyage')}
             >
-              {voyagePlaying ? <Pause size={11} /> : <Play size={11} />}
+              {voyage.speed ? <Pause size={15}/> : <Play size={15}/>}
             </button>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round(voyageProgress * 100)}
-              className="hq-wd3-scrubber"
-              aria-label="Progreso del viaje"
-              onChange={(e) => {
-                const v = Number(e.target.value) / 100;
-                progressRef.current = v;
-                setVoyageProgress(v);
-              }}
-            />
-            <button
-              type="button"
-              className="hq-wd2-btn"
-              onClick={() => setVoyageSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}
-              style={{ padding: '4px 7px', minWidth: 32, justifyContent: 'center' }}
-            >
-              {voyageSpeed}x
-            </button>
-            <button
-              type="button"
-              className="hq-wd2-btn"
-              title={es ? 'Diario de a bordo: seguir la nave 3D' : 'Chase camera behind 3D vessel'}
-              aria-pressed={followShip}
-              onClick={() => setFollowShip((f) => !f)}
-              style={{
-                padding: '4px 7px',
-                borderColor: followShip ? '#c48a5a' : undefined,
-                background: followShip ? 'rgba(196,138,90,0.28)' : undefined,
-              }}
-            >
-              <Video size={11} />
+            <input type="range" min={0} max={10000} value={Math.round(voyage.progress*10000)}
+              className="hq-wd3-scrubber" aria-label={es?'Progreso del viaje':'Voyage progress'}
+              aria-valuetext={Math.round(voyage.progress*activeStats.totalKm)+' km'}
+              onChange={(e)=>voyage.seek(Number(e.target.value)/10000)} />
+            <button type="button" className="hq-wd2-btn"
+              aria-label={es?'Seguir expedición':'Follow expedition'}
+              aria-pressed={voyage.follow} onClick={()=>voyage.setFollow(!voyage.follow)}>
+              <Video size={15} />
             </button>
             <button
               type="button"
@@ -831,13 +640,41 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
             </button>
           </div>
 
+          <div className="voyage-speeds">
+            {rates.map(rate=><button type="button" key={rate} aria-pressed={voyage.speed===rate}
+              onClick={()=>voyage.play(rate)}>{rate}×</button>)}
+          </div>
+          {arrival && (
+            <section className="voyage-arrival">
+              <div className="voyage-stop-controls">
+                <button type="button" aria-label={es?'Escala anterior':'Previous stop'} disabled={voyage.stop===0}
+                  onClick={()=>voyage.visit(voyage.stop-1)}><ChevronLeft size={17}/></button>
+                <span aria-live="polite">
+                  <small>{voyage.stop+1} / {activeStats.validWps.length} · {arrival.date}</small>
+                  <strong>{arrival.name_historic}</strong>
+                </span>
+                <button type="button" aria-label={es?'Escala siguiente':'Next stop'} disabled={voyage.stop===activeStats.validWps.length-1}
+                  onClick={()=>voyage.visit(voyage.stop+1)}><ChevronRight size={17}/></button>
+              </div>
+              <p>{arrival.event_type} · {arrival.certainty}</p>
+              <p>{society || (es?'Pueblo local sin identificar en esta fuente.':'No local people identified in this record.')}</p>
+              {arrival.notes && <p>{arrival.notes}</p>}
+              <small>{es?'Obras anteriores · hasta 100 km':'Earlier buildings · within 100 km'}</small>
+              {!standing.length && <p>{es?'Sin obras fechadas en el catálogo local.':'No dated works in the local archive.'}</p>}
+              {standing.map(({work,km})=><button key={work.id} type="button" className="hq-wd2-work-row"
+                onClick={()=>onOpenRecord(work)}>{t(work.title,settings.lang)} · {km} km</button>)}
+            </section>
+          )}
+          <div className="voyage-km">
+            <strong>{Math.round(voyage.progress*activeStats.totalKm).toLocaleString('es-ES')} / {activeStats.totalKm.toLocaleString('es-ES')} km</strong>
+            <span>{activeStats.durationLabel}</span>
+          </div>
+          <small>{es?'Distancia del trazado aproximado · WGS84. Escalas ubicadas':'Approximate track distance · WGS84. Located stops'} {activeStats.validWps.length}/{activeConq.waypoints.length}. {activeStats.isMar && (es?'Fondeos mar adentro · Natural Earth 1:10M.':'Offshore anchorages · Natural Earth 1:10M.')}</small>
           <p className="text-[11px] text-slate-200/86 leading-relaxed m-0">{activeConq.summary}</p>
 
           {/* Documented fleet / crew & civilizations already standing on arrival */}
           {(() => {
             const fleet = FLEET_METADATA[activeConq.id];
-            const yr = parseStartYear(activeConq.dates);
-            const standing = WORKS.filter((w) => w.yearSort <= yr && w.lat !== null && Math.abs(w.lng ?? 0) > 55 && (w.lng ?? 0) < -30).slice(0, 4);
             return (
               <>
                 {fleet && (
@@ -852,18 +689,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
                     </div>
                   </div>
                 )}
-                {standing.length > 0 && (
-                  <div className="hq-wd2-conq-note" style={{ background: 'rgba(38,28,16,0.45)', border: '1px solid rgba(240,207,136,0.28)' }}>
-                    <strong style={{ color: '#f0cf88' }}>{es ? `Ya en pie en América (${yr})` : `Standing in ${yr}`}</strong>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {standing.map((sw) => (
-                        <button key={sw.id} type="button" className="hq-wd2-chip" style={{ cursor: 'pointer' }} onClick={() => onOpenRecord(sw)}>
-                          {t(sw.title, settings.lang).split('(')[0].trim()}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+
               </>
             );
           })()}
@@ -889,7 +715,8 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
                   key={`${wp.name_historic}-${idx}`}
                   type="button"
                   className="hq-wd3-stop"
-                  onClick={() => mapRef.current?.flyTo({ center: wp.coordinates, zoom: 5.2, duration: 900 })}
+                  aria-current={idx===voyage.stop}
+                  onClick={() => voyage.visit(idx)}
                 >
                   <span className="hq-wd3-wp-dot" style={{ width: 8, height: 8, animation: 'none' }} />
                   <span className="min-w-0">
@@ -927,7 +754,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
           <div className="hq-wd3-dock-head">
             <div className="flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#f4cf7c]">
               <Ship size={13} />
-              <span>CONQUISTADORES · {filteredRoutes.length} {es ? 'rutas verificadas' : 'verified routes'}</span>
+            <span>CONQUISTADORES · {filteredRoutes.length} {es ? 'rutas documentadas' : 'documented routes'}</span>
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">
               {(
@@ -960,7 +787,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
               type="button"
               className="hq-wd2-btn"
               aria-label="Ruta anterior"
-              onClick={() => trackRef.current?.scrollBy({ left: -460, behavior: 'smooth' })}
+              onClick={() => setActiveConqId(filteredRoutes[(filteredRoutes.findIndex(r=>r.id===activeConqId)+filteredRoutes.length-1)%filteredRoutes.length].id)}
             >
               <ChevronLeft size={14} />
             </button>
@@ -994,7 +821,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
               type="button"
               className="hq-wd2-btn"
               aria-label="Siguiente ruta"
-              onClick={() => trackRef.current?.scrollBy({ left: 460, behavior: 'smooth' })}
+              onClick={() => setActiveConqId(filteredRoutes[(filteredRoutes.findIndex(r=>r.id===activeConqId)+1)%filteredRoutes.length].id)}
             >
               <ChevronRight size={14} />
             </button>

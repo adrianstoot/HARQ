@@ -9,14 +9,17 @@ import {
   TIMELINE_PRESETS,
 } from '@/data/livingTimeline';
 import { loadClippedWorldEra } from '@/geo/clippedEmpires';
-import { buildConqGeoJSON, loadSpainConquistadores, type ConqDataset } from '@/data/explorersData';
+import { loadSpainConquistadores, type ConqDataset } from '@/data/explorersData';
 import { LivingLoadingScreen } from '@/components/ui/LivingLoadingScreen';
 import { getLoadingConfig } from '@/data/loadingScreens';
 import { t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
-import { GlobeThreeOverlay, inferMonumentKind, type OverlayArcInput, type OverlayMonumentInput } from '@/three/globe3d/GlobeThreeOverlay';
+import { GlobeThreeOverlay, inferMonumentKind, type OverlayMonumentInput } from '@/three/globe3d/GlobeThreeOverlay';
+import { computeRouteStats, voyageLines } from '@/data/voyage';
 import { voiceGuide } from '@/utils/voiceGuide';
 import './livingTimeline.css';
+import './voyageHud.css';
+import { historicalStyle, paintCoast, duration, glide } from '@/geo/voyageAtlas';
 
 interface LivingTimelineScreenProps {
   settings: AppSettings;
@@ -28,7 +31,7 @@ interface LivingTimelineScreenProps {
 const MIN_Y = -3000;
 const MAX_Y = 2026;
 // Slower, cinematic history pacing so empires & architecture unfold smoothly
-const SPEEDS = [0.25, 0.5, 1, 2] as const;
+const SPEEDS = [1,4,16] as const;
 
 export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
   settings,
@@ -39,11 +42,11 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
   const es = settings.lang === 'es';
   const [year, setYear] = useState<number>(117);
   const [playing, setPlaying] = useState(false);
-  const [speedIdx, setSpeedIdx] = useState(1); // default 0.5x (measured pace)
+  const [speedIdx, setSpeedIdx] = useState(0);
   const [conqData, setConqData] = useState<ConqDataset | null>(null);
   const [pickedWork, setPickedWork] = useState<WorkItem | null>(null);
   const [showLoader, setShowLoader] = useState(true);
-  const [deckExpanded, setDeckExpanded] = useState(true);
+  const [deckExpanded, setDeckExpanded] = useState(()=>window.innerWidth>1000);
   const [compareOpen, setCompareOpen] = useState(false);
   const [compareYear, setCompareYear] = useState<number>(1521);
   const [voiceOn, setVoiceOn] = useState(false);
@@ -56,6 +59,31 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
   const sliceRef = useRef<ReturnType<typeof getSynchronizedSlice> | null>(null);
 
   const speed = SPEEDS[speedIdx];
+  const routes = useMemo(()=>conqData?.routes.map(computeRouteStats) ?? [],[conqData]);
+
+  useEffect(()=>{
+    if (showLoader || suspended) return;
+    const shortcut=(e:KeyboardEvent)=>{
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || (e.target as HTMLElement)?.closest('button,input,textarea,select,[contenteditable],canvas')) return;
+      if (e.key===' ') {
+        e.preventDefault();
+        if (!playing && year>=MAX_Y) setYear(MIN_Y);
+        setPlaying(!playing);
+      } else if (e.key==='ArrowRight' || e.key==='ArrowLeft') {
+        e.preventDefault();
+        setPlaying(false);
+        setYear(y=>Math.max(MIN_Y,Math.min(MAX_Y,y+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?10:1))));
+      }
+    };
+    window.addEventListener('keydown',shortcut);
+    return ()=>window.removeEventListener('keydown',shortcut);
+  },[showLoader,suspended,playing,year]);
+
+  useEffect(()=>{
+    if (!pickedWork) return;
+    mapRef.current?.flyTo({center:[pickedWork.lng,pickedWork.lat],zoom:4.6,easing:glide,duration:duration(1000)});
+    setPlaying(false);
+  },[pickedWork]);
   const slice = useMemo(
     () => getSynchronizedSlice(year, conqData?.routes ?? []),
     [year, conqData],
@@ -101,31 +129,7 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
     if (!mapHostRef.current) return;
     const map = new maplibregl.Map({
       container: mapHostRef.current,
-      style: {
-        version: 8,
-        projection: { type: 'globe' },
-        sources: {
-          relief: {
-            type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}'],
-            tileSize: 256,
-            maxzoom: 8,
-          },
-        },
-        layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': '#030812' } },
-          {
-            id: 'relief-l',
-            type: 'raster',
-            source: 'relief',
-            paint: {
-              'raster-saturation': -0.35,
-              'raster-brightness-max': 0.62,
-              'raster-contrast': 0.22,
-            },
-          },
-        ],
-      },
+      style: historicalStyle(),
       center: [16, 28],
       zoom: 2.35,
       pitch: 22,
@@ -139,6 +143,7 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
     overlay3dRef.current = new GlobeThreeOverlay(map);
 
     map.on('load', () => {
+      paintCoast(map);
       try {
         map.setSky({
           'sky-color': '#050d1d',
@@ -179,7 +184,7 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
         source: 'lt-empire-labels',
         layout: {
           'text-field': ['get', 'name'],
-          'text-size': 10.5,
+          'text-size': 12,
           'text-letter-spacing': 0.14,
           'text-transform': 'uppercase',
           'text-max-width': 10,
@@ -293,8 +298,7 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
     const conqSrc = map.getSource('lt-conq') as maplibregl.GeoJSONSource | undefined;
     if (conqSrc && conqData) {
       if (year >= 1492 && year <= 1830) {
-        const built = buildConqGeoJSON(conqData.routes, year);
-        conqSrc.setData(built.lines);
+        conqSrc.setData({type:'FeatureCollection', features:routes.flatMap(route=>voyageLines(route,1,year).features)});
       } else {
         conqSrc.setData({ type: 'FeatureCollection', features: [] });
       }
@@ -324,21 +328,7 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
       }
       o3.setMonuments(miniList);
 
-      const arcs: OverlayArcInput[] = [];
-      if (conqData && year >= 1492 && year <= 1830) {
-        const built = buildConqGeoJSON(conqData.routes, year);
-        built.lines.features.slice(0, 6).forEach((ft, i) => {
-          arcs.push({
-            id: `lt-arc-${i}`,
-            coords: ft.geometry.coordinates as [number, number][],
-            progress: 0.72,
-            color: '#c48a5a',
-            heightScale: 24,
-            isMaritime: true,
-          });
-        });
-      }
-      o3.setArcs(arcs);
+
     }
 
     if (lastSnapIdRef.current !== slice.snapshot.id) {
@@ -354,7 +344,7 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
         });
       }
     }
-  }, [year, slice, conqData, settings.lang]);
+  }, [year, slice, conqData, routes, settings.lang]);
 
   useEffect(() => {
     syncDataRef.current = pushLayersNow;
@@ -598,13 +588,16 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
                 {playing ? <Pause size={11} /> : <Play size={11} />}
                 {playing ? (es ? 'Pausa' : 'Pause') : (es ? 'Play' : 'Play')}
               </button>
-              <button
-                type="button"
-                className="hq-lt2-btn"
-                onClick={() => setSpeedIdx((i) => (i + 1) % SPEEDS.length)}
-              >
-                {speed}×
-              </button>
+              <div className="voyage-speeds">
+                {[0,...SPEEDS].map((rate,i)=><button type="button" key={rate}
+                  aria-pressed={(playing?speed:0)===rate} onClick={()=>{
+                    if (i) {
+                      if (year>=MAX_Y) setYear(MIN_Y);
+                      setSpeedIdx(i-1);
+                    }
+                    setPlaying(i>0);
+                  }}>{rate}×</button>)}
+              </div>
               <button
                 type="button"
                 className="hq-lt2-btn"
