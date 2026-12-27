@@ -136,7 +136,7 @@ export function forest(invalidate:()=>void) {
   const trunk=batch(new T.CylinderGeometry(.63,1,1,7,1,true),
     new T.MeshStandardMaterial({map:bark,roughness:.92}),32*71,true)
   const tuft=batch(frond(false),leaves(needles),32*122,true)
-  const herb=batch(frond(true),leaves(fern),450*9,false)
+  const herb=batch(frond(true),leaves(fern),900*9,false)
   const woodColor=new T.Color(.86,.82,.77)
   function limb(a:T.Vector3,b:T.Vector3,r:number) {
     const axis=b.clone().sub(a)
@@ -196,20 +196,41 @@ export function forest(invalidate:()=>void) {
   for(let i=0;i<20;i++)hemlock(-30+i*3.1,-16-rand()*12,13+rand()*15)
   // The riverbank is exposed bedrock in the middle. Low plants can cling
   // to the ledge above the pool, away from the sight line to the cascade.
-  for(let i=0;i<450;i++){
-    const shore=i<145
-    const x=shore?-13+rand()*21:rand()*61-31
-    const z=shore?bank(x)[1]+.96+rand()*3.14:rand()*42-20
+  for(let i=0;i<620;i++){
+    const shore=i<315, rear=i<137
+    const x=rear?-19+rand()*9.2:shore?-15+rand()*29:rand()*61-31
+    const z=rear?bank(x)[0]-1.35-rand()*6.2:shore?bank(x)[1]+1.14+rand()*5.13:rand()*42-20
     if(!shore&&!open(x,z,false))continue
     const y=ground(x,z),r=(.32+rand()*.71)*(shore?1.32:1)
-    if(shore && (21-z)/(x+24)>.53)continue
-    if(rand()<(shore?.68:.24))hardwood(x,z,r*(shore?1.58:3.8),true)
+    if(shore && !rear && (21-z)/(x+24)>.53)continue
+    if(rand()<(shore?.62:.24))hardwood(x,z,r*(rear?2.45:shore?1.75:3.8),true)
     for(let j=0;j<9;j++){
       const l=r*(.53+.47*rand()),k=.51+rand()*.61
       pose.position.set(x,y-.035,z)
       pose.rotation.set(-rand()*.93,2.4*j+rand()*.51,(rand()-.5)*.48,'YXZ')
       pose.scale.set(l*.27,l,l)
-      herb(new T.Color(k*.93,k,k*.79))
+      herb(new T.Color(k*.52,k*.65,k*.49))
+    }
+  }
+  // The river turns below the falls. Plant the uphill side of the bend
+  // in groups, leaving the central sight line from the overlook open.
+  for(const [x,z,h] of [[-10.9,17.4,14],[-8,16.9,18],[-4.8,14.4,17],
+    [1.7,13.2,22],[6,14.9,17],[10,15.2,23]]){
+    hemlock(x,z,h)
+  }
+  for(let i=0;i<240;i++){
+    const x=-19+rand()*36
+    const z=bank(x)[1]+1.65+rand()*8.5
+    const y=ground(x,z)
+    if((20.5-z)/(x+27)>.4&&y> -1.6)continue
+    const r=.42+rand()**2*1.54
+    if(i%3!==0)hardwood(x,z,r*1.76,true)
+    for(let j=0;j<8;j++){
+      const size=r*(.33+.36*rand()),k=.27+rand()*.41
+      pose.position.set(x,y-.04,z)
+      pose.rotation.set(-rand()*.81,2.4*j+rand()*.4,(rand()-.5)*.49,'YXZ')
+      pose.scale.set(size*.32,size,size)
+      herb(new T.Color(k*.8,k,k*.75))
     }
   }
   const belt=new T.BufferGeometry()

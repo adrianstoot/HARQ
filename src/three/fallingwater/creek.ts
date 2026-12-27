@@ -22,16 +22,20 @@ export function ground(x:number,z:number) {
   const beneath=ramp(-4.3,-10.8,x)
   const rear=z<a
   const side=rear?-.12:-.31
-  const uphill=rear?.37:.265
+  const uphill=rear?.37:.18
   const relief=ramp(5,16,shoulder)+ramp(25,41,Math.abs(x))
   const natural=side+Math.max(shoulder-(rear?10:4),0)*uphill+relief*(.37*undulation(x,z)+.72*Math.sin(x*.17+z*.19))
-  const shelf=natural-beneath*(rear?3.7:6.14)*(1-ramp(2,20,shoulder))
+  const shelf=natural-beneath*(rear?3.7:5.52)*(1-ramp(2,22,shoulder))
   const bed=low+(high-low)*ramp(-2.2,-.18,x-edge(z))-.74
   const outcrop=.17*undulation(x,z)
   const bluff=ramp(-12.2,-8,x)*(1-ramp(-6,-3.3,x))
-  const slope=ramp(-.74,2.1,shoulder+.42*outcrop+bluff*.91)
+  const slope=ramp(-.74,2.6,shoulder+outcrop+bluff*.72)
+  // Bedding planes leave short shelves on the two banks. Fade the detail
+  // at the driveway and at the surface of the upper pool.
+  const face=T.MathUtils.lerp(bed+outcrop,shelf,slope)
+  const courses=.063*Math.sin((face+.07*undulation(x,z))*10.6)+.19*undulation(1.7*x,z*1.25)
   const drive=ramp(4.5,9,x)*(1-ramp(24,27,x))*ramp(-6,-4.8,z)*(1-ramp(-.8,0,z))
-  return T.MathUtils.lerp(T.MathUtils.lerp(bed+outcrop,shelf,slope),-.052,drive)
+  return T.MathUtils.lerp(face+courses*ramp(-.55,-1.5,face),-.052,drive)
 }
 
 export function creek(invalidate:()=>void) {
@@ -71,19 +75,21 @@ export function creek(invalidate:()=>void) {
       .replace('#include <map_fragment>',`
         float road=smoothstep(4.,8.,terrain.x)*
           (1.-smoothstep(25.,30.,terrain.x))*(1.-smoothstep(1.7,2.5,abs(terrain.z+3.1)));
-        float stone=1.-smoothstep(-2.35,-.3,terrain.y);
-        vec3 moss=texture2D(map,vMapUv).rgb*vec3(.39,.64,.41);
         vec3 weight=abs(normalize(cross(dFdx(terrain),dFdy(terrain))));
         weight*=weight;
+        float patches=texture2D(map,terrain.xz*.052+terrain.y*.1).g;
+        float stone=1.-smoothstep(-3.4,-.23,terrain.y+weight.y*(.5+5.*patches));
+        vec3 moss=texture2D(map,vMapUv).rgb*vec3(.24,.34,.19)*(.65+patches*2.7);
         vec3 granite=texture2D(bedRock,terrain.zy*.36).rgb*weight.x+
           texture2D(bedRock,terrain.xz*.36).rgb*weight.y+
           texture2D(bedRock,terrain.xy*.36).rgb*weight.z;
-        granite*=vec3(.39,.47,.44);
+        float strata=terrain.y*9.+granite.r*4.+terrain.x*.29;
+        granite*=vec3(.25,.25,.21)*(.69+.11*sin(strata)+.09*sin(strata*3.2));
         vec3 gravel=texture2D(drive,vMapUv).rgb;
         diffuseColor.rgb*=mix(mix(moss,granite,stone),gravel,road);
       `)
   }
-  const hill=new T.PlaneGeometry(1,1,190,126).rotateX(-Math.PI/2)
+  const hill=new T.PlaneGeometry(1,1,218,156).rotateX(-Math.PI/2)
   const tint:number[]=[]
   for(let i=0;i<hill.attributes.position.count;i++){
     const p=hill.attributes.position
@@ -102,29 +108,33 @@ export function creek(invalidate:()=>void) {
   // Strata, weathered boulders and stream ballast are packed in one mesh.
   // Build chipped polygonal courses with slight overhang and a recessed foot.
   const stonePos:number[]=[],stoneUV:number[]=[],stoneRGB:number[]=[],indices:number[]=[]
-  function boulder(x:number,y:number,z:number,w:number,h:number,d:number,wet:number,slab=false) {
+  function boulder(x:number,y:number,z:number,w:number,h:number,d:number,wet:number,slab=false,behindFalls=false) {
     const base=stonePos.length/3, sides=slab?12:8
-    const scale=.38+rand()*.275
-    const spin=slab?(rand()-.5)*.24:rand()*Math.PI
+    const scale=.31+rand()*.23
+    const spin=slab?(rand()-.5)*.68:rand()*Math.PI
     const a=Math.sin(spin),b=Math.cos(spin)
     const warm=1-.19*wet
-    const radius=Array.from({length:sides},()=>.89+rand()*.2)
-    const ring=slab?[.79,.98,1,.83]:[.7,1,.92,.6]
+    const radius=Array.from({length:sides},()=>.75+rand()*.39)
+    const ring=slab?[.87,.98,1,.96]:[.84,1,.84,.42]
+    const tilt=(rand()-.5)*(slab?.076:.42),lean=(rand()-.5)*(slab?.07:.29)
     for(let k=0;k<4;k++){
-      const level=[-.51,-.35,.32,.49][k]
+      const level=[-.72,-.34,.235,.49][k]
       for(let j=0;j<sides;j++){
         const theta=(j+.5)*2*Math.PI/sides
         const dx=Math.cos(theta),dz=Math.sin(theta)
-        const r=ring[k]*radius[j]*(.875+rand()*.24)*.5
-        const erode=slab?Math.max(Math.abs(dx),Math.abs(dz)):1
-        const X=w*dx*r/erode,Z=d*dz*r/erode
-        const px=x+X*b-Z*a,pz=z+Z*b+X*a
-        const py=y+h*(level+(rand()-.5)*(slab?.17:.26))+.023*X
+        const r=ring[k]*radius[j]*(1+(rand()-.5)*(slab?.096:.24))*.5
+        const erode=slab?Math.pow(dx**4+dz**4,.25):1
+        const X=w*(dx*r/erode+lean*level),Z=d*dz*r/erode
+        const pz=z+Z*b+X*a
+        // The broken lip is a boundary, so projecting slabs cannot pierce
+        // the sheet even at the minimum flow setting.
+        const px=Math.max(x+X*b-Z*a,behindFalls?edge(pz)+.14:-100)
+        const py=y+h*(level+(rand()-.5)*(slab?.19:.36))+tilt*X
         stonePos.push(px,py,pz)
         stoneUV.push((px+.45*py)/2.72,(pz+py*1.09)/2.72)
         const local=scale*(k===0?.31:k===1?.52:k===2?.82:1.13)*(1-.61*wet)
-        const moss=k>1?(.51+.41*undulation(x,z))*(1-wet):0
-        stoneRGB.push(local*warm*(.87-.42*moss),local*(.92+.19*moss),local*(.87+.04*wet-.31*moss))
+        const moss=k>1?sat(.38+.45*undulation(px,pz))*(1-wet):0
+        stoneRGB.push(local*warm*(.93-.29*moss),local*(.86+.11*moss),local*(.74+.08*wet-.25*moss))
         if(k>0){
           const l=base+(k-1)*sides+j,r=base+(k-1)*sides+(j+1)%sides
           indices.push(l,l+sides,r,r,l+sides,r+sides)
@@ -139,21 +149,21 @@ export function creek(invalidate:()=>void) {
     // The massive, horizontal sandstone shelf under the house.
     const z=-.05+i*1.8
     const head=edge(z)
-    boulder(head+2.55,-3.93,z,5.75,1.66,2.44,1,true)
-    for(let k=0;k<5;k++)boulder(head+2.6-.24*k,-4.98-k*.56,z,5.7,.74,2.48,.89,true)
+    boulder(head+2.55,-4.08,z,5.75,1.54,2.44,1,true,true)
+    for(let k=0;k<5;k++)boulder(head+2.6-.12*k,-4.98-k*.56,z,5.7,.74,2.48,.89,true,true)
   }
   for(const s of [-1,1]){
     for(let i=0;i<98;i++){
       const x=-34+i*.72+rand()*.26
-      const z=bank(x)[s===1?1:0]+s*(rand()*.88-.29)
+      const z=bank(x)[s===1?1:0]+s*(rand()*1.14-.18)
       const y=ground(x,z)
       const water=x< -6?low:high
       for(let k=0;k<3;k++){
-        const size=.61+rand()*.62
-        const level=y+k*.68-.58
+        const size=.31+rand()*.46
+        const level=y+k*.31-.62
         const cutoff=x>2&&s<0?-.3:-.46
         if(level+size*.5>cutoff)continue
-        boulder(x,level,z+s*k*.21,1.57+rand()*1.4,size,1.21+rand()*.97,
+        boulder(x,level,z+s*k*.17,1.21+rand()*1.85,size,1.34+rand()*.84,
           sat(.94-(level-water)*.28),true)
       }
     }
@@ -170,27 +180,45 @@ export function creek(invalidate:()=>void) {
   for(let i=0;i<94;i++){
     const x=rand()*43-25,z=rand()*25-18
     if(z> -11&&x> -10 || z>1)continue
-    const size=.42+rand()*2.2
-    boulder(x,ground(x,z)-.06,z,size*1.52,size*.85,size,.15,true)
+    const size=.42+rand()*1.91
+    boulder(x,ground(x,z)-.09,z,size*1.52,size*.59,size,.15)
   }
   // Fractured shoulders at both sides of the cascade. Blend the sandstone
   // courses into the banks with smaller splinters and mossy sloping faces.
   for(const s of [-1,1]){
-    for(let i=0;i<53;i++){
-      const x=-6.66-rand()*6.6
-      const dist=rand()*2.9-.88
+    for(let i=0;i<104;i++){
+      const x=-5.85-rand()*9.7
+      const dist=rand()*4.1-.41
       const z=bank(x)[s===1?1:0]+s*dist
       const y=ground(x,z)
-      const k=.48+rand()*.89
-      boulder(x,y-.07,z,k*1.92,k*.8,k*1.34,.26+.36*sat(2-dist),i%3===0)
+      const k=.18+rand()**2*1.33
+      if(y+k*.35>-.42||x>-8.9&&dist<1.6)continue
+      boulder(x,y-.13,z,k*1.92,k*.48,k*1.35,.25+.36*sat(2-dist),i%4!==0)
     }
-    for(let i=0;i<23;i++){
-      const x=-6-rand()*1.52
-      const z=4.25+s*(4.61+rand()*.82)
-      const y=low+.15+i*.19
-      const k=.59+rand()*.72
-      boulder(x,y,z,k*2.15,k*.88,k*1.47,.55+rand()*.3,i%4!==1)
+    // Broad broken courses are keyed back into the hillside. Stagger the
+    // courses across the valley, varying the thickness and surface spalls.
+    let base=low-.29
+    for(const h of [.84,.19,.63,.48,.27,.87,.24,.68,.21]){
+      const x=-6.32+rand()*.51+(base+4.4)*.36
+      const z=4.25+s*(5.38+rand()*.26)
+      const wet=.89-.066*(base-low)
+      boulder(x,base+.5*h,z,5.1+rand()*1.7,h*1.26,3.7,wet,true)
+      boulder(x-1.79,base+.5*h,z-.38*s,2.1+rand(),h*1.1,2.64,wet,true)
+      base+=h
     }
+  }
+  // The downstream pier sits on an exposed seam. Continue the seam back
+  // into the gorge rather than ringing the water with detached round rocks.
+  for(let i=0;i<8;i++){
+    const y=-6.6+i*.44
+    boulder(-7.73+.09*i,y,-.55,5.7+rand(),.58,4.94,.83-i*.05,true)
+  }
+  for(const s of [-1,1])for(let i=0;i<55;i++){
+    const x=-9-rand()*12.6
+    const z=bank(x)[s===1?1:0]+s*(.65+rand()*2.9)
+    const y=ground(x,z)
+    const width=1.2+rand()*2.9
+    boulder(x,y-.18,z,width,.29+rand()*.64,width*.73,.35,true)
   }
   const ledges=new T.BufferGeometry()
   ledges.setAttribute('position',new T.Float32BufferAttribute(stonePos,3))
@@ -203,10 +231,18 @@ export function creek(invalidate:()=>void) {
     shader.vertexShader='varying vec3 rockPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n rockPosition=position;')
     shader.fragmentShader='varying vec3 rockPosition;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-      vec3 axes=abs(normalize(cross(dFdx(rockPosition),dFdy(rockPosition))));
+      vec3 facet=normalize(cross(dFdx(rockPosition),dFdy(rockPosition)));
+      vec3 axes=abs(facet);
       axes*=axes;
       vec3 r=rockPosition*vec3(.42,.55,.42);
-      diffuseColor.rgb*=texture2D(map,r.zy).rgb*axes.x+texture2D(map,r.xz).rgb*axes.y+texture2D(map,r.xy).rgb*axes.z;
+      vec3 mineral=texture2D(map,r.zy).rgb*axes.x+texture2D(map,r.xz).rgb*axes.y+texture2D(map,r.xy).rgb*axes.z;
+      float bedding=rockPosition.y*30.+mineral.g*2.4+rockPosition.x*1.31+sin(rockPosition.z*2.);
+      float seam=pow(.5+.5*cos(bedding),5.)*(1.-axes.y);
+      float lichen=smoothstep(.15,.43,mineral.g)*axes.y*smoothstep(-6.8,-1.7,rockPosition.y);
+      diffuseColor.rgb*=mineral*(1.-.29*seam)*mix(vec3(1.),vec3(.58,.82,.39),lichen);
+    `).replace('#include <normal_fragment_begin>',`
+      #include <normal_fragment_begin>
+      normal=normalize(mix(normal,mat3(viewMatrix)*facet,.63));
     `)
   }
   add('Pottsville',ledges,sandstone,true)
@@ -261,7 +297,9 @@ export function creek(invalidate:()=>void) {
         float micro=fb(motion*3.1-drift*2.7);
         float whirl=fb(.17*p+drift*.64);
         float white=smoothstep(.52,.9,n*.45+micro*.26+impact*(.4+whirl*.52)*volume);
-        vec3 current=mix(vec3(.018,.035,.035),vec3(.11,.18,.16),whirl*.67+impact*.33);
+        float race=(1.-pool)*(1.-smoothstep(-5.4,-3.3,p.x));
+        white=max(white,race*smoothstep(.32,.68,n*.56+micro*.44));
+        vec3 current=mix(vec3(.012,.029,.026),vec3(.087,.15,.13),whirl*.67+impact*.33);
         diffuseColor.rgb=mix(current,vec3(.74,.87,.85),white);
         diffuseColor.a=min(1.,.85+white*.15);
       `)
@@ -274,7 +312,7 @@ export function creek(invalidate:()=>void) {
   water.forceSinglePass=true
   for(const upper of [true,false]){
     const segments=upper?73:91
-    const sheet=new T.PlaneGeometry(1,1,segments,28).rotateX(-Math.PI/2)
+    const sheet=new T.PlaneGeometry(1,1,segments,upper?78:28).rotateX(-Math.PI/2)
     const p=sheet.attributes.position
     for(let i=0;i<p.count;i++){
       const fraction=p.getX(i)+.5
@@ -282,7 +320,7 @@ export function creek(invalidate:()=>void) {
       const [a,b]=bank(x)
       const z=T.MathUtils.lerp(a-.85,b+.85,p.getZ(i)+.5)
       const warped=x+(edge(z)+5.4)*(1-ramp(0,4,x+5.4))
-      p.setXYZ(i,upper?warped-.028:x,upper?high:low,z)
+      p.setXYZ(i,upper?warped-.062:x,upper?high:low,z)
     }
     sheet.computeVertexNormals()
     const stream=add(upper?'Upper run':'Plunge pool',sheet,water)
@@ -326,9 +364,10 @@ export function creek(invalidate:()=>void) {
         float mask=min(st.x,1.-st.x);
         float band=smoothstep(.0,.125,mask);
         float w=.42*broad+.34*stria+.15*lace+.09*spray;
-        float body=smoothstep(.245,.765,w+volume*.062-.068*flight);
-        float a=band*body*(.59+volume*.32);
-        vec3 col=mix(vec3(.095,.17,.19),vec3(.88,.96,1.),smoothstep(.225,.745,w+.08*flight));
+        float body=smoothstep(.275,.76,w+volume*.06-.117*flight);
+        float a=band*body*(.6+volume*.32);
+        a*=mix(1.,smoothstep(.12,.57,spray),.46*flight);
+        vec3 col=mix(vec3(.043,.112,.12),vec3(.84,.94,.96),smoothstep(.24,.74,w+.11*flight));
         col+=vec3(.1)*smoothstep(.48,.81,spray)*flight;
         gl_FragColor=vec4(col,min(.975,a));
         #include <tonemapping_fragment>
@@ -351,7 +390,8 @@ export function creek(invalidate:()=>void) {
       if(i&&j)faces.push(id-stride-1,id-stride,id,id-stride-1,id,id-1)
     }
   }
-  cascade(.02,8.52,1.82)
+  cascade(.02,8.52,1.68)
+  cascade(.39,7.53,1.88)
   for(let i=0;i<17;i++)cascade(rand()*7.83,.21+rand()*.94,1.3+rand()*1.34)
   const falls=new T.BufferGeometry()
   falls.setAttribute('position',new T.Float32BufferAttribute(fall,3))

@@ -6,7 +6,7 @@ import type { Layer } from '../atelier/builder'
 import type { VisitModel } from './model'
 import { loadPavilion } from '../barcelona/model'
 import { barcelonaWalk } from '../barcelona/promenade'
-import { loadFallingwater } from '../fallingwater/model'
+import { loadFallingwater, livingRoomReflection } from '../fallingwater/model'
 import { forest } from '../fallingwater/forest'
 import { creek } from '../fallingwater/creek'
 import { wrightWalk, starts } from '../fallingwater/navigation'
@@ -30,10 +30,10 @@ const barcelona:Record<string,Pose>={
   elevation:[[0,1.1,98],[0,1.1,0],23]
 }
 const house:Record<string,Pose>={
-  orbit:[[-25,-.6,22],[-2.8,.9,2.4],41],
+  orbit:[[-27,-.55,20.5],[-3.65,.18,2.8],43],
   aerial:[[-22,19,30],[0,.8,0],47],
   detail:[[-17,-1,7.7],[-4,1.3,1.3],57],
-  falls:[[-16,-4.75,11],[-4,-3.23,4],55],
+  falls:[[-16,-3.3,12],[-5.8,-4.75,4.7],43],
   living:[[2.81,1.52,-2.14],[-3.8,1.06,.22],64],
   hearth:[[-.54,1.43,-1.7],[-4.7,.96,-2.77],56],
   water:[[.05,1.42,3.54],[3.3,-.13,3.5],64],
@@ -45,7 +45,7 @@ const house:Record<string,Pose>={
   elevation:[[0,2.3,65],[0,2.3,0],23]
 }
 const gap:Record<Layer,number>={site:0,ornament:1.55,structure:3.2,envelope:6.5,roof:10.1}
-type Marker=(x:number,z:number,angle:number,t:number,mode:Mode)=>void
+type Marker=(x:number,z:number,angle:number,t:number,mode:Mode,floor:number)=>void
 export class VisitScene {
   private scene=new T.Scene()
   private camera=new T.PerspectiveCamera(42,1,.034,320)
@@ -59,6 +59,8 @@ export class VisitScene {
   private abort=new AbortController()
   private model?:VisitModel
   private hdr?:T.Texture
+  private probe?:T.WebGLCubeRenderTarget
+  private floorMirror?:ReturnType<typeof livingRoomReflection>
   private dirty=true
   private view='orbit'
   private cut:number|null=null
@@ -69,7 +71,9 @@ export class VisitScene {
   private flight?:{time:number;from:T.Vector3;aim:T.Vector3;to:T.Vector3;target:T.Vector3;fov:number}
   private tweenFov=35
   private river?:ReturnType<typeof creek>
-  flow=1
+  private flow=1
+  onRender?:()=>void
+  setFlow(flow:number){this.flow=flow;this.dirty=true}
   private poses:Record<string,Pose>
   private mobile:boolean
   private ultra:boolean
@@ -103,8 +107,8 @@ export class VisitScene {
     sun.shadow.normalBias=.018
     if(wright){
       this.river=creek(this.invalidate)
-      const glow=new T.PointLight(0xffc28a,8,7)
-      glow.position.set(-1.86,1.99,-1.78)
+      const glow=new T.PointLight(0xffe6c6,2.6,6)
+      glow.position.set(-1.228,1.61,-2.814)
       this.scene.add(this.river.root,glow)
     }else this.water=poolMirror(renderer,this.mobile?640:this.ultra?1536:1024)
     this.scene.background=new T.Color(0xb2cfe1)
@@ -121,7 +125,7 @@ export class VisitScene {
     this.orbit.addEventListener('change',()=>{this.dirty=true})
     this.orbit.addEventListener('start',()=>{this.flight=undefined})
     this.tour=new Promenade(renderer.domElement,this.camera,wright?wrightWalk:barcelonaWalk,(p,t,m)=>{
-      mark(p.x,p.z,-p.yaw*180/Math.PI,t,m)
+      mark(p.x,p.z,-p.yaw*180/Math.PI,t,m,p.level??0)
       this.dirty=true
     },escape)
     this.resize()
@@ -138,16 +142,68 @@ export class VisitScene {
       if(signal.aborted){hdr.dispose();return}
       hdr.mapping=T.EquirectangularReflectionMapping
       this.scene.environment=this.hdr=hdr
-      this.scene.environmentIntensity=.34
-      this.scene.backgroundIntensity=.64
+      this.scene.environmentIntensity=this.wright?.32:.34
+      this.sunlight(this.hour)
       this.update()
     }).catch(()=>{ /* Keep the fallback sky if the optional HDR is unavailable. */ })
     this.model=await (this.wright?loadFallingwater:loadPavilion)(signal)
     if(signal.aborted){this.model.dispose();return}
     this.scene.add(this.model.root)
+    if(this.wright&&!this.mobile)this.floorMirror=livingRoomReflection(this.model.materials.get('flag')!)
     this.hydrated=true
     this.update()
     this.draw(performance.now())
+  }
+
+  // Capture the actual glade once from the edge of the living room. Reuse
+  // the probe for steel-framed glazing and the stream, never per frame.
+  private reflectSite(){
+    if(!this.river||!this.hdr||this.probe||!this.model||this.clay||this.cut!==null||
+        this.lift||!this.river.root.visible||Object.values(this.layers).includes(false))return
+    const target=new T.WebGLCubeRenderTarget(128,{type:this.renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType})
+    const probe=new T.CubeCamera(.12,120,target)
+    probe.position.set(-3.3,1.73,6.94)
+    this.model.root.visible=false
+    try {
+      probe.update(this.renderer,this.scene)
+    } finally {
+      this.model.root.visible=true
+    }
+    this.probe=target
+    const glass=this.model.materials.get('glass')!
+    glass.envMap=target.texture
+    glass.envMapIntensity=1.6
+    glass.needsUpdate=true
+    this.river.root.traverse(node=>{
+      if(node instanceof T.Mesh && (node.name==='Upper run'||node.name==='Plunge pool')){
+        node.material.envMap=target.texture
+        node.material.envMapIntensity=.92
+        node.material.needsUpdate=true
+      }
+    })
+  }
+
+  // Re-render at the requested long edge, preserving the current framing.
+  // toBlob snapshots the drawing buffer before the live viewport is restored.
+  snapshot(longEdge:number):Promise<Blob>{
+    const renderer=this.renderer,canvas=renderer.domElement
+    const aspect=this.camera.aspect
+    const width=Math.round(longEdge*Math.min(1,aspect))
+    const height=Math.round(longEdge*Math.min(1,1/aspect))
+    const size=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio()
+    try{
+      renderer.setDrawingBufferSize(width,height,1)
+      if(canvas.width!==width||canvas.height!==height)throw new Error('Unsupported output size')
+      this.floorMirror?.update(renderer,this.scene,this.camera,this.pendingShadow)
+      renderer.render(this.scene,this.camera)
+      return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+        if(blob)resolve(blob)
+        else reject(new Error('PNG encoding failed'))
+      },'image/png'))
+    }finally{
+      renderer.setDrawingBufferSize(size.x,size.y,ratio)
+      this.dirty=true
+    }
   }
 
   private invalidate=()=>{this.dirty=true;this.pendingShadow=true}
@@ -177,11 +233,11 @@ export class VisitScene {
   sunlight(hour:number){
     this.hour=hour
     const phase=(hour-6.5)*Math.PI/13
-    const high=Math.sin(phase)
-    this.sun.position.set(-Math.cos(phase)*56,7+high*(this.wright?34:45),25+high*9)
+    const high=Math.max(0,Math.sin(phase))
+    this.sun.position.set(-Math.cos(phase)*56,7+high*(this.wright?30:45),25+high*9)
     this.sun.color.set(0xffb875).lerp(new T.Color(0xfff6e8),Math.sqrt(high))
     this.sun.intensity=1.06+1.79*high
-    this.sky.intensity=(this.wright?.58:.41)+high*.43
+    this.sky.intensity=.41+high*.43
     this.scene.backgroundIntensity=.28+high*.38
     this.invalidate()
   }
@@ -199,7 +255,6 @@ export class VisitScene {
   private resize=()=>{
     const w=this.host.clientWidth,h=this.host.clientHeight
     if(!w||!h)return
-    
     this.camera.aspect=w/h
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,this.ultra?2:1.45,Math.sqrt((this.ultra?5500000:2850000)/(w*h))))
     this.renderer.setSize(w,h)
@@ -214,7 +269,7 @@ export class VisitScene {
     this.view=name
     const [eye,target,fov]=this.poses[name]
     this.flight=undefined
-    if(animate&&!this.reduced&&!visiting){
+    if(animate&&!this.reduced&&!visiting&&['orbit','aerial','falls','entry','bench'].includes(name)&&this.camera.position.length()>12){
       this.flight={time:performance.now(),from:this.camera.position.clone(),aim:this.orbit.target.clone(),
         to:new T.Vector3(...eye),target:new T.Vector3(...target),fov:this.tweenFov}
     }else{
@@ -228,19 +283,25 @@ export class VisitScene {
   }
   visit(mode:Mode,progress?:number,spawn?:string){
     if(mode==='orbit'){this.preset('orbit',false);return}
+    const exitingOrbit=this.tour.mode==='orbit'
     this.view='orbit'
     this.flight=undefined
     this.orbit.enabled=false
-    this.tour.set(mode,progress,this.wright&&spawn?starts[spawn]:undefined)
+    const start=this.wright&&spawn?starts[spawn]:undefined
+    this.tour.set(mode,progress,start?{...start}:undefined)
     this.tweenFov=mode==='walk'?68:61
     this.fit()
-    this.update()
+    if(exitingOrbit)this.update()
   }
 
   private draw=(time:number)=>{
     if(this.abort.signal.aborted||!this.hydrated)return
     const dt=Math.max(0,Math.min(.1,(time-this.last)/1000))
     this.last=time
+    if(document.hidden){
+      this.frame=requestAnimationFrame(this.draw)
+      return
+    }
     this.tour.tick(dt)
     if(this.flight){
       const f=this.flight,t=T.MathUtils.smoothstep(time-f.time,0,860)
@@ -252,11 +313,14 @@ export class VisitScene {
     }
     if(this.orbit.enabled)this.orbit.update()
     const animated=!this.reduced&&(this.river?.root.visible||this.ultra&&this.water?.visible&&!this.mobile&&this.tour.mode!=='paused')
-    if(!document.hidden && (this.dirty||animated&&time-this.lastRipple>(this.wright?(this.mobile?49:29):80))){
+    if(this.dirty||animated&&time-this.lastRipple>(this.wright?(this.mobile?49:29):80)){
+      if(this.wright&&!this.mobile&&this.garden.root.visible)this.reflectSite()
       if(this.pendingShadow)this.renderer.shadowMap.needsUpdate=true
       if(this.river)this.river.tick(this.reduced?0:time*.001,this.flow)
       if(!this.reduced&&this.water)(this.water.material as T.ShaderMaterial).uniforms.seconds.value=time*.001
+      this.floorMirror?.update(this.renderer,this.scene,this.camera,this.pendingShadow)
       this.renderer.render(this.scene,this.camera)
+      this.onRender?.()
       this.pendingShadow=false
       this.dirty=false
       this.lastRipple=time
@@ -275,7 +339,10 @@ export class VisitScene {
     this.model?.dispose()
     this.garden.dispose()
     this.hdr?.dispose()
+    this.probe?.dispose()
+    this.floorMirror?.dispose()
     this.sun.shadow.dispose()
+    this.renderer.renderLists.dispose()
     this.renderer.dispose()
     this.renderer.domElement.remove()
   }
