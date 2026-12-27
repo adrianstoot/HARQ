@@ -58,10 +58,27 @@ import { getLoadingConfig } from '@/data/loadingScreens';
 import { WorldChronologyPalette } from '@/components/ui/WorldChronologyPalette';
 import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
 import { GeoPetPalette, type GeoLayersState } from '@/components/ui/GeoPetPalette';
+import { V5Panel, type V5LayersState } from '@/components/ui/V5Panel';
+import {
+  V5_WALKABLE_CITIES,
+  V5_ANCIENT_MODERN_PAIRS,
+  type V5OfflinedLandmark,
+  type V5WalkableCity,
+  type V5AncientModernPair,
+} from '@/data/v5Data';
 import { MelisAssistant } from '@/components/ui/MelisAssistant';
 
 const LazyTrueSize = React.lazy(() =>
   import('@/components/screens/GeoTrueSizeScreen').then((m) => ({ default: m.GeoTrueSizeScreen })),
+);
+const LazyV5ModelViewer = React.lazy(() =>
+  import('@/components/ui/V5ModelViewer').then((m) => ({ default: m.V5ModelViewer })),
+);
+const LazyV5CityWalkOverlay = React.lazy(() =>
+  import('@/components/ui/V5CityWalkOverlay').then((m) => ({ default: m.V5CityWalkOverlay })),
+);
+const LazyV5AncientModernModal = React.lazy(() =>
+  import('@/components/ui/V5AncientModernModal').then((m) => ({ default: m.V5AncientModernModal })),
 );
 import {
   AncientWonderIcon,
@@ -311,6 +328,115 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [showRomanRoads, setShowRomanRoads] = useState(true);
   const [geoPaletteOpen, setGeoPaletteOpen] = useState(false);
   const [trueSizeOpen, setTrueSizeOpen] = useState(false);
+  const [v5PanelOpen, setV5PanelOpen] = useState(false);
+  const [v5Layers, setV5Layers] = useState<V5LayersState>({ offlined: false, cities: true });
+  const [v5OfflinedItems, setV5OfflinedItems] = useState<V5OfflinedLandmark[]>([]);
+  const [v5OfflinedLoading, setV5OfflinedLoading] = useState(false);
+  const [activeV5Landmark, setActiveV5Landmark] = useState<V5OfflinedLandmark | null>(null);
+  const [activeV5City, setActiveV5City] = useState<V5WalkableCity | null>(null);
+  const [activeV5Pair, setActiveV5Pair] = useState<V5AncientModernPair | null>(null);
+  const v5SavedCamRef = useRef<{ lng: number; lat: number; zoom: number; bearing: number; pitch: number } | null>(null);
+  const v5AutoLandCooldownRef = useRef(0);
+  const v5LandingTimerRef = useRef<number | null>(null);
+  const v5ItemsRef = useRef<V5OfflinedLandmark[]>([]);
+  const v5LayersRef = useRef<V5LayersState>({ offlined: false, cities: true });
+  const activeV5CityRef = useRef<V5WalkableCity | null>(null);
+
+  const v5ReadyCities = useMemo<V5WalkableCity[]>(
+    () =>
+      V5_WALKABLE_CITIES.map((c) => {
+        if (c.id === 'alexandria') return { ...c, ready: true, bundleMB: 1.33 };
+        if (c.id === 'kowloon-1989') return { ...c, ready: true, bundleMB: 5.07 };
+        if (c.id === 'forbidden-city') return { ...c, ready: true, bundleMB: 8.29 };
+        if (c.id === 'manhattan') {
+          return { ...c, ready: true, bundleUrl: 'assets/v5/cities/manhattan/index.html', bundleMB: 46.57 };
+        }
+        return c;
+      }),
+    [],
+  );
+
+  React.useEffect(() => {
+    v5ItemsRef.current = v5OfflinedItems;
+  }, [v5OfflinedItems]);
+  React.useEffect(() => {
+    v5LayersRef.current = v5Layers;
+  }, [v5Layers]);
+  React.useEffect(() => {
+    activeV5CityRef.current = activeV5City;
+  }, [activeV5City]);
+
+  const ensureV5IndexLoaded = React.useCallback(async (): Promise<V5OfflinedLandmark[]> => {
+    if (v5ItemsRef.current.length > 0) return v5ItemsRef.current;
+    setV5OfflinedLoading(true);
+    try {
+      const mod = await import('@/data/v5OfflinedIndex.json');
+      const items = (mod.default?.items ?? mod.items ?? []) as V5OfflinedLandmark[];
+      setV5OfflinedItems(items);
+      v5ItemsRef.current = items;
+      sceneRef.current?.setV5Data(items, v5ReadyCities);
+      sceneRef.current?.setV5Visibility(v5LayersRef.current.offlined, v5LayersRef.current.cities);
+      return items;
+    } catch (err) {
+      console.warn('[V5] Could not load v5OfflinedIndex.json', err);
+      return [];
+    } finally {
+      setV5OfflinedLoading(false);
+    }
+  }, [v5ReadyCities]);
+
+  const updateV5Layers = React.useCallback(
+    (patch: Partial<V5LayersState>) => {
+      setV5Layers((prev) => {
+        const next = { ...prev, ...patch };
+        if (next.offlined && v5ItemsRef.current.length === 0) {
+          void ensureV5IndexLoaded();
+        }
+        sceneRef.current?.setV5Data(v5ItemsRef.current, v5ReadyCities);
+        sceneRef.current?.setV5Visibility(next.offlined, next.cities);
+        return next;
+      });
+    },
+    [ensureV5IndexLoaded, v5ReadyCities],
+  );
+
+  const launchV5City = React.useCallback((city: V5WalkableCity, instant = false) => {
+    if (!city.ready) return;
+    if (v5LandingTimerRef.current) {
+      window.clearTimeout(v5LandingTimerRef.current);
+      v5LandingTimerRef.current = null;
+    }
+    if (orbitalCameraRef.current) {
+      v5SavedCamRef.current = { ...orbitalCameraRef.current };
+    }
+    setV5PanelOpen(false);
+    setGeoPaletteOpen(false);
+    setLeftRailOpen(false);
+    sceneRef.current?.flyTo(city.lat, city.lng, city.streetZoom, city.pitch, city.bearing, instant ? 350 : 950);
+    v5LandingTimerRef.current = window.setTimeout(() => {
+      setActiveV5City(city);
+      v5LandingTimerRef.current = null;
+    }, instant ? 260 : 760);
+  }, []);
+
+  const exitV5City = React.useCallback(() => {
+    const city = activeV5CityRef.current;
+    const saved = v5SavedCamRef.current;
+    v5AutoLandCooldownRef.current = Date.now() + 2600;
+    setActiveV5City(null);
+    if (saved) {
+      const safeZoom = city ? Math.min(saved.zoom, city.zoomTrigger - 1.15) : saved.zoom;
+      window.setTimeout(() => {
+        sceneRef.current?.flyTo(saved.lat, saved.lng, Math.max(2, safeZoom), saved.pitch, saved.bearing, 850);
+      }, 60);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      if (v5LandingTimerRef.current) window.clearTimeout(v5LandingTimerRef.current);
+    };
+  }, []);
   const [geoLayers, setGeoLayers] = useState<GeoLayersState>({
     geoMode: false,
     hideWorksInGeo: false,
@@ -656,9 +782,36 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             setLiveCoords(`${Math.abs(cam.lat).toFixed(4)}° ${cam.lat < 0 ? 'S' : 'N'}, ${Math.abs(cam.lng).toFixed(4)}° ${cam.lng < 0 ? 'W' : 'E'}`);
           }
         }
+        // Continuous satellite-to-street auto-landing into MIT walkable cities when zoomed tightly over pin
+        if (
+          v5LayersRef.current.cities &&
+          !activeV5CityRef.current &&
+          v5LandingTimerRef.current === null &&
+          Date.now() > v5AutoLandCooldownRef.current &&
+          cam.zoom >= 14.3
+        ) {
+          const hit = v5ReadyCities.find(
+            (c) =>
+              c.ready &&
+              cam.zoom >= c.zoomTrigger &&
+              Math.abs(cam.lat - c.lat) < 0.02 &&
+              Math.abs(cam.lng - c.lng) < 0.025,
+          );
+          if (hit) launchV5City(hit, true);
+        }
+      },
+      onSelectV5Offlined: (qid) => {
+        const found = v5ItemsRef.current.find((i) => i.qid === qid);
+        if (found) setActiveV5Landmark(found);
+      },
+      onSelectV5City: (cityId) => {
+        const city = v5ReadyCities.find((c) => c.id === cityId);
+        if (city && city.ready) launchV5City(city, false);
       },
     });
     sceneRef.current = instance;
+    instance.setV5Data([], v5ReadyCities);
+    instance.setV5Visibility(false, true);
     return () => {
       instance.dispose();
       sceneRef.current = null;
@@ -1630,9 +1783,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               </div>
             )}
 
-            {/* LEFT ORGANIC GLASS WING STACK: 1. GEO (ABOVE) · 2. VIAJE EN EL TIEMPO (BELOW) · 3. RETO DIARIO */}
+            {/* LEFT ORGANIC GLASS WING STACK: 1. GEO · 2. VIAJE EN EL TIEMPO · 3. ATLAS V5 · 4. RETO DIARIO */}
             <div className="hq-gwing-wrap is-left">
-              {!suspended && (
+              {!suspended && !v5PanelOpen && (
                 <GeoPetPalette
                   open={geoPaletteOpen}
                   lang={lang}
@@ -1640,6 +1793,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   currentLat={Number(liveCoords.match(/(-?\d+(?:\.\d+)?)/)?.[1] ?? 41.9) * (liveCoords.includes('S') ? -1 : 1)}
                   onToggleOpen={() => {
                     setGeoPaletteOpen(true);
+                    setV5PanelOpen(false);
                     setLeftRailOpen(false);
                     if (window.innerWidth < 900) setRightRailOpen(false);
                   }}
@@ -1653,13 +1807,14 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                 />
               )}
 
-              {!leftRailOpen ? (
+              {v5PanelOpen ? null : !leftRailOpen ? (
                 <button
                   type="button"
                   data-harq-left-toggle
                   onClick={() => {
                     setLeftRailOpen(true);
                     setGeoPaletteOpen(false);
+                    setV5PanelOpen(false);
                     if (window.innerWidth < 900) setRightRailOpen(false);
                   }}
                   className="hq-pet-palette is-worlds"
@@ -1821,8 +1976,34 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                 );
               })()}
 
-              {/* DEDICATED LEFT PET PALETTE: DAILY CHALLENGE */}
+              {/* DEDICATED LEFT PET PALETTE: ATLAS V5 (173 GLB CC BY + WALKABLE CITIES + ANCIENT/MODERN) */}
               {!suspended && (
+                <V5Panel
+                  open={v5PanelOpen}
+                  lang={lang}
+                  layers={v5Layers}
+                  offlinedItems={v5OfflinedItems}
+                  offlinedLoading={v5OfflinedLoading}
+                  manhattanReady={true}
+                  manhattanMB={46.57}
+                  onToggleOpen={() => {
+                    setV5PanelOpen(true);
+                    setGeoPaletteOpen(false);
+                    setLeftRailOpen(false);
+                    if (window.innerWidth < 900) setRightRailOpen(false);
+                    void ensureV5IndexLoaded();
+                  }}
+                  onClose={() => setV5PanelOpen(false)}
+                  onChangeLayers={updateV5Layers}
+                  onFlyTo={(lng, lat, z = 14, p = 56) => sceneRef.current?.flyTo(lat, lng, z, p, 0, 1000)}
+                  onOpenOfflined={(item) => setActiveV5Landmark(item)}
+                  onEnterCity={(city) => launchV5City(city, false)}
+                  onOpenPair={(pair) => setActiveV5Pair(pair)}
+                />
+              )}
+
+              {/* DEDICATED LEFT PET PALETTE: DAILY CHALLENGE */}
+              {!suspended && !v5PanelOpen && (
                 <button
                   type="button"
                   data-globe-pet-daily
@@ -2655,6 +2836,53 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             <LazyTrueSize settings={settings} suspended={false} onBack={() => setTrueSizeOpen(false)} />
           </React.Suspense>
         </div>
+      )}
+
+      {activeV5Landmark && (
+        <React.Suspense fallback={null}>
+          <LazyV5ModelViewer
+            landmark={activeV5Landmark}
+            lang={lang}
+            onClose={() => setActiveV5Landmark(null)}
+            onOpenHarqWork={(wid) => {
+              const w = ALL_CATALOG_WORKS.find((x) => x.id === wid);
+              if (w && w.lat !== null && w.lng !== null) onOpenRecord(w as WorkItem);
+              else window.location.hash = `#/obra/${encodeURIComponent(wid)}`;
+            }}
+            onOpenHarq3D={(wid) => onOpenWork3D(wid)}
+          />
+        </React.Suspense>
+      )}
+
+      {activeV5City && (
+        <React.Suspense fallback={null}>
+          <LazyV5CityWalkOverlay city={activeV5City} lang={lang} onExit={exitV5City} />
+        </React.Suspense>
+      )}
+
+      {activeV5Pair && (
+        <React.Suspense fallback={null}>
+          <LazyV5AncientModernModal
+            pair={activeV5Pair}
+            lang={lang}
+            onClose={() => setActiveV5Pair(null)}
+            onFlyToGlobe={(lat, lng, zoom, pitch) => sceneRef.current?.flyTo(lat, lng, zoom, pitch, 0, 1050)}
+            onOpenWalkableCity={(cid) => {
+              const c = v5ReadyCities.find((x) => x.id === cid);
+              if (c) launchV5City(c, false);
+            }}
+            onOpenOfflinedQid={async (qid) => {
+              const items = await ensureV5IndexLoaded();
+              const hit = items.find((i) => i.qid === qid);
+              if (hit) setActiveV5Landmark(hit);
+            }}
+            onOpenHarqWork={(wid) => {
+              const w = ALL_CATALOG_WORKS.find((x) => x.id === wid);
+              if (w && w.lat !== null && w.lng !== null) onOpenRecord(w as WorkItem);
+              else window.location.hash = `#/obra/${encodeURIComponent(wid)}`;
+            }}
+          />
+        </React.Suspense>
       )}
 
       {hudGuideOpen && (

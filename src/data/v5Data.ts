@@ -1,0 +1,562 @@
+import type { BilingualText } from '@/types/harq';
+
+export type EpistemicStatus = 'documentado' | 'reconstruido' | 'especulativo' | 'pendiente';
+
+export type V5LicenseStatus = 'verified' | 'pending_license' | 'non_commercial' | 'blocked_sketchfab';
+
+export interface V5OfflinedLandmark {
+  qid: string;
+  name: string;
+  lat: number;
+  lng: number;
+  heading: number;
+  triangles: number;
+  license: string;
+  rightsStatus: 'public_domain' | 'protected' | string;
+  rightsBuilt: number | string | null;
+  rightsNote: string;
+  authors: string[];
+  sourcesCount: number;
+  sourcesTitles: string[];
+  notes: string;
+  origBytes: number;
+  bytes: number;
+  compressed: boolean;
+  previewBytes: number;
+  modelPath: string;
+  previewPath: string | null;
+  harqWorkId: string | null;
+  harqWorkTitle: string | null;
+  harqHas3D: boolean;
+  conflictDistanceM: number | null;
+  conflictReason: 'none' | 'id_name' | 'proximity';
+  qualityTier: 'alta' | 'media' | 'ligera';
+  desmontable?: boolean;
+}
+
+export interface V5WalkableCity {
+  id: string;
+  name: BilingualText;
+  eraLabel: BilingualText;
+  year: number;
+  lat: number;
+  lng: number;
+  zoomTrigger: number;
+  streetZoom: number;
+  pitch: number;
+  bearing: number;
+  author: string;
+  license: string;
+  licenseStatus: V5LicenseStatus;
+  epistemicStatus: EpistemicStatus;
+  bundleUrl: string | null;
+  bundleMB: number;
+  ready: boolean;
+  controls: BilingualText;
+  honestNote: BilingualText;
+  previewImage?: string;
+}
+
+export interface V5AncientModernPair {
+  id: string;
+  city: BilingualText;
+  ancientTitle: BilingualText;
+  modernTitle: BilingualText;
+  ancientYear: number;
+  modernYear: number;
+  lat: number;
+  lng: number;
+  zoom: number;
+  pitch: number;
+  epistemicStatus: EpistemicStatus;
+  epistemicNote: BilingualText;
+  walkableCityId?: string;
+  offlinedQid?: string;
+  harqWorkId?: string;
+  ancientPreview?: string;
+  modernPreview?: string;
+  keyFacts: Array<{ label: BilingualText; ancient: BilingualText; modern: BilingualText }>;
+}
+
+export interface V5PendingAsset {
+  id: string;
+  name: string;
+  category: 'ciudad' | 'obra' | 'atlas' | 'referencia';
+  sourceRepo: string;
+  author: string;
+  zipMB: number;
+  rawMB: number;
+  licenseFound: string;
+  status: V5LicenseStatus | 'reference_only';
+  reason: BilingualText;
+  nextStep: BilingualText;
+}
+
+export const V5_WALKABLE_CITIES: V5WalkableCity[] = [
+  {
+    id: 'alexandria',
+    name: { es: 'Alejandría · Mouseion (250 a.C.)', en: 'Alexandria · Mouseion (250 BCE)' },
+    eraLabel: { es: 'Ptolemaica · c. 250 a.C.', en: 'Ptolemaic · c. 250 BCE' },
+    year: -250,
+    lat: 31.2001,
+    lng: 29.9187,
+    zoomTrigger: 14.2,
+    streetZoom: 16.4,
+    pitch: 62,
+    bearing: -24,
+    author: 'Ethan Mollick',
+    license: 'MIT',
+    licenseStatus: 'verified',
+    epistemicStatus: 'especulativo',
+    bundleUrl: 'assets/v5/cities/alexandria/index.html',
+    bundleMB: 0,
+    ready: false,
+    controls: { es: 'WASD / Flechas · Ratón · Táctil', en: 'WASD / Arrows · Mouse · Touch' },
+    honestNote: {
+      es: 'Interpretación urbana basada en fuentes sobre un distrito helenístico y el Mouseion (~250 a.C.), NO plano excavado ni catálogo recuperado.',
+      en: 'Source-led interpretation of a Hellenistic district and Mouseion (~250 BCE), NOT an excavated street plan or recovered catalogue.',
+    },
+  },
+  {
+    id: 'kowloon-1989',
+    name: { es: 'Kowloon Walled City (1989)', en: 'Kowloon Walled City (1989)' },
+    eraLabel: { es: 'Hong Kong · 1950–1995', en: 'Hong Kong · 1950–1995' },
+    year: 1989,
+    lat: 22.3321,
+    lng: 114.1904,
+    zoomTrigger: 14.4,
+    streetZoom: 16.8,
+    pitch: 64,
+    bearing: 32,
+    author: 'Daniil Malai (danyiimp)',
+    license: 'MIT',
+    licenseStatus: 'verified',
+    epistemicStatus: 'reconstruido',
+    bundleUrl: 'assets/v5/cities/kowloon/index.html',
+    bundleMB: 0,
+    ready: false,
+    controls: { es: 'E caminar · WASD · Ratón · Táctil', en: 'E walk · WASD · Mouse · Touch' },
+    honestNote: {
+      es: 'Reconstrucción procedural en Three.js de la ciudad amurallada de Kowloon (1989) y callejones interiores antes de su demolición (1993–1995).',
+      en: 'Procedural Three.js reconstruction of Kowloon Walled City (1989) and interior lanes prior to demolition (1993–1995).',
+    },
+  },
+  {
+    id: 'forbidden-city',
+    name: { es: 'Ciudad Prohibida (Pekín)', en: 'Forbidden City (Beijing)' },
+    eraLabel: { es: 'Ming / Qing · 1420–1911', en: 'Ming / Qing · 1420–1911' },
+    year: 1420,
+    lat: 39.9163,
+    lng: 116.3972,
+    zoomTrigger: 14.2,
+    streetZoom: 16.2,
+    pitch: 58,
+    bearing: 0,
+    author: 'Keye (@keyelifeai)',
+    license: 'MIT',
+    licenseStatus: 'verified',
+    epistemicStatus: 'reconstruido',
+    bundleUrl: 'assets/v5/cities/forbidden-city/index.html',
+    bundleMB: 8.29,
+    ready: true,
+    controls: { es: 'WASD · Ratón · Escena autónoma', en: 'WASD · Mouse · Standalone scene' },
+    honestNote: {
+      es: 'Escena única offline de 8,29 MB (MIT) basada en la Ciudad Prohibida. Aviso honesto: el proyecto original incluye mecánica de juego; también está el modelo arquitectónico limpio CC BY 4.0 (Q80290) en la capa Offlined.',
+      en: 'Standalone 8.29 MB offline scene (MIT) set in the Forbidden City. Honest note: original repo includes game mechanics; clean architectural CC BY 4.0 model (Q80290) is also available in the Offlined layer.',
+    },
+    previewImage: 'assets/v5/offlined/previews/Q80290.jpg',
+  },
+  {
+    id: 'manhattan',
+    name: { es: 'Manhattan (Isla adelgazada)', en: 'Manhattan (Slimmed Island)' },
+    eraLabel: { es: 'Nueva York · OSM actual', en: 'New York · Current OSM' },
+    year: 2026,
+    lat: 40.7336,
+    lng: -74.006,
+    zoomTrigger: 14.0,
+    streetZoom: 16.0,
+    pitch: 62,
+    bearing: -18,
+    author: 'manhattan-free-roam authors',
+    license: 'MIT (código) · CC BY 4.0 (modelos Tripo) · CC0 (ambientCG) · ODbL (OSM)',
+    licenseStatus: 'verified',
+    epistemicStatus: 'documentado',
+    bundleUrl: null,
+    bundleMB: 0,
+    ready: false,
+    controls: { es: 'WASD · Ratón · Bici / Vuelo', en: 'WASD · Mouse · Bike / Fly' },
+    honestNote: {
+      es: 'Paquete adelgazado sin carpeta xmas (148 MB eliminados) ni docs (76 MB). Base OSM real con licencias ODbL/CC0/CC BY 4.0 documentadas.',
+      en: 'Slimmed package with xmas (148 MB) and docs (76 MB) removed. Real OSM footprint with ODbL/CC0/CC BY 4.0 licenses documented.',
+    },
+  },
+];
+
+export const V5_ANCIENT_MODERN_PAIRS: V5AncientModernPair[] = [
+  {
+    id: 'athens-406',
+    city: { es: 'Atenas', en: 'Athens' },
+    ancientTitle: { es: 'Atenas · 406 a.C.', en: 'Athens · 406 BCE' },
+    modernTitle: { es: 'Atenas · 2026', en: 'Athens · 2026' },
+    ancientYear: -406,
+    modernYear: 2026,
+    lat: 37.9715,
+    lng: 23.7257,
+    zoom: 15.6,
+    pitch: 58,
+    epistemicStatus: 'reconstruido',
+    epistemicNote: {
+      es: 'Acrópolis y Partenón verificados (Q10288 CC BY 4.0 + estudio HARQ). Escena completa «Athens 406 BCE» (1,08 GB) retenida como pendiente de verificación y adelgazado.',
+      en: 'Acropolis & Parthenon verified (Q10288 CC BY 4.0 + HARQ studio). Full "Athens 406 BCE" scene (1.08 GB) held pending review & slimming.',
+    },
+    offlinedQid: 'Q10288',
+    harqWorkId: 'partenon',
+    ancientPreview: 'assets/v5/offlined/previews/Q10288.jpg',
+    keyFacts: [
+      {
+        label: { es: 'Estructura dominante', en: 'Dominant structure' },
+        ancient: { es: 'Partenón policromado + Estatua crisoelefantina', en: 'Polychrome Parthenon + Chryselephantine statue' },
+        modern: { es: 'Anastilosis arqueológica (Servicio Acrópolis)', en: 'Archaeological anastylosis (Acropolis Service)' },
+      },
+      {
+        label: { es: 'Trama urbana', en: 'Urban fabric' },
+        ancient: { es: 'Ágora, Vía Panatenaica y muralla de Temístocles', en: 'Agora, Panathenaic Way & Themistoclean Wall' },
+        modern: { es: 'Plaka, Monastiraki y densa malla s. XX', en: 'Plaka, Monastiraki & dense 20th-century grid' },
+      },
+    ],
+  },
+  {
+    id: 'alexandria-250',
+    city: { es: 'Alejandría', en: 'Alexandria' },
+    ancientTitle: { es: 'Alejandría · c. 250 a.C.', en: 'Alexandria · c. 250 BCE' },
+    modernTitle: { es: 'Alejandría · 2026', en: 'Alexandria · 2026' },
+    ancientYear: -250,
+    modernYear: 2026,
+    lat: 31.2001,
+    lng: 29.9187,
+    zoom: 15.2,
+    pitch: 56,
+    epistemicStatus: 'especulativo',
+    epistemicNote: {
+      es: 'El Mouseion y la Biblioteca de 250 a.C. son una interpretación helenística basada en fuentes antiguas (Estrabón, etc.), NO un plano arqueológico excavado.',
+      en: 'The 250 BCE Mouseion and Library are a source-led Hellenistic interpretation, NOT an excavated archaeological plan.',
+    },
+    walkableCityId: 'alexandria',
+    keyFacts: [
+      {
+        label: { es: 'Eje urbano', en: 'Urban axis' },
+        ancient: { es: 'Calle Canópica hipodámica y muelles ptolemaicos', en: 'Hippodamian Canopic street & Ptolemaic quays' },
+        modern: { es: 'Corniche costera y Bibliotheca Alexandrina (2002)', en: 'Coastal Corniche & Bibliotheca Alexandrina (2002)' },
+      },
+      {
+        label: { es: 'Estado', en: 'Evidence status' },
+        ancient: { es: 'Especulativo (modelo fuente MIT)', en: 'Speculative (source-led MIT model)' },
+        modern: { es: 'Documentado (coordenadas reales)', en: 'Documented (real coordinates)' },
+      },
+    ],
+  },
+  {
+    id: 'babylon-575',
+    city: { es: 'Babilonia', en: 'Babylon' },
+    ancientTitle: { es: 'Babilonia · 575 a.C.', en: 'Babylon · 575 BCE' },
+    modernTitle: { es: 'Hillah / Sitio arqueológico · 2026', en: 'Hillah / Archaeological site · 2026' },
+    ancientYear: -575,
+    modernYear: 2026,
+    lat: 32.5425,
+    lng: 44.4211,
+    zoom: 14.8,
+    pitch: 52,
+    epistemicStatus: 'pendiente',
+    epistemicNote: {
+      es: 'Escena «Babylon Ishtar Gate» (64,6 MB, MIT) registrada como pendiente de verificación y adelgazado según reglas V5. No se cargan binarios externos.',
+      en: '"Babylon Ishtar Gate" scene (64.6 MB, MIT) held pending verification & slimming per V5 rules. No external binaries loaded.',
+    },
+    keyFacts: [
+      {
+        label: { es: 'Hito principal', en: 'Main landmark' },
+        ancient: { es: 'Puerta de Ishtar y Vía Procesional vidriada', en: 'Ishtar Gate & glazed Processional Way' },
+        modern: { es: 'Ruinas UNESCO + reconstrucción s. XX en sitio', en: 'UNESCO ruins + 20th-century site reconstruction' },
+      },
+      {
+        label: { es: 'Riesgo / Licencia', en: 'Asset status' },
+        ancient: { es: 'Pendiente verificación V5', en: 'Pending V5 review' },
+        modern: { es: 'Documentado', en: 'Documented' },
+      },
+    ],
+  },
+  {
+    id: 'constantinople-1150',
+    city: { es: 'Constantinopla / Estambul', en: 'Constantinople / Istanbul' },
+    ancientTitle: { es: 'Constantinopla · 1150 d.C.', en: 'Constantinople · 1150 CE' },
+    modernTitle: { es: 'Estambul (Sultanahmet) · 2026', en: 'Istanbul (Sultanahmet) · 2026' },
+    ancientYear: 1150,
+    modernYear: 2026,
+    lat: 41.0086,
+    lng: 28.9802,
+    zoom: 15.6,
+    pitch: 58,
+    epistemicStatus: 'reconstruido',
+    epistemicNote: {
+      es: 'Santa Sofía disponible vía estudio HARQ y modelo Offlined Q12506 (CC BY 4.0). Escena urbana completa «Constantinople 1150» (169,7 MB) retenida por falta de archivo LICENSE raíz.',
+      en: 'Hagia Sophia available via HARQ studio and Offlined Q12506 (CC BY 4.0). Full "Constantinople 1150" district (169.7 MB) held due to missing root LICENSE.',
+    },
+    offlinedQid: 'Q12506',
+    harqWorkId: 'santa-sofia',
+    ancientPreview: 'assets/v5/offlined/previews/Q12506.jpg',
+    keyFacts: [
+      {
+        label: { es: 'Eje cívico', en: 'Civic spine' },
+        ancient: { es: 'La Mese, Augustaion y Gran Palacio', en: 'The Mese, Augustaion & Great Palace' },
+        modern: { es: 'Plaza de Sultanahmet y Mezquita Azul frente a Santa Sofía', en: 'Sultanahmet Square & Blue Mosque facing Hagia Sophia' },
+      },
+      {
+        label: { es: 'Transformación', en: 'Transformation' },
+        ancient: { es: 'Basílica bizantina sin minaretes', en: 'Byzantine basilica without minarets' },
+        modern: { es: 'Cuatro minaretes otomanos añadidos (s. XV–XVI)', en: 'Four Ottoman minarets added (15th–16th c.)' },
+      },
+    ],
+  },
+  {
+    id: 'giza-2560',
+    city: { es: 'Giza', en: 'Giza' },
+    ancientTitle: { es: 'Meseta de Giza · 2560 a.C.', en: 'Giza Plateau · 2560 BCE' },
+    modernTitle: { es: 'Giza / Gran El Cairo · 2026', en: 'Giza / Greater Cairo · 2026' },
+    ancientYear: -2560,
+    modernYear: 2026,
+    lat: 29.9792,
+    lng: 31.1342,
+    zoom: 15.2,
+    pitch: 58,
+    epistemicStatus: 'documentado',
+    epistemicNote: {
+      es: 'Gran Pirámide de Keops (Q37200, CC BY 4.0) disponible en visor 3D desmontable (sección por hiladas + escala 1,75 m). El repo externo GIZA-main no incluye archivo LICENSE y permanece pendiente.',
+      en: 'Great Pyramid of Khufu (Q37200, CC BY 4.0) available in detachable/section 3D viewer (course cut + 1.75 m scale). External GIZA-main repo lacks a LICENSE file and stays pending.',
+    },
+    offlinedQid: 'Q37200',
+    ancientPreview: 'assets/v5/offlined/previews/Q37200.jpg',
+    keyFacts: [
+      {
+        label: { es: 'Revestimiento y altura', en: 'Casing & height' },
+        ancient: { es: '146,6 m con caliza blanca de Tura y piramidión', en: '146.6 m with white Tura limestone & pyramidion' },
+        modern: { es: '138,5 m expuestos en borde urbano de El Cairo', en: '138.5 m exposed at Cairo urban edge' },
+      },
+      {
+        label: { es: 'Hipótesis de rampa', en: 'Ramp hypothesis' },
+        ancient: { es: 'Especulativo (sin consenso arqueológico único)', en: 'Speculative (no single archaeological consensus)' },
+        modern: { es: 'Documentado (mediciones geométricas reales)', en: 'Documented (real geometric survey)' },
+      },
+    ],
+  },
+  {
+    id: 'roma-125',
+    city: { es: 'Roma', en: 'Rome' },
+    ancientTitle: { es: 'Campo de Marte · 125 d.C.', en: 'Campus Martius · 125 CE' },
+    modernTitle: { es: 'Piazza della Rotonda · 2026', en: 'Piazza della Rotonda · 2026' },
+    ancientYear: 125,
+    modernYear: 2026,
+    lat: 41.8986,
+    lng: 12.4769,
+    zoom: 16.0,
+    pitch: 60,
+    epistemicStatus: 'documentado',
+    epistemicNote: {
+      es: 'Comparador directo entre el estudio HARQ del Panteón y la versión alternativa Offlined Q99309 (CC BY 4.0). Ninguno reemplaza ni borra al otro.',
+      en: 'Direct comparator between HARQ Pantheon studio and alternative Offlined Q99309 (CC BY 4.0). Neither deletes or replaces the other.',
+    },
+    offlinedQid: 'Q99309',
+    harqWorkId: 'panteon',
+    ancientPreview: 'assets/v5/offlined/previews/Q99309.jpg',
+    keyFacts: [
+      {
+        label: { es: 'Contexto inmediato', en: 'Immediate context' },
+        ancient: { es: 'Plaza porticada, Termas de Agripa y Saepta Julia', en: 'Porticoed forecourt, Baths of Agrippa & Saepta Julia' },
+        modern: { es: 'Piazza della Rotonda, obelisco y tejido barroco', en: 'Piazza della Rotonda, obelisk & baroque fabric' },
+      },
+      {
+        label: { es: 'Conservación', en: 'Conservation' },
+        ancient: { es: 'Original cubierto de bronce dorado', en: 'Original gilded bronze dome roof' },
+        modern: { es: 'Plomo actual (reconstruido s. VIII–XVII)', en: 'Modern lead roof (8th–17th c.)' },
+      },
+    ],
+  },
+  {
+    id: 'kowloon-pair',
+    city: { es: 'Kowloon', en: 'Kowloon' },
+    ancientTitle: { es: 'Ciudad Amurallada · 1989', en: 'Walled City · 1989' },
+    modernTitle: { es: 'Kowloon Walled City Park · 2026', en: 'Kowloon Walled City Park · 2026' },
+    ancientYear: 1989,
+    modernYear: 2026,
+    lat: 22.3321,
+    lng: 114.1904,
+    zoom: 16.0,
+    pitch: 62,
+    epistemicStatus: 'reconstruido',
+    epistemicNote: {
+      es: 'Escena caminable MIT de 1989 con callejones y bloques hiperdensos. En 1993–1995 fue demolida y sustituida por el parque actual.',
+      en: 'Walkable MIT 1989 scene with lanes and hyper-dense towers. Demolished in 1993–1995 and replaced by the present-day park.',
+    },
+    walkableCityId: 'kowloon-1989',
+    keyFacts: [
+      {
+        label: { es: 'Morfología', en: 'Morphology' },
+        ancient: { es: '~350 bloques soldados en 2,6 ha sin planeamiento', en: '~350 interlocking blocks in 2.6 ha' },
+        modern: { es: 'Parque histórico con yamen Qing restaurado', en: 'Historical park with restored Qing yamen' },
+      },
+    ],
+  },
+];
+
+export const V5_PENDING_LICENSES: V5PendingAsset[] = [
+  {
+    id: 'athens-406bce',
+    name: 'Athens · Summer 406 BCE',
+    category: 'ciudad',
+    sourceRepo: 'athens-406bce-checkpoint-2026-12-19.zip',
+    author: 'Leon Lin',
+    zipMB: 1083.48,
+    rawMB: 1159.65,
+    licenseFound: 'MIT (archivo LICENSE raíz)',
+    status: 'pending_license',
+    reason: {
+      es: 'Peso extremo (1,08 GB comprimido / 8.326 archivos). Pendiente auditar licencias de assets internos y adelgazar/exportar solo distrito acrópolis.',
+      en: 'Extreme size (1.08 GB zip / 8,326 files). Pending internal asset license audit and slimming to Acropolis district.',
+    },
+    nextStep: {
+      es: 'Auditar terceros + generar recorte LOD ligero para Cloudflare R2 antes de activar.',
+      en: 'Audit third-party assets + build lightweight LOD slice for Cloudflare R2 before enabling.',
+    },
+  },
+  {
+    id: 'sagrada-familia',
+    name: 'Sagrada Família · Casa de Llum',
+    category: 'obra',
+    sourceRepo: 'sagrada-familia-main.zip',
+    author: 'krishnerkar',
+    zipMB: 186.72,
+    rawMB: 208.61,
+    licenseFound: 'Sin LICENSE raíz (CREDITS.md cita Scott Buckley CC BY 4.0 y un asset de Sketchfab)',
+    status: 'blocked_sketchfab',
+    reason: {
+      es: 'Bloqueado por regla dura: falta licencia raíz y CREDITS.md menciona recurso de Sketchfab.',
+      en: 'Blocked by hard rule: missing root LICENSE and CREDITS.md references a Sketchfab asset.',
+    },
+    nextStep: {
+      es: 'Usar entretanto el modelo limpio CC BY 4.0 Q48435 de OfflinedLandmarks3D.',
+      en: 'Use clean CC BY 4.0 OfflinedLandmarks3D model Q48435 in the meantime.',
+    },
+  },
+  {
+    id: 'constantinople-1150',
+    name: 'Constantinople · 1150',
+    category: 'ciudad',
+    sourceRepo: 'constantinople-main.zip',
+    author: 'Ver CREDITS.md (sin LICENSE raíz)',
+    zipMB: 169.72,
+    rawMB: 280.65,
+    licenseFound: 'Sin LICENSE raíz (solo CREDITS.md con Poly Haven CC0 y Wikimedia CC BY-SA 4.0)',
+    status: 'pending_license',
+    reason: {
+      es: 'Falta licencia explícita del código/arquitectura propia y supera presupuesto de peso (280,6 MB).',
+      en: 'Missing explicit license for core code/architecture and exceeds size budget (280.6 MB).',
+    },
+    nextStep: {
+      es: 'Confirmar licencia con el autor. Entretanto Santa Sofía está cubierta vía HARQ + Offlined Q12506.',
+      en: 'Confirm license with author. Meanwhile Hagia Sophia is covered via HARQ + Offlined Q12506.',
+    },
+  },
+  {
+    id: 'babylon-ishtar-gate',
+    name: 'BABYLON — The Ishtar Gate (575 BCE)',
+    category: 'ciudad',
+    sourceRepo: 'babylon-ishtar-gate-main.zip',
+    author: 'Borq1000',
+    zipMB: 64.59,
+    rawMB: 68.08,
+    licenseFound: 'MIT (archivo LICENSE raíz)',
+    status: 'pending_license',
+    reason: {
+      es: 'En lista de revisión/adelgazado V5 (8 GLB + texturas/audio = 68 MB raw). No integrado hasta revisar terceros.',
+      en: 'On V5 hold list for third-party review & slimming (8 GLBs + textures/audio = 68 MB raw).',
+    },
+    nextStep: {
+      es: 'Verificar licencias de texturas/audio + compresión Draco antes de activar.',
+      en: 'Verify texture/audio licenses + Draco compression before enabling.',
+    },
+  },
+  {
+    id: 'chronoscape-threejs',
+    name: 'Chronoscape Three.js',
+    category: 'atlas',
+    sourceRepo: 'Chronoscape-ThreeJs-main.zip',
+    author: 'Ijlal Ahmad',
+    zipMB: 397.45,
+    rawMB: 422.49,
+    licenseFound: 'Dual: código MIT · contenido (atlases/modelos/mapas) CC BY-NC 4.0',
+    status: 'non_commercial',
+    reason: {
+      es: 'Contenido restringido a NO comercial (CC BY-NC 4.0) y peso muy alto (422,5 MB, 1.171 GLBs).',
+      en: 'Content restricted to Non-Commercial (CC BY-NC 4.0) and very heavy (422.5 MB, 1,171 GLBs).',
+    },
+    nextStep: {
+      es: 'No mezclar con activos comerciales; solicitar permiso o usar solo referencias técnicas de código MIT.',
+      en: 'Do not mix with commercial assets; request permission or reference MIT code patterns only.',
+    },
+  },
+  {
+    id: 'giza-svelte',
+    name: 'Giza (SvelteKit + WebGPU TSL)',
+    category: 'obra',
+    sourceRepo: 'GIZA-main.zip',
+    author: 'Ver README (sin LICENSE raíz)',
+    zipMB: 2.51,
+    rawMB: 3.46,
+    licenseFound: 'Sin LICENSE raíz (README cita modelo bronce CC BY 4.0)',
+    status: 'pending_license',
+    reason: {
+      es: 'Falta archivo LICENSE en el repositorio; regla dura V5 prohíbe integrar código/mallas sin licencia verificada.',
+      en: 'Missing LICENSE file in repository; hard V5 rule blocks integration without verified license.',
+    },
+    nextStep: {
+      es: 'Usar entretanto la Gran Pirámide CC BY 4.0 Q37200 de OfflinedLandmarks3D con nuestro modo Desmontable.',
+      en: 'Use verified CC BY 4.0 OfflinedLandmarks3D Q37200 with our Detachable/Section viewer meanwhile.',
+    },
+  },
+  {
+    id: '3dtajmahal',
+    name: '3D Taj Mahal',
+    category: 'obra',
+    sourceRepo: '3dtajmahal-main.zip',
+    author: '@wtfdivyanshh',
+    zipMB: 9.14,
+    rawMB: 10.28,
+    licenseFound: 'Sin LICENSE raíz (credits.txt solo cubre Grab3D CC0, Poly Haven CC0 y Three.js MIT)',
+    status: 'pending_license',
+    reason: {
+      es: 'No hay licencia explícita sobre la malla y código propio del Taj Mahal.',
+      en: 'No explicit license covering the custom Taj Mahal mesh and app code.',
+    },
+    nextStep: {
+      es: 'Usar entretanto el modelo limpio CC BY 4.0 Q9141 de OfflinedLandmarks3D.',
+      en: 'Use verified CC BY 4.0 OfflinedLandmarks3D Q9141 meanwhile.',
+    },
+  },
+  {
+    id: 'ref-repos',
+    name: 'Repositorios de referencia (NO integrados)',
+    category: 'referencia',
+    sourceRepo: 'vitrine (MIT), fable51-worlds (MIT), awesome-gpt-6.3-astra (CC0), awesome-blender (CC0), FormaPulse (sin lic.), SkyFire (sin lic. raíz), living-world-atlas (sin lic.), dubai-in-code (sin lic.)',
+    author: 'Varios',
+    zipMB: 649.1,
+    rawMB: 700.0,
+    licenseFound: 'Mixto — solo lectura técnica',
+    status: 'reference_only',
+    reason: {
+      es: 'Reservados únicamente como referencia arquitectónica de shaders/WebGPU/UX; cero assets copiados en HARQ.',
+      en: 'Kept strictly as technical reference for shaders/WebGPU/UX; zero assets copied into HARQ.',
+    },
+    nextStep: {
+      es: 'No añadir a public/ ni a git.',
+      en: 'Do not add to public/ or git.',
+    },
+  },
+];

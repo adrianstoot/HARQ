@@ -47,6 +47,8 @@ import {
 } from '@/three/worldCapitalsLayer';
 import { installPeaksLayers, setPeaksVisibility } from '@/three/worldPeaksLayer';
 import { WorldGeographyLayerController, type GeoLayerState } from '@/three/worldGeographyLayers';
+import { V5GlobeLayers } from '@/three/v5GlobeLayers';
+import type { V5OfflinedLandmark, V5WalkableCity } from '@/data/v5Data';
 import {
   getCachedClippedWorldEpoch,
   getCachedClippedWorldEra,
@@ -248,6 +250,8 @@ export interface GlobeSceneOptions {
   onClearCountry?: () => void;
   onSliceComplete?: (bounds: { minLat: number; maxLat: number; minLng: number; maxLng: number }) => void;
   onCameraMove?: (cam: { lng: number; lat: number; zoom: number; bearing: number; pitch: number }) => void;
+  onSelectV5Offlined?: (qid: string) => void;
+  onSelectV5City?: (cityId: string) => void;
 }
 
 /** Great-circle angular distance in degrees between two (lat, lng) points */
@@ -518,6 +522,7 @@ export class GlobeScene {
   private romanRoadsVisible = true;
   private worksMarkersVisible = true;
   private geoLayers?: WorldGeographyLayerController;
+  private v5Layers?: V5GlobeLayers;
   private sliceMode = false;
   private sliceAnchor: [number, number] | null = null;
   private sliceAnchorMarker?: maplibregl.Marker;
@@ -579,6 +584,10 @@ export class GlobeScene {
     this.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     this.overlay3d = new GlobeThreeOverlay(this.map);
     this.geoLayers = new WorldGeographyLayerController(this.map, this.lang);
+    this.v5Layers = new V5GlobeLayers(this.map, {
+      onSelectOfflined: (qid) => this.opts.onSelectV5Offlined?.(qid),
+      onSelectCity: (cityId) => this.opts.onSelectV5City?.(cityId),
+    });
 
     // Track MapLibre style & tile loading cleanly with debounce + safety timeout
     this.setLoadingState(true, true);
@@ -622,6 +631,7 @@ export class GlobeScene {
         installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
         installPeaksLayers(this.map, this.peaksVisible && !this.historicalMode);
         this.geoLayers?.reinstall();
+        this.v5Layers?.sync();
         this.syncRomanRoadsLayer();
         this.syncPolarStationsLayer();
         this.syncInfluenceGraphLayer();
@@ -676,6 +686,7 @@ export class GlobeScene {
         installCapitalLayers(this.map, this.lang, this.shouldShowCapitals());
         installPeaksLayers(this.map, this.peaksVisible && !this.historicalMode);
         this.geoLayers?.reinstall();
+        this.v5Layers?.sync();
         this.syncRomanRoadsLayer();
         this.syncPolarStationsLayer();
         this.syncInfluenceGraphLayer();
@@ -1738,6 +1749,16 @@ export class GlobeScene {
   public setGeoLayers(patch: Partial<GeoLayerState>) {
     if (this.disposed) return;
     this.geoLayers?.sync(patch);
+  }
+
+  public setV5Data(offlined: V5OfflinedLandmark[], cities: V5WalkableCity[]) {
+    if (this.disposed) return;
+    this.v5Layers?.setData(offlined, cities);
+  }
+
+  public setV5Visibility(offlined: boolean, cities: boolean) {
+    if (this.disposed) return;
+    this.v5Layers?.setVisibility(offlined, cities);
   }
 
   public setWorksMarkersVisible(visible: boolean) {
@@ -3607,6 +3628,8 @@ export class GlobeScene {
     this.clearEditorialMarkers();
     this.geoLayers?.dispose();
     this.geoLayers = undefined;
+    this.v5Layers?.dispose();
+    this.v5Layers = undefined;
     this.overlay3d?.dispose();
     this.overlay3d = undefined;
     this.map.remove();
