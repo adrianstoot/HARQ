@@ -347,8 +347,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   useEffect(() => {
     const openGeo = () => {
       setGeoPaletteOpen(true);
+      setLeftRailOpen(false);
       if (window.innerWidth < 900) {
-        setLeftRailOpen(false);
         setRightRailOpen(false);
       }
     };
@@ -1574,9 +1574,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   onClick={() => {
                     const next = !geoPaletteOpen;
                     setGeoPaletteOpen(next);
-                    if (next && window.innerWidth < 900) {
+                    if (next) {
                       setLeftRailOpen(false);
-                      setRightRailOpen(false);
+                      if (window.innerWidth < 900) setRightRailOpen(false);
                     }
                   }}
                   className={`hq-gf-tab ${geoPaletteOpen ? 'is-active' : ''}`}
@@ -1630,17 +1630,55 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               </div>
             )}
 
-            {/* LEFT ORGANIC GLASS WING: VIAJE EN EL TIEMPO (9 CIVILIZACIONES + BANDERA + CAPITAL) */}
+            {/* LEFT ORGANIC GLASS WING STACK: 1. GEO (ABOVE) · 2. VIAJE EN EL TIEMPO (BELOW) · 3. RETO DIARIO */}
             <div className="hq-gwing-wrap is-left">
+              {!suspended && (
+                <GeoPetPalette
+                  open={geoPaletteOpen}
+                  lang={lang}
+                  layers={geoLayers}
+                  currentLat={Number(liveCoords.match(/(-?\d+(?:\.\d+)?)/)?.[1] ?? 41.9) * (liveCoords.includes('S') ? -1 : 1)}
+                  onToggleOpen={() => {
+                    setGeoPaletteOpen(true);
+                    setLeftRailOpen(false);
+                    if (window.innerWidth < 900) setRightRailOpen(false);
+                  }}
+                  onClose={() => setGeoPaletteOpen(false)}
+                  onChangeLayers={updateGeoLayers}
+                  onFlyTo={(lng, lat, z = 4.2) => sceneRef.current?.flyToCoord(lng, lat, z)}
+                  onOpenTrueSize={() => {
+                    setGeoPaletteOpen(false);
+                    setTrueSizeOpen(true);
+                  }}
+                />
+              )}
+
               {!leftRailOpen ? (
                 <button
                   type="button"
                   data-harq-left-toggle
-                  onClick={() => setLeftRailOpen(true)}
-                  className="hq-gwing-toggle"
+                  onClick={() => {
+                    setLeftRailOpen(true);
+                    setGeoPaletteOpen(false);
+                    if (window.innerWidth < 900) setRightRailOpen(false);
+                  }}
+                  className="hq-pet-palette is-worlds"
                 >
-                  <Globe2 size={13} />
-                  <span>{t(UI_TEXT.timeTravelTitle, lang)}</span>
+                  <div className="hq-pet-top">
+                    <span className="hq-pet-kicker">
+                      <Globe2 size={12} className="hq-pet-ico" />
+                      <span>{t(UI_TEXT.timeTravelTitle, lang)}</span>
+                    </span>
+                    <span className="hq-pet-badge">9</span>
+                  </div>
+                  <div className="hq-pet-title">{activeWorld.epigraphTitle}</div>
+                  <div className="hq-pet-foot">
+                    <span className="hq-pet-sub">{activeWorld.spanLabel}</span>
+                    <span className="hq-pet-go">
+                      {lang === 'es' ? 'Abrir' : 'Open'}
+                      <ArrowRight size={11} />
+                    </span>
+                  </div>
                 </button>
               ) : (() => {
                 const capInfo = getHistoricalWorldCapital(worldId, activeWorld.epochs[activeWorld.defaultExploreIndex]?.year ?? 0);
@@ -2137,23 +2175,6 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                       </button>
                       <button
                         type="button"
-                        data-open-geo-palette
-                        aria-pressed={geoPaletteOpen}
-                        onClick={() => {
-                          const next = !geoPaletteOpen;
-                          setGeoPaletteOpen(next);
-                          if (next && window.innerWidth < 900) {
-                            setLeftRailOpen(false);
-                            setRightRailOpen(false);
-                          }
-                        }}
-                        className={`hq-gpill ${geoPaletteOpen ? 'is-active' : ''}`}
-                        style={{ borderColor: 'rgba(125,211,252,0.55)', color: '#bae6fd' }}
-                      >
-                        <Compass size={11} className="inline mr-1" /> GEO
-                      </button>
-                      <button
-                        type="button"
                         onClick={() => sceneRef.current?.zoomBy(1.35)}
                         className="hq-gpill"
                         aria-label="Zoom +"
@@ -2581,23 +2602,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         />
       )}
 
-      <GeoPetPalette
-        open={geoPaletteOpen}
-        lang={lang}
-        layers={geoLayers}
-        currentLat={Number(liveCoords.match(/(-?\d+(?:\.\d+)?)/)?.[1] ?? 41.9) * (liveCoords.includes('S') ? -1 : 1)}
-        onClose={() => setGeoPaletteOpen(false)}
-        onChangeLayers={updateGeoLayers}
-        onFlyTo={(lng, lat, z = 4.2) => sceneRef.current?.flyToCoord(lng, lat, z)}
-        onOpenTrueSize={() => {
-          setGeoPaletteOpen(false);
-          setTrueSizeOpen(true);
-        }}
-      />
-
       <MelisAssistant
         lang={lang}
-        rightOffsetPx={geoPaletteOpen && typeof window !== 'undefined' && window.innerWidth >= 960 ? 392 : 16}
+        rightOffsetPx={16}
         onNavigate={(sc) => {
           if (sc === 'start' || sc === 'catalog' || sc === 'cities' || sc === 'daily' || sc === 'timeline' || sc === 'worlds') {
             onNavigateSection?.(sc);
