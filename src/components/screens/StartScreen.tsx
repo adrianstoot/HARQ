@@ -1,3 +1,5 @@
+import { SpatialMenu } from '../spatial/SpatialMenu';
+import { Box as ModelIcon, ChevronLeft as SlidePrev, ChevronRight as SlideNext, Play as SlidePlay, Pause as SlidePause } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AudioLines,
@@ -228,6 +230,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         </button>
 
         <div className="hi-top-icons">
+          {onNavigate && <SpatialMenu es={es} page="start" go={onNavigate}/>}
           <button
             type="button"
             className={`hi-icon-btn ${searchOpen ? 'is-active' : ''}`}
@@ -338,12 +341,21 @@ export const StartScreen: React.FC<StartScreenProps> = ({
           <span className="hi-enter-rim-bot" aria-hidden="true" />
           <span className="hi-enter-label">ENTER</span>
         </button>
-        <button type="button" className="hi-daily-pill" disabled={entering}
+        <div className="v7-hero-links">
+          {onNavigate && <button className="hi-daily-pill" type="button" disabled={entering} onClick={()=>onNavigate('atelier')}><ModelIcon size={16}/> Atelier 3D</button>}
+          <button type="button" className="hi-daily-pill" disabled={entering}
           onClick={() => location.assign('duelo.html')}>
           <Swords size={16} /> {es ? 'Duelo de Reinos' : 'Duel of Kingdoms · ES'}
         </button>
+        </div>
       </section>
 
+      <div className="v7-sequence" hidden={entering||searchOpen}>
+        <button type="button" aria-label={es?'Obra anterior':'Previous work'} onClick={()=>{stepSlide(-1);setPaused(true)}}><SlidePrev size={17}/></button>
+        <span>{String(index+1).padStart(2,'0')} <em>/ {SLIDES.length}</em></span>
+        {!reduced&&<button type="button" aria-label={paused?(es?'Reanudar':'Resume'):(es?'Pausar':'Pause')} onClick={()=>setPaused(v=>!v)}>{paused?<SlidePlay size={14}/>:<SlidePause size={14}/>}</button>}
+        <button type="button" aria-label={es?'Obra siguiente':'Next work'} onClick={()=>{stepSlide(1);setPaused(true)}}><SlideNext size={17}/></button>
+      </div>
       {/* Discreet bottom audio ON/OFF control + ultra-subtle era progress dots */}
       <footer className="hi-bottom" aria-hidden={entering}>
         <button

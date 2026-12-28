@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kamakurakōkōmae · Enoden coastal walk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./walk.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <canvas id="scene" tabindex="0" aria-label="Kamakurakōkōmae crossing and the coast" aria-describedby="hint"></canvas>
+  <div id="stick" hidden aria-hidden="true"><i></i></div>
+  <div id="boot" role="status">
+    <strong>Kamakurakōkōmae</strong>
+    <p id="progress">Loading the coast…</p>
+  </div>
+  <div id="hud" hidden>
+    <p id="hint" role="status">
+      <span class="keys">WASD to walk · Shift to speed up · Drag or use arrows to look</span>
+      <span class="touch">Drag left side to walk · Right side to look</span>
+    </p>
+    <aside id="guide" hidden aria-label="Walking guide">
+      <h1>From the hill to the sea</h1>
+      <p>Follow the road downhill. Wait for the train to pass and the gates to rise. Cross to the seafront, then turn right. The steps to Shichirigahama Beach are about eight metres along the seawall.</p>
+      <p class="keys">Walk with WASD. Hold Shift to speed up. Drag or use the arrow keys to look around.</p>
+      <p class="touch">Drag on the left half to walk and on the right half to look around. Drag farther to walk faster.</p>
+      <p>Choose a stop below to jump there.<span class="keys"> Press 1–4 to select a stop, M for sound or H to hide the controls.</span></p>
+      <small>Interpretive model by freeman5860. Distances and train timings are approximate.</small>
+    </aside>
+    <div class="bar">
+      <nav id="views" aria-label="Walk stops"></nav>
+      <button id="sound" aria-label="Ambient sound" title="Ambient sound (M)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+          <path class="off" d="m16 10 5 5m0-5-5 5"/>
+          <path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+        </svg>
+      </button>
+      <button id="help" aria-controls="guide" aria-expanded="false" aria-label="Walking guide" title="Walking guide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.45 2.45 0 1 1 3.6 2.2Q12 11.9 12 13.2M12 16.3v.1"/></svg>
+      </button>
+    </div>
+  </div>
+</body>
+</html>

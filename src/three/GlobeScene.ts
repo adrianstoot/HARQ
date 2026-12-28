@@ -1,3 +1,4 @@
+import { historicalStyle as localCoastStyle, paintCoast } from '@/geo/voyageAtlas';
 ﻿import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import miniature3dIds from 'virtual:miniatures-3d';
@@ -90,7 +91,7 @@ import {
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 export type GlobeZoomTier = 'global' | 'country' | 'city';
-export type GlobeBasemapStyle = 'hybrid' | 'satellite' | 'canvas';
+export type GlobeBasemapStyle = 'hybrid' | 'satellite' | 'canvas' | 'local';
 export type GlobeMarkerMode = 'cutouts' | 'pins' | 'lights';
 
 /**
@@ -273,6 +274,7 @@ function buildMapStyle(
   historicalMode: boolean,
 ): maplibregl.StyleSpecification {
   const dark = theme === 'dark';
+  if (basemap === 'local' || !navigator.onLine) return localCoastStyle();
 
   if (historicalMode) {
     // 100% Borderless Physical Relief + Borderless Close-Up Satellite (zero modern borders or country labels)
@@ -618,6 +620,7 @@ export class GlobeScene {
 
     this.map.on('style.load', () => {
       if (this.disposed) return;
+      if (this.map.getSource('coast')) paintCoast(this.map);
       try {
         this.map.setProjection({ type: 'globe' });
       } catch {
@@ -3604,6 +3607,10 @@ export class GlobeScene {
       duration,
       essential: true,
     });
+  }
+
+  public get cameraPort(): Pick<maplibregl.Map, 'getCenter'|'getBearing'|'getPitch'|'getZoom'|'getMinZoom'|'getMaxZoom'|'getMaxPitch'|'jumpTo'|'on'|'off'> {
+    return this.map;
   }
 
   public zoomBy(delta: number) {

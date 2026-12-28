@@ -1,0 +1,77 @@
+.v7-lab{
+  --edge:clamp(16px,3vw,60px);
+  display:grid;height:100%;width:100%;grid-template-rows:auto minmax(340px,1fr) auto auto;
+  padding:clamp(14px,2.4vh,38px) var(--edge) 10px;overflow:auto;gap:clamp(9px,1.8vh,22px);isolation:isolate;
+  background:radial-gradient(ellipse at 50% 38%,var(--v7-surface),transparent 65%),var(--v7-bed);
+  color:var(--v7-ink);font:500 13px/1.35 'Manrope Variable',system-ui,sans-serif;
+}
+.v7-lab header,.v7-lab footer,.v7-desk,.v7-reel,.v7-lab-actions,.v7-switch,.v7-lab button,.v7-info,.v7-drag{display:flex;align-items:center}
+.v7-lab header,.v7-lab footer,.v7-info{justify-content:space-between}
+.v7-lab header{display:grid;grid-template-columns:1fr auto 1fr;gap:15px}
+.v7-lab-title small,.v7-info{font:500 10px/1.45 var(--pa-mono);letter-spacing:.11em}
+.v7-lab-title small{color:var(--v7-accent)}
+.v7-lab-title h1{font:500 clamp(20px,2.15vw,36px)/1.17 var(--pa-display);letter-spacing:-.02em;margin-top:3px}
+.v7-lab button{justify-content:center;gap:7px;line-height:1.2;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.v7-lab .v7-metal{min-height:38px;min-width:38px}
+.v7-lab button:is(:hover,:focus-visible){color:var(--v7-accent)}
+.v7-lab-actions{gap:14px;justify-content:flex-end}
+.v7-lab-actions button+button{padding:0 16px}
+.v7-switch{border-radius:34px;background:var(--v7-bed);box-shadow:var(--v7-inset);padding:5px}
+.v7-switch button{padding:0 20px}
+.v7-switch button[aria-pressed=false]{background:transparent;color:var(--v7-muted);box-shadow:none}
+.v7-switch button[aria-pressed=true]{box-shadow:var(--v7-raised);color:var(--v7-accent)}
+.v7-desk{align-items:stretch;gap:clamp(12px,2vw,40px);min-height:0}
+.v7-bank{display:flex;width:clamp(128px,13vw,230px);flex-direction:column;justify-content:space-evenly;gap:8px;
+  border-radius:36px;border:1px solid var(--v7-gleam);background:linear-gradient(148deg,var(--v7-surface),transparent);box-shadow:var(--v7-raised);padding:8px}
+.v7-bank .v7-dial{height:clamp(74px,min(12.6vh,9vw),136px);width:auto;aspect-ratio:1}
+.v7-stage{min-width:0;flex:1;position:relative;overflow:hidden;border-radius:32px;background:radial-gradient(ellipse at 52% 56%,#9f9b8829,transparent 58%),linear-gradient(to bottom,var(--v7-gleam),transparent 66%);box-shadow:var(--v7-inset)}
+.v7-stage:before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at center,var(--v7-muted) .8px,transparent 1px);background-size:22px 22px;opacity:.23;mask-image:linear-gradient(135deg,#000,transparent 38%,transparent 65%,#000)}
+.v7-stage-view{position:absolute;inset:0;touch-action:none;cursor:grab}
+.v7-stage-view:active{cursor:grabbing}
+.v7-stage-view canvas{width:100%;height:100%;display:block}
+.v7-info,.v7-drag,.v7-loading{pointer-events:none;position:absolute;left:22px;right:22px;color:var(--v7-muted);font-variant-numeric:tabular-nums}
+.v7-info{top:18px}
+.v7-drag{bottom:14px;justify-content:center;gap:7px;font-size:11px}
+.v7-loading{top:47%;text-align:center}
+.v7-reel{justify-content:center;gap:16px;min-width:0}
+.v7-reel>div{display:flex;align-items:center;gap:12px;min-width:0;max-width:85vw;overflow:auto;scrollbar-width:none;padding:7px;scroll-snap-type:x proximity}
+#root .hq-shell[data-v7-theme] .v7-lab .v7-reel>div button{width:clamp(74px,7vw,125px);aspect-ratio:1.55;flex:none;scroll-snap-align:center;overflow:hidden;opacity:.66;box-shadow:var(--v7-raised);border-radius:14px!important;padding:3px;background:var(--v7-surface);border:1px solid transparent}
+.v7-reel img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+#root .hq-shell[data-v7-theme] .v7-lab .v7-reel>div button:is(:hover,[aria-pressed=true]){opacity:1;border-color:var(--v7-accent);box-shadow:var(--v7-inset)}
+.v7-lab footer{color:var(--v7-muted);font-size:10px;gap:14px;border-top:1px solid var(--v7-line);padding:9px 0 0}
+.v7-lab a{text-decoration:underline;text-underline-offset:3px;text-align:right}
+@media(min-width:861px) and (max-height:720px){
+.v7-lab{gap:5px;padding-top:10px}
+.v7-bank .v7-dial{height:clamp(73px,11vh,88px)}
+.v7-lab footer{padding-top:5px}}
+@media(max-width:860px){
+.v7-lab{grid-template-rows:auto minmax(355px,1fr) auto auto;gap:8px;padding:12px 14px;grid-template-columns:minmax(0,1fr)}
+.v7-lab header{grid-template-columns:1fr auto;gap:10px}
+.v7-switch{grid-row:2;grid-column:span 2;justify-self:center}
+.v7-lab-actions{gap:8px}
+.v7-lab-actions button+button{padding:0 10px}
+.v7-lab .v7-metal{min-height:34px;min-width:34px;font-size:11px}
+.v7-lab-title h1{font-size:18px}
+.v7-desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr auto;gap:10px}
+.v7-stage{grid-row:1;grid-column:span 2;border-radius:22px}
+.v7-info{top:11px;font-size:9px}
+.v7-drag{bottom:8px;font-size:10px}
+.v7-bank{width:auto;border-radius:22px;flex-direction:row;gap:0}
+.v7-bank .v7-dial{height:clamp(60px,11vw,86px)}
+.v7-bank .v7-knob b{font-size:12px!important}
+.v7-reel{gap:6px}
+.v7-reel>div{gap:7px}
+.v7-lab footer{justify-content:center;text-align:center;padding-top:6px}
+.v7-lab footer a{text-align:center}}
+@media(max-width:579px){
+.v7-lab{grid-template-rows:auto minmax(388px,1fr) auto auto}
+.v7-lab footer span{display:none}
+.v7-desk{grid-template-rows:1fr auto auto;gap:6px}
+.v7-bank{grid-column:span 2;display:grid;grid-template-columns:repeat(3,1fr);background:none;box-shadow:none;border:0;padding:2px}
+.v7-bank .v7-dial{height:clamp(60px,8.5vh,91px)}
+.v7-bank .v7-instrument{gap:3px}
+.v7-bank .v7-instrument-label{font-size:10px}
+.v7-bank .v7-knob b{font-size:11px!important}
+.v7-drag{font-size:9px;white-space:nowrap;gap:3px}
+.v7-switch button{padding:0 12px}
+#root .hq-shell[data-v7-theme] .v7-lab .v7-reel>div button{width:60px}}

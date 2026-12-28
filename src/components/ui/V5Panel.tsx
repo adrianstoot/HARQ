@@ -1,3 +1,6 @@
+import { modernVisits, visits } from '@/data/visits';
+import pending from '@/data/v6Pending.json';
+import { LocalModel } from './LocalModel';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Box,
@@ -14,7 +17,7 @@ import {
 } from 'lucide-react';
 import type { Language } from '@/types/harq';
 import {
-  V5_CURRENT_CITIES,
+
   V5_ANCIENT_MODERN_PAIRS,
   V5_PENDING_LICENSES,
   type V5OfflinedLandmark,
@@ -40,6 +43,7 @@ interface V5PanelProps {
   onFlyTo: (lng: number, lat: number, zoom?: number, pitch?: number) => void;
   onLocateSite: (item: V5OfflinedLandmark) => void;
   onOpenOfflined: (item: V5OfflinedLandmark) => void;
+  onDirectory?:()=>void;
   onEnterCity: (city: V5WalkableCity) => void;
   onOpenPair: (pair: V5AncientModernPair) => void;
 }
@@ -83,6 +87,7 @@ export const V5Panel: React.FC<V5PanelProps> = ({
   onFlyTo,
   onLocateSite,
   onOpenOfflined,
+  onDirectory,
   onEnterCity,
   onOpenPair,
 }) => {
@@ -97,7 +102,7 @@ export const V5Panel: React.FC<V5PanelProps> = ({
     probeRenderBackend().then(setBackendCap).catch(() => {});
   }, []);
 
-  const cities = V5_CURRENT_CITIES;
+  const cities = modernVisits;
   const filteredOfflined = useMemo(() => {
     const q = query.trim().toLowerCase();
     return offlinedItems.filter((item) => {
@@ -132,7 +137,7 @@ export const V5Panel: React.FC<V5PanelProps> = ({
         <div className="hq-pet-top">
           <span className="hq-pet-kicker">
             <Box size={12} className="hq-pet-ico" />
-            <span>ATLAS V5</span>
+            <span>ATLAS</span>
           </span>
           <span className="hq-pet-badge">
             {activeCount > 0 ? `${activeCount}✓` : `${readyCitiesCount}+173`}
@@ -166,7 +171,7 @@ export const V5Panel: React.FC<V5PanelProps> = ({
           <div className="hq-gwing-head-row">
             <span className="hq-gwing-label inline-flex items-center gap-1.5 text-[#e4c587]">
               <Box size={11} />
-              <span>ATLAS V5 · {formatBackendBadge(backendCap, 'webgl2')}</span>
+              <span>ATLAS · {formatBackendBadge(backendCap, 'webgl2')}</span>
             </span>
             <button
               type="button"
@@ -233,6 +238,9 @@ export const V5Panel: React.FC<V5PanelProps> = ({
           <div className="flex-1 overflow-y-auto pr-0.5 space-y-1.5 min-h-[160px]">
             {tab === 'ciudades' && (
               <div className="space-y-1.5">
+                {onDirectory&&<button type="button" className="v7-directory" onClick={onDirectory}>
+                  <span>{es?'Índice de ciudades':'City index'}</span><ArrowRight size={15}/>
+                </button>}
                 {cities.map((c) => (
                   <div
                     key={c.id}
@@ -268,7 +276,7 @@ export const V5Panel: React.FC<V5PanelProps> = ({
                             : 'bg-white/10 text-white/40 cursor-not-allowed'
                         }`}
                       >
-                        <Footprints size={10} /> {c.ready ? (es ? 'Aterrizar' : 'Land') : es ? 'Compilando' : 'Pending'}
+                        <Footprints size={10} /> {c.ready ? (c.bundleUrl?.endsWith('.glb') ? (es?'Ver 3D':'View 3D') : es ? 'Aterrizar' : 'Land') : es ? 'Compilando' : 'Pending'}
                       </button>
                     </div>
                   </div>
@@ -409,7 +417,10 @@ export const V5Panel: React.FC<V5PanelProps> = ({
             )}
 
             {tab === 'licencias' && (
-              <div className="space-y-2 text-[10px]">
+              <div className="space-y-2 text-xs">
+                <LocalModel lang={lang}/>
+                <details className="v6-credits"><summary>{es?'Obras y visitas':'Works and visits'} · {visits.length}</summary>
+                {visits.map(c=><p key={c.id}><b>{es?c.name.es:c.name.en}</b><br/>{c.author} · {c.license}<br/>{es?c.honestNote.es:c.honestNote.en}<br/>{c.bundleUrl?.endsWith('.glb')?'HARQ · GLB / Draco':'HARQ · '+(es?'Visita local adaptada':'Local tour adaptation')}</p>)}</details>
                 <div className="rounded-xl border border-[#e4c587]/30 bg-[#e4c587]/[0.06] p-2 space-y-0.5">
                   <div className="flex items-center gap-1 font-mono uppercase tracking-[0.12em] text-[#e4c587]">
                     <Wrench size={10} /> Placeforge (MIT)
@@ -423,6 +434,10 @@ export const V5Panel: React.FC<V5PanelProps> = ({
                 <div className="font-mono uppercase tracking-[0.14em] text-rose-200/85 text-[9.5px] pt-0.5">
                   {es ? 'Retenidos · NO integrados' : 'Held · NOT integrated'}
                 </div>
+                <details className="v6-credits">
+                  <summary>{es?'En espera de permiso':'Awaiting permission'} · {pending.length}</summary>
+                  {pending.map((x,i)=><p key={i}><b>{x.work}</b><br/>{x.author} · {x.status}</p>)}
+                </details>
                 {V5_PENDING_LICENSES.map((p) => (
                   <div key={p.id} className="rounded-lg border border-white/10 bg-black/30 p-1.5 space-y-0.5">
                     <div className="flex items-center justify-between gap-1">

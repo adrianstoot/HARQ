@@ -1,3 +1,4 @@
+import { extraSites } from '@/data/visits';
 import { AtlasAccess, atlasLink } from '@/components/ui/AtlasAccess';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -78,6 +79,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
   const es = lang === 'es';
   const ui = recordText(lang);
   const atlas = atlasLink(work.id);
+  const hasVisit = extraSites.some(site => site.work === work.id) || ['todai-ji','faro-alejandria','ciudad-prohibida'].includes(work.id);
   const author = getWorkAuthor(work);
   const disputed = ['panteon', 'erecteion', 'sainte-chapelle', 'teatro-epidauro'].includes(work.id);
   const era = ERAS.find((e) => e.id === work.eraId);
@@ -920,7 +922,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                       : work.hasFull3DStudio ? '3D 360°' : '3D'}
                 </span>
               </button>
-            ) : (
+            ) : hasVisit ? null : (
               <button
                 type="button"
                 className="wrh-dock-3d is-soon"

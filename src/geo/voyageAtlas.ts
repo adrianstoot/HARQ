@@ -44,6 +44,7 @@ export function historicalStyle(): StyleSpecification {
 }
 
 export function paintCoast(map: Atlas) {
+  const target = map.getSource<import('maplibre-gl').GeoJSONSource>('coast');
   const request = new AbortController();
   map.once('remove',()=>request.abort());
   void fetch(coastline, {signal:request.signal}).then(response => {
@@ -52,7 +53,7 @@ export function paintCoast(map: Atlas) {
   }).then(data=>{
     if (request.signal.aborted) return;
     const source = map.getSource<import('maplibre-gl').GeoJSONSource>('coast');
-    source?.setData(feature(data,data.objects.land));
+    if (source && source === target) source.setData(feature(data,data.objects.land));
   }).catch((e:unknown)=>{if (!request.signal.aborted) console.warn('HARQ · Natural Earth',e);});
 }
 

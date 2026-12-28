@@ -1,3 +1,6 @@
+import { AtlasInstruments } from '../spatial/AtlasInstruments';
+import { modernVisits, visitById, historic } from '@/data/visits';
+import { VisitStage } from '@/components/ui/VisitStage';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -60,7 +63,7 @@ import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
 import { GeoPetPalette, type GeoLayersState } from '@/components/ui/GeoPetPalette';
 import { V5Panel, type V5LayersState } from '@/components/ui/V5Panel';
 import {
-  V5_WALKABLE_CITIES, V5_CURRENT_CITIES,
+
   V5_ANCIENT_MODERN_PAIRS,
   type V5OfflinedLandmark,
   type V5WalkableCity,
@@ -78,9 +81,7 @@ const WORKS = MAPPED_WORKS.filter(w => !VANISHED_WONDER_IDS.has(w.id)
 const LazyV5ModelViewer = React.lazy(() =>
   import('@/components/ui/V5ModelViewer').then((m) => ({ default: m.V5ModelViewer })),
 );
-const LazyV5CityWalkOverlay = React.lazy(() =>
-  import('@/components/ui/V5CityWalkOverlay').then((m) => ({ default: m.V5CityWalkOverlay })),
-);
+
 const LazyV5AncientModernModal = React.lazy(() =>
   import('@/components/ui/V5AncientModernModal').then((m) => ({ default: m.V5AncientModernModal })),
 );
@@ -114,6 +115,7 @@ import { OrbitalSpaceBackdrop, type OrbitalCameraState } from '@/components/ui/O
 import type { Location } from '@/geo/coordinates';
 
 export interface GlobeLaunchIntent {
+  visitId?: string;
   mode: 'atlas' | 'reference' | 'historical-explore' | 'historical-documentary' | 'world-snapshot';
   epochId?: string;
   snapshotId?: WorldEraSnapshotId;
@@ -321,7 +323,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [mapLoading, setMapLoading] = useState(true);
   const [selectedCityCluster, setSelectedCityCluster] = useState<GlobeCitySelection | null>(null);
   const [comparatorCollapseTick, setComparatorCollapseTick] = useState(0);
-  const [basemap, setBasemap] = useState<GlobeBasemapStyle>('hybrid');
+  const [basemap, setBasemap] = useState<GlobeBasemapStyle>(() => !navigator.onLine || new URLSearchParams(location.search).has('local') ? 'local' : 'hybrid');
   const [markerMode, setMarkerMode] = useState<GlobeMarkerMode>('cutouts');
   const [ghostMode, setGhostMode] = useState<GhostOverlayMode>('3d');
   const [mapToolsOpen, setMapToolsOpen] = useState(false);
@@ -332,6 +334,11 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [showRomanRoads, setShowRomanRoads] = useState(true);
   const [geoPaletteOpen, setGeoPaletteOpen] = useState(false);
   const [trueSizeOpen, setTrueSizeOpen] = useState(false);
+  useEffect(() => {
+    const offline = () => setBasemap('local');
+    window.addEventListener('offline', offline);
+    return () => window.removeEventListener('offline', offline);
+  }, []);
   const [v5PanelOpen, setV5PanelOpen] = useState(false);
   const [v5Layers, setV5Layers] = useState<V5LayersState>({ offlined: false, cities: true });
   const [v5OfflinedItems, setV5OfflinedItems] = useState<V5OfflinedLandmark[]>([]);
@@ -353,7 +360,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const v5LayersRef = useRef<V5LayersState>({ offlined: false, cities: true });
   const activeV5CityRef = useRef<V5WalkableCity | null>(null);
 
-  const v5ReadyCities = V5_CURRENT_CITIES;
+  const v5ReadyCities = modernVisits;
+  const [arrival,setArrival] = useState(()=>modernVisits.find(c=>c.id===launchIntent?.visitId));
 
   React.useEffect(() => {
     v5ItemsRef.current = v5OfflinedItems;
@@ -411,12 +419,13 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
     setV5PanelOpen(false);
     setGeoPaletteOpen(false);
     setLeftRailOpen(false);
-    sceneRef.current?.flyTo(city.lat, city.lng, city.streetZoom, city.pitch, city.bearing, instant ? 350 : 950);
+    const regional=basemap==='local'||!navigator.onLine;
+    sceneRef.current?.flyTo(city.lat, city.lng, regional?6.5:city.streetZoom, regional?22:city.pitch, city.bearing, instant ? 350 : 950);
     v5LandingTimerRef.current = window.setTimeout(() => {
       setActiveV5City(city);
       v5LandingTimerRef.current = null;
     }, instant ? 260 : 760);
-  }, []);
+  }, [basemap]);
 
   const exitV5City = React.useCallback(() => {
     const city = activeV5CityRef.current;
@@ -823,6 +832,19 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   // Only an explicit navigation command may change the camera on a retained map.
   useEffect(() => {
     if (!launchIntent) return;
+    if (launchIntent.visitId) {
+      const city = modernVisits.find(c=>c.id===launchIntent.visitId);
+      if (city) {
+        v5LastLanding.current=city.id;
+        setArrival(city);
+        setV5PanelOpen(false);
+        // Natural Earth has coastlines, not street tiles. Keep geographical context in local mode.
+        const regional=basemap==='local'||!navigator.onLine;
+        sceneRef.current?.flyTo(city.lat, city.lng, regional?5.8:city.streetZoom - 1, regional?16:city.pitch, regional?0:city.bearing, settings.reduceMotion ? 0 : 1050);
+      }
+      return;
+    }
+    setArrival(undefined);
     setReference(undefined);
     setSearchFocused(false);
     if ((launchIntent.mode === 'atlas' || launchIntent.mode === 'reference') && launchIntent.work) {
@@ -1985,6 +2007,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               {/* DEDICATED LEFT PET PALETTE: ATLAS V5 (173 GLB CC BY + WALKABLE CITIES + ANCIENT/MODERN) */}
               {!suspended && (
                 <V5Panel
+                  onDirectory={onNavigateSection ? ()=>onNavigateSection('cities') : undefined}
                   open={v5PanelOpen}
                   lang={lang}
                   layers={v5Layers}
@@ -2213,8 +2236,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
 
                     <div className="space-y-1.5 pt-1">
                       <span className="hq-gwing-label block">{lang === 'es' ? 'Modo visual' : 'Visual mode'}</span>
-                      <div className="grid grid-cols-3 gap-1">
+                      <div className="grid grid-cols-2 gap-1">
                         {([
+                          { id: 'local' as GlobeBasemapStyle, label: 'Local' },
                           { id: 'hybrid' as GlobeBasemapStyle, label: lang === 'es' ? 'Activo' : 'Active' },
                           { id: 'satellite' as GlobeBasemapStyle, label: lang === 'es' ? 'Antiguo' : 'Ancient' },
                           { id: 'canvas' as GlobeBasemapStyle, label: lang === 'es' ? 'Mínimo' : 'Minimal' },
@@ -2231,7 +2255,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                                 setWorldEraId('present');
                                 if (timelineYear < 2000) setTimelineYear(TIMELINE_MAX);
                               }
-                              if (b.id === 'canvas') {
+                              if (b.id === 'canvas' || b.id === 'local') {
                                 setWorldEraId('present');
                                 if (timelineYear < 2000) setTimelineYear(TIMELINE_MAX);
                               }
@@ -2597,6 +2621,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   aria-label={lang === 'es' ? 'Línea de tiempo viva' : 'Live timeline'}
                 >
                   <div className="hq-gtimeline-ctrls">
+                    <AtlasInstruments es={lang==='es'} camera={()=>sceneRef.current?.cameraPort??null}
+                      time={{year:timelineYear,min:TIMELINE_MIN,max:TIMELINE_MAX,change:y=>{setTimelinePlaying(false);setTimelineYear(y)}}}/>
                     <button
                       type="button"
                       className={`hq-gt-btn ${timelinePlaying ? 'is-on' : ''}`}
@@ -2871,9 +2897,16 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         </React.Suspense>
       )}
 
+      {arrival && !activeV5City && !suspended && !v5PanelOpen &&
+        <div className="visit-arrival" data-arrival={arrival.id}>
+          <div><small>{lang==='es'?'Globo actual':'Present day'} · {arrival.lat.toFixed(4)}° / {arrival.lng.toFixed(4)}°</small>
+            <strong>{lang==='es'?arrival.name.es:arrival.name.en}</strong></div>
+          <button onClick={()=>launchV5City(arrival)}>{lang==='es'?'Abrir':'Open'} {['edinburgh','bolivia'].includes(arrival.id)?'360°':'3D'} ↗</button>
+          <button onClick={()=>setArrival(undefined)} aria-label={lang==='es'?'Cerrar':'Close'}>×</button>
+        </div>}
       {activeV5City && (
         <React.Suspense fallback={null}>
-          <LazyV5CityWalkOverlay city={activeV5City} lang={lang} onExit={exitV5City} />
+          <VisitStage city={activeV5City} lang={lang} close={exitV5City} />
         </React.Suspense>
       )}
 
@@ -2885,7 +2918,8 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
             onClose={() => setActiveV5Pair(null)}
             onFlyToGlobe={(lat, lng, zoom, pitch) => sceneRef.current?.flyTo(lat, lng, zoom, pitch, 0, 1050)}
             onOpenWalkableCity={(cid) => {
-              const c = V5_WALKABLE_CITIES.find((x) => x.id === cid);
+              if (historic(cid)) {window.location.hash='#/mundo-antiguo/visita/'+cid;return;}
+              const c = visitById(cid);
               if (c) launchV5City(c, false);
             }}
             onOpenOfflinedQid={async (qid) => {

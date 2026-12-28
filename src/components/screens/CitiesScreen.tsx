@@ -1,6 +1,8 @@
+import { VisitGallery } from './VisitGallery';
+import { cityDirectory, type AtlasEntry } from '@/data/cityVisits';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, CircleHelp, MapPinned, Pause, Play, X } from 'lucide-react';
-import type { AppSettings, BilingualText, WorkItem } from '@/types/harq';
+import { ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, CircleHelp, List, MapPinned, Orbit, Pause, Play, X } from 'lucide-react';
+import type { AppSettings, WorkItem } from '@/types/harq';
 import { MAPPED_WORKS as WORKS } from '@/data/catalog';
 import { CITY_STUDIES, type CityDistrict, type CityHistoricalPlan, type CityStudy } from '@/data/cities';
 import { worksForCity } from '@/data/cityWorks';
@@ -17,6 +19,9 @@ import './citiesOrbit.css';
 import './citiesOrganic.css';
 
 interface CitiesProps {
+  onStudy:(id:string)=>void;
+  onMap:(id:string,past:boolean)=>void;
+  onRhodes:()=>void;
   settings: AppSettings;
   initialWork?: WorkItem;
   reduced?: boolean;
@@ -29,18 +34,7 @@ const chapters = CITY_STUDIES.map((study) => ({
   works: worksForCity(study.id, WORKS),
 }));
 
-interface CityCarouselEntry {
-  id: string;
-  studyId?: string;
-  name: BilingualText;
-  localName?: string;
-  country: BilingualText;
-  span: BilingualText;
-  tagline: BilingualText;
-  coverWorkId: string;
-}
-
-const CITY_CAROUSEL: CityCarouselEntry[] = [
+const ATLAS_ENTRIES: AtlasEntry[] = [
   {
     id: 'rabat',
     studyId: 'rabat',
@@ -173,6 +167,8 @@ const CITY_CAROUSEL: CityCarouselEntry[] = [
   },
 ];
 
+const CITY_CAROUSEL = cityDirectory(ATLAS_ENTRIES);
+
 export function CitiesScreen(props: CitiesProps) {
   const { settings, initialWork, reduced = false, suspended, onOpenRecord } = props;
   const { lang, theme } = settings;
@@ -181,10 +177,14 @@ export function CitiesScreen(props: CitiesProps) {
 
   const requested = chapters.find((c) => c.works.some((w) => w.id === initialWork?.id));
   const [activeChapterId, setActiveChapterId] = useState<string | null>(requested?.study.id ?? null);
-  const [carouselIdx, setCarouselIdx] = useState(0);
+  const [indexOpen, setIndexOpen] = useState(!initialWork);
+  const [carouselIdx, setCarouselIdx] = useState(() => Math.max(0,
+    CITY_CAROUSEL.findIndex(city => city.id === requested?.study.id),
+  ));
+  const [stopId, setStopId] = useState<string>();
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
-  const [previewCity, setPreviewCity] = useState<CityCarouselEntry | null>(null);
+  const [previewCity, setPreviewCity] = useState<AtlasEntry | null>(null);
 
   useEffect(() => {
     if (requested) setActiveChapterId(requested.study.id);
@@ -194,7 +194,7 @@ export function CitiesScreen(props: CitiesProps) {
 
   const cityCounts = useMemo(() => {
     const map = new Map<string, WorkItem[]>();
-    for (const c of CITY_CAROUSEL) {
+    for (const c of ATLAS_ENTRIES) {
       map.set(c.id, worksForCity(c.id, WORKS));
     }
     return map;
@@ -202,14 +202,28 @@ export function CitiesScreen(props: CitiesProps) {
 
   const orbitItems = useMemo<Exhibit[]>(
     () =>
-      CITY_CAROUSEL.map((entry, idx) => {
+      CITY_CAROUSEL.map((city, idx) => {
+        const entry = city.atlas;
+        const number = String(idx + 1).padStart(2, '0');
+        if (!entry) {
+          const { id, name, country, stops } = city;
+          const era = stops.every(s => s.past) ? (es ? 'Pasado' : 'Past')
+            : stops.some(s => s.past) ? (es ? 'Actual y pasado' : 'Present and past') : (es ? 'Actual' : 'Present');
+          return {
+            id, number, image: stops[0].image, title: t(name, lang),
+            period: [t(country, lang), era].filter(Boolean).join(' · '),
+            caption: stops.map(s => t(s.label, lang)).join('  /  '),
+            badge: stops.length > 1 ? stops.length + (es ? ' visitas' : ' tours')
+              : ['edinburgh', 'bolivia'].includes(id) ? '360°' : '3D',
+          };
+        }
         const cover = WORKS.find((w) => w.id === entry.coverWorkId) ?? WORKS[0];
         const count = cityCounts.get(entry.id)?.length ?? 0;
         const ready = Boolean(entry.studyId);
         return {
           id: entry.id,
           image: cover.image,
-          number: String(idx + 1).padStart(2, '0'),
+          number,
           period: `${t(entry.country, lang)} · ${t(entry.span, lang)}`,
           title: entry.localName ? `${t(entry.name, lang)} · ${entry.localName}` : t(entry.name, lang),
           caption: t(entry.tagline, lang),
@@ -234,11 +248,11 @@ export function CitiesScreen(props: CitiesProps) {
               }),
         };
       }),
-    [cityCounts, lang],
+    [cityCounts, lang, es],
   );
 
   const selectedEntry = CITY_CAROUSEL[carouselIdx] ?? CITY_CAROUSEL[0];
-  const pauseAuto = Boolean(activeChapter) || suspended || reduced || paused || hover || Boolean(previewCity);
+  const pauseAuto = indexOpen || Boolean(activeChapter) || suspended || reduced || paused || hover || Boolean(previewCity);
   const interactionStopped = Boolean(activeChapter) || suspended || Boolean(previewCity);
 
   useAdvance(!pauseAuto && CITY_CAROUSEL.length > 1, selectedEntry.id, 6500, () => {
@@ -251,7 +265,10 @@ export function CitiesScreen(props: CitiesProps) {
         key={activeChapter.study.id + (initialWork?.id ?? '')}
         {...props}
         {...activeChapter}
-        onBackToCarousel={() => setActiveChapterId(null)}
+        onBackToCarousel={() => {
+          setCarouselIdx(CITY_CAROUSEL.findIndex(city => city.id === activeChapter.study.id));
+          setActiveChapterId(null);
+        }}
         changeCity={(id) => {
           const match = chapters.find((c) => c.study.id === id);
           if (match) setActiveChapterId(match.study.id);
@@ -261,11 +278,10 @@ export function CitiesScreen(props: CitiesProps) {
   }
 
   const handleOpenCity = () => {
-    if (selectedEntry.studyId) {
-      setActiveChapterId(selectedEntry.studyId);
-    } else {
-      setPreviewCity(selectedEntry);
-    }
+    const { atlas } = selectedEntry;
+    if (atlas?.studyId) setActiveChapterId(atlas.studyId);
+    else if (atlas) setPreviewCity(atlas);
+    else setIndexOpen(true);
   };
 
   const previewWorks = previewCity ? cityCounts.get(previewCity.id) ?? [] : [];
@@ -291,8 +307,8 @@ export function CitiesScreen(props: CitiesProps) {
           </span>
           <h1 className="hq-display">
             {L(lang, {
-              es: 'Ciudades Históricas',
-              en: 'Historic Cities',
+              es: 'Ciudades',
+              en: 'Cities',
               fr: 'Villes Historiques',
               pt: 'Cidades Históricas',
               de: 'Historische Städte',
@@ -301,33 +317,35 @@ export function CitiesScreen(props: CitiesProps) {
             })}
           </h1>
         </div>
-        <div className="hq-co-status">
-          <span className="hq-co-dot" />
-          <span>
-            {L(lang, {
-              es: '3 atlas activos + GIS (Rabat · Valencia · Barcelona) · 8 ciudades preparadas',
-              en: '3 active GIS atlases (Rabat · Valencia · Barcelona) · 8 cities prepared',
-              fr: '3 atlas GIS actifs (Rabat · Valence · Barcelone) · 8 villes préparées',
-              pt: '3 atlas GIS ativos (Rabat · Valência · Barcelona) · 8 cidades preparadas',
-              de: '3 aktive GIS-Atlanten (Rabat · Valencia · Barcelona) · 8 Städte vorbereitet',
-              ar: '3 أطالس GIS نشطة (الرباط · بلنسية · برشلونة) · 7 مدن قيد الإعداد',
-              zh: '3 座 GIS 城市图谱（拉巴特 · 瓦伦西亚 · 巴塞罗那）· 7 座名城',
-            })}
-          </span>
+        <div className="visit-switch" data-city-mode>
+          <button aria-pressed={indexOpen} onClick={() => setIndexOpen(true)}>
+            <List size={16}/>{L(lang, { es: 'Índice', en: 'Index', fr: 'Index', pt: 'Índice', de: 'Index', ar: 'الفهرس', zh: '目录' })}
+          </button>
+          <button aria-pressed={!indexOpen} onClick={() => { setIndexOpen(false); setHover(false); }}>
+            <Orbit size={16}/>{L(lang, { es: 'Órbita', en: 'Orbit', fr: 'Orbite', pt: 'Órbita', de: 'Orbit', ar: 'المدار', zh: '轨道' })}
+          </button>
         </div>
       </div>
-
+      {indexOpen ? <VisitGallery
+        lang={lang} suspended={suspended} onStudy={props.onStudy} onMap={props.onMap} onRhodes={props.onRhodes}
+        cities={CITY_CAROUSEL} items={orbitItems} current={carouselIdx} stopId={stopId}
+        onSelect={(index, id) => { setCarouselIdx(index); setStopId(id); }}
+        onOpenAtlas={handleOpenCity}
+      /> :
       <div className="hq-co-stage">
         <ArchiveOrbit
           lang={lang}
-          mode="eras"
+          mode="works"
           items={orbitItems}
           current={carouselIdx}
           stopped={interactionStopped}
           paused={paused}
           reduced={reduced}
           actionLabel={
-            selectedEntry.studyId
+            !selectedEntry.atlas ? L(lang, {
+                es: 'Ver visitas', en: 'View tours', fr: 'Voir les visites', pt: 'Ver visitas',
+                de: 'Touren ansehen', ar: 'عرض الجولات', zh: '查看导览',
+              }) : selectedEntry.atlas.studyId
               ? L(lang, {
                   es: `Explorar ${t(selectedEntry.name, lang)}`,
                   en: `Explore ${t(selectedEntry.name, lang)}`,
@@ -354,8 +372,7 @@ export function CitiesScreen(props: CitiesProps) {
           onHover={setHover}
           onInteract={() => setPaused(true)}
         />
-      </div>
-
+      </div>}
       {/* Frosted Drawer for Upcoming Cities (opens catalog works cleanly while urban atlas is being prepared) */}
       {previewCity && (
         <div className="hq-co-modal-backdrop" onClick={() => setPreviewCity(null)}>
@@ -482,6 +499,22 @@ function CityChapter({
   const [zoomPlan, setZoomPlan] = useState<CityHistoricalPlan | null>(null);
   const plans = study.historicalPlans ?? [];
   const dialog = useRef<HTMLDialogElement>(null);
+  const steps=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if(suspended)return;
+    const strip=steps.current;
+    const active=strip?.querySelector<HTMLElement>('[aria-pressed=true]');
+    if(!strip||!active)return;
+    const reveal=()=>{
+      if(strip.scrollWidth>strip.clientWidth){
+        const x=active.getBoundingClientRect().left-strip.getBoundingClientRect().left;
+        strip.scrollTo({left:strip.scrollLeft+x+(active.offsetWidth-strip.clientWidth)/2,behavior:settings.reduceMotion?'instant':'smooth'});
+      }
+    };
+    const observer=new ResizeObserver(reveal);
+    observer.observe(strip);
+    return ()=>observer.disconnect();
+  },[index,suspended,settings.reduceMotion]);
   const period = periods[index];
   const visible = works.filter((w) => w.yearSort <= period.until);
   const visibleDistricts = study.districts.filter((d) => d.from <= index);
@@ -783,7 +816,7 @@ function CityChapter({
         >
           {playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
         </button>
-        <div className="city-steps">
+        <div ref={steps} className="city-steps">
           {periods.map((p, i) => (
             <button
               key={`${p.short.es}-${i}`}

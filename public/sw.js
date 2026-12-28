@@ -2,7 +2,7 @@
 // - Network-first for HTML, JSON & manifests (deploys update immediately)
 // - Cache-first (capped) for small static/hashed app assets & fonts
 // - Skips heavy 3D/media binaries (.bin, .glb, .ktx2, .hdr, .mp4, .mp3, >3 MB) so mobile storage stays healthy
-const CACHE_NAME = 'harq-shell-v3';
+const CACHE_NAME = 'harq-shell-v6';
 const SHELL_ASSETS = ['./', './index.html', './manifest.webmanifest', './assets/architool-emblem.jpg'];
 const MAX_CACHE_ENTRIES = 120;
 const MAX_CACHE_BYTES = 3 * 1024 * 1024;

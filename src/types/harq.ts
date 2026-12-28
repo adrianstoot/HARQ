@@ -1,7 +1,7 @@
 export type Language = 'es' | 'en' | 'fr' | 'pt' | 'de' | 'ar' | 'zh';
 export type ThemeMode = 'dark' | 'light';
 export type GraphicsQuality = 'ultra' | 'balanced';
-export type AppScreen = 'start' | 'globe' | 'ancient-globe' | 'catalog' | 'cities' | 'work3d' | 'codex' | 'harte' | 'geo' | 'daily' | 'timeline' | 'worlds' | 'campaign' | 'civilizations' | 'concepts' | 'constructor' | 'community' | 'admin' | 'concrete' | 'alarife' | 'downloads' | 'quizz';
+export type AppScreen = 'start' | 'atelier' | 'globe' | 'ancient-globe' | 'catalog' | 'cities' | 'work3d' | 'codex' | 'harte' | 'geo' | 'daily' | 'timeline' | 'worlds' | 'campaign' | 'civilizations' | 'concepts' | 'constructor' | 'community' | 'admin' | 'concrete' | 'alarife' | 'downloads' | 'quizz';
 export type Work3DId =
   | 'partenon'
   | 'atenea-nike'

@@ -174,14 +174,15 @@ html .hq-shell main.cities .city-aside-tabs button {
   padding: 6px 8px !important;
   gap: 4px !important;
   font-size: 10px !important;
-  border: 1px solid rgba(164, 216, 214, 0.22) !important;
-  background: rgba(255, 255, 255, 0.04) !important;
-  color: rgba(224, 234, 236, 0.78) !important;
+  border: 1px solid var(--v7-line) !important;
+  background: var(--v7-surface) !important;
+  color: var(--v7-ink) !important;
+  box-shadow: var(--v7-raised);
 }
 html .hq-shell main.cities .city-aside-tabs button[aria-selected='true'] {
-  border-color: rgba(236, 202, 132, 0.72) !important;
-  background: linear-gradient(180deg, rgba(228, 197, 135, 0.24) 0%, rgba(164, 128, 66, 0.12) 100%) !important;
-  color: #fff4d6 !important;
+  background: var(--v7-bed) !important;
+  color: var(--v7-accent) !important;
+  box-shadow: var(--v7-inset);
 }
 html .hq-shell main.cities .city-aside-tabs button b {
   border-radius: 9999px !important;

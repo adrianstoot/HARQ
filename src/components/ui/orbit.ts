@@ -1,5 +1,22 @@
 export const cycle = (index: number, count: number) => ((index % count) + count) % count;
 
+// Keep the sign at a half-turn (two-item collections). Otherwise take the
+// shortest path, including when moving from the last item to the first.
+export function orbitDistance(delta: number, count: number) {
+  if (count < 2) return 0;
+  const d = delta % count;
+  return Math.abs(d) > count / 2 ? d - Math.sign(d) * count : d;
+}
+
+// Analytic critically damped spring, in cards and seconds. No accumulated
+// timestep error after a slow frame or when the tab has been in the background.
+export function orbitSpring(x: number, v: number, seconds: number) {
+  const omega = 15;
+  const b = v + omega * x;
+  const decay = Math.exp(-omega * seconds);
+  return { x: (x + b * seconds) * decay, v: (v - omega * b * seconds) * decay };
+}
+
 // A shallower arc keeps faces visible. The outer portraits fade into the backdrop.
 export function portraitPose(offset: number, compact: boolean) {
   const d = Math.min(5,Math.abs(offset));
@@ -42,6 +59,8 @@ export function orbitPose(offset: number, count: number, compact: boolean) {
   const n = Math.abs(offset);
   let u = n;
   if (count === 1) return { x: 0, y: 0, scale: 1, yaw: 0, opacity: 1 };
+  // Two plates exchange places via the rear of the turntable.
+  if (count === 2 && n > .5) u = .5 + (n - .5) * 9;
   // Spread small collections across the arc without overlapping the opposite card.
   if (count > 3 && count < 9 && n > 1) {
     u = 1 + (n - 1) * (count % 2 ? 3 / ((count-3)/2) : 4 / (count/2-1));
@@ -50,6 +69,23 @@ export function orbitPose(offset: number, count: number, compact: boolean) {
   const a = Math.min(Math.floor(u), 4);
   const [x,y,scale,yaw,opacity] = positions[a].map((v,i) =>
     v + (positions[a+1][i]-v)*(u-a));
-  const opposite = count > 3 && count < 9 && count % 2 === 0;
+  const opposite = count < 9 && count % 2 === 0;
   return { x: x*Math.sign(offset), y, scale, yaw: -yaw*Math.sign(offset), opacity: opposite ? Math.max(.74,opacity) : opacity };
+}
+
+// Shared by the initial render and the animation loop. A wrapping portrait
+// passes behind the central plate instead of flying across the foreground.
+export function orbitStyle(offset: number, count: number, compact: boolean, authors: boolean) {
+  const d = orbitDistance(offset, count);
+  const pose = authors && count !== 2 ? portraitPose(d, compact) : orbitPose(d, count, compact);
+  const seam = count / 2 - Math.abs(d);
+  if (count > 2 && (authors || count % 2 !== 0) && seam < .5) {
+    pose.opacity *= Math.max(0, seam * 2);
+  }
+  return {
+    zIndex: Math.round(30 - Math.abs(d) * 4),
+    opacity: pose.opacity,
+    pointerEvents: pose.opacity ? 'auto' as const : 'none' as const,
+    transform: `translate(-50%, -50%) translate3d(${pose.x}cqw,${pose.y}cqh,0) perspective(calc(var(--frame)*2.1)) rotateY(${pose.yaw}deg) scale(${pose.scale})`,
+  };
 }

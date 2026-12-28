@@ -1,0 +1,1 @@
+export const ORGAN={x:-7.6,y:1,z:30};export const onAvenue=hour=>hour>=9&&hour<21;

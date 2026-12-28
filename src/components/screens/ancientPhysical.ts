@@ -1,8 +1,27 @@
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
 
-// The ancient atlas only asks for elevation. Both colour and light are derived
-// from that single grid, without ever loading an imagery, road or label layer.
-export function ancientPhysical(baseUrl: string): {sources: StyleSpecification['sources']; layers: LayerSpecification[]} {
+type Basemap = Pick<StyleSpecification, 'sources' | 'layers'>;
+const sea:LayerSpecification = { id:'bg-antique',type:'background',paint:{'background-color':'#20485b'} };
+
+// A local coastline under the relief keeps the globe legible without tiles.
+// No boundary lines, labels, satellite imagery or modern roads.
+export function ancientBasemap(baseUrl:string,local:boolean):Basemap{
+  const coast: LayerSpecification = {
+    id:'antique-coasts',type:'fill',source:'antique-land',
+    paint:{'fill-color':'#bf995f','fill-antialias':false},
+  };
+  const relief=local ? undefined : ancientPhysical(baseUrl);
+  return {
+    sources:{
+      'antique-land': {type:'geojson',data:baseUrl+'assets/geo/world-countries-pick.json',attribution:'Natural Earth'},
+      ...relief?.sources,
+    },
+    layers:[sea,coast,...(relief?.layers.filter(l=>l.type!=='background')??[])],
+  };
+}
+
+// Pure elevation style shared by the atlas and the terrain checks.
+export function ancientPhysical(baseUrl: string): Basemap {
   return {
     sources: {
       'antique-elevation': {
@@ -15,11 +34,7 @@ export function ancientPhysical(baseUrl: string): {sources: StyleSpecification['
       },
     },
     layers: [
-      {
-        id: 'bg-antique',
-        type: 'background',
-        paint: { 'background-color': '#20485b' },
-      },
+      sea,
       {
         id: 'antique-physical-layer',
         type: 'color-relief',

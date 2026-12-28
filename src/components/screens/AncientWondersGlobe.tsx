@@ -1,3 +1,7 @@
+import { AtlasInstruments } from '../spatial/AtlasInstruments';
+import { pastVisits, visitById, pairFor } from '@/data/visits';
+import { VisitStage } from '@/components/ui/VisitStage';
+import { V5_ANCIENT_MODERN_PAIRS as pairs } from '@/data/v5Data';
 import { AtlasAccess } from '@/components/ui/AtlasAccess';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
@@ -22,7 +26,7 @@ import {
 } from '@/data/ancientWondersAtlas';
 import { isRtlLanguage, L, t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
-import { ancientPhysical } from './ancientPhysical';
+import { ancientBasemap } from './ancientPhysical';
 import { AntiqueGlobeIcon } from '@/components/ui/AntiqueGlobeIcon';
 import { RHODES_CENTRE, RHODES_STOPS } from '@/geo/rhodes';
 import { epsg, toUTM } from '@/geo/coordinates';
@@ -34,6 +38,7 @@ maplibregl.setWorkerUrl(maplibreWorkerUrl);
 interface AncientWondersGlobeProps {
   settings: AppSettings;
   suspended: boolean;
+  visitId?:string;
   rhodes?: 'city' | 'tour';
   onExit: () => void;
   onOpenRecord: (work: ArchiveWork) => void;
@@ -74,7 +79,7 @@ const ArmillaryBackdrop: React.FC = () => (
   </div>
 );
 
-function buildAntiqueStyle(): maplibregl.StyleSpecification {
+function buildAntiqueStyle(local:boolean): maplibregl.StyleSpecification {
   return {
     version: 8,
     projection: { type: 'globe' },
@@ -84,7 +89,7 @@ function buildAntiqueStyle(): maplibregl.StyleSpecification {
       'fog-color': '#20160f',
       'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5.2, 0.85, 8.2, 0],
     } as unknown as maplibregl.SkySpecification,
-    ...ancientPhysical(import.meta.env.BASE_URL),
+    ...ancientBasemap(import.meta.env.BASE_URL,local),
   };
 }
 
@@ -92,6 +97,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
   settings,
   suspended,
   rhodes,
+  visitId,
   onExit,
   onOpenRecord,
 }) => {
@@ -105,8 +111,16 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
   const exactGeoRef = useRef<ExactPolityGeoMap>(new Map());
 
   const [globe, setGlobe] = useState<maplibregl.Map | null>(null);
-  const [activeView, setActiveView] = useState<AncientViewId>(rhodes ? 'coloso-rodas' : 'all');
+  const initialWonder = ANCIENT_WONDER_EPOCHS.find(w => w.id === visitId);
+  const initialSite = pastVisits.find(c=>c.id === visitId);
+  const [destination,setDestination]=useState(initialSite);
+  const [visitId3D,setVisitId3D]=useState<string>();
+  const [chosen,setChosen]=useState<string|undefined>(visitId==='guiza'?'giza-2560':pairs.find(p=>p.id===visitId)?.id);
+  const [activeView, setActiveView] = useState<AncientViewId>(rhodes ? 'coloso-rodas' : initialWonder?.id ?? 'all');
   const [islandVisible, setIslandVisible] = useState(false);
+  const [nearGiza,setNearGiza]=useState(false);
+  const [gizaReady,setGizaReady]=useState(false);
+  const localTerrain=!navigator.onLine || new URLSearchParams(location.search).has('local');
   const [nearRhodes, setNearRhodes] = useState(false);
   const [tour, setTour] = useState<number | null>(rhodes === 'tour' ? 3 : null);
   const isRhodes = activeView === 'coloso-rodas';
@@ -114,7 +128,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
   const cityPopup = useRef<maplibregl.Popup | null>(null);
   const [ghostActive, setGhostActive] = useState(false);
   const [geoVersion, setGeoVersion] = useState(0);
-  const [dossierOpen, setDossierOpen] = useState(rhodes === 'city');
+  const [dossierOpen, setDossierOpen] = useState(rhodes === 'city' || !!initialWonder);
   const [ribbonOpen, setRibbonOpen] = useState(false);
 
   const activeEpoch: AncientWonderEpoch | null = useMemo(
@@ -298,7 +312,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
     if (!containerRef.current) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: buildAntiqueStyle(),
+      style: buildAntiqueStyle(localTerrain),
       center: [ANCIENT_WONDERS_OVERVIEW_CAMERA.lng, ANCIENT_WONDERS_OVERVIEW_CAMERA.lat],
       zoom: ANCIENT_WONDERS_OVERVIEW_CAMERA.zoom,
       minZoom: 1.5,
@@ -309,7 +323,7 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
       canvasContextAttributes: { alpha: true, antialias: true },
     });
     mapRef.current = map;
-    let close = false;
+    let close = false, inGiza = false;
     let island = false;
     let overviewOffset = true;
     map.on('move', () => {
@@ -326,6 +340,8 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
       // Keep the landscape mounted across the edge of town and while the
       // visitor zooms back out. Pins and controls only appear at city scale.
       const bounds = map.getZoom() >= 12 ? map.getBounds() : null;
+      const giza = !!bounds && map.getZoom()>=13.1 && bounds.intersects([[31.124,29.969],[31.141,29.982]]);
+      if(giza!==inGiza){inGiza=giza;setNearGiza(giza)}
       const visible = !!bounds && bounds.intersects([
         [RHODES_CENTRE.lng - .024, RHODES_CENTRE.lat - .020],
         [RHODES_CENTRE.lng + .024, RHODES_CENTRE.lat + .020],
@@ -612,10 +628,70 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
     }
   }, [activeView, ghostActive, activeEpoch, globe]);
 
+  useEffect(()=>{
+    if (!globe) return;
+    const pins: maplibregl.Marker[] = [];
+    // The seven original medallions already cover Giza, Babylon and the lighthouse.
+    for(const city of pastVisits.filter(c=>!['library','gardens'].includes(c.id))) {
+      const pin=document.createElement('button');
+      pin.type='button';
+      pin.className='harq-historic-site';
+      pin.dataset.visitPin=city.id;
+      pin.title=lang==='es'?city.name.es:city.name.en;
+      pin.setAttribute('aria-label',pin.title);
+      pin.textContent='3D';
+      pin.onclick=event=>{
+        event.stopPropagation();
+        setActiveView('all'); setDossierOpen(false); setRibbonOpen(false); setGhostActive(false);
+        setChosen(undefined); setDestination(city);
+      };
+      pins.push(new maplibregl.Marker({element:pin}).setLngLat([city.lng,city.lat]).addTo(globe));
+    }
+    const visibility=()=>pins.forEach(pin=>{
+      const el=pin.getElement();
+      el.hidden=(globe.getZoom()<7 && el.dataset.visitPin==='alexandria') || globe.getZoom()<3;
+    });
+    globe.on('zoomend',visibility);visibility();
+    return ()=>{globe.off('zoomend',visibility);pins.forEach(pin=>pin.remove())};
+  },[globe,lang]);
+  useEffect(()=>{
+    if(!globe) return;
+    const place=destination ?? pairs.find(p=>p.id===chosen);
+    if(!place)return;
+    const giza=place.id==='giza-2560';
+    const mobile=globe.getCanvas().clientWidth<900;
+    const zoom='streetZoom' in place ? place.streetZoom-1 : place.zoom;
+    globe.flyTo({
+      center:giza ? [31.1326,29.9762] : [place.lng,place.lat],
+      zoom:giza ? (mobile ? 14.03 : 15) : localTerrain ? 5.65 : Math.min(zoom,13.4),
+      offset:giza ? (mobile ? [0,-92] : [132,0]) : [0,0],
+      bearing:giza ? -38 : 0,
+      pitch:giza ? 53 : localTerrain ? 18 : place.pitch,
+      duration:settings.reduceMotion?0:1150
+    });
+  },[globe,destination,chosen,activeView,localTerrain,settings.reduceMotion]);
+  useEffect(()=>{
+    if(!globe || !nearGiza || suspended)return;
+    let active=true;
+    import('./gizaPlateau').then(({gizaPlateau})=>{
+      if (active) globe.addLayer(gizaPlateau(globe,ok=>{if(active)setGizaReady(ok)}));
+    }).catch(()=>{if(active)setGizaReady(false)});
+    return ()=>{
+      active=false;
+      setGizaReady(false);
+      if (globe.getLayer('awg-giza')) globe.removeLayer('awg-giza');
+    };
+  },[globe,nearGiza,suspended]);
+  const visitCity=visitById(visitId3D);
+  const period = pairs.find(p=>p.id===chosen);
+  const periodTitle = destination ? (lang==='es'?destination.name.es:destination.name.en) :
+    period ? (lang==='es'?period.ancientTitle.es:period.ancientTitle.en) : undefined;
+
+
   const selectView = (view: AncientViewId) => {
     ambientAudio.playSubtleClick();
     setGhostActive(false);
-    setDossierOpen(view === 'coloso-rodas');
+    setDossierOpen(view!=='all'); setDestination(undefined); setChosen(undefined);
     setRibbonOpen(false);
     if (view === 'coloso-rodas' && isRhodes && mapRef.current) focusRhodes(mapRef.current, true, settings.reduceMotion);
     if (view === 'all' && activeView === 'all') {
@@ -642,12 +718,25 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
   };
 
   return (
-    <div className={`awg-root${showCity ? ' is-rhodes' : ''}`} dir={rtl ? 'rtl' : 'ltr'} data-harq-ancient-globe>
+    <div className={`awg-root${showCity ? ' is-rhodes' : ''}`} dir={rtl ? 'rtl' : 'ltr'} data-harq-ancient-globe data-giza={gizaReady || undefined}>
       <ArmillaryBackdrop />
+      {gizaReady && <a className="awg-terrain-credit giza-source" href={import.meta.env.BASE_URL+'assets/v5/footprints/CREDITS.txt'} target="_blank" rel="noreferrer">Álvaro C. Chulvi · CC BY 4.0 · © OpenStreetMap</a>}
       <a className="awg-terrain-credit" href={import.meta.env.BASE_URL + 'assets/geo/terrain-credits.txt'}
-        target="_blank" rel="noopener noreferrer">{lang === 'es' ? 'Relieve' : 'Terrain'} · Mapzen</a>
+        target="_blank" rel="noopener noreferrer">{localTerrain ? 'Natural Earth' : (lang === 'es' ? 'Relieve · Mapzen' : 'Terrain · Mapzen')}</a>
       <div ref={containerRef} className="awg-map" />
-      {!suspended && !showCity && <AtlasAccess lang={lang} globe={globe} />}
+      {!suspended && !showCity && !dossierOpen && !destination &&
+        <AtlasAccess key={chosen??activeView} lang={lang} globe={globe} initialPair={chosen}
+          onChoose={id=>{setChosen(id);setActiveView('all');setGhostActive(false);}}/>}
+      {destination && !suspended &&
+        <aside className="visit-arrival" data-arrival={destination.id}>
+          <div><small>{lang==='es'?destination.eraLabel.es:destination.eraLabel.en} · {destination.lat.toFixed(4)}° / {destination.lng.toFixed(4)}°</small>
+            <strong>{lang==='es'?destination.name.es:destination.name.en}</strong></div>
+          <button data-visit={destination.id} onClick={()=>setVisitId3D(destination.id)}>{lang==='es'?'Explorar':'Explore'} 3D ↗</button>
+          {pairFor(destination.id)&&<button onClick={()=>{setChosen(pairFor(destination.id)?.id);setDestination(undefined)}}>{lang==='es'?'Comparar':'Compare'}</button>}
+          <button aria-label="Close" onClick={()=>setDestination(undefined)}>×</button>
+        </aside>}
+      {visitCity && !suspended && <VisitStage city={visitCity} lang={lang} close={()=>setVisitId3D(undefined)}/>}
+
 
       {/* Top Floating Antique Header */}
       <div className="awg-topbar">
@@ -658,18 +747,19 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
 
         <div className="awg-epoch-header">
           <span className="awg-epoch-kicker">
-            {showCity ? (lang === 'es' ? '280 a. C.  ·  Egeo' : '280 BC  ·  Aegean') : activeEpoch
+            {periodTitle ? (lang==='es'?'Atlas histórico':'Historical atlas') : showCity ? (lang === 'es' ? '280 a. C.  ·  Egeo' : '280 BC  ·  Aegean') : activeEpoch
               ? `${t(activeEpoch.yearLabel, lang)} · ${L(lang, { es: `MARAVILLA ${activeEpoch.order} DE 7`, en: `WONDER ${activeEpoch.order} OF 7`, fr: `MERVEILLE ${activeEpoch.order} / 7`, pt: `MARAVILHA ${activeEpoch.order} DE 7`, de: `WELTWUNDER ${activeEpoch.order} / 7`, ar: `العجيبة ${activeEpoch.order}`, zh: `古代奇迹 ${activeEpoch.order}/7` })}`
               : L(lang, { es: 'ORBIS ANTIQVVS · 2560 – 247 a.C.', en: 'ORBIS ANTIQVVS · 2560 – 247 BC', fr: 'ORBIS ANTIQVVS · 2560 – 247 av. J.-C.', pt: 'ORBIS ANTIQVVS · 2560 – 247 a.C.', de: 'ORBIS ANTIQVVS · 2560 – 247 v. Chr.', ar: 'العالم القديم · ٢٥٦٠ – ٢٤٧ ق.م', zh: '古代世界 · 公元前2560–247年' })}
           </span>
           <h2 className="awg-epoch-title">
-            {showCity ? (lang === 'es' ? 'Rodas' : 'Rhodes') : activeEpoch
+            {periodTitle ?? (showCity ? (lang === 'es' ? 'Rodas' : 'Rhodes') : activeEpoch
               ? t(activeEpoch.fullName, lang)
-              : L(lang, { es: 'Siete Maravillas del Mundo Antiguo', en: 'Seven Wonders of the Ancient World', fr: 'Sept Merveilles du Monde Antique', pt: 'Sete Maravilhas do Mundo Antigo', de: 'Sieben Weltwunder der Antike', ar: 'عجائب الدنيا السبع القديمة', zh: '世界七大古代奇迹' })}
+              : L(lang, { es: 'Siete Maravillas del Mundo Antiguo', en: 'Seven Wonders of the Ancient World', fr: 'Sept Merveilles du Monde Antique', pt: 'Sete Maravilhas do Mundo Antigo', de: 'Sieben Weltwunder der Antike', ar: 'عجائب الدنيا السبع القديمة', zh: '世界七大古代奇迹' }))}
           </h2>
         </div>
 
         <div className="awg-top-tools">
+          {!suspended&&<AtlasInstruments es={lang==='es'} camera={()=>mapRef.current}/>}
           <button
             type="button"
             className="awg-icon-pill"
@@ -729,6 +819,10 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
           </div>}
 
           <div className="awg-dossier-body">
+            {!isRhodes && <div className="wonder-visits">
+              <AtlasAccess key={activeEpoch.id} lang={lang} workId={activeEpoch.id} globe={globe} compact/>
+              {activeEpoch.id==='faro-alejandria' && <button onClick={()=>setVisitId3D('library')}>{lang==='es'?'Biblioteca':'Library'} · 3D</button>}
+            </div>}
             {isRhodes && <RhodesCard es={lang === 'es'} onMap={showMap} visit={visit}/>}
             <p className="awg-dossier-summary">{t(activeEpoch.contextSummary, lang)}</p>
 
@@ -766,6 +860,9 @@ export const AncientWondersGlobe: React.FC<AncientWondersGlobeProps> = ({
               setDossierOpen(false);
               globe?.flyTo({center:[lng,lat], zoom, pitch, bearing, duration:settings.reduceMotion ? 0 : 1350});
             }}><Eye size={12}/>{lang === 'es' ? 'Ver imperios' : 'Empires'}</button>}
+            {activeEpoch.id==='piramide-guiza' && <button className="awg-icon-pill" onClick={()=>{
+              setDossierOpen(false);setActiveView('all');setChosen('giza-2560');
+            }}><Eye size={14}/>{lang==='es'?'Meseta 3D':'3D plateau'}</button>}
             {VANISHED_WONDER_IDS.has(activeEpoch.id) && !isRhodes && (
               <button
                 type="button"

@@ -1,3 +1,4 @@
+import { AtlasInstruments } from '../spatial/AtlasInstruments';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -588,6 +589,7 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
                 {playing ? <Pause size={11} /> : <Play size={11} />}
                 {playing ? (es ? 'Pausa' : 'Pause') : (es ? 'Play' : 'Play')}
               </button>
+              {!suspended&&<AtlasInstruments es={es} camera={()=>mapRef.current} time={{year,min:MIN_Y,max:MAX_Y,change:y=>{setPlaying(false);setYear(y)}}}/>}
               <div className="voyage-speeds">
                 {[0,...SPEEDS].map((rate,i)=><button type="button" key={rate}
                   aria-pressed={(playing?speed:0)===rate} onClick={()=>{

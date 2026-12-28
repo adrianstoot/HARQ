@@ -1,0 +1,35 @@
+Kamakurakōkōmae · Enoden coastal walk
+
+Kamakura3D by freeman5860 and contributors
+https://github.com/freeman5860/Kamakura3D/tree/e84213aee1b732fb8eab946a4fc1a31149710b90
+Apache License 2.0, reproduced in LICENSE.
+
+The street, railway, 305/355 train, buildings, gardens, seafront and beach
+are procedural models. The author adjusted the street layout, slope, island
+distance and sun direction for the composition. Train movements are simulated.
+The crossing and coastal views are artistic interpretations.
+
+Changes for HARQ
+The HTML, controls and styles are specific to this edition. The JS modules
+use local Three.js imports. The scene entry point, lighting, materials,
+ocean mesh, view names and walking controls were adapted for a lighter
+offline visit with keyboard, drag and touch controls. The surface maps use
+a maximum resolution of 1024 px and WebP compression. Sound is synthesized
+locally and starts only on request. The cover is a frame from this edition.
+No reference photographs from the project documentation are included.
+
+Additional work
+
+Three.js 0.187.0 and addons, bundled locally in js/three.js
+Copyright © 2010–2026 three.js authors
+https://github.com/mrdoob/three.js/tree/r187
+MIT License, reproduced in THREE-LICENSE.txt.
+
+Table Mountain 1 (Pure Sky) by Greg Zaal and Jarod Guest, Poly Haven
+https://polyhaven.com/a/table_mountain_1_puresky
+CC0 1.0 Universal, reproduced in CC0-1.0.txt.
+Kamakura3D adapts this sky for lighting and the visible horizon.
+
+Noto Sans JP, Google Inc., Japanese glyph subset from Kamakura3D
+https://fonts.google.com/noto/specimen/Noto+Sans+JP
+SIL Open Font License 1.1, reproduced in fonts/noto-sans-jp-LICENSE.txt.

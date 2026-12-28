@@ -116,6 +116,13 @@ try {
   check('Roma count is strictly 11', worksForCity('roma', WORKS).length === 11);
   check('Vaticano count is strictly 3', worksForCity('vaticano', WORKS).length === 3);
   check('Rabat count is strictly 18', worksForCity('rabat', WORKS).length === 18);
+  const modelsV5 = JSON.parse(read('src/data/v5OfflinedIndex.json')).items;
+  const linksV5 = JSON.parse(read('src/data/v51Links.json'));
+  check('V5 direct models resolve to the right record and nearby buildings never advertise a studio',
+    modelsV5.some(m => m.qid === 'Q37200' && m.harqWorkId === 'piramide-guiza' && !m.harqHas3D) &&
+    modelsV5.filter(m => m.harqWorkId).every(m => m.relatedOnly
+      ? !m.harqHas3D && linksV5[m.harqWorkId]?.qid !== m.qid
+      : WORKS.some(w => w.id === m.harqWorkId) && linksV5[m.harqWorkId]?.qid === m.qid && linksV5[m.harqWorkId].studio === m.harqHas3D));
   check('Mandatory recognition count is strictly 143', WORKS.filter((w) => w.isMandatoryRecognition).length === 143);
   check('All MAPPED_WORKS have finite lat/lng', MAPPED_WORKS.every((w) => Number.isFinite(w.lat) && Number.isFinite(w.lng)));
   check('Lote 01/02 inscriptions attached (16)', WORKS.filter((w) => Boolean(w.inscripcion)).length === 16);

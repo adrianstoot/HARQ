@@ -19,3 +19,5 @@ Thumbs.db
 /tmp/
 # Pinned web distribution, prepared once by scripts/prepare-rodas.mjs
 /public/rodas/
+
+/staging-local-permisos/

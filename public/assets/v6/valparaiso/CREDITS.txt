@@ -1,0 +1,39 @@
+Valparaíso · Cerro Alegre y el ascensor Reina Victoria
+
+Visita de arquitectura para HARQ a partir de Cota Cero
+Copyright (c) 2026 ammosu · MIT · LICENSE
+https://github.com/ammosu/cota-cero/tree/d742e89aa4ff8ab0dbdaa0c59732eaddbcc6be51
+
+La visita conserva del proyecto original la construcción de la ciudad,
+el ascensor, los materiales, la iluminación y el borde costero. HARQ
+incorpora una cámara de paseo, seis puntos de vista, controles táctiles
+y una guía de arquitectura en español e inglés. Se suprimieron los saltos,
+los participantes y la competición. La portada es una captura de esta edición.
+Los edificios añadidos, las fachadas, las pendientes locales, las pasarelas,
+los murales y el puerto son interpretaciones. El recorrido no representa
+un itinerario peatonal real. No contiene fotografías, vídeo o audio.
+
+Three.js 0.180.0 · MIT · THREE-LICENSE.txt
+Copyright © 2010–2025 three.js authors
+https://github.com/mrdoob/three.js/tree/r180
+
+Datos de calles y edificios © OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+Open Data Commons Open Database License (ODbL) v1.0
+https://opendatacommons.org/licenses/odbl/1-0/
+Texto completo en data/ODbL-1.0.txt.
+
+La base cartográfica de Cota Cero se distribuye íntegra, sin cambios,
+bajo ODbL 1.0 en data/blocks.js. Incluye la tabla de nombres, geometrías
+y la cuadrícula de elevación. El lector abierto data/district.js exporta
+ways, buildings y terrain. Ambos archivos se pueden descargar desde el
+aviso de atribución de la visita. El origen local está en 33,0450° S y
+71,6290° O. Los ejes X, Y y Z miden metros hacia el este, en altura y
+hacia el sur, respectivamente.
+
+Terrain from Mapzen/AWS Terrain Tiles (SRTM and other public sources).
+Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological
+Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric
+Administration. Elevations were resampled by the original project.
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md

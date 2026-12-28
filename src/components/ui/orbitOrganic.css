@@ -1,12 +1,4 @@
-/* ============================================================================
- * HARQ · SHARED ORGANIC 3D CURVED ORBITAL CAROUSEL
- * Applies identically to Épocas (CatalogScreen), Ciudades (CitiesScreen) and
- * Arquitectos (CodexScreen -> AuthorGallery). Deep space + fine golden orbits,
- * organic wave-contoured SVG cards, full-color luminous center card, grayscale
- * blurred side cards, organic side arrows, glowing pill CTA & golden dot-line.
- * ============================================================================ */
-
-/* Consistent deep midnight obsidian stage on Épocas, Ciudades & Arquitectos */
+/* Shared archive turntable. Colors on the print stay fixed in both themes. */
 main.hq-catalog,
 main.hq-cities-orbit,
 main.cdx.cdx-hall {
@@ -14,7 +6,38 @@ main.cdx.cdx-hall {
     radial-gradient(ellipse 68% 54% at 50% 54%, rgba(28, 50, 84, 0.34) 0%, transparent 65%),
     radial-gradient(ellipse 50% 35% at 50% 94%, rgba(228, 197, 135, 0.12) 0%, transparent 62%),
     linear-gradient(180deg, #070d16 0%, #09101a 56%, #050910 100%) !important;
-  color: #f4f1ea !important;
+  color: var(--v7-ink, #f4f1ea) !important;
+}
+
+.hq-shell[data-v7-theme=light] :is(main.hq-catalog,main.hq-cities-orbit,main.cdx.cdx-hall) {
+  background: radial-gradient(ellipse at 50% 48%, #ffffffbf, transparent 70%),
+    var(--v7-surface,#e8ebee) !important;
+}
+.hq-shell[data-v7-theme=light] .hq-browse::before { opacity: .35; }
+/* Daylight contrast for archive controls. Photos keep their night scrim. */
+#root .hq-shell[data-v7-theme=light] :is(.hq-catalog,.cdx-hall,.hq-cities-orbit)
+  :is(.hq-collections button,.hq-find label,.hq-find input,.hq-find button,.hq-context button,.cdx-sigil p,.hq-co-heading h1) {
+  color:var(--v7-ink) !important;
+}
+#root .hq-shell[data-v7-theme=light] :is(.hq-catalog,.cdx-hall)
+  :is(.hq-context h1,.hq-rome,.cdx-sigil h1,.hq-era-ribbon,.hq-collections button[aria-pressed=true]) {
+  color:var(--v7-accent) !important;
+}
+#root .hq-shell[data-v7-theme=light] :is(.hq-catalog,.cdx-hall) .hq-collections button[aria-pressed=true] {
+  background:var(--v7-surface) !important;
+  border-color:var(--v7-line) !important;
+}
+#root .hq-shell[data-v7-theme=light] :is(.hq-catalog,.cdx-hall) .hq-find input::placeholder {
+  color:var(--v7-muted) !important;
+}
+#root .hq-shell[data-v7-theme=light] :is(.orbit-play,.orbit-stops button,.orbit-folio) {
+  color:var(--v7-muted) !important;
+}
+#root .hq-shell[data-v7-theme=light] :is(.orbit-prev,.orbit-next,.orbit-stops button[aria-pressed=true],.orbit-folio b) {
+  color:var(--v7-accent) !important;
+}
+#root .hq-shell[data-v7-theme] .orbit-stage :is(.orbit-prev,.orbit-next) {
+  background:linear-gradient(145deg,var(--v7-gleam),transparent),var(--v7-surface) !important;
 }
 
 /* Keep ambient backdrop whisper-subtle so golden orbits & cards shine cleanly */
@@ -41,8 +64,9 @@ html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-collections {
   gap: 4px;
   padding: 4px;
   border-radius: 9999px !important;
-  border: 1px solid rgba(168, 206, 250, 0.24);
-  background: rgba(12, 20, 32, 0.72);
+  border: 1px solid var(--v7-line,#a8cefa3d);
+  background: var(--v7-surface,#0c1420ba);
+  box-shadow: var(--v7-inset, inset 0 2px 6px #0005);
   backdrop-filter: blur(18px);
 }
 html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-collections button {
@@ -51,7 +75,7 @@ html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-collections button {
   border-radius: 9999px !important;
   border: 1px solid transparent !important;
   background: transparent;
-  color: rgba(228, 236, 248, 0.76);
+  color: var(--v7-muted,#e4ecf8c2);
   font-size: 11.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -66,10 +90,10 @@ html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-collections button small {
   opacity: 0.65;
 }
 html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-collections button[aria-pressed='true'] {
-  color: #fff3d2 !important;
+  color: var(--v7-accent,#fff3d2) !important;
   border-color: rgba(232, 198, 128, 0.68) !important;
-  background: rgba(228, 197, 135, 0.18) !important;
-  box-shadow: 0 0 14px rgba(228, 197, 135, 0.18);
+  background: var(--v7-surface,#493b27) !important;
+  box-shadow: var(--v7-raised, 0 2px 5px #0003);
 }
 
 html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-find {
@@ -84,14 +108,15 @@ html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-find label {
   height: 34px;
   padding: 0 14px;
   border-radius: 9999px !important;
-  border: 1px solid rgba(168, 206, 250, 0.28);
-  background: rgba(12, 20, 32, 0.68);
+  border: 1px solid var(--v7-line,#a8cefa47);
+  background: var(--v7-surface,#0c1420ba);
+  box-shadow: var(--v7-inset, inset 0 2px 6px #0005);
   backdrop-filter: blur(18px);
 }
 html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-find input {
   background: transparent;
   border: none !important;
-  color: #f4f7fb;
+  color: var(--v7-ink,#f4f7fb);
   font-size: 12px;
   outline: none;
   min-width: 150px;
@@ -100,9 +125,10 @@ html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-find > button {
   height: 34px;
   padding: 0 14px;
   border-radius: 9999px !important;
-  border: 1px solid rgba(168, 206, 250, 0.28);
-  background: rgba(12, 20, 32, 0.68);
-  color: rgba(236, 242, 250, 0.88);
+  border: 1px solid var(--v7-line,#a8cefa47);
+  background: var(--v7-surface,#0c1420ba);
+  box-shadow: var(--v7-inset, inset 0 2px 6px #0005);
+  color: var(--v7-ink,#ecf2fae0);
   font-size: 11.5px;
   display: inline-flex;
   align-items: center;
@@ -111,7 +137,7 @@ html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-find > button {
 }
 html .hq-shell :is(.hq-catalog, .cdx-hall) .hq-find > button:hover {
   border-color: rgba(232, 198, 128, 0.72);
-  color: #fff3d2;
+  color: var(--v7-accent,#fff3d2);
 }
 
 /* Subtle top title strip on Cities */
@@ -123,12 +149,11 @@ main.hq-cities-orbit .hq-co-bar {
 
 /* ─────────────────────────── GOLDEN ASTROLABE ORBITAL RINGS ─────────────────────────── */
 .orbit-ring {
-  color: #e4c587 !important;
+  color: var(--v7-accent,#e4c587) !important;
   opacity: 0.72 !important;
-  filter: drop-shadow(0 0 12px rgba(228, 197, 135, 0.22));
 }
 
-/* ─────────────────────────── ORGANIC WAVE CARDS (FULL-COLOR CENTER / B&W BLURRED SIDES) ─────────────────────────── */
+/* Curved photographic plates */
 .orbit-plate {
   border: none !important;
   background: transparent !important;
@@ -136,13 +161,13 @@ main.hq-cities-orbit .hq-co-bar {
   overflow: visible !important;
   box-shadow: none !important;
   isolation: isolate;
+  transition: none !important;
 }
 .orbit-plate-clip {
   position: absolute;
   inset: 0;
   overflow: hidden;
   border-radius: 26px;
-  clip-path: url(#harqOrganicCardClip);
   background: #0d131c;
 }
 .orbit-plate-clip img {
@@ -163,34 +188,55 @@ main.hq-cities-orbit .hq-co-bar {
   pointer-events: none;
 }
 
-/* Luminous organic SVG rim hugging the exact curved card edge */
+/* A reflected strip travels across the face, never across the typography. */
+.orbit-plate-clip::before {
+  content: '';
+  position: absolute;
+  inset: -5% -24%;
+  z-index: 1;
+  background: linear-gradient(112deg, transparent 28%, #fff8df18 43%, #fffefa25 44%, #fffefa12 44.2%, transparent 57%);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(var(--glint,0%));
+  transition: transform .24s cubic-bezier(.2,.8,.25,1), opacity .32s;
+}
+.orbit-track:not([data-drag=true]) .orbit-plate[aria-current] .orbit-plate-clip::before { opacity: .64; }
+.orbit-track:not([data-drag=true]) .orbit-plate[aria-current]:hover .orbit-plate-clip::before { opacity: 1; }
+.orbit-stage .orbit-plate:focus-visible { outline: none !important; }
+.orbit-stage .orbit-plate:focus-visible .orbit-plate-rim { stroke-width: 3; color: var(--v7-ink,#fff); }
+@media (forced-colors:active) {
+  .orbit-stage .orbit-plate:focus-visible { outline: 2px solid Highlight !important; }
+}
+
+/* Twin etched keylines align to the clip at any aspect ratio. */
 .orbit-plate-rim {
   position: absolute;
-  inset: -2px;
-  width: calc(100% + 4px);
-  height: calc(100% + 4px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--v7-muted,#bbcada);
+  transition: color .25s, opacity .25s;
   z-index: 3;
   pointer-events: none;
   overflow: visible;
 }
 .orbit-plate[aria-current='true'] .orbit-plate-rim {
-  filter: drop-shadow(0 0 18px rgba(242, 208, 134, 0.62)) drop-shadow(0 20px 44px rgba(0, 0, 0, 0.65));
+  color: var(--v7-accent,#f5d996);
 }
-.orbit-plate[aria-current='true'] .orbit-plate-clip img {
+.orbit-plate[aria-current='true'] .orbit-plate-clip .orbit-photo {
   filter: none !important;
 }
 
-/* Side cards: monochrome grayscale + progressive blur + translucent cool rim */
-.orbit-plate[data-depth='1'] .orbit-plate-clip img {
-  filter: grayscale(100%) contrast(1.06) brightness(0.84) blur(0.8px) !important;
+/* Desaturate peripheral plates while preserving detail and type. */
+.orbit-plate[data-depth='1'] .orbit-plate-clip .orbit-photo {
+  filter: grayscale(.86) contrast(1.04) brightness(.84);
 }
-.orbit-plate[data-depth='2'] .orbit-plate-clip img,
-.orbit-plate[data-depth='3'] .orbit-plate-clip img {
-  filter: grayscale(100%) brightness(0.62) blur(2.6px) !important;
+.orbit-plate[data-depth='2'] .orbit-plate-clip .orbit-photo,
+.orbit-plate[data-depth='3'] .orbit-plate-clip .orbit-photo {
+  filter: grayscale(.96) brightness(.65);
 }
 .orbit-plate[data-depth='1'] .orbit-plate-rim {
   opacity: 0.72;
-  filter: drop-shadow(0 0 10px rgba(154, 204, 255, 0.28));
 }
 .orbit-plate[data-depth='2'] .orbit-plate-rim,
 .orbit-plate[data-depth='3'] .orbit-plate-rim {
@@ -253,124 +299,152 @@ main.hq-cities-orbit .hq-co-bar {
   opacity: 0.9 !important;
 }
 
-/* ─────────────────────────── ORGANIC CURVED SIDE ARROWS ─────────────────────────── */
-html .hq-shell .orbit-stage :is(.orbit-prev, .orbit-next) {
-  width: 52px !important;
-  height: 148px !important;
-  aspect-ratio: auto !important;
-  top: 50% !important;
-  border: 1px solid rgba(232, 198, 128, 0.48) !important;
-  background: linear-gradient(180deg, rgba(16, 26, 40, 0.14) 0%, rgba(28, 42, 62, 0.54) 50%, rgba(16, 26, 40, 0.14) 100%) !important;
-  backdrop-filter: blur(14px);
-  color: #f8e6bd !important;
-  box-shadow: 0 0 24px rgba(228, 197, 135, 0.22);
-  display: grid;
-  place-items: center;
+/* Recessed edge controls and floating action key */
+html .hq-shell .orbit-stage :is(.orbit-prev,.orbit-next),
+html .hq-shell .orbit-actions button,
+html .hq-shell .orbit-play {
+  border-radius: 999px;
   clip-path: none !important;
+  border: 1px solid var(--v7-line,#c6d6ff40);
+  background: linear-gradient(155deg,#ffffff0a,transparent 58%,#00000006), var(--v7-surface,#18202c);
+  color: var(--v7-ink,#f8f6f1);
+  box-shadow: var(--v7-raised,0 6px 12px #0004,inset 0 1px 0 #fff2);
+  transition: color .2s, box-shadow .22s, border-color .2s;
+}
+html .hq-shell .orbit-stage :is(.orbit-prev,.orbit-next) {
+  width: clamp(42px,4.2vw,64px);
+  height: clamp(72px,16cqh,130px);
+  aspect-ratio: auto;
+  top: 50%;
+  display:grid;
+  place-items:center;
+  color:var(--v7-accent,#f5d996);
 }
 html .hq-shell .orbit-stage .orbit-prev {
-  left: 0 !important;
-  border-left: none !important;
-  border-radius: 0 74px 74px 0 !important;
+  left: 0;
+  border-left: none;
+  border-radius: 0 70px 70px 0;
 }
 html .hq-shell .orbit-stage .orbit-next {
-  right: 0 !important;
-  border-right: none !important;
-  border-radius: 74px 0 0 74px !important;
+  right: 0;
+  border-right: none;
+  border-radius: 70px 0 0 70px;
 }
-html .hq-shell .orbit-stage :is(.orbit-prev, .orbit-next):hover {
-  background: linear-gradient(180deg, rgba(228, 197, 135, 0.18) 0%, rgba(228, 197, 135, 0.36) 50%, rgba(228, 197, 135, 0.18) 100%) !important;
-  border-color: rgba(242, 210, 140, 0.9) !important;
-  color: #fff6de !important;
-}
-
-/* ─────────────────────────── GLOWING PILL CTA ("EXPLORAR ÉPOCA ›") ─────────────────────────── */
-.orbit-actions {
-  top: 90.5% !important;
+.orbit-actions { top:90.5%; max-width:calc(100% - 24px); width:max-content; }
+html .hq-shell .orbit-actions button {
+  min-height: 44px;
+  padding: 8px clamp(14px,2.4vw,32px);
+  border-radius: 999px !important;
 }
 html .hq-shell .orbit-actions button.hq-primary {
-  clip-path: none !important;
-  border-radius: 9999px !important;
-  min-height: 44px !important;
-  height: 44px;
-  padding: 0 28px !important;
-  background: linear-gradient(180deg, rgba(228, 197, 135, 0.3) 0%, rgba(154, 120, 62, 0.22) 100%) !important;
-  border: 1.5px solid rgba(240, 206, 132, 0.85) !important;
-  color: #fff6de !important;
-  font-family: var(--at-mono);
-  font-size: 11.5px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.16em !important;
+  font: 600 clamp(10px,1.05vw,12px) var(--at-mono,var(--mono));
+  letter-spacing: .09em;
   text-transform: uppercase;
-  box-shadow: 0 0 28px rgba(228, 197, 135, 0.34), inset 0 1px 0 rgba(255, 245, 218, 0.35) !important;
-  backdrop-filter: blur(18px);
+  color: var(--v7-accent,#f8e6bd);
+  border-color: color-mix(in srgb,var(--v7-accent,#e4c587) 55%,transparent);
+  white-space: normal;
+  text-align: center;
 }
-html .hq-shell .orbit-actions button.hq-primary:hover {
-  background: linear-gradient(180deg, rgba(232, 202, 138, 0.44) 0%, rgba(176, 138, 72, 0.32) 100%) !important;
-  box-shadow: 0 0 38px rgba(228, 197, 135, 0.5) !important;
+html .hq-shell .orbit-stage :is(.orbit-prev,.orbit-next):hover,
+html .hq-shell .orbit-actions button:hover,
+html .hq-shell .orbit-play:hover {
+  color:var(--v7-accent,#f8e6bd);
+  border-color:currentColor;
 }
-html .hq-shell .orbit-actions button.orbit-studio {
-  border-radius: 9999px !important;
-  height: 44px;
-  padding: 0 20px;
-  background: rgba(12, 20, 32, 0.72) !important;
-  border: 1px solid rgba(168, 206, 250, 0.42) !important;
-  color: #eaf2ff !important;
+html .hq-shell .orbit-stage :is(.orbit-prev,.orbit-next):active,
+html .hq-shell .orbit-actions button:active,
+html .hq-shell .orbit-play:active {
+  box-shadow:var(--v7-inset,inset 0 2px 8px #0005);
 }
-
-/* ─────────────────────────── GOLDEN DOT-LINE PROGRESS FOOTER ─────────────────────────── */
 .orbit-footer {
-  border-top: 1px solid rgba(168, 206, 250, 0.14) !important;
-  background: linear-gradient(180deg, rgba(6, 10, 18, 0) 0%, rgba(6, 10, 18, 0.65) 100%);
-  min-height: 62px !important;
+  color:var(--v7-muted,#c2c9d3);
+  border-top: 1px solid var(--v7-line,#a8cefa24);
+  min-height: clamp(52px,8vh,78px);
 }
-.orbit-folio b {
-  color: #f4d896 !important;
+.hq-shell .orbit-footer :is(.orbit-folio,.orbit-stops button),.hq-shell .orbit-stage .orbit-author-caption {
+  color:var(--v7-muted,#c2c9d3);
+}
+.hq-shell .orbit-folio b,.hq-shell .orbit-stops button:is([aria-pressed=true],:hover) {
+  color:var(--v7-accent,#f4d896);
 }
 .orbit-stops button::before {
-  background: rgba(228, 197, 135, 0.32) !important;
-  height: 1.5px !important;
+  background:var(--v7-line,#e4c58752);
 }
 .orbit-stops button::after {
-  width: 9px !important;
-  height: 9px !important;
-  border-radius: 9999px !important;
-  transform: translate(-50%, -44%) !important;
-  background: #0a1019 !important;
-  border: 1.5px solid rgba(228, 197, 135, 0.65) !important;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  transform:translate(-50%, -44%);
+  background:var(--v7-surface,#0a1019);
+  border:1px solid var(--v7-muted,#c2c9d3);
 }
-.orbit-stops button[aria-pressed='true']::after {
-  width: 12px !important;
-  height: 12px !important;
-  background: radial-gradient(circle, #fff2cc 0%, #e4c587 65%, rgba(228, 197, 135, 0.25) 100%) !important;
-  border-color: #fff6dc !important;
-  box-shadow: 0 0 14px rgba(242, 206, 132, 0.85) !important;
-  transform: translate(-50%, -44%) !important;
+.orbit-stops button:is([aria-pressed=true],:hover)::after {
+  background:var(--v7-accent,#e4c587);
+  border-color:currentColor;
+  box-shadow:0 0 0 3px var(--v7-surface,#121924),0 0 0 4px var(--v7-line,#e4c58752);
+  transform:translate(-50%, -44%);
 }
 .orbit-range {
-  background: linear-gradient(90deg, #e4c587 var(--progress), rgba(228, 197, 135, 0.22) var(--progress)) center / 100% 2px no-repeat !important;
+  min-width:0;
+  background:linear-gradient(90deg,var(--v7-accent,#e4c587) var(--progress),var(--v7-line,#e4c58744) var(--progress)) center / 100% 2px no-repeat;
 }
 .orbit-range::-webkit-slider-thumb {
-  width: 14px !important;
-  height: 14px !important;
-  border-radius: 9999px !important;
-  transform: none !important;
-  background: #fff2cc !important;
-  border: 2px solid #e4c587 !important;
-  box-shadow: 0 0 12px rgba(242, 206, 132, 0.85);
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  transform:none;
+  background:var(--v7-accent,#e4c587);
+  border:4px solid var(--v7-surface,#19202b);
+  box-shadow:var(--v7-raised,0 1px 5px #0005);
+}
+.orbit-range::-moz-range-thumb {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--v7-accent,#e4c587);
+  border:4px solid var(--v7-surface,#19202b);
+  box-shadow:var(--v7-raised,0 1px 5px #0005);
 }
 html .hq-shell .orbit-play {
-  border-radius: 9999px !important;
-  border: 1px solid rgba(255, 255, 255, 0.14);
   padding: 5px 12px;
-  min-height: 32px !important;
-  background: rgba(12, 20, 32, 0.52);
+  min-height: 36px;
 }
-
-@media (max-width: 720px) {
-  html .hq-shell .orbit-stage :is(.orbit-prev, .orbit-next) {
-    width: 36px !important;
-    height: 92px !important;
+@media (max-width:720px) {
+  html .hq-shell .orbit-stage :is(.orbit-prev,.orbit-next) { width:38px; height:84px; }
+  .orbit-plate-clip { border-radius:18px; }
+  .orbit-footer { gap:8px; padding:0 10px; grid-template-columns:auto minmax(0,1fr) auto; }
+  .orbit-folio { font-size:11px; gap:4px; }
+  .orbit-folio b { font-size:15px; }
+  .orbit-stops button { font-size:10px; }
+  .orbit-play span { display:none; }
+  html .hq-shell .orbit-play { width:36px; padding:0; justify-content:center; }
+}
+@media (max-height:460px) {
+  html .hq-shell .orbit-actions button { min-height:34px; }
+  .orbit-footer { min-height:42px; }
+}
+/* The export dock occupies a larger share of compact displays. Keep the
+   selected title legible even when the carousel only has a shallow strip. */
+@container (max-height:245px) {
+  .hq-dl-orbit-wrap .orbit-plate {
+    --frame:min(66cqw,172cqh);
+    width:var(--frame);
+    height:82cqh;
   }
-  .orbit-plate-clip { border-radius: 18px; }
+  .hq-dl-orbit-wrap .orbit-plate :is(.orbit-period,.orbit-id,.orbit-caption),
+  .hq-dl-orbit-wrap .orbit-plate:not([aria-current]) .orbit-legend { display:none; }
+  .hq-dl-orbit-wrap .orbit-legend strong { font-size:clamp(14px,12cqh,20px); }
+  .hq-dl-orbit-wrap .orbit-badge:not(:empty) {
+    max-width:90%;
+    text-overflow:ellipsis;
+    overflow:hidden;
+    padding:3px 8px !important;
+    font-size:10px !important;
+  }
 }
+.orbit-stage[data-reduced=true] *, .orbit-stage[data-reduced=true] *::before,
+.orbit-stage[data-reduced=true] *::after, .orbit-stage[data-reduced=true] + .orbit-footer *::after {
+  transition:none !important;
+  animation:none !important;
+}
+.orbit-stage[data-reduced=true] .orbit-plate:hover .orbit-photo { transform:none; }

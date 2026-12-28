@@ -5,15 +5,16 @@ export const WELCOME_SEEN_KEY = 'harq_welcome_seen_v1';
 
 export type Visit =
   | { page: 'start'; welcome?: boolean }
+  | { page: 'atelier'; site?:string }
   | { page: 'catalog' | 'concrete' | 'alarife' | 'downloads' | 'quizz' | 'harte' | 'geo' | 'daily' | 'timeline' | 'campaign' | 'civilizations' | 'concepts' | 'constructor' | 'community' | 'admin' }
   | { page: 'worlds'; worldId?: string }
-  | { page: 'ancient-globe'; rhodes?: 'city' | 'tour' }
+  | { page: 'ancient-globe'; visitId?:string; rhodes?: 'city' | 'tour' }
   | { page: 'codex'; authorId?: string; chingPlateId?: string }
   | { page: 'record'; workId: string }
   | { page: 'work3d'; workId: Work3DId }
   | { page: 'cities'; workId?: string }
   | { page: 'notfound'; path: string }
-  | { page: 'globe'; mode?: 'atlas' | 'reference' | 'historical-explore' | 'historical-documentary' | 'world-snapshot'; workId?: string; epochId?: string; snapshotId?: string };
+  | { page: 'globe'; visitId?:string; mode?: 'atlas' | 'reference' | 'historical-explore' | 'historical-documentary' | 'world-snapshot'; workId?: string; epochId?: string; snapshotId?: string };
 
 export type Frame = Visit & { key: number };
 
@@ -38,15 +39,18 @@ export function visitToHash(visit: Visit): string {
     case 'start':
       return visit.welcome ? '#/bienvenida' : '#/inicio';
     case 'globe':
+      if (visit.visitId) return '#/globo/visita/' + encodeURIComponent(visit.visitId);
       if (visit.mode === 'world-snapshot' && visit.snapshotId) return `#/globo/epoca/${encodeURIComponent(visit.snapshotId)}`;
       if (visit.mode === 'historical-documentary' || visit.mode === 'historical-explore') {
         return `#/globo/historia${visit.epochId ? `/${encodeURIComponent(visit.epochId)}` : ''}`;
       }
       return visit.workId ? `#/globo/obra/${encodeURIComponent(visit.workId)}` : '#/globo';
     case 'ancient-globe':
+      if (visit.visitId) return '#/mundo-antiguo/visita/' + encodeURIComponent(visit.visitId);
       if (visit.rhodes === 'tour') return '#/mundo-antiguo/rodas/tour';
       if (visit.rhodes === 'city') return '#/mundo-antiguo/rodas';
       return '#/mundo-antiguo';
+    case 'atelier': return visit.site ? '#/atelier/'+encodeURIComponent(visit.site) : '#/atelier';
     case 'catalog':
       return '#/obras';
     case 'record':
@@ -109,14 +113,17 @@ export function parseHashToVisit(rawHash: string): Visit | null {
     case 'inicio':
       return { page: 'start', welcome: false };
     case 'globo':
+      if (arg1 === 'visita' && arg2) return { page: 'globe', visitId: arg2 };
       if (arg1 === 'obra' && arg2) return { page: 'globe', mode: 'atlas', workId: arg2 };
       if (arg1 === 'epoca' && arg2) return { page: 'globe', mode: 'world-snapshot', snapshotId: arg2 };
       if (arg1 === 'historia') return { page: 'globe', mode: 'historical-explore', epochId: arg2 };
       return { page: 'globe' };
     case 'mundo-antiguo':
+      if (arg1 === 'visita' && arg2) return { page: 'ancient-globe', visitId: arg2 };
       if (arg1 === 'rodas' && arg2 === 'tour') return { page: 'ancient-globe', rhodes: 'tour' };
       if (arg1 === 'rodas') return { page: 'ancient-globe', rhodes: 'city' };
       return { page: 'ancient-globe' };
+    case 'atelier': return { page:'atelier', site:arg1 };
     case 'obras':
       return { page: 'catalog' };
     case 'obra':
@@ -207,7 +214,8 @@ export function useArchiveNavigation() {
   const syncHash = useCallback((frame: Frame, replace: boolean) => {
     const targetHash = visitToHash(frame);
     const currentBase = location.hash.split('?')[0];
-    if (currentBase === targetHash) return;
+    // An initial deep link also needs its frame key in history, so Back resumes the live city search.
+    if (currentBase === targetHash && history.state?.harqSession === session.current) return;
     writingHash.current = true;
     try {
       const entry = { harqSession: session.current, trail: latest.current };
@@ -313,5 +321,13 @@ export function useArchiveNavigation() {
     setTrail([...prev.slice(0, -1), { page: 'work3d', workId, key: ++serial.current }], true);
   }, [setTrail]);
 
-  return { trail, push, back, navigate, switchStudio };
+  const switchStudy = useCallback((site: string) => {
+    const prev = latest.current;
+    const frame = prev[prev.length-1];
+    if (frame.page === 'atelier' && frame.site !== site) {
+      setTrail([...prev.slice(0,-1), { ...frame, site }], true);
+    }
+  }, [setTrail]);
+
+  return { trail, push, back, navigate, switchStudio, switchStudy };
 }

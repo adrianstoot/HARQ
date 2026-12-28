@@ -1,0 +1,11 @@
+Tenochtitlan · Recinto sagrado, 1519
+CDMX Eagle, © 2026 nim442 · MIT · LICENSE
+Fuente: nim442/cdmx-eagle, revisión ab1a4e010d7ec23682abaff2cd702c90ef5381af.
+Geometría procedural original de src/precinct.js y src/city.js.
+Three.js, © 2010–2026 Three.js Authors · MIT · ../three/LICENSE.
+Texturas y cielo de Poly Haven · CC0. Kloofendal 38d Partly Cloudy Pure Sky, de Greg Zaal y Jarod Guest.
+Se usan las superficies del paquete public/env. El inventario original consta en scripts/materials/README.md.
+
+Adaptación HARQ
+Se aislaron el recinto y el núcleo urbano, con los materiales originales convertidos a WebP de hasta 512 px. Se omitieron las ampliaciones de muelles y barrios, así como el terreno regional, el vuelo, los personajes, la vegetación y el audio. Se añadieron iluminación local, plano de agua y cuatro encuadres con cámara orbital. Renderizado WebGL2 bajo demanda.
+Es una reconstrucción artística con orientación y distancias adaptadas. Las posiciones internas del modelo son ilustrativas.

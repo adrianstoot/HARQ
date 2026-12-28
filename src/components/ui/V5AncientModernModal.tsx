@@ -82,7 +82,7 @@ export const V5AncientModernModal: React.FC<V5AncientModernModalProps> = ({
                   {es ? pair.modernTitle.es : pair.modernTitle.en}
                 </div>
                 <div className="mt-1 text-[11px] font-mono text-white/65">
-                  {pair.lat.toFixed(4)}° N, {pair.lng.toFixed(4)}° E
+                  {Math.abs(pair.lat).toFixed(4)}° {pair.lat<0?'S':'N'}, {Math.abs(pair.lng).toFixed(4)}° {pair.lng<0?(es?'O':'W'):'E'}
                 </div>
               </div>
             </div>
@@ -102,8 +102,8 @@ export const V5AncientModernModal: React.FC<V5AncientModernModalProps> = ({
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex flex-col justify-end p-4">
                 <div className="max-w-[48%]">
                   <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#f0d295]">
-                    {es ? 'Época antigua' : 'Ancient era'} ·{' '}
-                    {pair.ancientYear < 0 ? `${Math.abs(pair.ancientYear)} a.C.` : `${pair.ancientYear} d.C.`}
+                    {es ? 'Referencia histórica' : 'Historical reference'} ·{' '}
+                    {pair.ancientYear < 0 ? Math.abs(pair.ancientYear) + (es?' a. C.':' BCE') : pair.ancientYear}
                   </div>
                   <div className="text-sm sm:text-base font-semibold text-[#fbf3df]">
                     {es ? pair.ancientTitle.es : pair.ancientTitle.en}
@@ -190,7 +190,7 @@ export const V5AncientModernModal: React.FC<V5AncientModernModalProps> = ({
                 }}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#e4c587] hover:bg-[#f0d8a2] text-[#111317] px-3.5 py-2 text-xs font-mono font-semibold"
               >
-                <Footprints size={13} /> {es ? 'Caminar ciudad 3D' : 'Walk 3D city'}
+                <Footprints size={13} /> {es ? 'Explorar 3D' : 'Explore 3D'}
               </button>
             )}
             {pair.offlinedQid && onOpenOfflinedQid && (

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Valparaíso · Cerro Alegre</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./walk.css">
+  <script type="module" src="./walk.js"></script>
+</head>
+<body>
+  <canvas tabindex="0" id="city" aria-label="Valparaíso"></canvas>
+  <div id="loading" role="status"><strong>Valparaíso</strong><span id="status">Cerro Alegre</span></div>
+  <div id="stick" hidden><i></i></div>
+  <main id="hud" hidden>
+    <aside id="guide" hidden>
+      <h1 id="place"></h1>
+      <p id="feature"></p>
+      <p id="controls"></p>
+      <small id="limits"></small>
+      <div id="credits" hidden>
+        <p>© 2026 ammosu · Cota Cero · MIT<br>Three.js r180 · MIT</p>
+        <p>© OpenStreetMap contributors · ODbL 1.0<br>https://www.openstreetmap.org/copyright<br>https://opendatacommons.org/licenses/odbl/1-0/</p>
+        <p>Mapzen/AWS Terrain Tiles · SRTM<br>U.S. Geological Survey</p>
+        <a href="./CREDITS.txt" download id="notices">Créditos</a>
+        <a href="./data/ODbL-1.0.txt" download>ODbL 1.0</a>
+        <a href="./data/blocks.js" download id="dataset">Datos</a>
+        <a href="./data/district.js" download id="decoder">Lector</a>
+      </div>
+    </aside>
+    <p id="hint"></p>
+    <nav>
+      <button id="prev"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <label>
+        <select id="stops"></select>
+        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+      <button id="next"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button id="dusk" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg>
+      </button>
+      <button id="info" aria-expanded="false" aria-controls="guide">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v.1M11 11h1v5m-1 0h2"/></svg>
+      </button>
+    </nav>
+  </main>
+  <button id="osm" aria-controls="credits" aria-expanded="false">© OpenStreetMap contributors · ODbL · Mapzen/AWS</button>
+</body>
+</html>

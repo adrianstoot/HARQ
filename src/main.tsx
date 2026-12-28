@@ -2,6 +2,13 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import '@fontsource/cinzel/400.css';
+import '@fontsource/cinzel/600.css';
+import '@fontsource/cinzel/700.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/gfs-didot/400.css';
 import './index.css';
 import './components/layout/archive.css';
 import './styles/futuristicHud.css';
@@ -23,3 +30,6 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => undefined);
   });
 }
+
+import './components/screens/visitGallery.css';
+import './components/spatial/spatial.css';

@@ -1,0 +1,112 @@
+@font-face {
+  font-family: "Shonan JP";
+  src: url("./fonts/noto-sans-jp.woff2") format("woff2");
+  font-weight: 700;
+}
+* { box-sizing: border-box }
+[hidden], .touch, [aria-pressed=false] .on, [aria-pressed=true] .off { display: none !important }
+:root {
+  --gold: #f3d9a1;
+  --panel: rgba(13,20,26,.92);
+  --line: 1px solid #f3d9a142;
+  --bottom: max(14px, env(safe-area-inset-bottom));
+  font: 14px/1.45 system-ui, sans-serif;
+  color: #fff9eb;
+  background: #10191e;
+}
+body { margin: 0; overflow: hidden; overscroll-behavior: none }
+#scene, #boot { position: fixed; inset: 0; width: 100%; height: 100% }
+#scene { cursor: grab; outline: none; touch-action: none }
+#scene.drag { cursor: grabbing }
+#boot {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 22px;
+  background: radial-gradient(ellipse at 42% 60%,#273940,#0a121b);
+}
+#boot strong { color: var(--gold); font: 28px Georgia, serif }
+#boot p { max-width: 32em; margin: .65em auto }
+#stick, #stick i {
+  position: fixed;
+  width: 94px;
+  height: 94px;
+  margin: -47px;
+  border: 1px solid #fff9ebbf;
+  background: #15243070;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#stick i { position: absolute; inset: 50%; width: 34px; height: 34px; margin: -17px; background: #ffe4ade6 }
+#hud {
+  position: fixed;
+  left: 50%;
+  bottom: var(--bottom);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 14px);
+  pointer-events: none;
+  user-select: none;
+}
+.bar, #guide, #hint {
+  border-radius: 26px;
+  background: var(--panel);
+  border: var(--line);
+  box-shadow: 0 3px 14px #0003;
+}
+#hint { margin: 0; padding: 6px 14px; font-size: 13px; text-align: center }
+#guide {
+  pointer-events: auto;
+  width: min(390px, 100%);
+  border-radius: 16px;
+  padding: 16px 18px;
+  max-height: calc(100dvh - var(--bottom) - 74px);
+  overflow: auto;
+}
+#guide h1 { font: 22px Georgia,serif; color: var(--gold); margin: 0 }
+#guide p { margin: .6em 0 }
+#guide small { color: #cad3d9; display: block }
+.bar, nav { display: flex; align-items: center; gap: 2px }
+.bar { padding: 4px; pointer-events: auto; max-width: 100% }
+button {
+  background: transparent;
+  outline-offset: -2px;
+  border: none;
+  border-radius: 22px;
+  padding: 0;
+  color: inherit;
+  font: 500 14px system-ui, sans-serif;
+  height: 42px;
+  min-width: 42px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button svg { width: 22px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+nav button { padding: 0 14px }
+kbd { font: 12px monospace; margin-right: 6px; opacity: .8 }
+@media (hover: hover) { button:hover { background: #fff2 } }
+button[aria-current], button[aria-expanded=true], button[aria-pressed=true] { color: #14232b; background: var(--gold) }
+button:focus-visible { outline: 2px solid #7ab7e6 }
+@media (pointer: coarse) {
+  .keys { display: none }
+  .touch { display: inline !important }
+}
+@media (max-width: 550px) {
+  .bar, nav { gap: 0 }
+  .bar { width: 100%; padding: 3px }
+  #hud { width: min(420px, 100%) }
+  nav { flex: 1; justify-content: space-around }
+  kbd { display: none }
+  nav button { padding: 0 1.3vw; min-width: 0; flex: auto }
+  button { font-size: clamp(11px,3.35vw,13px); min-width: 38px }
+  #hint { font-size: 12px }
+}
+@media (max-height: 460px) {
+  :root { --bottom: max(6px, env(safe-area-inset-bottom)) }
+  #hint { font-size: 12px }
+}

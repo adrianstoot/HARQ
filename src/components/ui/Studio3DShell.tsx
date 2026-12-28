@@ -27,6 +27,7 @@ import { StudioLoader } from '@/components/ui/StudioLoader';
 import { ComparatorOverlay } from '@/components/ui/ComparatorOverlay';
 import { readViewerParams, updateViewerParams } from '@/utils/deepLink';
 import { EXPORT_FORMAT_META, exportObject3D, type ExportFormat3D } from '@/three/exportModel3D';
+import { StudioInstrument } from './StudioInstrument';
 import './studio3DShell.css';
 
 export type StudioDockPanel = 'none' | 'plans' | 'layers' | 'construction' | 'history' | 'info';
@@ -169,6 +170,7 @@ export const Studio3DShell: React.FC<Studio3DShellProps> = ({
   const visibleCount = layers.filter((l) => l.visible).length;
 
   const togglePanel = (next: StudioDockPanel) => {
+    setSunOpen(false);
     setPanel((cur) => (cur === next ? 'none' : next));
   };
 
@@ -306,15 +308,8 @@ export const Studio3DShell: React.FC<Studio3DShellProps> = ({
       <div className="hq-s3d-bottomright">
         {cutEnabled && onCutLevelChange && (
           <div className="hq-s3d-cut-slider">
-            <span>{es ? 'Plano de corte' : 'Cut plane'}</span>
-            <input
-              type="range"
-              min={0.05}
-              max={1}
-              step={0.01}
-              value={cutLevel}
-              onChange={(e) => onCutLevelChange(parseFloat(e.target.value))}
-            />
+            <StudioInstrument label={es ? 'Corte' : 'Section'} min={5} unit="%" size={72}
+              value={Math.round(cutLevel * 100)} onChange={(v) => onCutLevelChange(v / 100)} />
           </div>
         )}
         <div className="hq-s3d-br-row">
@@ -340,7 +335,7 @@ export const Studio3DShell: React.FC<Studio3DShellProps> = ({
 
       {/* Bottom-Center Floating Pet Palette Dock */}
       <nav className="hq-s3d-dock" aria-label={es ? 'Herramientas 3D' : '3D tools'}>
-        <button type="button" data-active={panel === 'none'} onClick={() => setPanel('none')}>
+        <button type="button" data-active={panel === 'none'} onClick={() => {setSunOpen(false); setPanel('none');}}>
           <Box size={14} />
           <span>3D</span>
         </button>
@@ -366,21 +361,14 @@ export const Studio3DShell: React.FC<Studio3DShellProps> = ({
         </button>
         {onSunHourChange && (
           <div className="hq-s3d-sun-wrap">
-            <button type="button" data-active={sunOpen} onClick={() => setSunOpen((s) => !s)}>
+            <button type="button" aria-expanded={sunOpen} aria-label={(es ? "Luz solar " : "Daylight ") + formatHour(sunHour)} data-active={sunOpen} onClick={() => setSunOpen((s) => !s)}>
               <Sun size={14} />
               <span>{formatHour(sunHour)}</span>
             </button>
             {sunOpen && (
               <div className="hq-s3d-sun-pop">
-                <span>{es ? 'Luz solar' : 'Daylight'} · {formatHour(sunHour)}</span>
-                <input
-                  type="range"
-                  min={6.5}
-                  max={19.5}
-                  step={0.1}
-                  value={sunHour}
-                  onChange={(e) => onSunHourChange(parseFloat(e.target.value))}
-                />
+                <StudioInstrument label={es ? 'Luz solar' : 'Daylight'} min={6.5} max={19.5} step={0.05}
+                  value={sunHour} format={formatHour} onChange={onSunHourChange} />
               </div>
             )}
           </div>
@@ -466,18 +454,8 @@ export const Studio3DShell: React.FC<Studio3DShellProps> = ({
 
               {onExplodedChange && (
                 <div className="hq-s3d-explode">
-                  <div>
-                    <span>{es ? 'Separación vertical' : 'Vertical separation'}</span>
-                    <strong>{Math.round((exploded ?? 0) * 100)} %</strong>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.02}
-                    value={exploded ?? 0}
-                    onChange={(e) => onExplodedChange(parseFloat(e.target.value))}
-                  />
+                  <StudioInstrument label={es ? 'Separación' : 'Separation'} unit="%"
+                    value={Math.round((exploded ?? 0) * 100)} onChange={(v) => onExplodedChange(v / 100)} />
                 </div>
               )}
 

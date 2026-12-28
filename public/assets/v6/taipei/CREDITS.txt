@@ -1,0 +1,22 @@
+Taipei 101 · Architectural study
+
+Procedural tower geometry by ammosu
+Copyright (c) 2026 ammosu
+MIT License, reproduced in LICENSE
+https://github.com/ammosu/taipei101-fireworks/tree/aaf823a9bf0cee4c75daee3b778b0e75d7f3aea6
+
+Source files
+src/tower.py, src/tower_base.py, src/tower_crown.py, src/tower_deck.py,
+src/tower_geometry.py, src/tower_glass.py and src/tower_ornament.py
+
+Adaptation for HARQ
+The exterior was generated in Blender from the tower code. The eight
+tiers share one mesh. Some curved details use fewer segments. The
+curtain wall uses opaque daylight materials in place of the original
+Cycles shaders and office interiors. The model omits the surrounding
+district, stage equipment, display ribbons and fireworks. The GLB uses
+metres, Y up, Draco compression and no external textures. No audio,
+film footage or reference imagery is included.
+
+This is an interpretation of the tower. The source author estimated
+widths, curtain-wall details and ornament from photographs.

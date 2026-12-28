@@ -1,0 +1,11 @@
+Tōdai-ji Nandaimon digital model contributors
+https://github.com/flower-field-mage/todaiji-nandaimon/tree/2000d87c7ccf7746663cc7a57f5619de071e8666
+Model, textures and cover © Tōdai-ji Nandaimon digital model contributors and credited sources.
+Redistributed under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+Read LICENSE-ASSETS.md and NOTICE.md for the full credits, including wood by Nekosuki.
+LICENSE covers the original software only. No original comparison photographs are packaged.
+HARQ adaptation: flattened hierarchy grouped by material, Draco mesh compression, basis textures converted
+to WebP (up to 512px), orbit camera, lighting and preview rendered with Three.js.
+This adapted model and cover are both available under the same CC BY-SA 4.0 licence.
+Geographic reference: https://commons.wikimedia.org/wiki/Category:Nandaimon,_Todaiji

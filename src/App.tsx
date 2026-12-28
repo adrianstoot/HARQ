@@ -1,3 +1,4 @@
+import { VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { AppSettings, Work3DId, ArchiveWork } from '@/types/harq';
 import { WORKS, MAPPED_WORKS } from '@/data/catalog';
@@ -16,6 +17,7 @@ import { WorkRecord } from '@/components/screens/WorkRecord';
 import { useMedia } from '@/components/ui/archiveUI';
 
 // Lazy-load secondary modules so initial shell stays lean and fast
+const InstrumentLab = lazy(() => import('./components/spatial/InstrumentLab'));
 const PortalScreen = lazy(() => import('@/components/screens/PortalScreen').then((m) => ({ default: m.PortalScreen })));
 const HarteScreen = lazy(() => import('@/components/screens/HarteScreen').then((m) => ({ default: m.HarteScreen })));
 const ConcreteSteelScreen = lazy(() => import('@/components/screens/ConcreteSteelScreen').then((m) => ({ default: m.ConcreteSteelScreen })));
@@ -126,7 +128,7 @@ function PageLayer({active,children}: {active:boolean;children:React.ReactNode})
 }
 
 export const App: React.FC = () => {
-  const { trail, push, back, navigate, switchStudio } = useArchiveNavigation();
+  const { trail, push, back, navigate, switchStudio, switchStudy } = useArchiveNavigation();
   const top = trail[trail.length - 1];
   const screen = top.page === 'record' ? 'catalog' : top.page;
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -166,6 +168,8 @@ export const App: React.FC = () => {
   useEffect(() => {
     const root = document.documentElement;
     root.lang = settings.lang;
+    root.dataset.v7Theme = settings.theme;
+    root.dataset.v7Motion = reduced ? 'still' : 'full';
     document.title = settings.lang === 'es'
       ? 'HARQ — Atlas 3D de Arquitectura, Historia y Construcción'
       : 'HARQ — 3D Atlas of Architecture, History & Construction';
@@ -179,7 +183,7 @@ export const App: React.FC = () => {
     } catch {
       // ignore
     }
-  }, [settings]);
+  }, [settings, reduced]);
 
   // Sync Ambient Sound Engine & route music vs procedural simulation ambience!
   useEffect(() => {
@@ -212,6 +216,28 @@ export const App: React.FC = () => {
     }
     ambientAudio.setScene('menu');
   }, [screen, top]);
+
+  // A single delegated listener keeps reflections off the React render path.
+  useEffect(() => {
+    if (reduced || !window.matchMedia('(hover: hover)').matches) return;
+    let frame=0, target:HTMLElement|null=null, x=0, y=0;
+    function reflect(){
+      frame=0;
+      if(!target?.isConnected)return;
+      const r=target.getBoundingClientRect();
+      target.style.setProperty('--v7-x', (x-r.left)+'px');
+      target.style.setProperty('--v7-y', (y-r.top)+'px');
+    }
+    function track(event:PointerEvent){
+      if(!(event.target instanceof Element))return;
+      target=event.target.closest<HTMLElement>('.hq-pet-palette,.v7-metal,.v7-knob,.hi-enter-pill,.hq-dl-audit-card');
+      if(!target)return;
+      x=event.clientX;y=event.clientY;
+      if(!frame)frame=requestAnimationFrame(reflect);
+    }
+    window.addEventListener('pointermove',track,{passive:true});
+    return ()=>{window.removeEventListener('pointermove',track);cancelAnimationFrame(frame)};
+  },[reduced]);
 
   // Global crisp futuristic button click SFX
   useEffect(() => {
@@ -325,6 +351,13 @@ export const App: React.FC = () => {
     const fromQuiz = trail[trail.findIndex((entry) => entry.key === frame.key) - 1]?.page === 'quizz';
     const returnToOrigin = fromQuiz ? back : () => navigate('globe');
     switch (frame.page) {
+      case 'atelier':
+        return (
+          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <InstrumentLab suspended={suspended} site={frame.site} onSelect={switchStudy} es={settings.lang==='es'} light={settings.theme==='light'} reduced={reduced}
+              onVisit={id=>push({page:'globe',visitId:id})} />
+          </Suspense>
+        );
       case 'catalog':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
@@ -337,7 +370,7 @@ export const App: React.FC = () => {
           </Suspense>
         );
       case 'globe': {
-        const intent: GlobeLaunchIntent | null = frame.mode ? {
+        const intent: GlobeLaunchIntent | null = frame.visitId ? {mode:"atlas",visitId:frame.visitId,nonce:frame.key} : frame.mode ? {
           mode:frame.mode, epochId:frame.epochId, snapshotId:frame.snapshotId as GlobeLaunchIntent['snapshotId'], work:sites.get(frame.workId ?? ''), nonce:frame.key
         } : null;
         return (
@@ -351,14 +384,15 @@ export const App: React.FC = () => {
       case 'ancient-globe':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
-            <AncientWondersGlobe settings={settings} suspended={suspended} rhodes={frame.rhodes}
+            <AncientWondersGlobe settings={settings} suspended={suspended} rhodes={frame.rhodes} visitId={frame.visitId}
               onExit={() => navigate('globe')} onOpenRecord={openRecord} />
           </Suspense>
         );
       case 'cities':
         return (
           <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
-            <CitiesScreen settings={settings} initialWork={sites.get(frame.workId ?? '')}
+            <CitiesScreen onStudy={site=>push({page:'atelier',site})} onMap={(id,past)=> id==='rodas' ? push({page:'ancient-globe',rhodes:'city'}) :
+              push({page:past?'ancient-globe':'globe',visitId:id})} onRhodes={()=>push({page:'ancient-globe',rhodes:'tour'})} settings={settings} initialWork={sites.get(frame.workId ?? '')}
               reduced={reduced} onOpenRecord={openRecord} suspended={suspended}/>
           </Suspense>
         );
@@ -379,7 +413,9 @@ export const App: React.FC = () => {
         return <WorkRecord settings={settings} work={recordWork} reduced={reduced}
           onAuthor={openAuthor} onStudio={openWork3D}
           onCity={() => push({page:'cities',workId:frame.workId})}
-          onGlobe={mode => push({page:'globe',workId:frame.workId,mode})}
+          onGlobe={mode => mode === 'atlas' && (VANISHED_WONDER_IDS.has(frame.workId) || frame.workId==='piramide-guiza')
+            ? push({page:'ancient-globe',visitId:frame.workId})
+            : push({page:'globe',workId:frame.workId,mode})}
           onOpenChingPlate={plateId => push({page:'codex', chingPlateId: plateId})}
           onOpenHarte={() => push({page:'harte'})} />;
       }
@@ -557,7 +593,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      data-still={reduced} data-entering={entering}
+      data-v7-theme={settings.theme} data-v7-screen={top.page} data-still={reduced} data-entering={entering}
       className={`hq-shell w-screen h-screen overflow-hidden flex flex-col transition-colors duration-300 ${
         settings.theme === 'dark' ? 'bg-[#070709] text-[#F5F5F7]' : 'bg-[#F6F6F8] text-[#09090B]'
       }`}

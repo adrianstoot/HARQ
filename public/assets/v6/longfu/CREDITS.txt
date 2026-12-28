@@ -1,0 +1,10 @@
+Longfu · Architectural study, HARQ
+Joinery generator adapted from Flowith's Celestial Caisson (web/layout.js, 854de4a)
+https://github.com/flowith-ai/celestial-caisson/tree/854de4a79452fed5bd7d1b57a0488a0fb3c39d42
+Copyright (c) 2026 Flowith, MIT. See LICENSE. Three.js is provided by HARQ (../three/LICENSE).
+HARQ adds procedural brackets, stepped drums, a plain blue centre, materials, lighting, cut and exploded views.
+This is a schematic interpretation using 11 graphical bands for a six-tiered ceiling.
+No star data or derivatives, media, model kits, artwork, charts or sound are included.
+The approximate map location refers to the former temple precinct, not the current museum.
+Reference point © OpenStreetMap contributors (ODbL), way 723288386.
+https://www.openstreetmap.org/way/723288386

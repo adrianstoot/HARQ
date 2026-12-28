@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, Box, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { Language } from '@/types/harq';
 import { archiveUI, folio, useMedia } from './archiveUI';
 import { recordText } from './recordText';
-import { cycle, orbitPose, orbitWindow, portraitPose } from './orbit';
+import { cycle, orbitDistance, orbitSpring, orbitStyle, orbitWindow } from './orbit';
 import './orbit.css';
 import './orbitOrganic.css';
 
@@ -35,11 +35,11 @@ interface Props {
   onInteract: () => void;
 }
 
-const SurveyRing = React.memo(() => (
+const SurveyRing = React.memo(({ clipId }: { clipId: string }) => (
   <>
     <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
       <defs>
-        <clipPath id="harqOrganicCardClip" clipPathUnits="objectBoundingBox">
+        <clipPath id={clipId} clipPathUnits="objectBoundingBox">
           <path d="M 0.055,0.035 C 0.22,0.075 0.78,0.075 0.945,0.035 C 0.985,0.035 1,0.11 0.988,0.22 C 0.972,0.40 0.972,0.60 0.988,0.78 C 1,0.89 0.985,0.965 0.945,0.965 C 0.78,0.925 0.22,0.925 0.055,0.965 C 0.015,0.965 0,0.89 0.012,0.78 C 0.028,0.60 0.028,0.40 0.012,0.22 C 0,0.11 0.015,0.035 0.055,0.035 Z" />
         </clipPath>
       </defs>
@@ -75,22 +75,20 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
   const ui = archiveUI(lang);
   const compact = useMedia('(max-width: 720px) and (orientation:portrait)');
   const stageRef = useRef<HTMLElement>(null);
+  const clipId = 'harqOrganicCardClip-' + useId().replace(/:/g, '');
+  const track = useRef<HTMLDivElement>(null);
+  const motion = useRef({ current, count: items.length, x: 0, v: 0, frame: 0 });
   const drag = useRef<{
     id: number;
-    anchorX: number;
     startX: number;
     startY: number;
     lastX: number;
     lastTime: number;
     speed: number;
     moved: boolean;
-    steps: number;
     stepPx: number;
   }>();
   const ignoreClick = useRef(false);
-  const wheelTime = useRef(0);
-  const wheelAccum = useRef(0);
-  const [slide, setSlide] = useState(0);
   const [dragging, setDragging] = useState(false);
 
   // Live refs so window-level pointer & wheel listeners never read stale state during continuous spin
@@ -116,38 +114,95 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
   const authors = mode === 'authors';
   const openLabel = actionLabel ?? (authors ? recordText(lang)('author') : ui(eras ? 'explore' : 'view'));
 
+  // Only selection changes require a React render. Keep per-frame work to
+  // the visible plates and never query layout from the spring loop.
+  function paint(x: number) {
+    const plates = track.current?.children;
+    if (!plates) return;
+    for (const plate of plates) {
+      const el = plate as HTMLElement;
+      const style = orbitStyle(Number(el.dataset.slot) + x, count, compact, authors);
+      Object.assign(el.style, style);
+    }
+  }
+
+  useLayoutEffect(() => {
+    const m = motion.current;
+    const delta = orbitDistance(current - m.current, count);
+    const reset = stopped || count !== m.count || Math.abs(delta) > 2;
+    m.current = current;
+    m.count = count;
+    if (reset || (reduced && !dragging)) {
+      m.v = m.x = 0;
+      paint(0);
+      return;
+    }
+    if (dragging) {
+      if (!reduced) paint(m.x);
+      return;
+    }
+    // Rebase the current pose before the browser paints the new selection.
+    // Interruptions (including the wheel and keys) retain the current speed.
+    const x = m.x + delta;
+    const v = m.v;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const pose = orbitSpring(x, v, Math.max(0, now - start) / 1000);
+      if (Math.abs(pose.x) < .001 && Math.abs(pose.v) < .02) {
+        m.x = m.v = 0;
+        paint(0);
+        return;
+      }
+      m.x = pose.x;
+      m.v = pose.v;
+      paint(m.x);
+      m.frame = requestAnimationFrame(tick);
+    };
+    tick(start);
+    return () => cancelAnimationFrame(m.frame);
+  }, [current, count, compact, authors, dragging, reduced, stopped]);
+
   useEffect(() => {
-    if (stopped) return;
+    if (stopped || count < 2) return;
     function keys(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented ||
         (e.target as Element)?.closest('input, select, textarea, [role=dialog], [contenteditable=true]')) return;
       if (['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
+        if (drag.current || ((e.target as Element)?.closest('.orbit-stage') &&
+          !stageRef.current?.contains(e.target as Element))) return;
         e.preventDefault();
+        const focusPlate = (e.target as Element)?.closest('.orbit-plate');
         if (e.key === 'Home') onSelectRef.current(0);
         else if (e.key === 'End') onSelectRef.current(countRef.current-1);
         else step(e.key === 'ArrowLeft' ? -1 : 1);
+        if (focusPlate) requestAnimationFrame(() =>
+          track.current?.querySelector<HTMLButtonElement>('[aria-current=true]')?.focus({ preventScroll: true }));
       }
     }
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
-  }, [stopped]);
+  }, [stopped, count]);
 
   // Non-passive mouse-wheel / trackpad spin anywhere across the carousel stage
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
+    let lastInput = -Infinity, lastStep = -Infinity, travel = 0;
     const onWheel = (e: WheelEvent) => {
-      if (stoppedRef.current || e.ctrlKey || countRef.current < 2) return;
-      const amount = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(amount) < 3) return;
+      if (stoppedRef.current || drag.current || e.ctrlKey || countRef.current < 2) return;
+      const axis = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const amount = axis * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
+      if (!amount) return;
       e.preventDefault();
       const now = e.timeStamp || performance.now();
-      if (now - wheelTime.current > 320) wheelAccum.current = 0;
-      wheelAccum.current += amount;
-      if (Math.abs(wheelAccum.current) < 24 || now - wheelTime.current < 190) return;
-      const dir = Math.sign(wheelAccum.current);
-      wheelAccum.current = 0;
-      wheelTime.current = now;
+      if (now - lastInput > 120 || travel * amount < 0) travel = 0;
+      lastInput = now;
+      if (now - lastStep < 175) return;
+      travel += amount;
+      if (Math.abs(travel) < 24) return;
+      const dir = Math.sign(travel);
+      travel = 0;
+      lastStep = now;
       onInteractRef.current();
       step(dir);
     };
@@ -157,7 +212,13 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
 
   // Window-tracked continuous 360° pointer/mouse drag (immune to button quirks, ultrawide widths & lostpointercapture)
   const cleanupWindowDrag = useRef<(() => void) | null>(null);
-  useEffect(() => () => { cleanupWindowDrag.current?.(); }, []);
+  useEffect(() => {
+    setDragging(false);
+    return () => {
+      cleanupWindowDrag.current?.();
+      drag.current = undefined;
+    };
+  }, [stopped, reduced, compact, count]);
 
   function begin(e: React.PointerEvent<HTMLElement>) {
     if (stoppedRef.current || !e.isPrimary || e.button !== 0 || countRef.current < 2) return;
@@ -173,14 +234,12 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
 
     drag.current = {
       id: e.pointerId,
-      anchorX: e.clientX,
       startX: e.clientX,
       startY: e.clientY,
       lastX: e.clientX,
       lastTime: e.timeStamp || performance.now(),
       speed: 0,
       moved: false,
-      steps: 0,
       stepPx,
     };
 
@@ -197,6 +256,7 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
           return;
         }
         st.moved = true;
+        cancelAnimationFrame(motion.current.frame);
         setDragging(true);
         onInteractRef.current();
       }
@@ -204,25 +264,19 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
 
       const now = ev.timeStamp || performance.now();
       const dt = Math.max(8, now - st.lastTime);
-      st.speed = (ev.clientX - st.lastX) / dt;
+      const dx = (ev.clientX - st.lastX) / st.stepPx;
+      // Exponential velocity smoothing makes a flick independent of pointer Hz.
+      st.speed += (dx * 1000 / dt - st.speed) * (1 - Math.exp(-dt / 38));
       st.lastX = ev.clientX;
       st.lastTime = now;
 
-      let delta = (ev.clientX - st.anchorX) / st.stepPx;
-      // Continuous live stepping as the user drags across multiple items
-      while (delta <= -0.82) {
-        step(1);
-        st.anchorX -= st.stepPx;
-        st.steps += 1;
-        delta = (ev.clientX - st.anchorX) / st.stepPx;
-      }
-      while (delta >= 0.82) {
-        step(-1);
-        st.anchorX += st.stepPx;
-        st.steps += 1;
-        delta = (ev.clientX - st.anchorX) / st.stepPx;
-      }
-      setSlide(Math.max(-0.92, Math.min(0.92, delta)));
+      const m = motion.current;
+      const delta = m.x + dx;
+      const crossed = Math.round(delta);
+      m.x = delta - crossed;
+      m.v = 0;
+      if (crossed) step(-crossed);
+      else if (!reduced) paint(m.x);
     };
 
     const finish = (ev: PointerEvent, cancelled = false) => {
@@ -232,34 +286,32 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
       cleanupWindowDrag.current?.();
       cleanupWindowDrag.current = null;
       setDragging(false);
-      setSlide(0);
       if (!st.moved) return;
 
       ignoreClick.current = true;
       window.setTimeout(() => { ignoreClick.current = false; }, 120);
-      if (cancelled) return;
-
+      const m = motion.current;
       const now = ev.timeStamp || performance.now();
-      const velocity = now - st.lastTime < 110 ? st.speed : 0;
-      const remDx = ev.clientX - st.anchorX;
-      const impulse = remDx + velocity * 95;
-      if (st.steps === 0) {
-        if (Math.abs(impulse) >= 32) step(impulse < 0 ? 1 : -1);
-      } else if (Math.abs(impulse) >= st.stepPx * 0.42) {
-        step(impulse < 0 ? 1 : -1);
-      }
+      m.v = cancelled || reduced ? 0 : Math.max(-11, Math.min(11, st.speed)) *
+        Math.exp(-Math.max(0, now - st.lastTime - 25) / 40);
+      const limit = Math.min(2, Math.floor(count / 2));
+      const coast = Math.max(-limit, Math.min(limit, Math.round(m.x + m.v * .12)));
+      if (coast) step(-coast);
     };
 
     const onUp = (ev: PointerEvent) => finish(ev, false);
     const onCancel = (ev: PointerEvent) => finish(ev, true);
+    const onBlur = () => finish(e.nativeEvent, true);
 
     window.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('blur', onBlur);
     cleanupWindowDrag.current = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('blur', onBlur);
     };
   }
 
@@ -268,6 +320,8 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
       ref={stageRef}
       className="orbit-stage"
       data-harq-orbit={mode}
+      data-reduced={reduced}
+      aria-label={ui('index')}
       data-drag={dragging}
       dir="ltr"
       onPointerDown={begin}
@@ -279,37 +333,39 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
           ignoreClick.current = false;
         }
       }}
-      onPointerMove={e => { if (e.pointerType === 'mouse') onHover(true); }}
-      onPointerLeave={() => onHover(false)}
+      onPointerMove={e => {
+        if (e.pointerType !== 'mouse') return;
+        onHover(true);
+        if (!reduced && !dragging) {
+          const plate = track.current?.querySelector<HTMLElement>('[aria-current=true]');
+          plate?.style.setProperty('--glint', (e.clientX / window.innerWidth * 100 - 50).toFixed(1) + '%');
+        }
+      }}
+      onPointerLeave={() => {
+        onHover(false);
+        track.current?.querySelector<HTMLElement>('[aria-current=true]')?.style.removeProperty('--glint');
+      }}
     >
-      <SurveyRing />
-      <div className="orbit-track" data-drag={dragging}>
+      <SurveyRing clipId={clipId} />
+      <div ref={track} className="orbit-track" data-drag={dragging}>
         {orbitWindow(current, count).map(({index, offset}) => {
           const item = items[index];
-          const pos = authors ? portraitPose(offset + slide, compact) :
-            orbitPose(offset + slide, count, compact);
+          const style = orbitStyle(offset, count, compact, authors);
           const active = !offset;
           return <button type="button" className="orbit-plate" key={item.id} tabIndex={active ? 0 : -1}
             draggable={false}
             aria-label={active ? openLabel + ' · ' + item.title : item.title}
-            aria-current={active ? 'true' : undefined} aria-hidden={!pos.opacity || undefined}
-            data-depth={Math.min(3,Math.abs(offset))} dir={lang === 'ar' ? 'rtl' : 'ltr'}
+            aria-current={active ? 'true' : undefined} aria-hidden={!style.opacity || undefined}
+            data-slot={offset} data-depth={Math.min(3,Math.abs(offset))} dir={lang === 'ar' ? 'rtl' : 'ltr'}
             onClick={() => active ? onOpen() : onSelect(index)}
-            style={{
-              zIndex:Math.round(30 - Math.abs(offset+slide)*4), opacity:pos.opacity,
-              pointerEvents:pos.opacity ? 'auto' : 'none',
-              transform:'translate(-50%, -50%) translate3d('+pos.x+'cqw,'+pos.y+'cqh,0) perspective(calc(var(--frame)*2.1)) rotateY('+pos.yaw+'deg) scale('+pos.scale+')',
-            }}>
-            <div className="orbit-plate-clip">
+            style={style}>
+            <div className="orbit-plate-clip" style={{ clipPath: 'url(#' + clipId + ')' }}>
               <Plate item={item} portrait={authors}/>
             </div>
             <svg className="orbit-plate-rim" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
-              <path
-                d={ORGANIC_RIM_PATH}
-                fill="none"
-                stroke={active ? '#f5d996' : 'rgba(186, 214, 248, 0.72)'}
-                strokeWidth={active ? 2.4 : 1.5}
-              />
+              <path d={ORGANIC_RIM_PATH} fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" />
+              {active && <path d={ORGANIC_RIM_PATH} transform="translate(4 5) scale(.98 .975)"
+                fill="none" stroke="#fff9e6" strokeOpacity=".44" strokeWidth=".75" vectorEffect="non-scaling-stroke" />}
             </svg>
             <span className="orbit-id">{lang === 'es' ? `${index + 1} de ${count}` : `${index + 1} / ${count}`}</span>
             <span className="orbit-badge">{item.badge}</span>

@@ -1,3 +1,4 @@
+import { SpatialMenu } from '../spatial/SpatialMenu';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -560,6 +561,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
 
       {/* Right minimal utility icons */}
       <div className="hq-tools at-tools-pill app-no-drag">
+        <SpatialMenu es={es} page={screen} go={go}/>
         <button
           type="button"
           data-harq-cmdk-btn
