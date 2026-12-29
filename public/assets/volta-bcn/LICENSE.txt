@@ -1,0 +1,56 @@
+Volta Barcelona Monument 3D Assets — Licenses & Attributions
+=============================================================
+
+1. Source Code & Procedural Monument Models (MIT License)
+---------------------------------------------------------
+Extracted strictly for 10 canonical Barcelona architectural monuments
+(Casa Batllo, Casa Mila / La Pedrera, Casa Vicens, Palau Guell, Park Guell,
+Sagrada Familia, Palau de la Musica Catalana, Pavellons de la Finca Guell,
+Casa Calvet, Torre Bellesguard) from the open-source repository:
+
+  Volta — https://github.com/jcllobet/volta
+
+MIT License
+
+Copyright (c) 2026 jcllobet
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. LiDAR & Monument Measurements (CC BY 4.0)
+--------------------------------------------
+Landmark heights, roofscapes, facade reliefs, and Sagrada Familia geometry
+are derived from public LiDAR Territorial (2021-2023) datasets published by:
+
+  Institut Cartografic i Geologic de Catalunya (ICGC)
+  https://www.icgc.cat
+  License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+
+
+3. Surface Micro-Detail Scans & Sculpture Base Meshes (CC0)
+-----------------------------------------------------------
+- Surface normal/roughness/height scans (surfaces.webp, surfaces-h.webp,
+  ms-stone.webp, ms-rough.webp, ms-shard.webp): derived from Poly Haven and
+  ambientCG PBR scans, CC0 1.0 Public Domain Dedication.
+- Classical figure statue bases (mason_figures.bin): derived from MakeHuman
+  meshes (CC0 1.0 Public Domain Dedication).
+- Sagrada Familia note: Built procedurally/from ICGC LiDAR measurements for
+  educational architectural study; not endorsed by the Junta Constructora
+  del Temple Expiatori de la Sagrada Familia.

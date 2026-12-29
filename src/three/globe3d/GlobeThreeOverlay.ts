@@ -2,7 +2,18 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type * as maplibregl from 'maplibre-gl';
 
-export type GlobeUnitKind = 'caravel' | 'trireme' | 'caravan' | 'legion';
+export type GlobeUnitKind =
+  | 'caravel'
+  | 'trireme'
+  | 'galleon'
+  | 'dhow'
+  | 'caravan'
+  | 'legion'
+  | 'tercio'
+  | 'cavalry'
+  | 'hoplite'
+  | 'line-infantry'
+  | 'siege';
 
 export type MonumentMiniKind =
   | 'pantheon'
@@ -177,12 +188,100 @@ function buildTrireme3D(): THREE.Group {
   sail.rotation.x = Math.PI / 2;
   sail.position.set(0, 0.18, 1.15);
   sail.name = 'sail';
-  // Dual bronze oar banks
-  const oarsL = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.35, 0.04), bronzeMat);
-  oarsL.position.set(-0.46, 0, 0.16);
-  const oarsR = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.35, 0.04), bronzeMat);
-  oarsR.position.set(0.46, 0, 0.16);
+  // Dual bronze oar banks (animated rowing)
+  const oarsL = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.4, 0.045), bronzeMat);
+  oarsL.position.set(-0.48, 0, 0.16);
+  oarsL.name = 'oarsL';
+  const oarsR = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.4, 0.045), bronzeMat);
+  oarsR.position.set(0.48, 0, 0.16);
+  oarsR.name = 'oarsR';
   g.add(hull, ram, deckStrip, mast, sail, oarsL, oarsR);
+  return g;
+}
+
+function buildGalleon3D(accentHex = '#c89b4b'): THREE.Group {
+  const g = new THREE.Group();
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x5c341d, roughness: 0.56, metalness: 0.1 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.72, roughness: 0.28 });
+  const sailMat = new THREE.MeshStandardMaterial({ color: 0xfff8e6, emissive: 0x3a2b16, emissiveIntensity: 0.24, roughness: 0.52, side: THREE.DoubleSide });
+  const crossMat = new THREE.MeshStandardMaterial({ color: 0xb82424, emissive: 0x420a0a, emissiveIntensity: 0.28, roughness: 0.45 });
+
+  // Heavy double-deck galleon hull + high ornate sterncastle
+  const hullShape = new THREE.Shape();
+  hullShape.moveTo(0, 1.55);
+  hullShape.quadraticCurveTo(0.64, 0.85, 0.56, -0.55);
+  hullShape.lineTo(0.4, -1.32);
+  hullShape.lineTo(-0.4, -1.32);
+  hullShape.lineTo(-0.56, -0.55);
+  hullShape.quadraticCurveTo(-0.64, 0.85, 0, 1.55);
+  const hull = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(hullShape, { depth: 0.68, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.05, bevelSegments: 2 }),
+    hullMat,
+  );
+  hull.position.z = 0.04;
+  const gunStripe = new THREE.Mesh(new THREE.BoxGeometry(1.14, 1.45, 0.1), trimMat);
+  gunStripe.position.set(0, 0.05, 0.44);
+  const stern = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.72, 0.66), hullMat);
+  stern.position.set(0, -0.94, 0.92);
+  const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffd578, emissive: 0xffaa38, emissiveIntensity: 1.5 }));
+  lantern.position.set(0, -1.32, 1.32);
+  g.add(hull, gunStripe, stern, lantern);
+
+  // 3 masts + billowing tiered sails
+  const sails = new THREE.Group();
+  sails.name = 'sail';
+  for (const [yOff, h, w] of [[0.78, 1.65, 0.86], [0.02, 2.32, 1.24], [-0.74, 1.55, 0.72]]) {
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.052, h, 6), trimMat);
+    mast.rotation.x = Math.PI / 2;
+    mast.position.set(0, yOff, 0.5 + h * 0.5);
+    const mainS = new THREE.Mesh(new THREE.PlaneGeometry(w, h * 0.48, 5, 3), sailMat);
+    mainS.rotation.x = Math.PI / 2;
+    mainS.position.set(0, yOff + 0.14, 0.65 + h * 0.48);
+    sails.add(mainS);
+    g.add(mast);
+  }
+  const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 0.64), crossMat);
+  crossV.position.set(0, 0.24, 1.76);
+  const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.05, 0.12), crossMat);
+  crossH.position.set(0, 0.24, 1.76);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.24), crossMat);
+  flag.rotation.x = Math.PI / 2;
+  flag.position.set(0, -0.22, 2.74);
+  g.add(sails, crossV, crossH, flag);
+  return g;
+}
+
+function buildDhow3D(accentHex = '#d9b468'): THREE.Group {
+  const g = new THREE.Group();
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x7c4a26, roughness: 0.62 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.65, roughness: 0.3 });
+  const sailMat = new THREE.MeshStandardMaterial({ color: 0xfbf0d8, emissive: 0x36240f, emissiveIntensity: 0.2, roughness: 0.56, side: THREE.DoubleSide });
+  const greenMat = new THREE.MeshStandardMaterial({ color: 0x1b6e4b, roughness: 0.5, side: THREE.DoubleSide });
+
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(0.58, 2.2, 0.38), hullMat);
+  hull.position.z = 0.22;
+  const prow = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.92, 5), trimMat);
+  prow.position.set(0, 1.48, 0.44);
+  prow.rotation.x = -0.32;
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.85, 6), hullMat);
+  mast.rotation.x = Math.PI / 2;
+  mast.position.set(0, 0.18, 1.12);
+
+  // Sweeping triangular lateen sail
+  const tri = new THREE.Shape();
+  tri.moveTo(0, 0);
+  tri.lineTo(1.55, 0.24);
+  tri.lineTo(0.24, 1.38);
+  tri.closePath();
+  const lateen = new THREE.Mesh(new THREE.ShapeGeometry(tri), sailMat);
+  lateen.rotation.x = Math.PI / 2;
+  lateen.rotation.y = Math.PI / 2;
+  lateen.position.set(0.08, -0.58, 0.58);
+  lateen.name = 'sail';
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.22), greenMat);
+  banner.rotation.x = Math.PI / 2;
+  banner.position.set(0, -0.82, 1.1);
+  g.add(hull, prow, mast, lateen, banner);
   return g;
 }
 
@@ -211,27 +310,291 @@ function buildCaravan3D(): THREE.Group {
   return g;
 }
 
-function buildLegionStandard3D(accentHex = '#c48a5a'): THREE.Group {
+/** Age-of-Empires style 3D Roman Legionary Squad: 4 armored soldiers, scuta shields, pila spears & Aquila */
+function buildLegionStandard3D(accentHex = '#e0b768'): THREE.Group {
   const g = new THREE.Group();
-  const bronzeMat = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.86, roughness: 0.26 });
-  const clothMat = new THREE.MeshStandardMaterial({ color: 0x8f2222, roughness: 0.62, side: THREE.DoubleSide });
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd8cdb8, roughness: 0.72 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.84, roughness: 0.24 });
+  const armorMat = new THREE.MeshStandardMaterial({ color: 0xbac2ce, metalness: 0.78, roughness: 0.32 });
+  const redMat = new THREE.MeshStandardMaterial({ color: 0xa41f24, emissive: 0x350809, emissiveIntensity: 0.24, roughness: 0.5, side: THREE.DoubleSide });
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0x342c24, roughness: 0.78 });
 
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.64, 0.22, 16), stoneMat);
-  base.rotation.x = Math.PI / 2;
-  base.position.z = 0.11;
-  const shield = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.12, 0.76), clothMat);
-  shield.position.set(0, 0.08, 0.54);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.85, 8), bronzeMat);
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.02, 0.14, 18), baseMat);
+  plinth.rotation.x = Math.PI / 2;
+  plinth.position.z = 0.07;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.045, 6, 20), goldMat);
+  ring.position.z = 0.12;
+  g.add(plinth, ring);
+
+  // 4 armored Roman legionaries in 2x2 phalanx
+  const slots: [number, number][] = [[-0.38, 0.3], [0.38, 0.3], [-0.38, -0.34], [0.38, -0.34]];
+  slots.forEach(([sx, sy], idx) => {
+    const soldier = new THREE.Group();
+    soldier.name = `soldier_${idx}`;
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.56, 8), armorMat);
+    body.rotation.x = Math.PI / 2;
+    body.position.z = 0.42;
+    const tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.22, 8), redMat);
+    tunic.rotation.x = Math.PI / 2;
+    tunic.position.z = 0.22;
+    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), goldMat);
+    helm.position.z = 0.78;
+    const crest = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.12), redMat);
+    crest.position.z = 0.92;
+    // Curved Roman Scutum shield with gold boss
+    const scutum = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.52), redMat);
+    scutum.position.set(0, 0.18, 0.44);
+    const boss = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), goldMat);
+    boss.position.set(0, 0.22, 0.44);
+    // Pilum spear pointing forward/up
+    const spear = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 1.24, 5), goldMat);
+    spear.rotation.x = Math.PI / 2 - 0.34;
+    spear.position.set(0.14, 0.14, 0.76);
+    soldier.add(body, tunic, helm, crest, scutum, boss, spear);
+    soldier.position.set(sx, sy, 0);
+    g.add(soldier);
+  });
+
+  // Tall Imperial Aquila Eagle Standard in the center
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.045, 2.05, 8), goldMat);
   pole.rotation.x = Math.PI / 2;
-  pole.position.set(0, -0.06, 1.02);
-  const banner = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.56), clothMat);
+  pole.position.set(0, 0, 1.12);
+  const vexillum = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.48), redMat);
+  vexillum.rotation.x = Math.PI / 2;
+  vexillum.position.set(0, -0.05, 1.62);
+  vexillum.name = 'banner';
+  const eagle = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), goldMat);
+  eagle.position.set(0, 0, 2.2);
+  eagle.scale.set(1.5, 0.7, 0.85);
+  g.add(pole, vexillum, eagle);
+  return g;
+}
+
+/** Spanish Tercio Pike-and-Shot formation: Steel Morions, 14-ft Pikes & Cross of Burgundy Banner */
+function buildTercio3D(accentHex = '#e4c274'): THREE.Group {
+  const g = new THREE.Group();
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.82, roughness: 0.26 });
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4222, roughness: 0.7 });
+  const clothMat = new THREE.MeshStandardMaterial({ color: 0xfff7e6, roughness: 0.56, side: THREE.DoubleSide });
+  const crossMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, emissive: 0x380808, emissiveIntensity: 0.28, roughness: 0.45 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.76, roughness: 0.28 });
+
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 0.14, 16), new THREE.MeshStandardMaterial({ color: 0x262220, roughness: 0.8 }));
+  base.rotation.x = Math.PI / 2;
+  base.position.z = 0.07;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.045, 6, 18), goldMat);
+  ring.position.z = 0.12;
+  g.add(base, ring);
+
+  const slots: [number, number][] = [[-0.36, 0.28], [0.36, 0.28], [-0.36, -0.32], [0.36, -0.32]];
+  slots.forEach(([sx, sy], idx) => {
+    const u = new THREE.Group();
+    u.name = `soldier_${idx}`;
+    const cuirass = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.56, 8), steelMat);
+    cuirass.rotation.x = Math.PI / 2;
+    cuirass.position.z = 0.42;
+    const morion = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), steelMat);
+    morion.position.z = 0.78;
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 8), steelMat);
+    brim.rotation.x = Math.PI / 2;
+    brim.position.z = 0.74;
+    const pike = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 1.75, 5), woodMat);
+    pike.rotation.x = Math.PI / 2 - 0.52;
+    pike.position.set(0.12, 0.44, 0.92);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.2, 4), steelMat);
+    tip.rotation.x = -0.52;
+    tip.position.set(0.12, 0.86, 1.66);
+    u.add(cuirass, morion, brim, pike, tip);
+    u.position.set(sx, sy, 0);
+    g.add(u);
+  });
+
+  // Cross of Burgundy Standard
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 2.05, 6), goldMat);
+  pole.rotation.x = Math.PI / 2;
+  pole.position.set(0, -0.04, 1.08);
+  const banner = new THREE.Group();
+  banner.name = 'banner';
+  banner.position.set(0, -0.06, 1.64);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.56), clothMat);
+  flag.rotation.x = Math.PI / 2;
+  const diagA = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.05, 0.09), crossMat);
+  diagA.rotation.y = 0.58;
+  const diagB = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.05, 0.09), crossMat);
+  diagB.rotation.y = -0.58;
+  banner.add(flag, diagA, diagB);
+  g.add(pole, banner);
+  return g;
+}
+
+/** Mounted Cavalry Formation (Morocco / Andalusian / Ottoman / Imperial Dragoons) */
+function buildCavalry3D(accentHex = '#e6c16c'): THREE.Group {
+  const g = new THREE.Group();
+  const horseMat = new THREE.MeshStandardMaterial({ color: 0x694228, roughness: 0.72 });
+  const whiteHorse = new THREE.MeshStandardMaterial({ color: 0xe6dccb, roughness: 0.65 });
+  const robeMat = new THREE.MeshStandardMaterial({ color: 0x1e6b4e, emissive: 0x092418, emissiveIntensity: 0.2, roughness: 0.55 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.78, roughness: 0.26 });
+  const crimsonMat = new THREE.MeshStandardMaterial({ color: 0xb0262c, roughness: 0.5, side: THREE.DoubleSide });
+
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.14, 16), new THREE.MeshStandardMaterial({ color: 0x2c231c, roughness: 0.8 }));
+  base.rotation.x = Math.PI / 2;
+  base.position.z = 0.07;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.045, 6, 18), goldMat);
+  ring.position.z = 0.12;
+  g.add(base, ring);
+
+  [[-0.34, 0.12, whiteHorse], [0.34, -0.14, horseMat]].forEach(([hx, hy, hMat], idx) => {
+    const rider = new THREE.Group();
+    rider.name = `soldier_${idx}`;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.76, 0.34), hMat as THREE.Material);
+    body.position.set(0, 0, 0.44);
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.36), hMat as THREE.Material);
+    neck.position.set(0, 0.36, 0.68);
+    neck.rotation.x = -0.35;
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.46, 7), robeMat);
+    torso.rotation.x = Math.PI / 2;
+    torso.position.set(0, -0.02, 0.82);
+    const turban = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), goldMat);
+    turban.position.set(0, -0.02, 1.12);
+    const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.05, 12), goldMat);
+    shield.rotation.z = Math.PI / 2;
+    shield.position.set(-0.2, 0.06, 0.82);
+    const lance = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 1.68, 5), goldMat);
+    lance.rotation.x = Math.PI / 2 - 0.38;
+    lance.position.set(0.2, 0.26, 1.08);
+    rider.add(body, neck, torso, turban, shield, lance);
+    rider.position.set(hx as number, hy as number, 0);
+    g.add(rider);
+  });
+
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 2.0, 6), goldMat);
+  pole.rotation.x = Math.PI / 2;
+  pole.position.set(0, -0.25, 1.1);
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.46), crimsonMat);
   banner.rotation.x = Math.PI / 2;
-  banner.position.set(0, -0.08, 1.48);
-  const eagle = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), bronzeMat);
-  eagle.position.set(0, -0.06, 2.02);
-  eagle.scale.set(1.3, 0.75, 0.85);
-  g.add(base, shield, pole, banner, eagle);
+  banner.position.set(0, -0.27, 1.66);
+  banner.name = 'banner';
+  const crescent = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 6, 12, Math.PI * 1.45), goldMat);
+  crescent.position.set(0, -0.25, 2.15);
+  g.add(pole, banner, crescent);
+  return g;
+}
+
+/** Classical Greek Hoplite Phalanx: Round Bronze Aspis Shields, Corinthian Crests & Dory Spears */
+function buildHoplite3D(accentHex = '#e6c274'): THREE.Group {
+  const g = new THREE.Group();
+  const bronzeMat = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.85, roughness: 0.24 });
+  const blueMat = new THREE.MeshStandardMaterial({ color: 0x20528c, emissive: 0x0b1f3a, emissiveIntensity: 0.25, roughness: 0.5, side: THREE.DoubleSide });
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x3b352c, roughness: 0.8 });
+
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.02, 0.14, 18), stoneMat);
+  base.rotation.x = Math.PI / 2;
+  base.position.z = 0.07;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.045, 6, 18), bronzeMat);
+  ring.position.z = 0.12;
+  g.add(base, ring);
+
+  const slots: [number, number][] = [[-0.38, 0.26], [0.38, 0.26], [-0.38, -0.32], [0.38, -0.32]];
+  slots.forEach(([sx, sy], idx) => {
+    const u = new THREE.Group();
+    u.name = `soldier_${idx}`;
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.56, 8), bronzeMat);
+    body.rotation.x = Math.PI / 2;
+    body.position.z = 0.42;
+    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), bronzeMat);
+    helm.position.z = 0.78;
+    const plume = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.15), blueMat);
+    plume.position.z = 0.94;
+    // Iconic round bronze Hoplon / Aspis shield
+    const aspis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 14), bronzeMat);
+    aspis.position.set(0, 0.22, 0.46);
+    const spear = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 1.56, 5), bronzeMat);
+    spear.rotation.x = Math.PI / 2 - 0.45;
+    spear.position.set(0.14, 0.34, 0.86);
+    u.add(body, helm, plume, aspis, spear);
+    u.position.set(sx, sy, 0);
+    g.add(u);
+  });
+  return g;
+}
+
+/** Early-Modern Imperial Line Infantry + Wheeled Bronze Field Cannon (France / Britain) */
+function buildLineInfantry3D(accentHex = '#e4c274'): THREE.Group {
+  const g = new THREE.Group();
+  const coatMat = new THREE.MeshStandardMaterial({ color: 0x1d3b72, emissive: 0x0b1630, emissiveIntensity: 0.24, roughness: 0.55 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.82, roughness: 0.26 });
+  const ironMat = new THREE.MeshStandardMaterial({ color: 0x3a404c, metalness: 0.72, roughness: 0.36 });
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x734625, roughness: 0.72 });
+
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.14, 16), new THREE.MeshStandardMaterial({ color: 0x242830, roughness: 0.8 }));
+  base.rotation.x = Math.PI / 2;
+  base.position.z = 0.07;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.045, 6, 18), goldMat);
+  ring.position.z = 0.12;
+  g.add(base, ring);
+
+  // Bronze Field Cannon with twin spoked wheels
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 0.92, 10), goldMat);
+  barrel.position.set(0, 0.28, 0.44);
+  const wheelL = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 6, 12), woodMat);
+  wheelL.rotation.y = Math.PI / 2;
+  wheelL.position.set(-0.24, 0.18, 0.32);
+  const wheelR = wheelL.clone();
+  wheelR.position.x = 0.24;
+  g.add(barrel, wheelL, wheelR);
+
+  // 2 Flanking Fusiliers with shakos & bayoneted muskets
+  [[-0.46, -0.24], [0.46, -0.24]].forEach(([sx, sy], idx) => {
+    const u = new THREE.Group();
+    u.name = `soldier_${idx}`;
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.56, 8), coatMat);
+    body.rotation.x = Math.PI / 2;
+    body.position.z = 0.42;
+    const shako = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.11, 0.24, 8), ironMat);
+    shako.rotation.x = Math.PI / 2;
+    shako.position.z = 0.82;
+    const musket = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 1.18, 5), ironMat);
+    musket.rotation.x = Math.PI / 2 - 0.32;
+    musket.position.set(0.14, 0.2, 0.72);
+    u.add(body, shako, musket);
+    u.position.set(sx, sy, 0);
+    g.add(u);
+  });
+  return g;
+}
+
+/** Animated Siege Catapult / Onager on 4 wooden wheels with swinging throwing arm */
+function buildSiege3D(accentHex = '#e4c274'): THREE.Group {
+  const g = new THREE.Group();
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x7a4c28, roughness: 0.72 });
+  const ironMat = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.74, roughness: 0.32 });
+  const fireMat = new THREE.MeshStandardMaterial({ color: 0xff8b3d, emissive: 0xff4518, emissiveIntensity: 1.4 });
+
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.38, 0.24), woodMat);
+  frame.position.z = 0.32;
+  for (const [wx, wy] of [[-0.48, 0.42], [0.48, 0.42], [-0.48, -0.42], [0.48, -0.42]]) {
+    const w = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.055, 6, 12), woodMat);
+    w.rotation.y = Math.PI / 2;
+    w.position.set(wx, wy, 0.24);
+    g.add(w);
+  }
+  const beamL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.76), woodMat);
+  beamL.position.set(-0.34, 0.25, 0.68);
+  const beamR = beamL.clone();
+  beamR.position.x = 0.34;
+  const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.14, 0.14), ironMat);
+  crossBeam.position.set(0, 0.25, 1.04);
+
+  const arm = new THREE.Group();
+  arm.name = 'arm';
+  arm.position.set(0, -0.1, 0.42);
+  const spar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.24, 0.1), woodMat);
+  spar.position.set(0, -0.48, 0.34);
+  spar.rotation.x = 0.56;
+  const stone = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), fireMat);
+  stone.position.set(0, -0.96, 0.66);
+  arm.add(spar, stone);
+
+  g.add(frame, beamL, beamR, crossBeam, arm);
   return g;
 }
 
@@ -474,11 +837,25 @@ export class GlobeThreeOverlay {
       const mesh =
         u.kind === 'caravel'
           ? buildCaravel3D()
-          : u.kind === 'trireme'
-            ? buildTrireme3D()
-            : u.kind === 'caravan'
-              ? buildCaravan3D()
-              : buildLegionStandard3D(u.accent ?? '#c48a5a');
+          : u.kind === 'galleon'
+            ? buildGalleon3D(u.accent ?? '#e0b768')
+            : u.kind === 'dhow'
+              ? buildDhow3D(u.accent ?? '#e0b768')
+              : u.kind === 'trireme'
+                ? buildTrireme3D()
+                : u.kind === 'caravan'
+                  ? buildCaravan3D()
+                  : u.kind === 'tercio'
+                    ? buildTercio3D(u.accent ?? '#e4c274')
+                    : u.kind === 'cavalry'
+                      ? buildCavalry3D(u.accent ?? '#e6c16c')
+                      : u.kind === 'hoplite'
+                        ? buildHoplite3D(u.accent ?? '#e6c274')
+                        : u.kind === 'line-infantry'
+                          ? buildLineInfantry3D(u.accent ?? '#e4c274')
+                          : u.kind === 'siege'
+                            ? buildSiege3D(u.accent ?? '#e4c274')
+                            : buildLegionStandard3D(u.accent ?? '#e0b768');
       this.unitGroup.add(mesh);
       this.unitMeshes.set(u.id, { group: mesh, kind: u.kind, data: u });
     }
@@ -741,16 +1118,37 @@ export class GlobeThreeOverlay {
       (b.ringB.material as THREE.MeshBasicMaterial).opacity = (1 - tB) * 0.75;
     }
 
-    // 4. 3D sailing fleets, desert caravans & legion standards with gentle ocean pitch / sail wobble
+    // 4. 3D sailing fleets, marching infantry, cavalry, siege catapults & desert caravans
     for (const u of this.unitMeshes.values()) {
-      const s = zoomScale * (u.data.scale ?? 1.05);
+      const s = zoomScale * (u.data.scale ?? 1.15);
       const visible = this.placeOnGlobe(u.group, u.data.lng, u.data.lat, s, centerVec, u.data.headingDeg ?? 0, 8);
       if (!visible) continue;
-      if (u.kind === 'caravel' || u.kind === 'trireme') {
+      if (u.kind === 'caravel' || u.kind === 'trireme' || u.kind === 'galleon' || u.kind === 'dhow') {
         const sail = u.group.getObjectByName('sail');
         if (sail) sail.scale.set(1, 1 + Math.sin(elapsed * 2.8) * 0.06, 1 + Math.sin(elapsed * 2.2) * 0.14);
+        const oarsL = u.group.getObjectByName('oarsL');
+        const oarsR = u.group.getObjectByName('oarsR');
+        if (oarsL && oarsR) {
+          const stroke = Math.sin(elapsed * 5.2) * 0.24;
+          oarsL.rotation.z = stroke;
+          oarsR.rotation.z = -stroke;
+        }
         u.group.rotateX(Math.sin(elapsed * 2.1) * 0.07);
         u.group.rotateY(Math.cos(elapsed * 1.7) * 0.06);
+      } else if (u.kind === 'siege') {
+        const arm = u.group.getObjectByName('arm');
+        if (arm) {
+          const cycle = (elapsed * 1.15) % 1;
+          arm.rotation.x = cycle < 0.72 ? -cycle * 0.65 : -0.47 + ((cycle - 0.72) / 0.28) * 0.92;
+        }
+      } else {
+        // Marching step bobbing & fluttering standard for legions, tercios, cavalry, hoplites & infantry
+        for (let i = 0; i < 4; i++) {
+          const soldier = u.group.getObjectByName(`soldier_${i}`);
+          if (soldier) soldier.position.z = Math.abs(Math.sin(elapsed * 5.6 + i * 1.1)) * 0.11;
+        }
+        const banner = u.group.getObjectByName('banner');
+        if (banner) banner.rotation.z = Math.sin(elapsed * 4.2) * 0.14;
       }
     }
 

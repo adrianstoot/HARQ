@@ -1,11 +1,32 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronLeft, ChevronRight, ImageOff, Palette, Search, Sparkles } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Compass,
+  Landmark,
+  Layers,
+  Palette,
+  Search,
+  Sparkles,
+  User,
+  X,
+} from 'lucide-react';
 import type { AppSettings } from '@/types/harq';
 import { ERAS, WORKS } from '@/data/catalog';
-import { HARTE_CATALOG, HARTE_TIPO_LABELS, type HarteItem, type HarteTipo } from '@/data/harteCatalog';
+import {
+  getHarteArtistsByDiscipline,
+  getHarteWorksByArtist,
+  HARTE_ARTISTS,
+  HARTE_CATALOG,
+  HARTE_TIPO_LABELS,
+  type HarteArtistProfile,
+  type HarteDiscipline,
+  type HarteItem,
+} from '@/data/harteCatalog';
+import { ArchiveOrbit, type Exhibit } from '@/components/ui/ArchiveOrbit';
 import { t } from '@/data/translations';
-import './harte.css';
-import './harteOrganic.css';
 
 interface HarteScreenProps {
   settings: AppSettings;
@@ -13,529 +34,795 @@ interface HarteScreenProps {
   onOpenAuthor: (authorId: string) => void;
 }
 
-const TIPOS: ('ALL' | HarteTipo)[] = ['ALL', 'pintura', 'escultura', 'mosaico', 'vidriera', 'artes-aplicadas'].filter(
-  (tp) => tp === 'ALL' || HARTE_CATALOG.some((i) => i.tipo === tp),
-) as ('ALL' | HarteTipo)[];
+type HarteView = 'landing' | 'pintura' | 'escultura';
+type DisciplineTab = 'artists' | 'eras' | 'works';
 
-const HarteWaves = React.memo(() => (
-  <svg className="hrt-org-waves" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="hrtGoldWave" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stopColor="#e4c587" stopOpacity="0" />
-        <stop offset="45%" stopColor="#f2d292" stopOpacity="0.48" />
-        <stop offset="100%" stopColor="#e4c587" stopOpacity="0.06" />
-      </linearGradient>
-      <linearGradient id="hrtCyanWave" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0.08" />
-        <stop offset="55%" stopColor="#5eead4" stopOpacity="0.28" />
-        <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0" />
-      </linearGradient>
-    </defs>
-    <path d="M-40,560 C260,640 520,440 940,540 C1180,600 1320,430 1490,480" fill="none" stroke="url(#hrtGoldWave)" strokeWidth="1.4" />
-    <path d="M-40,610 C320,700 620,470 980,590 C1210,660 1350,510 1490,540" fill="none" stroke="url(#hrtGoldWave)" strokeWidth="0.9" opacity="0.6" />
-    <path d="M-40,220 C240,140 580,290 960,150 C1190,68 1340,190 1490,110" fill="none" stroke="url(#hrtCyanWave)" strokeWidth="1.2" />
-    <path d="M1010,-20 C910,200 915,610 1015,840" fill="none" stroke="url(#hrtGoldWave)" strokeWidth="1.1" opacity="0.55" />
-  </svg>
-));
+function matchesDiscipline(item: HarteItem, d: HarteDiscipline): boolean {
+  if (d === 'pintura') return item.tipo === 'pintura' || item.tipo === 'mosaico' || item.tipo === 'vidriera';
+  return item.tipo === 'escultura' || item.tipo === 'artes-aplicadas';
+}
 
 export const HarteScreen: React.FC<HarteScreenProps> = ({ settings, onOpenWork, onOpenAuthor }) => {
-  const { lang, theme } = settings;
-  const dark = theme === 'dark';
+  const { lang } = settings;
   const es = lang === 'es';
 
-  const [tipo, setTipo] = useState<'ALL' | HarteTipo>('ALL');
+  const [view, setView] = useState<HarteView>('landing');
+  const [subTab, setSubTab] = useState<DisciplineTab>('artists');
   const [eraFilter, setEraFilter] = useState<string>('ALL');
   const [query, setQuery] = useState('');
-  const [onlyWithPhoto, setOnlyWithPhoto] = useState(true);
-  const [selected, setSelected] = useState<HarteItem>(HARTE_CATALOG.find((i) => i.imagenes.length > 0) ?? HARTE_CATALOG[0]);
+  const [selectedArtistId, setSelectedArtistId] = useState<string | null>(null);
+  const [activeArtwork, setActiveArtwork] = useState<HarteItem | null>(null);
+
+  const [orbitIdx, setOrbitIdx] = useState(0);
+  const [artistWorkIdx, setArtistWorkIdx] = useState(0);
+  const [paused, setPaused] = useState(true);
 
   const workById = useMemo(() => new Map(WORKS.map((w) => [w.id, w])), []);
   const eraById = useMemo(() => new Map(ERAS.map((e) => [e.id, e])), []);
+  const artistById = useMemo(() => new Map(HARTE_ARTISTS.map((a) => [a.id, a])), []);
 
-  const baseCatalog = useMemo(
-    () => (onlyWithPhoto ? HARTE_CATALOG.filter((i) => i.imagenes.length > 0) : HARTE_CATALOG),
-    [onlyWithPhoto],
-  );
-  const photoCount = useMemo(() => HARTE_CATALOG.filter((i) => i.imagenes.length > 0).length, []);
-  const pendingCount = HARTE_CATALOG.length - photoCount;
+  // Listen for direct discipline navigation from TitleBar HARTE dropdown
+  useEffect(() => {
+    const onDiscipline = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (detail === 'pintura' || detail === 'escultura' || detail === 'landing') {
+        setView(detail);
+        setSelectedArtistId(null);
+        setSubTab('artists');
+        setEraFilter('ALL');
+        setOrbitIdx(0);
+      }
+    };
+    window.addEventListener('harq:harte-discipline', onDiscipline);
+    return () => window.removeEventListener('harq:harte-discipline', onDiscipline);
+  }, []);
 
-  const availableEras = useMemo(
-    () => Array.from(new Set(baseCatalog.map((item) => item.eraId))),
-    [baseCatalog],
-  );
+  // Close PhD modal on Escape
+  useEffect(() => {
+    if (!activeArtwork) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setActiveArtwork(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeArtwork]);
 
-  const filtered = useMemo(() => {
+  const paintingCount = useMemo(() => HARTE_CATALOG.filter((i) => matchesDiscipline(i, 'pintura')).length, []);
+  const sculptureCount = useMemo(() => HARTE_CATALOG.filter((i) => matchesDiscipline(i, 'escultura')).length, []);
+  const paintersCount = useMemo(() => getHarteArtistsByDiscipline('pintura').length, []);
+  const sculptorsCount = useMemo(() => getHarteArtistsByDiscipline('escultura').length, []);
+
+  // Landing curated thumbnail rail (starts with Leonardo da Vinci #1!)
+  const landingRail = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return baseCatalog.filter((item) => {
-      if (tipo !== 'ALL' && item.tipo !== tipo) return false;
+    return HARTE_CATALOG.filter((item) => {
+      if (eraFilter !== 'ALL' && item.eraId !== eraFilter) return false;
+      if (!q) return true;
+      return `${item.nombreEs} ${item.nombreEn} ${item.autor.nombre} ${item.movimientoEpoca}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [eraFilter, query]);
+
+  const landingEras = useMemo(() => Array.from(new Set(HARTE_CATALOG.map((i) => i.eraId))), []);
+
+  // Active discipline artists & works
+  const discipline: HarteDiscipline = view === 'escultura' ? 'escultura' : 'pintura';
+
+  const disciplineArtists = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return getHarteArtistsByDiscipline(discipline).filter((a) => {
+      if (eraFilter !== 'ALL' && a.eraId !== eraFilter) return false;
+      if (!q) return true;
+      return `${a.nombre} ${a.movimiento} ${a.origen} ${a.biografia}`.toLowerCase().includes(q);
+    });
+  }, [discipline, eraFilter, query]);
+
+  const disciplineWorks = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return HARTE_CATALOG.filter((item) => {
+      if (!matchesDiscipline(item, discipline)) return false;
       if (eraFilter !== 'ALL' && item.eraId !== eraFilter) return false;
       if (!q) return true;
       return `${item.nombreEs} ${item.nombreEn} ${item.autor.nombre} ${item.movimientoEpoca} ${item.iconografiaConceptos.join(' ')}`
         .toLowerCase()
         .includes(q);
     });
-  }, [baseCatalog, tipo, eraFilter, query]);
+  }, [discipline, eraFilter, query]);
 
-  const activeIdx = Math.max(0, filtered.findIndex((i) => i.id === selected.id));
-  const active = filtered[activeIdx] ?? null;
-  const stageRef = useRef<HTMLDivElement>(null);
-  const filteredRef = useRef(filtered);
-  const activeIdxRef = useRef(activeIdx);
-  const ignoreClickRef = useRef(false);
-  const wheelTimeRef = useRef(0);
-  const cleanupDragRef = useRef<(() => void) | null>(null);
-  const [dragging, setDragging] = useState(false);
-  filteredRef.current = filtered;
-  activeIdxRef.current = activeIdx;
+  const disciplineEras = useMemo(() => {
+    const ids = Array.from(new Set(HARTE_CATALOG.filter((i) => matchesDiscipline(i, discipline)).map((i) => i.eraId)));
+    return ids;
+  }, [discipline]);
 
-  const step = (dir: number) => {
-    const list = filteredRef.current;
-    if (list.length < 2) return;
-    const nextIdx = (activeIdxRef.current + dir + list.length) % list.length;
-    activeIdxRef.current = nextIdx;
-    setSelected(list[nextIdx]);
+  // Build ArchiveOrbit exhibits for current discipline sub-tab
+  const orbitExhibits = useMemo<Exhibit[]>(() => {
+    if (subTab === 'artists') {
+      return disciplineArtists.map((artist, idx) => {
+        const works = getHarteWorksByArtist(artist.id, discipline);
+        return {
+          id: artist.id,
+          image: artist.retrato,
+          number: String(idx + 1).padStart(2, '0'),
+          period: `${artist.fechas} · ${artist.movimiento}`,
+          title: artist.nombre,
+          caption: `${artist.origen} · ${works.length} ${es ? (works.length === 1 ? 'obra' : 'obras') : (works.length === 1 ? 'work' : 'works')}`,
+          badge: artist.id === 'leonardo'
+            ? (es ? 'MAESTRO PROTAGONISTA · #01' : 'LEAD MASTER · #01')
+            : artist.movimiento,
+        };
+      });
+    }
+    return disciplineWorks.map((item, idx) => ({
+      id: item.id,
+      image: item.imagenes[0]?.ruta ?? 'assets/harte/leonardo-gioconda.jpg',
+      number: String(idx + 1).padStart(2, '0'),
+      period: `${item.fechas.texto} · ${item.movimientoEpoca}`,
+      title: es ? item.nombreEs : item.nombreEn,
+      caption: `${item.autor.nombre} · ${item.conservacionActual.institucion}`,
+      badge: es ? HARTE_TIPO_LABELS[item.tipo].es : HARTE_TIPO_LABELS[item.tipo].en,
+    }));
+  }, [subTab, disciplineArtists, disciplineWorks, discipline, es]);
+
+  const safeOrbitIdx = Math.min(orbitIdx, Math.max(0, orbitExhibits.length - 1));
+
+  // Selected artist profile & their works
+  const selectedArtist: HarteArtistProfile | null = selectedArtistId ? artistById.get(selectedArtistId) ?? null : null;
+  const selectedArtistWorks = useMemo(
+    () => (selectedArtist ? getHarteWorksByArtist(selectedArtist.id) : []),
+    [selectedArtist],
+  );
+  const artistWorkExhibits = useMemo<Exhibit[]>(
+    () =>
+      selectedArtistWorks.map((item, idx) => ({
+        id: item.id,
+        image: item.imagenes[0]?.ruta ?? 'assets/harte/leonardo-gioconda.jpg',
+        number: String(idx + 1).padStart(2, '0'),
+        period: `${item.fechas.texto} · ${item.tecnica}`,
+        title: es ? item.nombreEs : item.nombreEn,
+        caption: `${item.conservacionActual.institucion} · ${item.conservacionActual.ciudad}`,
+        badge: item.dimensiones ?? item.movimientoEpoca,
+      })),
+    [selectedArtistWorks, es],
+  );
+  const safeArtistWorkIdx = Math.min(artistWorkIdx, Math.max(0, artistWorkExhibits.length - 1));
+
+  const enterDiscipline = (target: HarteDiscipline, defaultTab: DisciplineTab = 'artists') => {
+    setView(target);
+    setSubTab(defaultTab);
+    setSelectedArtistId(null);
+    setEraFilter('ALL');
+    setOrbitIdx(0);
   };
 
-  useEffect(() => () => { cleanupDragRef.current?.(); }, []);
-
-  // Non-passive wheel stepping anywhere over the HARTE 3D carousel stage
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const onWheel = (e: WheelEvent) => {
-      if (filteredRef.current.length < 2 || e.ctrlKey) return;
-      const amt = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(amt) < 6) return;
-      e.preventDefault();
-      const now = e.timeStamp || performance.now();
-      if (now - wheelTimeRef.current < 190) return;
-      wheelTimeRef.current = now;
-      step(Math.sign(amt));
-    };
-    stage.addEventListener('wheel', onWheel, { passive: false });
-    return () => stage.removeEventListener('wheel', onWheel);
-  }, []);
-
-  const beginDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!e.isPrimary || e.button !== 0 || filteredRef.current.length < 2) return;
-    if ((e.target as Element | null)?.closest('.hrt-nav-arrow')) return;
-    if (e.pointerType === 'mouse') e.preventDefault();
-    cleanupDragRef.current?.();
-    ignoreClickRef.current = false;
-    const startX = e.clientX;
-    const startY = e.clientY;
-    let anchorX = startX;
-    let lastX = startX;
-    let lastT = e.timeStamp || performance.now();
-    let speed = 0;
-    let moved = false;
-    let steps = 0;
-    const stepPx = Math.max(105, Math.min(180, (stageRef.current?.clientWidth || 640) * 0.24));
-
-    const finish = (ev: PointerEvent, cancelled = false) => {
-      if (ev.pointerId !== e.pointerId) return;
-      cleanupDragRef.current?.();
-      cleanupDragRef.current = null;
-      setDragging(false);
-      if (!moved) return;
-      ignoreClickRef.current = true;
-      window.setTimeout(() => { ignoreClickRef.current = false; }, 120);
-      if (cancelled) return;
-      const impulse = ev.clientX - anchorX + speed * 90;
-      if (steps === 0 && Math.abs(impulse) >= 34) step(impulse < 0 ? 1 : -1);
-      else if (steps > 0 && Math.abs(impulse) >= stepPx * 0.45) step(impulse < 0 ? 1 : -1);
-    };
-
-    const onMove = (ev: PointerEvent) => {
-      if (ev.pointerId !== e.pointerId) return;
-      const dx = ev.clientX - startX;
-      const dy = ev.clientY - startY;
-      if (!moved) {
-        if (Math.abs(dx) < 6) return;
-        if (ev.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx) * 1.2) {
-          finish(ev, true);
-          return;
-        }
-        moved = true;
-        setDragging(true);
-      }
-      if (ev.cancelable) ev.preventDefault();
-      const now = ev.timeStamp || performance.now();
-      speed = (ev.clientX - lastX) / Math.max(8, now - lastT);
-      lastX = ev.clientX;
-      lastT = now;
-      while ((ev.clientX - anchorX) / stepPx <= -0.82) {
-        step(1); anchorX -= stepPx; steps++;
-      }
-      while ((ev.clientX - anchorX) / stepPx >= 0.82) {
-        step(-1); anchorX += stepPx; steps++;
-      }
-    };
-
-    const onUp = (ev: PointerEvent) => finish(ev, false);
-    const onCancel = (ev: PointerEvent) => finish(ev, true);
-    window.addEventListener('pointermove', onMove, { passive: false });
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onCancel);
-    cleanupDragRef.current = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onCancel);
-    };
+  const openArtistProfile = (artistId: string) => {
+    setSelectedArtistId(artistId);
+    setArtistWorkIdx(0);
+    setActiveArtwork(null);
   };
 
-  const trackCursorLight = (e: React.PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--hx', `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty('--hy', `${e.clientY - r.top}px`);
-  };
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || (e.target as Element)?.closest('input, textarea, select')) return;
-      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
-
-  const linkedBuilding = active?.ubicacionOriginal.obraArquitecturaId
-    ? workById.get(active.ubicacionOriginal.obraArquitecturaId)
+  const linkedBuilding = activeArtwork?.ubicacionOriginal.obraArquitecturaId
+    ? workById.get(activeArtwork.ubicacionOriginal.obraArquitecturaId)
     : undefined;
 
   return (
-    <main className={`hrt-root hrt-organic ${dark ? 'is-dark' : 'is-light'}`} data-harq-harte>
-      <HarteWaves />
-
-      <header className="hrt-header">
-        <div>
-          <span className="hrt-kicker">
-            <Palette size={12} /> HARQ · {es ? 'PINTURA, ESCULTURA Y ARTES APLICADAS' : 'PAINTING, SCULPTURE & APPLIED ARTS'}
-          </span>
-          <h1 className="hq-display">HARTE</h1>
-          <p className="hrt-sub">
-            {es
-              ? `${HARTE_CATALOG.length} fichas científicas separadas de Arquitectura, con enlaces cruzados bidireccionales hacia edificios y Arquitectos.`
-              : `${HARTE_CATALOG.length} scholarly records kept distinct from Architecture, cross-linked to buildings and Architects.`}
-          </p>
-        </div>
-
-        <label className="hrt-search">
-          <Search size={14} />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={es ? 'Buscar obra, autor o concepto…' : 'Search artwork, artist or concept…'}
-          />
-        </label>
-      </header>
-
-      <div className="hrt-filters">
-        <div className="hrt-chips">
-          {TIPOS.map((tp) => {
-            const count = tp === 'ALL' ? baseCatalog.length : baseCatalog.filter((i) => i.tipo === tp).length;
-            if (tp !== 'ALL' && count === 0) return null;
-            return (
-              <button
-                key={tp}
-                type="button"
-                className={tipo === tp ? 'is-active' : ''}
-                onClick={() => setTipo(tp)}
-                data-harte-filter={tp}
-              >
-                {tp === 'ALL' ? (es ? 'Todas' : 'All') : es ? HARTE_TIPO_LABELS[tp].es : HARTE_TIPO_LABELS[tp].en}
-                <small>{count}</small>
-              </button>
-            );
-          })}
-          {pendingCount > 0 && (
+    <main className="nm-harte-root" data-harq-harte>
+      {/* Top Machined Titanium Bar */}
+      <header className="nm-harte-topbar">
+        <div className="nm-harte-title-grp">
+          {selectedArtist ? (
             <button
               type="button"
-              className={!onlyWithPhoto ? 'is-active' : ''}
+              className="hpt-mini-btn"
+              onClick={() => setSelectedArtistId(null)}
+            >
+              <ArrowLeft size={13} />
+              <span>{es ? 'Volver a galería' : 'Back to gallery'}</span>
+            </button>
+          ) : view !== 'landing' ? (
+            <button
+              type="button"
+              className="hpt-mini-btn"
               onClick={() => {
-                setOnlyWithPhoto((v) => !v);
-                setTipo('ALL');
+                setView('landing');
+                setSelectedArtistId(null);
                 setEraFilter('ALL');
               }}
-              data-harte-toggle-pending
-              title={es ? 'Mostrar u ocultar fichas cuya imagen libre local aún está pendiente' : 'Show or hide records awaiting local licensed photos'}
             >
-              {onlyWithPhoto
-                ? (es ? `Pendientes (${pendingCount})` : `Pending (${pendingCount})`)
-                : (es ? `Solo con foto (${photoCount})` : `With photo (${photoCount})`)}
+              <ArrowLeft size={13} />
+              <span>HARTE</span>
             </button>
-          )}
+          ) : null}
+          <h1>
+            {selectedArtist
+              ? selectedArtist.nombre
+              : view === 'pintura'
+                ? (es ? 'ARTE · PINTURA' : 'ART · PAINTING')
+                : view === 'escultura'
+                  ? (es ? 'ESCULTURA' : 'SCULPTURE')
+                  : 'HARTE'}
+          </h1>
+          <small>
+            {selectedArtist
+              ? `${selectedArtist.fechas} · ${selectedArtist.movimiento}`
+              : es
+                ? `${HARTE_ARTISTS.length} MAESTROS · ${HARTE_CATALOG.length} OBRAS · ANÁLISIS PHD`
+                : `${HARTE_ARTISTS.length} MASTERS · ${HARTE_CATALOG.length} WORKS · PHD ANALYSIS`}
+          </small>
         </div>
 
-        <div className="hrt-era-select">
-          <button type="button" className={eraFilter === 'ALL' ? 'is-active' : ''} onClick={() => setEraFilter('ALL')}>
-            {es ? 'Todas las épocas' : 'All eras'}
-          </button>
-          {availableEras.map((id) => (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="nm-harte-pillbar" role="tablist">
             <button
-              key={id}
               type="button"
-              className={eraFilter === id ? 'is-active' : ''}
-              onClick={() => setEraFilter(id)}
+              role="tab"
+              aria-selected={view === 'landing'}
+              className={view === 'landing' ? 'is-active' : ''}
+              data-harte-filter="ALL"
+              onClick={() => {
+                setView('landing');
+                setSelectedArtistId(null);
+                setEraFilter('ALL');
+              }}
             >
-              {t(eraById.get(id as never)?.name ?? { es: id, en: id }, lang)}
+              {es ? 'Portada' : 'Overview'}
             </button>
-          ))}
-        </div>
-      </div>
-
-      <section className="hrt-layout-3d">
-        {/* LEFT: 3D Curved Organic Artwork Carousel + Bottom Thumbnail Strip */}
-        <div className="hrt-carousel-col">
-          <div
-            ref={stageRef}
-            className={`hrt-stage${dragging ? ' is-dragging' : ''}`}
-            role="list"
-            aria-label={es ? 'Galería HARTE' : 'HARTE gallery'}
-            onPointerDown={beginDrag}
-            onDragStart={(e) => e.preventDefault()}
-            style={{ touchAction: 'pan-y', cursor: dragging ? 'grabbing' : 'grab', userSelect: 'none' }}
-          >
-            <div className="hrt-stage-arc" aria-hidden="true" />
-            {filtered.length === 0 ? (
-              <p className="hrt-stage-empty">
-                {es ? 'Sin resultados para este filtro.' : 'No artworks match this filter.'}
-              </p>
-            ) : (
-              filtered.map((item, idx) => {
-                const count = filtered.length;
-                let offset = idx - activeIdx;
-                if (count > 3) {
-                  if (offset > count / 2) offset -= count;
-                  if (offset < -count / 2) offset += count;
-                }
-                const abs = Math.abs(offset);
-                const visible = abs <= 3;
-                const isCenter = offset === 0;
-                const xPct = Math.sign(offset) * (abs === 0 ? 0 : abs === 1 ? 66 : abs === 2 ? 116 : 154);
-                const scale = abs === 0 ? 1 : abs === 1 ? 0.84 : abs === 2 ? 0.7 : 0.58;
-                const rotY = -Math.sign(offset) * Math.min(abs * 18, 38);
-                const yPx = abs * 8;
-                const opacity = visible ? (abs === 0 ? 1 : abs === 1 ? 0.86 : abs === 2 ? 0.58 : 0.34) : 0;
-                const img = item.imagenes[0];
-
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="listitem"
-                    data-harte-card={item.id}
-                    className={`hrt-deck-card${isCenter ? ' is-center' : ''}`}
-                    aria-current={isCenter ? 'true' : undefined}
-                    onClick={() => { if (!ignoreClickRef.current) setSelected(item); }}
-                    style={{
-                      transform: `translate(-50%, -50%) translate3d(${xPct}%, ${yPx}px, 0) rotateY(${rotY}deg) scale(${scale})`,
-                      zIndex: 30 - abs * 4,
-                      opacity,
-                      pointerEvents: visible ? 'auto' : 'none',
-                    }}
-                  >
-                    <div className="hrt-deck-media">
-                      {img ? (
-                        <img src={img.ruta} alt={es ? item.nombreEs : item.nombreEn} loading="lazy" draggable={false} />
-                      ) : (
-                        <div className="hrt-no-img">
-                          <ImageOff size={22} />
-                          <span>{es ? 'Imagen libre pendiente' : 'Licensed photo pending'}</span>
-                        </div>
-                      )}
-                      <span className="hrt-deck-type">
-                        {es ? HARTE_TIPO_LABELS[item.tipo].es : HARTE_TIPO_LABELS[item.tipo].en}
-                      </span>
-                      {item.ubicacionOriginal.obraArquitecturaId && (
-                        <span className="hrt-deck-arq" title={es ? 'Enlazada con Arquitectura' : 'Linked to Architecture'}>
-                          ↔ ARQ
-                        </span>
-                      )}
-                    </div>
-                    <div className="hrt-deck-body">
-                      <strong>{es ? item.nombreEs : item.nombreEn}</strong>
-                      <small>{item.autor.nombre}</small>
-                      <span>{item.fechas.texto}</span>
-                    </div>
-                  </button>
-                );
-              })
-            )}
-
-            {filtered.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  className="hrt-nav-arrow is-prev"
-                  onClick={() => step(-1)}
-                  aria-label={es ? 'Anterior' : 'Previous'}
-                >
-                  <ChevronLeft size={18} />
-                </button>
-                <button
-                  type="button"
-                  className="hrt-nav-arrow is-next"
-                  onClick={() => step(1)}
-                  aria-label={es ? 'Siguiente' : 'Next'}
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'pintura'}
+              className={view === 'pintura' ? 'is-active' : ''}
+              data-harte-filter="pintura"
+              onClick={() => enterDiscipline('pintura', 'artists')}
+            >
+              {es ? `Pintura (${paintingCount})` : `Painting (${paintingCount})`}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'escultura'}
+              className={view === 'escultura' ? 'is-active' : ''}
+              data-harte-filter="escultura"
+              onClick={() => enterDiscipline('escultura', 'artists')}
+            >
+              {es ? `Escultura (${sculptureCount})` : `Sculpture (${sculptureCount})`}
+            </button>
           </div>
 
-          {filtered.length > 0 && (
-            <div className="hrt-thumb-bar">
-              <div className="hrt-thumb-strip" aria-label={es ? 'Miniaturas' : 'Thumbnails'}>
-                {filtered.map((item) => {
-                  const img = item.imagenes[0];
-                  const isActive = active?.id === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`hrt-thumb${isActive ? ' is-active' : ''}`}
-                      title={es ? item.nombreEs : item.nombreEn}
-                      onClick={() => { if (!ignoreClickRef.current) setSelected(item); }}
-                    >
-                      {img ? (
-                        <img src={img.ruta} alt="" loading="lazy" />
-                      ) : (
-                        <ImageOff size={15} />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              <span className="hrt-counter">
-                {activeIdx + 1} / {filtered.length}
-              </span>
-            </div>
-          )}
+          <label className="nm-harte-search">
+            <Search size={13} />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOrbitIdx(0);
+              }}
+              placeholder={es ? 'Buscar Leonardo, obra o época…' : 'Search Leonardo, work or era…'}
+            />
+          </label>
         </div>
+      </header>
 
-        {/* RIGHT: Organic Sculpted Glass Detail Panel */}
-        {active && (
-          <aside
-            className="hrt-detail harq-holo-card"
-            data-harte-detail={active.id}
-            onPointerMove={trackCursorLight}
-          >
-            <div className="hrt-detail-media">
-              {active.imagenes[0] ? (
-                <>
-                  <img src={active.imagenes[0].ruta} alt={es ? active.nombreEs : active.nombreEn} />
-                  <small className="hrt-credit">
-                    {active.imagenes[0].autor} · {active.imagenes[0].licencia}{' '}
-                    <a href={active.imagenes[0].fuente} target="_blank" rel="noreferrer">
-                      [Fuente ↗]
-                    </a>
-                  </small>
-                </>
-              ) : (
-                <div className="hrt-detail-noimg">
-                  <ImageOff size={28} />
+      {/* ═══════════════════ 1. LANDING: TWO 3D RECESSED VITRINES (Ref Image 4) ═══════════════════ */}
+      {view === 'landing' && !selectedArtist && (
+        <>
+          <section className="nm-harte-vitrines" aria-label={es ? 'Disciplinas HARTE' : 'HARTE disciplines'}>
+            {/* Left Silver-Titanium Vitrine: ARTE · PINTURA */}
+            <article
+              role="button"
+              tabIndex={0}
+              className="nm-harte-vitrine is-silver"
+              data-harte-vitrine="pintura"
+              onClick={() => enterDiscipline('pintura', 'artists')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  enterDiscipline('pintura', 'artists');
+                }
+              }}
+            >
+              <div className="nm-harte-vitrine-well">
+                <img
+                  src="assets/harte/monet-nenufares.jpg"
+                  alt={es ? 'Nenúfares de Claude Monet — Galería de Pintura HARTE' : 'Claude Monet Water Lilies — HARTE Painting Gallery'}
+                />
+                <div className="nm-harte-vitrine-scrim" />
+                <div className="nm-harte-vitrine-overlay">
+                  <span className="nm-harte-vitrine-kicker">
+                    <Palette size={11} className="inline mr-1" />
+                    {es
+                      ? `${paintersCount} PINTORES · ${paintingCount} OBRAS · LEONARDO DA VINCI #01`
+                      : `${paintersCount} PAINTERS · ${paintingCount} WORKS · LEONARDO DA VINCI #01`}
+                  </span>
+                  <h2>{es ? 'ARTE · PINTURA' : 'ART · PAINTING'}</h2>
                   <p>
                     {es
-                      ? 'Imagen real con licencia pendiente de descarga local (no se usan placeholders ni copias sin crédito).'
-                      : 'Licensed real image pending local download (no placeholders or uncredited copies).'}
+                      ? 'Desde el sfumato y la perspectiva arquitectónica de Leonardo da Vinci hasta Rafael, Caravaggio, Velázquez, Vermeer, Goya, Monet y Van Gogh con estudio científico PhD.'
+                      : 'From Leonardo da Vinci’s sfumato and architectural perspective to Raphael, Caravaggio, Velázquez, Vermeer, Goya, Monet and Van Gogh with scholarly PhD analysis.'}
                   </p>
+                  <span className="nm-harte-vitrine-cta">
+                    <span>{es ? 'EXPLORAR GALERÍA DE PINTURA' : 'EXPLORE ART GALLERY'}</span>
+                    <ArrowRight size={14} />
+                  </span>
                 </div>
-              )}
+              </div>
+            </article>
+
+            {/* Right Bronze-Titanium Vitrine: ESCULTURA */}
+            <article
+              role="button"
+              tabIndex={0}
+              className="nm-harte-vitrine is-bronze"
+              data-harte-vitrine="escultura"
+              onClick={() => enterDiscipline('escultura', 'artists')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  enterDiscipline('escultura', 'artists');
+                }
+              }}
+            >
+              <div className="nm-harte-vitrine-well">
+                <img
+                  src="assets/harte/cma-apollo-sauroctonos.jpg"
+                  alt={es ? 'Apolo Sauróctono de Praxíteles — Galería de Escultura HARTE' : 'Apollo Sauroctonos — HARTE Sculpture Gallery'}
+                />
+                <div className="nm-harte-vitrine-scrim" />
+                <div className="nm-harte-vitrine-overlay">
+                  <span className="nm-harte-vitrine-kicker">
+                    <Landmark size={11} className="inline mr-1" />
+                    {es
+                      ? `${sculptorsCount} ESCULTORES · ${sculptureCount} OBRAS MONUMENTALES`
+                      : `${sculptorsCount} SCULPTORS · ${sculptureCount} MONUMENTAL WORKS`}
+                  </span>
+                  <h2>{es ? 'ESCULTURA' : 'SCULPTURE'}</h2>
+                  <p>
+                    {es
+                      ? 'Del mármol del Partenón de Fidias, Praxíteles y el Helenismo a Donatello, el David de Miguel Ángel, el bel composto de Bernini, Canova y Auguste Rodin.'
+                      : 'From Phidias’s Parthenon marbles, Praxiteles and Hellenism to Donatello, Michelangelo’s David, Bernini’s bel composto, Canova and Auguste Rodin.'}
+                  </p>
+                  <span className="nm-harte-vitrine-cta">
+                    <span>{es ? 'EXPLORAR ESCULTURA' : 'EXPLORE SCULPTURE'}</span>
+                    <ArrowRight size={14} />
+                  </span>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          {/* Bottom Museum Console Strip + Rotary Knob + Era Quick-Filter */}
+          <footer className="nm-harte-bottom-deck">
+            <div className="nm-harte-strip-row">
+              {landingRail.slice(0, 18).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-harte-card={item.id}
+                  className={`nm-harte-mini-card ${activeArtwork?.id === item.id ? 'is-active' : ''}`}
+                  onClick={() => setActiveArtwork(item)}
+                >
+                  <img src={item.imagenes[0]?.ruta ?? 'assets/harte/leonardo-gioconda.jpg'} alt="" loading="lazy" />
+                  <span>
+                    <strong>{es ? item.nombreEs : item.nombreEn}</strong>
+                    <small>{item.autor.nombre.split('(')[0].trim()}</small>
+                  </span>
+                </button>
+              ))}
             </div>
 
-            <div className="hrt-detail-meta">
-              <span className="hrt-badge">
-                {es ? HARTE_TIPO_LABELS[active.tipo].es : HARTE_TIPO_LABELS[active.tipo].en} · {active.movimientoEpoca}
-              </span>
-              <h2>{es ? active.nombreEs : active.nombreEn}</h2>
-              <p className="hrt-author">
-                {active.autor.nombre}{' '}
-                <em data-certeza={active.autor.certeza}>({active.autor.certeza})</em>
-              </p>
-              <p className="hrt-desc">{active.descripcion}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  className="nm-knob is-sm"
+                  aria-label="Leonardo da Vinci"
+                  title={es ? 'Abrir perfil protagonista: Leonardo da Vinci' : 'Open lead profile: Leonardo da Vinci'}
+                  onClick={() => {
+                    setView('pintura');
+                    openArtistProfile('leonardo');
+                  }}
+                />
+                <button
+                  type="button"
+                  className="hpt-mini-btn is-active"
+                  data-harte-open-leonardo
+                  onClick={() => {
+                    setView('pintura');
+                    openArtistProfile('leonardo');
+                  }}
+                >
+                  <Sparkles size={12} />
+                  <span>{es ? 'Protagonista #1 · Leonardo da Vinci (8 obras)' : 'Featured #1 · Leonardo da Vinci (8 works)'}</span>
+                </button>
+              </div>
 
-              <dl className="hrt-dl">
-                <div>
-                  <dt>{es ? 'Fechas' : 'Date'}</dt>
-                  <dd>{active.fechas.texto} ({active.fechas.certeza})</dd>
-                </div>
-                <div>
-                  <dt>{es ? 'Técnica y soporte' : 'Medium'}</dt>
-                  <dd>{active.tecnica} · {active.soporteMaterial}</dd>
-                </div>
-                {active.dimensiones && (
-                  <div>
-                    <dt>{es ? 'Dimensiones' : 'Dimensions'}</dt>
-                    <dd>{active.dimensiones}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>{es ? 'Conservación actual' : 'Current location'}</dt>
-                  <dd>{active.conservacionActual.institucion} · {active.conservacionActual.ciudad}</dd>
-                </div>
-              </dl>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  className={`hpt-mini-btn ${eraFilter === 'ALL' ? 'is-active' : ''}`}
+                  onClick={() => setEraFilter('ALL')}
+                >
+                  {es ? 'Todas las épocas' : 'All eras'}
+                </button>
+                {landingEras.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`hpt-mini-btn ${eraFilter === id ? 'is-active' : ''}`}
+                    onClick={() => setEraFilter(id)}
+                  >
+                    {t(eraById.get(id as never)?.name ?? { es: id, en: id }, lang).split(' ')[0]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </footer>
+        </>
+      )}
 
-              {active.iconografiaConceptos.length > 0 && (
-                <div className="hrt-tags">
-                  {active.iconografiaConceptos.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
+      {/* ═══════════════════ 2. NEOMORPHIC ARTIST PROFILE (LEONARDO #1 & ALL 22 MASTERS) ═══════════════════ */}
+      {selectedArtist && (
+        <section className="nm-harte-artist-profile" data-harte-artist-profile={selectedArtist.id}>
+          <aside className="nm-harte-artist-side">
+            <div className="nm-harte-artist-portrait">
+              <img src={selectedArtist.retrato} alt={selectedArtist.nombre} />
+            </div>
+
+            <div className="nm-harte-well">
+              <span>{es ? 'CRONOLOGÍA' : 'DATES'}</span>
+              <strong>{selectedArtist.fechas}</strong>
+            </div>
+            <div className="nm-harte-well">
+              <span>{es ? 'ORIGEN Y CENTROS' : 'ORIGIN & CENTERS'}</span>
+              <strong>{selectedArtist.origen}</strong>
+            </div>
+            <div className="nm-harte-well">
+              <span>{es ? 'MOVIMIENTO' : 'MOVEMENT'}</span>
+              <strong>{selectedArtist.movimiento}</strong>
+            </div>
+            <div className="nm-harte-well">
+              <span>{es ? 'OBRAS CATALOGADAS EN HARTE' : 'WORKS IN HARTE'}</span>
+              <strong>{selectedArtistWorks.length} {es ? 'obras maestras con análisis PhD' : 'masterworks with PhD study'}</strong>
+            </div>
+
+            {selectedArtist.perfilCodexId && (
+              <button
+                type="button"
+                className="hpt-primary-btn w-full flex items-center justify-center gap-2"
+                onClick={() => onOpenAuthor(selectedArtist.perfilCodexId!)}
+              >
+                <BookOpen size={14} />
+                <span>{es ? 'Abrir en Códice de Arquitectos' : 'Open in Architects Codex'}</span>
+                <ArrowUpRight size={14} />
+              </button>
+            )}
+          </aside>
+
+          <div className="nm-harte-artist-main">
+            <blockquote className="nm-harte-quote">{selectedArtist.cita}</blockquote>
+            <p className="nm-harte-bio">{selectedArtist.biografia}</p>
+
+            <div className="flex flex-wrap gap-2">
+              {selectedArtist.clavesTecnicas.map((clave) => (
+                <span key={clave} className="hpt-pill is-gold">
+                  {clave}
+                </span>
+              ))}
+            </div>
+
+            <div className="nm-harte-artist-orbit">
+              <div className="flex items-center justify-between gap-2 px-2 pb-1">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#e6c484]">
+                  <Layers size={12} className="inline mr-1.5" />
+                  {es
+                    ? `OBRA DE ${selectedArtist.nombre.toUpperCase()} (${selectedArtistWorks.length})`
+                    : `WORKS BY ${selectedArtist.nombre.toUpperCase()} (${selectedArtistWorks.length})`}
+                </span>
+                <span className="font-mono text-[10px] text-slate-400">
+                  {es ? 'Clic en obra para análisis PhD completo' : 'Click work for full PhD analysis'}
+                </span>
+              </div>
+
+              {artistWorkExhibits.length > 0 && (
+                <ArchiveOrbit
+                  lang={lang}
+                  mode="works"
+                  items={artistWorkExhibits}
+                  current={safeArtistWorkIdx}
+                  stopped={Boolean(activeArtwork)}
+                  paused={true}
+                  reduced={Boolean(settings.reduceMotion)}
+                  actionLabel={es ? 'Abrir análisis PhD' : 'Open PhD monograph'}
+                  onSelect={(idx) => setArtistWorkIdx(idx)}
+                  onOpen={() => {
+                    const chosen = selectedArtistWorks[safeArtistWorkIdx];
+                    if (chosen) setActiveArtwork(chosen);
+                  }}
+                  onStudio={() => {}}
+                  onPause={() => {}}
+                  onHover={() => {}}
+                  onInteract={() => {}}
+                />
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ═══════════════════ 3. DISCIPLINE GALLERY (PINTURA / ESCULTURA — ARTISTS, ERAS, WORKS) ═══════════════════ */}
+      {view !== 'landing' && !selectedArtist && (
+        <section className="nm-harte-gallery-body" data-harte-discipline-view={discipline}>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-6 pt-3">
+            <div className="nm-harte-pillbar" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={subTab === 'artists'}
+                className={subTab === 'artists' ? 'is-active' : ''}
+                onClick={() => {
+                  setSubTab('artists');
+                  setOrbitIdx(0);
+                }}
+              >
+                <User size={12} className="inline mr-1" />
+                {discipline === 'pintura'
+                  ? (es ? `Pintores (${disciplineArtists.length})` : `Painters (${disciplineArtists.length})`)
+                  : (es ? `Escultores (${disciplineArtists.length})` : `Sculptors (${disciplineArtists.length})`)}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={subTab === 'eras'}
+                className={subTab === 'eras' ? 'is-active' : ''}
+                onClick={() => {
+                  setSubTab('eras');
+                  setOrbitIdx(0);
+                }}
+              >
+                <Compass size={12} className="inline mr-1" />
+                {es ? 'Épocas y Movimientos' : 'Eras & Movements'}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={subTab === 'works'}
+                className={subTab === 'works' ? 'is-active' : ''}
+                onClick={() => {
+                  setSubTab('works');
+                  setOrbitIdx(0);
+                }}
+              >
+                <Palette size={12} className="inline mr-1" />
+                {es ? `Todas las obras (${disciplineWorks.length})` : `All works (${disciplineWorks.length})`}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                className={`hpt-mini-btn ${eraFilter === 'ALL' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setEraFilter('ALL');
+                  setOrbitIdx(0);
+                }}
+              >
+                {es ? 'Todas las épocas' : 'All eras'}
+              </button>
+              {disciplineEras.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`hpt-mini-btn ${eraFilter === id ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setEraFilter(id);
+                    setOrbitIdx(0);
+                  }}
+                >
+                  {t(eraById.get(id as never)?.name ?? { es: id, en: id }, lang)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex-1 min-h-0 flex flex-col">
+            {orbitExhibits.length === 0 ? (
+              <div className="flex-1 grid place-items-center text-sm text-slate-400">
+                {es ? 'Sin resultados para este filtro.' : 'No entries match this filter.'}
+              </div>
+            ) : (
+              <ArchiveOrbit
+                lang={lang}
+                mode="works"
+                items={orbitExhibits}
+                current={safeOrbitIdx}
+                stopped={Boolean(activeArtwork)}
+                paused={paused}
+                reduced={Boolean(settings.reduceMotion)}
+                actionLabel={
+                  subTab === 'artists'
+                    ? (es ? 'Abrir perfil del maestro' : 'Open master profile')
+                    : (es ? 'Abrir análisis PhD' : 'Open PhD analysis')
+                }
+                onSelect={(idx) => setOrbitIdx(idx)}
+                onOpen={() => {
+                  if (subTab === 'artists') {
+                    const a = disciplineArtists[safeOrbitIdx];
+                    if (a) openArtistProfile(a.id);
+                  } else {
+                    const item = disciplineWorks[safeOrbitIdx];
+                    if (item) setActiveArtwork(item);
+                  }
+                }}
+                onStudio={() => {}}
+                onPause={() => setPaused((p) => !p)}
+                onHover={() => {}}
+                onInteract={() => setPaused(true)}
+              />
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* ═══════════════════ 4. PHD ARTWORK MONOGRAPH MODAL (ZERO EXTERNAL LINKS) ═══════════════════ */}
+      {activeArtwork && (
+        <div
+          className="nm-harte-phd-modal"
+          role="dialog"
+          aria-modal="true"
+          data-harte-detail={activeArtwork.id}
+          onClick={() => setActiveArtwork(null)}
+        >
+          <div className="nm-harte-phd-card" onClick={(e) => e.stopPropagation()}>
+            <div className="flex flex-col gap-3">
+              <div className="nm-harte-phd-img">
+                <img
+                  src={activeArtwork.imagenes[0]?.ruta ?? 'assets/harte/leonardo-gioconda.jpg'}
+                  alt={es ? activeArtwork.nombreEs : activeArtwork.nombreEn}
+                />
+              </div>
+              {activeArtwork.imagenes[0] && (
+                <div className="nm-harte-well">
+                  <span>{es ? 'CRÉDITO Y LICENCIA VERIFICADA (ARCHIVO LOCAL)' : 'VERIFIED CREDIT & LICENSE (LOCAL ASSET)'}</span>
+                  <strong className="text-[11.5px] font-normal text-slate-300">
+                    {activeArtwork.imagenes[0].autor} · {activeArtwork.imagenes[0].licencia} · {activeArtwork.imagenes[0].fuente}
+                  </strong>
                 </div>
               )}
 
-              <div className="hrt-actions">
+              <div className="flex flex-wrap gap-2">
+                {artistById.has(activeArtwork.artistId) && (
+                  <button
+                    type="button"
+                    className="hpt-primary-btn flex-1 inline-flex items-center justify-center gap-1.5"
+                    onClick={() => {
+                      const a = artistById.get(activeArtwork.artistId);
+                      if (a) {
+                        setView(a.disciplina === 'escultura' ? 'escultura' : 'pintura');
+                        openArtistProfile(a.id);
+                      }
+                    }}
+                  >
+                    <User size={14} />
+                    <span>{es ? 'Perfil del artista' : 'Artist profile'}</span>
+                  </button>
+                )}
                 {linkedBuilding && (
                   <button
                     type="button"
-                    className="hrt-cta"
+                    className="hpt-mini-btn inline-flex items-center gap-1.5"
                     data-harte-open-building={linkedBuilding.id}
-                    onClick={() => onOpenWork(linkedBuilding.id)}
+                    onClick={() => {
+                      setActiveArtwork(null);
+                      onOpenWork(linkedBuilding.id);
+                    }}
                   >
-                    <Sparkles size={14} />
-                    <span>{es ? `Ver edificio: ${t(linkedBuilding.title, lang)}` : `Open building: ${t(linkedBuilding.title, lang)}`}</span>
-                    <ArrowUpRight size={14} />
+                    <Landmark size={13} />
+                    <span>{t(linkedBuilding.title, lang)}</span>
+                    <ArrowUpRight size={13} />
                   </button>
                 )}
-                {active.autor.perfilCodexId && (
+                {activeArtwork.autor.perfilCodexId && (
                   <button
                     type="button"
-                    className="hrt-cta is-ghost"
-                    onClick={() => onOpenAuthor(active.autor.perfilCodexId!)}
+                    className="hpt-mini-btn inline-flex items-center gap-1.5"
+                    onClick={() => {
+                      setActiveArtwork(null);
+                      onOpenAuthor(activeArtwork.autor.perfilCodexId!);
+                    }}
                   >
-                    <BookOpen size={14} />
-                    <span>{es ? 'Perfil en Arquitectos' : 'Open Architect profile'}</span>
-                    <ArrowUpRight size={14} />
+                    <BookOpen size={13} />
+                    <span>{es ? 'Códice' : 'Codex'}</span>
                   </button>
                 )}
               </div>
+            </div>
 
-              <div className="hrt-sources">
-                <strong>{es ? 'Fuentes documentales (sin enlaces externos)' : 'Documented sources (no external links)'}</strong>
-                {active.fuentes.map((f, idx) => (
-                  <span key={idx} className="hrt-source-plain" style={{ fontSize: '12px', color: 'rgba(234,227,210,0.78)', display: 'block', padding: '2px 0' }}>
-                    · {f.nombre}
+            <div className="flex flex-col gap-3 min-w-0">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#e6c484]">
+                    {es ? HARTE_TIPO_LABELS[activeArtwork.tipo].es : HARTE_TIPO_LABELS[activeArtwork.tipo].en} · {activeArtwork.movimientoEpoca}
                   </span>
-                ))}
+                  <h2 className="font-serif text-[26px] leading-tight text-[#fff8ea] m-0 mt-1">
+                    {es ? activeArtwork.nombreEs : activeArtwork.nombreEn}
+                  </h2>
+                  <div className="text-[13px] text-[#e6c484] mt-0.5">
+                    {activeArtwork.autor.nombre} · <span className="font-mono text-[11px] text-slate-300">{activeArtwork.fechas.texto}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="hpt-mini-btn"
+                  onClick={() => setActiveArtwork(null)}
+                  aria-label={es ? 'Cerrar ficha' : 'Close monograph'}
+                >
+                  <X size={15} />
+                </button>
               </div>
 
-              {active.pendientes.length > 0 && (
-                <div className="hrt-pending">
-                  <strong>{es ? 'Pendientes verificados' : 'Pending items'}</strong>
-                  <ul>
-                    {active.pendientes.map((p, idx) => (
-                      <li key={idx}>{p}</li>
-                    ))}
-                  </ul>
+              <p className="text-[13px] leading-relaxed text-slate-200/90 m-0">{activeArtwork.descripcion}</p>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="nm-harte-well">
+                  <span>{es ? 'TÉCNICA Y SOPORTE' : 'MEDIUM'}</span>
+                  <strong className="text-[12px] font-medium">{activeArtwork.tecnica} · {activeArtwork.soporteMaterial}</strong>
                 </div>
-              )}
+                <div className="nm-harte-well">
+                  <span>{es ? 'CONSERVACIÓN ACTUAL' : 'COLLECTION'}</span>
+                  <strong className="text-[12px] font-medium">{activeArtwork.conservacionActual.institucion} · {activeArtwork.conservacionActual.ciudad}</strong>
+                </div>
+                {activeArtwork.dimensiones && (
+                  <div className="nm-harte-well">
+                    <span>{es ? 'DIMENSIONES' : 'DIMENSIONS'}</span>
+                    <strong className="text-[12px] font-medium">{activeArtwork.dimensiones}</strong>
+                  </div>
+                )}
+                {activeArtwork.ubicacionOriginal.obraEtiqueta && (
+                  <div className="nm-harte-well">
+                    <span>{es ? 'EMPLAZAMIENTO ORIGINAL' : 'ORIGINAL SITE'}</span>
+                    <strong className="text-[12px] font-medium">{activeArtwork.ubicacionOriginal.obraEtiqueta}</strong>
+                  </div>
+                )}
+              </div>
+
+              {/* 5 PhD Art-Historical Analysis Chambers */}
+              <div className="nm-harte-phd-grid">
+                <div className="nm-harte-phd-box">
+                  <h4>{es ? 'I. Composición y Geometría' : 'I. Composition & Geometry'}</h4>
+                  <p>{activeArtwork.analisisPhd.composicion}</p>
+                </div>
+                <div className="nm-harte-phd-box">
+                  <h4>{es ? 'II. Luz, Color y Atmósfera' : 'II. Light, Color & Atmosphere'}</h4>
+                  <p>{activeArtwork.analisisPhd.luzColor}</p>
+                </div>
+                <div className="nm-harte-phd-box">
+                  <h4>{es ? 'III. Técnica y Materialidad' : 'III. Technique & Materiality'}</h4>
+                  <p>{activeArtwork.analisisPhd.tecnica}</p>
+                </div>
+                <div className="nm-harte-phd-box">
+                  <h4>{es ? 'IV. Contexto Histórico' : 'IV. Historical Context'}</h4>
+                  <p>{activeArtwork.analisisPhd.contextoHistorico}</p>
+                </div>
+              </div>
+
+              <div className="nm-harte-phd-box">
+                <h4>{es ? 'V. Diálogo con la Arquitectura (HARQ)' : 'V. Architectural Dialogue (HARQ)'}</h4>
+                <p>{activeArtwork.analisisPhd.dialogoArquitectura}</p>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {activeArtwork.iconografiaConceptos.map((tag) => (
+                  <span key={tag} className="hpt-pill is-gold">{tag}</span>
+                ))}
+              </div>
             </div>
-          </aside>
-        )}
-      </section>
+          </div>
+        </div>
+      )}
     </main>
   );
 };

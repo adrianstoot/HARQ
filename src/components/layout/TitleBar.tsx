@@ -8,12 +8,13 @@ import {
   Check,
   ChevronDown,
   LayoutGrid,
-  Lock,
+  Landmark,
   Maximize2,
   Menu,
   Minimize2,
   Minus,
   Moon,
+  Palette,
   Search,
   Settings,
   Sun,
@@ -41,7 +42,7 @@ interface TitleBarProps {
   coordsLabel?: string;
 }
 
-type OpenMenuId = 'none' | 'globe' | 'harq';
+type OpenMenuId = 'none' | 'globe' | 'harq' | 'harte';
 
 export const TitleBar: React.FC<TitleBarProps> = ({
   screen,
@@ -72,6 +73,9 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   const harqDropRef = useRef<HTMLDivElement>(null);
   const harqTriggerRef = useRef<HTMLButtonElement>(null);
   const harqMenuRef = useRef<HTMLDivElement>(null);
+  const harteDropRef = useRef<HTMLDivElement>(null);
+  const harteTriggerRef = useRef<HTMLButtonElement>(null);
+  const harteMenuRef = useRef<HTMLDivElement>(null);
 
   const clearCloseTimer = () => {
     if (leaveTimer.current !== null) {
@@ -131,8 +135,10 @@ export const TitleBar: React.FC<TitleBarProps> = ({
 
   useEffect(() => {
     if (openMenu === 'none') return;
-    const activeDrop = openMenu === 'globe' ? globeDropRef.current : harqDropRef.current;
-    const activeTrigger = openMenu === 'globe' ? globeTriggerRef.current : harqTriggerRef.current;
+    const activeDrop =
+      openMenu === 'globe' ? globeDropRef.current : openMenu === 'harte' ? harteDropRef.current : harqDropRef.current;
+    const activeTrigger =
+      openMenu === 'globe' ? globeTriggerRef.current : openMenu === 'harte' ? harteTriggerRef.current : harqTriggerRef.current;
     const dismiss = (e: Event) => {
       if (!activeDrop?.contains(e.target as Node)) setOpenMenu('none');
     };
@@ -172,6 +178,27 @@ export const TitleBar: React.FC<TitleBarProps> = ({
     closeMenuNow();
     setMobileDrawerOpen(false);
     onNavigate(s);
+  };
+
+  // Private owner-only shortcut (Ctrl+Shift+Alt+J) opens Back Office without exposing it in public UI
+  useEffect(() => {
+    const onOwnerKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.altKey && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        go('admin');
+      }
+    };
+    window.addEventListener('keydown', onOwnerKey);
+    return () => window.removeEventListener('keydown', onOwnerKey);
+  });
+
+  const goHarteDiscipline = (disc: 'landing' | 'pintura' | 'escultura') => {
+    closeMenuNow();
+    setMobileDrawerOpen(false);
+    onNavigate('harte');
+    window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('harq:harte-discipline', { detail: disc }));
+    }, 30);
   };
 
   const makeKeyHandler = (
@@ -414,16 +441,6 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                   <Users size={13} />
                   <span>{es ? 'Portal comunidad' : 'Community portal'}</span>
                 </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  data-harq-nav="admin"
-                  aria-current={screen === 'admin' ? 'page' : undefined}
-                  onClick={() => go('admin')}
-                >
-                  <Lock size={13} />
-                  <span>{es ? 'Back office' : 'Back office'}</span>
-                </button>
               </div>
             </div>
           )}
@@ -534,14 +551,88 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           )}
         </div>
 
-        <button
-          type="button"
-          data-harq-nav="harte"
-          aria-current={screen === 'harte' ? 'page' : undefined}
-          onClick={() => go('harte')}
+        {/* HARTE dropdown (matching HARQ ▾): Arte · Pintura & Escultura */}
+        <div
+          ref={harteDropRef}
+          className="hq-nav-drop at-harq-drop"
+          data-open={openMenu === 'harte'}
+          onMouseEnter={() => showMenu('harte', true)}
+          onMouseLeave={scheduleClose}
+          onKeyDown={makeKeyHandler('harte', harteMenuRef, harteTriggerRef)}
+          onBlur={handleDropBlur}
         >
-          <span>HARTE</span>
-        </button>
+          <div className="at-harq-trigger-group">
+            <button
+              ref={harteTriggerRef}
+              type="button"
+              data-harq-nav="harte"
+              aria-current={screen === 'harte' ? 'page' : undefined}
+              aria-haspopup="menu"
+              aria-expanded={openMenu === 'harte'}
+              aria-controls="harte-primary-menu"
+              onPointerDown={(e) => {
+                lastPointerType.current = e.pointerType || 'mouse';
+              }}
+              onClick={() => {
+                if (lastPointerType.current === 'touch' && openMenu !== 'harte') {
+                  showMenu('harte', false);
+                  return;
+                }
+                goHarteDiscipline('landing');
+              }}
+            >
+              <span>HARTE</span>
+            </button>
+            <button
+              type="button"
+              className="at-harq-caret"
+              data-harq-menu-toggle="harte"
+              aria-label={es ? 'Desplegar menú HARTE' : 'Toggle HARTE menu'}
+              aria-expanded={openMenu === 'harte'}
+              aria-controls="harte-primary-menu"
+              onClick={(e) => {
+                if (e.detail > 0 && openMenu === 'harte' && openedByHoverAt.current.id === 'harte' && Date.now() - openedByHoverAt.current.at < 400) {
+                  return;
+                }
+                openMenu === 'harte' ? closeMenuNow() : showMenu('harte', false);
+              }}
+            >
+              <ChevronDown size={13} strokeWidth={2.2} style={{ flexShrink: 0 }} />
+            </button>
+          </div>
+
+          {openMenu === 'harte' && (
+            <div
+              ref={harteMenuRef}
+              id="harte-primary-menu"
+              className="hq-nav-menu hq-popover at-harq-dropdown"
+              role="menu"
+              data-harq-dropdown="harte"
+              aria-label="HARTE"
+            >
+              <div className="at-harq-menu-row">
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="harte-pintura"
+                  onClick={() => goHarteDiscipline('pintura')}
+                >
+                  <Palette size={15} />
+                  <span>{es ? 'Arte · Pintura' : 'Art · Painting'}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-harq-nav="harte-escultura"
+                  onClick={() => goHarteDiscipline('escultura')}
+                >
+                  <Landmark size={15} />
+                  <span>{es ? 'Escultura' : 'Sculpture'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
 
         <button
           type="button"
@@ -677,7 +768,6 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                 ['harte', 'HARTE'],
                 ['downloads', es ? 'Descargas' : 'Downloads'],
                 ['community', es ? 'Portal comunidad' : 'Community Portal'],
-                ['admin', 'Back office'],
               ] as [AppScreen, string][]).map(([id, lbl]) => (
                 <button
                   key={id}

@@ -2216,3 +2216,1031 @@
     animation: none !important;
   }
 }
+
+/* ============================================================================
+ * 8. IMPERIUM / CONQUISTA / ALL 9 CIVILIZATIONS NEOMORPHISM (Ref Images 1 & 2)
+ * Machined gunmetal titanium + brushed brass gauges + crimson imperial rails
+ * ============================================================================ */
+#root .hq-shell .nm-imp-header {
+  border-radius: 16px !important;
+  background: linear-gradient(180deg, #2b303a 0%, #1c2028 60%, #14171d 100%) !important;
+  border: 1px solid rgba(230, 196, 132, 0.34) !important;
+  box-shadow: var(--nm-extrude) !important;
+  backdrop-filter: none !important;
+}
+#root .hq-shell .nm-imp-header button,
+#root .hq-shell .nm-imp-header select {
+  border-radius: 10px !important;
+  box-shadow: var(--nm-extrude-sm);
+}
+#root .hq-shell .nm-imp-left {
+  border-radius: 20px !important;
+  background: linear-gradient(175deg, #2b3039 0%, #1f232b 52%, #15181e 100%) !important;
+  border: 1.5px solid rgba(230, 196, 132, 0.34) !important;
+  box-shadow: var(--nm-extrude) !important;
+  backdrop-filter: none !important;
+}
+#root .hq-shell .nm-imp-left .hq-imp-left-crest {
+  background: linear-gradient(135deg, rgba(132, 26, 36, 0.56) 0%, #232730 58%, #181c23 100%) !important;
+  border-bottom: 1px solid rgba(230, 196, 132, 0.35) !important;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+#root .hq-shell .nm-imp-dock {
+  border-radius: 20px !important;
+  background: linear-gradient(180deg, #2a2f39 0%, #1d2129 65%, #15181e 100%) !important;
+  border: 1.5px solid rgba(230, 196, 132, 0.32) !important;
+  box-shadow: var(--nm-extrude) !important;
+  backdrop-filter: none !important;
+}
+#root .hq-shell .nm-imp-dock button {
+  box-shadow: var(--nm-extrude-sm);
+}
+
+/* Right Imperium Dossier — Machined Titanium Chassis & Brushed Brass Gauges */
+#root .hq-shell .hq-imp-drawer {
+  background: linear-gradient(180deg, #292e37 0%, #1e222a 48%, #15181e 100%) !important;
+  border-left: 1.5px solid rgba(230, 196, 132, 0.32) !important;
+  box-shadow: -14px 0 36px rgba(0, 0, 0, 0.72), inset 1px 0 0 rgba(255, 255, 255, 0.08) !important;
+}
+#root .hq-shell .hq-imp-hero-img {
+  border-radius: 14px !important;
+  border: 2px solid #14171d !important;
+  box-shadow: var(--nm-extrude-sm), inset 0 0 0 1px rgba(230, 196, 132, 0.38) !important;
+}
+#root .hq-shell .hq-imp-card {
+  border-radius: 14px !important;
+  background: linear-gradient(165deg, #272c35 0%, #1b1f26 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-left: 3px solid var(--civ-gold, #e6c484) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+}
+#root .hq-shell .hq-ring-cell {
+  border-radius: 13px !important;
+  background: linear-gradient(165deg, #272c36 0%, #191d24 100%) !important;
+  border: 1px solid rgba(230, 196, 132, 0.24) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+  padding: 8px 4px !important;
+}
+#root .hq-shell .hq-ring-svg {
+  border-radius: 999px;
+  background: radial-gradient(circle at 32% 28%, #2e3440, #14171e 78%);
+  box-shadow: var(--nm-inset);
+}
+#root .hq-shell .hq-sym-tile,
+#root .hq-shell .hq-imp-mon-item,
+#root .hq-shell .hq-conq-row {
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #252a33, #191d24) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+}
+#root .hq-shell .hq-sym-tile:hover,
+#root .hq-shell .hq-imp-mon-item:hover,
+#root .hq-shell .hq-conq-row:hover,
+#root .hq-shell .hq-conq-row.is-active {
+  border-color: var(--nm-gold) !important;
+}
+.nm-imp-audio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nm-imp-audio-btn {
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #323742, #1f232b) !important;
+  border: 1px solid rgba(230, 196, 132, 0.5) !important;
+  color: var(--nm-gold-hi) !important;
+  box-shadow: var(--nm-extrude-sm);
+  cursor: pointer;
+}
+
+/* ============================================================================
+ * 9. COMMUNITY CITIES PORTAL & PRIVATE BACK OFFICE (Ref Image 3)
+ * ============================================================================ */
+#root .hq-shell main.hpt-root {
+  background:
+    radial-gradient(ellipse 68% 50% at 50% 0%, rgba(230, 196, 132, 0.08), transparent 64%),
+    linear-gradient(180deg, #20242c 0%, #181c22 52%, #13161c 100%) !important;
+  color: var(--nm-ink) !important;
+}
+#root .hq-shell .hpt-panel {
+  border-radius: 20px !important;
+  background: linear-gradient(165deg, #2b303a 0%, #1f232b 56%, #171a20 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: var(--nm-extrude) !important;
+  padding: 20px !important;
+}
+#root .hq-shell .hpt-panel h2 {
+  font-family: var(--nm-serif) !important;
+  font-size: 16px !important;
+  color: #fff6e2 !important;
+  letter-spacing: 0.02em;
+}
+#root .hq-shell .hpt-city-card {
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, #242932, #1a1e25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+  padding: 12px 14px !important;
+}
+#root .hq-shell .hpt-city-card.is-verified {
+  border-left: 3px solid #34d399 !important;
+}
+#root .hq-shell .hpt-form input,
+#root .hq-shell .hpt-form select,
+#root .hq-shell .hpt-form textarea,
+#root .hq-shell .hpt-note-input input,
+#root .hq-shell .hpt-claim-form input,
+#root .hq-shell .hpt-member-row select {
+  border-radius: 12px !important;
+  background: #13161c !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: var(--nm-inset) !important;
+  color: #fffaf0 !important;
+  padding: 9px 12px !important;
+}
+#root .hq-shell .hpt-form input:focus,
+#root .hq-shell .hpt-form select:focus,
+#root .hq-shell .hpt-form textarea:focus {
+  border-color: var(--nm-gold) !important;
+  outline: none;
+}
+#root .hq-shell .nm-portal-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+  padding: 18px 14px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(230, 196, 132, 0.5);
+  background: #14171d;
+  box-shadow: var(--nm-inset);
+  color: var(--nm-gold-hi);
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+#root .hq-shell .nm-portal-dropzone.is-over {
+  border-color: var(--nm-gold-hi);
+  background: rgba(230, 196, 132, 0.12);
+  box-shadow: var(--nm-inset), 0 0 22px rgba(230, 196, 132, 0.25);
+}
+#root .hq-shell .nm-portal-dropzone strong {
+  font-size: 13px;
+  color: #fff8ea;
+}
+#root .hq-shell .nm-portal-dropzone span {
+  font-size: 11px;
+  color: var(--nm-muted);
+}
+#root .hq-shell .hpt-primary-btn {
+  border-radius: 14px !important;
+  padding: 12px 22px !important;
+  background: linear-gradient(180deg, #ecd39b 0%, #c8a15e 58%, #ab8340 100%) !important;
+  border: 1px solid #fff2cf !important;
+  color: #161108 !important;
+  font-family: var(--nm-mono) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 22px rgba(230, 196, 132, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+#root .hq-shell .hpt-mini-btn {
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #323742, #20242c) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+}
+#root .hq-shell .hpt-mini-btn.is-active {
+  border-color: var(--nm-gold) !important;
+  color: var(--nm-gold-hi) !important;
+}
+.nm-admin-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.nm-admin-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  background: #14171d;
+  border: 1px solid rgba(230, 196, 132, 0.22);
+  box-shadow: var(--nm-inset);
+}
+.nm-admin-kpi strong {
+  font-family: var(--nm-serif);
+  font-size: 22px;
+  color: var(--nm-gold-hi);
+}
+.nm-admin-kpi small {
+  font-family: var(--nm-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nm-muted);
+}
+@media (max-width: 720px) {
+  .nm-admin-telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ============================================================================
+ * 10. 3D MODEL DOWNLOADS NEOMORPHISM (Ref Image 5)
+ * Curved Titanium Orbit Console + 4 Extruded Format Cards + Gold CTA
+ * ============================================================================ */
+#root .hq-shell main.hq-downloads {
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 24%, rgba(230, 196, 132, 0.08), transparent 64%),
+    linear-gradient(180deg, #21262f 0%, #191d24 54%, #13161c 100%) !important;
+  color: var(--nm-ink) !important;
+}
+#root .hq-shell .hq-dl-bar {
+  margin: 8px 20px 0;
+  padding: 10px 18px !important;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #2a2f39 0%, #1e222a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: var(--nm-extrude-sm);
+}
+#root .hq-shell .hq-dl-filters {
+  border-radius: 999px !important;
+  background: #13161c !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: var(--nm-inset) !important;
+}
+#root .hq-shell .hq-dl-filters button {
+  border-radius: 999px !important;
+}
+#root .hq-shell .hq-dl-filters button[aria-selected='true'] {
+  background: linear-gradient(180deg, #3c3423 0%, #262117 100%) !important;
+  border-color: var(--nm-gold) !important;
+  color: var(--nm-gold-hi) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+}
+#root .hq-shell .hq-dl-compare-btn {
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #303540, #20242c) !important;
+  border: 1px solid rgba(230, 196, 132, 0.36) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+  color: var(--nm-ink) !important;
+}
+#root .hq-shell .hq-dl-dock {
+  background: linear-gradient(180deg, #232831 0%, #181b22 100%) !important;
+  border-top: 1px solid rgba(230, 196, 132, 0.24) !important;
+  box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: none !important;
+  padding: 14px 28px 18px !important;
+}
+#root .hq-shell .hq-dl-fmt {
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, #2c313b 0%, #1e222a 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+  padding: 11px 14px !important;
+}
+#root .hq-shell .hq-dl-fmt.is-active {
+  background: linear-gradient(180deg, #3b3526 0%, #242016 100%) !important;
+  border-color: var(--nm-gold-hi) !important;
+  box-shadow: var(--nm-extrude-sm), 0 0 22px rgba(230, 196, 132, 0.28) !important;
+}
+#root .hq-shell .hq-dl-primary {
+  border-radius: 14px !important;
+  padding: 12px 28px !important;
+  background: linear-gradient(180deg, #eed69f 0%, #caa25d 56%, #a8803d 100%) !important;
+  border: 1px solid #fff3d2 !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.62), 0 0 26px rgba(230, 196, 132, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+#root .hq-shell .hq-dl-secondary {
+  border-radius: 14px !important;
+  padding: 11px 20px !important;
+  background: linear-gradient(180deg, #323742, #20242c) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+}
+
+/* ============================================================================
+ * 11. HARQ WORLDS NEOMORPHISM (Ref Image 6)
+ * 5 Glowing Monolith Cards on Circular Titanium Ring Deck + Trapezoidal Dock
+ * ============================================================================ */
+#root .hq-shell main.hq-wd2-gallery.nm-worlds-stage {
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 42%, rgba(230, 196, 132, 0.11), transparent 64%),
+    linear-gradient(180deg, #21262f 0%, #191d24 55%, #12151b 100%) !important;
+  padding: 16px 28px 18px !important;
+}
+.nm-worlds-ring-deck {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: min(1140px, 94vw);
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(230, 196, 132, 0.14), rgba(31, 35, 43, 0.94) 52%, #15181e 100%);
+  border: 2px solid rgba(230, 196, 132, 0.48);
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.8),
+    0 0 32px rgba(230, 196, 132, 0.24),
+    inset 0 2px 18px rgba(230, 196, 132, 0.22);
+  pointer-events: none;
+  z-index: 1;
+}
+.nm-worlds-knob {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+.nm-worlds-knob.is-left { left: 26px; }
+.nm-worlds-knob.is-right { right: 26px; }
+
+#root .hq-shell .nm-worlds-stage .hq-wd2-orbit {
+  z-index: 4;
+}
+#root .hq-shell .nm-worlds-stage button.hq-wd2-card {
+  border-radius: 22px !important;
+  border: 2px solid rgba(255, 255, 255, 0.14) !important;
+  background: #14171d !important;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+#root .hq-shell .nm-worlds-stage button.hq-wd2-card.is-center {
+  border-color: var(--nm-gold-hi) !important;
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.85),
+    0 0 38px rgba(230, 196, 132, 0.42),
+    inset 0 1px 1px rgba(255, 252, 238, 0.4) !important;
+}
+#root .hq-shell .nm-worlds-stage button.hq-wd2-nav-arrow {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 32% 28%, #3c424e, #1b1f26 76%) !important;
+  border: 1.5px solid rgba(230, 196, 132, 0.36) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+  z-index: 10;
+}
+.nm-worlds-dock {
+  width: min(640px, 94vw);
+  margin: 0 auto;
+  padding: 12px 22px 14px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #2d323c 0%, #1d2129 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--nm-extrude);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.nm-worlds-dock-rail {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+#root .hq-shell .nm-worlds-stage button.hq-wd2-cta {
+  padding: 11px 30px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, #eed69e 0%, #c9a15d 56%, #a9813f 100%) !important;
+  border: 1px solid #fff3d2 !important;
+  color: #161108 !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), 0 0 24px rgba(230, 196, 132, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+/* ============================================================================
+ * 12. LIVING TIMELINE 3D NEOMORPHISM (Ref Image 7 Upgraded)
+ * Sculpted Titanium-Bronze Year Console + 4 Extruded Comparative Modules
+ * ============================================================================ */
+#root .hq-shell .hq-lt2-year-pet {
+  border-radius: 20px !important;
+  background: linear-gradient(168deg, #2b303a 0%, #1d2129 58%, #15181e 100%) !important;
+  border: 1.5px solid rgba(230, 196, 132, 0.34) !important;
+  box-shadow: var(--nm-extrude) !important;
+  backdrop-filter: none !important;
+}
+#root .hq-shell .hq-lt2-work-pet {
+  border-radius: 20px !important;
+  background: linear-gradient(168deg, #2b303a 0%, #1c2028 100%) !important;
+  border: 1.5px solid rgba(230, 196, 132, 0.38) !important;
+  box-shadow: var(--nm-extrude) !important;
+  backdrop-filter: none !important;
+}
+#root .hq-shell .hq-lt2-col {
+  clip-path: none !important;
+  border-radius: 16px !important;
+  background: linear-gradient(170deg, #2a2f39 0%, #1d2129 62%, #15181e 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.09) !important;
+  border-top: 2px solid rgba(230, 196, 132, 0.42) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+  backdrop-filter: none !important;
+  padding: 12px 14px !important;
+}
+#root .hq-shell .hq-lt2-col-hd {
+  color: var(--nm-gold-hi) !important;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(230, 196, 132, 0.16);
+}
+#root .hq-shell .hq-lt2-item {
+  border-radius: 8px !important;
+  background: #14171d !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-left: 2.5px solid var(--nm-gold) !important;
+  box-shadow: var(--nm-inset) !important;
+  padding: 5px 8px !important;
+}
+#root .hq-shell .hq-lt2-bar {
+  clip-path: none !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, #2a2f39 0%, #1c2028 100%) !important;
+  border: 1.5px solid rgba(230, 196, 132, 0.28) !important;
+  box-shadow: var(--nm-extrude) !important;
+  backdrop-filter: none !important;
+}
+#root .hq-shell button.hq-lt2-btn {
+  clip-path: none !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #323742, #20242c) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+}
+#root .hq-shell button.hq-lt2-btn.is-active {
+  background: linear-gradient(180deg, #3c3423, #272116) !important;
+  border-color: var(--nm-gold-hi) !important;
+  color: var(--nm-gold-hi) !important;
+}
+
+/* ============================================================================
+ * 13. HARTE NEOMORPHISM — DUAL MUSEUM VITRINES + ARTISTS (LEONARDO #1) (Ref 4)
+ * ============================================================================ */
+#root .hq-shell main.nm-harte-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding-top: var(--bar-h, 58px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 46% at 50% 18%, rgba(230, 196, 132, 0.08), transparent 64%),
+    linear-gradient(180deg, #21252e 0%, #181c22 52%, #13161c 100%) !important;
+  color: var(--nm-ink) !important;
+}
+.nm-harte-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 24px;
+  margin: 8px 20px 0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #2b303a 0%, #1e222a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: var(--nm-extrude-sm);
+  flex-shrink: 0;
+}
+.nm-harte-title-grp {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.nm-harte-title-grp h1 {
+  margin: 0;
+  font-family: var(--nm-serif);
+  font-size: clamp(22px, 2vw, 30px);
+  letter-spacing: 0.06em;
+  color: #fff8ea;
+}
+.nm-harte-title-grp small {
+  font-family: var(--nm-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nm-gold);
+}
+.nm-harte-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #13161c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--nm-inset);
+  color: var(--nm-muted);
+  min-width: 220px;
+}
+.nm-harte-search input {
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #fffaf0;
+  font-size: 12px;
+  width: 100%;
+}
+.nm-harte-pillbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #13161c;
+  box-shadow: var(--nm-inset);
+}
+#root .hq-shell .nm-harte-pillbar button {
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--nm-muted) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+#root .hq-shell .nm-harte-pillbar button.is-active {
+  background: linear-gradient(180deg, #3c3423 0%, #262116 100%) !important;
+  border-color: var(--nm-gold) !important;
+  color: var(--nm-gold-hi) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+}
+
+/* LANDING: Dual Illuminated 3D Museum Vitrines (Ref Image 4) */
+.nm-harte-vitrines {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 16px 20px 10px;
+}
+.nm-harte-vitrine {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  padding: 12px;
+  background: linear-gradient(160deg, #313742 0%, #22262f 56%, #171a21 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--nm-extrude);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.nm-harte-vitrine.is-bronze {
+  border-color: rgba(230, 196, 132, 0.36);
+}
+.nm-harte-vitrine:hover {
+  transform: translateY(-2px);
+  border-color: var(--nm-gold-hi);
+  box-shadow: var(--nm-extrude), 0 0 30px rgba(230, 196, 132, 0.22);
+}
+.nm-harte-vitrine-well {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 220px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #12151b;
+  border: 3px solid #13161c;
+  box-shadow: var(--nm-inset);
+}
+.nm-harte-vitrine-well img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+  transition: transform 0.55s ease;
+}
+.nm-harte-vitrine:hover .nm-harte-vitrine-well img {
+  transform: scale(1.03);
+}
+.nm-harte-vitrine-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 19, 25, 0.08) 0%, rgba(16, 19, 25, 0.22) 45%, rgba(15, 18, 24, 0.94) 100%);
+}
+.nm-harte-vitrine-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nm-harte-vitrine-kicker {
+  font-family: var(--nm-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--nm-gold);
+}
+.nm-harte-vitrine-overlay h2 {
+  margin: 0;
+  font-family: var(--nm-serif);
+  font-size: clamp(24px, 2.3vw, 34px);
+  color: #fff9ec;
+  letter-spacing: 0.04em;
+}
+.nm-harte-vitrine-overlay p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--nm-ink-dim);
+  max-width: 48ch;
+}
+.nm-harte-vitrine-cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ecd39c 0%, #c8a05d 60%, #a9813f 100%);
+  border: 1px solid #fff3d2;
+  color: #161108;
+  font-family: var(--nm-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 18px rgba(230, 196, 132, 0.34);
+}
+.nm-harte-vitrine.is-silver .nm-harte-vitrine-cta {
+  background: linear-gradient(180deg, #e2e8f0 0%, #b4becd 60%, #8f99a8 100%);
+  border-color: #ffffff;
+  color: #14171d;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 18px rgba(220, 232, 248, 0.28);
+}
+
+/* Bottom Museum Console Strip (Thumbnails + Rotary Knob + Era Pills) */
+.nm-harte-bottom-deck {
+  flex-shrink: 0;
+  margin: 0 20px 14px;
+  padding: 10px 16px 12px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #2a2f39 0%, #1b1f26 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: var(--nm-extrude);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nm-harte-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.nm-harte-strip-row::-webkit-scrollbar { display: none; }
+#root .hq-shell button.nm-harte-mini-card {
+  flex: 0 0 144px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #262b34, #1a1e25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+  color: var(--nm-ink) !important;
+  text-align: left;
+  cursor: pointer;
+}
+#root .hq-shell button.nm-harte-mini-card:hover,
+#root .hq-shell button.nm-harte-mini-card.is-active {
+  border-color: var(--nm-gold) !important;
+}
+.nm-harte-mini-card img {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.nm-harte-mini-card span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.nm-harte-mini-card strong {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fffaf0;
+}
+.nm-harte-mini-card small {
+  font-family: var(--nm-mono);
+  font-size: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--nm-gold);
+}
+
+/* HARTE Discipline Gallery + Artist Profile + PhD Monograph Modal */
+.nm-harte-gallery-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.nm-harte-artist-profile {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 22px 26px;
+  display: grid;
+  grid-template-columns: clamp(270px, 24vw, 330px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.nm-harte-artist-side {
+  border-radius: 22px;
+  padding: 14px;
+  background: linear-gradient(170deg, #2d323c 0%, #1d2129 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--nm-extrude);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nm-harte-artist-portrait {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 3px solid #13161c;
+  box-shadow: var(--nm-inset);
+}
+.nm-harte-artist-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  display: block;
+}
+.nm-harte-well {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #14171d;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: var(--nm-inset);
+}
+.nm-harte-well span {
+  display: block;
+  font-family: var(--nm-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nm-gold);
+}
+.nm-harte-well strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: #fffaf0;
+}
+.nm-harte-artist-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.nm-harte-quote {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #272c36, #191d24);
+  border: 1px solid rgba(230, 196, 132, 0.34);
+  box-shadow: var(--nm-extrude-sm);
+  font-family: var(--nm-serif);
+  font-style: italic;
+  font-size: clamp(15px, 1.3vw, 19px);
+  color: #fff4da;
+}
+.nm-harte-bio {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--nm-ink-dim);
+}
+.nm-harte-artist-orbit {
+  border-radius: 22px;
+  padding: 12px 14px 8px;
+  background: linear-gradient(170deg, #272c36 0%, #191d24 100%);
+  border: 1.5px solid rgba(230, 196, 132, 0.28);
+  box-shadow: var(--nm-extrude);
+  min-height: 410px;
+  display: flex;
+  flex-direction: column;
+}
+.nm-harte-phd-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(8, 10, 14, 0.82);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.nm-harte-phd-card {
+  width: min(1040px, 96vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 24px;
+  padding: 22px;
+  background: linear-gradient(165deg, #2d323c 0%, #1d2129 60%, #15181e 100%);
+  border: 1.5px solid rgba(230, 196, 132, 0.42);
+  box-shadow: var(--nm-extrude), 0 0 42px rgba(0, 0, 0, 0.8);
+  display: grid;
+  grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.15fr);
+  gap: 22px;
+}
+.nm-harte-phd-img {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 3px solid #13161c;
+  box-shadow: var(--nm-inset);
+  background: #11141a;
+}
+.nm-harte-phd-img img {
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  display: block;
+}
+.nm-harte-phd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.nm-harte-phd-box {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #14171d;
+  border: 1px solid rgba(230, 196, 132, 0.22);
+  box-shadow: var(--nm-inset);
+}
+.nm-harte-phd-box h4 {
+  margin: 0 0 4px;
+  font-family: var(--nm-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nm-gold);
+}
+.nm-harte-phd-box p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--nm-ink-dim);
+}
+@media (max-width: 900px) {
+  .nm-harte-vitrines,
+  .nm-harte-artist-profile,
+  .nm-harte-phd-card,
+  .nm-harte-phd-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .nm-harte-vitrines {
+    overflow-y: auto;
+  }
+  .nm-harte-vitrine-well {
+    min-height: 190px;
+  }
+}
+
+/* ============================================================================
+ * 14. CIVILIZATIONS & ACTIVE WORLDS / NUEVO MUNDO CONQUISTADORES NEOMORPHISM
+ * Replaces legacy blue glass & polygon clip-paths with machined titanium HUDs
+ * ============================================================================ */
+#root .hq-shell .hq-civ-top,
+#root .hq-shell .hq-civ-left,
+#root .hq-shell .hq-civ-right,
+#root .hq-shell .hq-wd2-left,
+#root .hq-shell .hq-wd2-right,
+#root .hq-shell .hq-wd3-carousel-dock {
+  clip-path: none !important;
+  border-radius: 20px !important;
+  background: linear-gradient(170deg, #2b303a 0%, #1d2129 58%, #15181e 100%) !important;
+  border: 1.5px solid rgba(230, 196, 132, 0.3) !important;
+  box-shadow: var(--nm-extrude) !important;
+  backdrop-filter: none !important;
+}
+#root .hq-shell .hq-civ-lens,
+#root .hq-shell .hq-wd3-kpi,
+#root .hq-shell .hq-wd3-playbar {
+  border-radius: 12px !important;
+  background: #14171d !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-left: 2.5px solid var(--civ-accent, var(--nm-gold)) !important;
+  box-shadow: var(--nm-inset) !important;
+}
+#root .hq-shell button.hq-civ-btn,
+#root .hq-shell button.hq-civ-row,
+#root .hq-shell button.hq-wd2-btn,
+#root .hq-shell button.hq-wd3-rcard,
+#root .hq-shell button.hq-wd3-stop {
+  clip-path: none !important;
+  border-radius: 11px !important;
+  background: linear-gradient(180deg, #2c313b, #1d2129) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: var(--nm-extrude-sm) !important;
+}
+#root .hq-shell button.hq-civ-btn.is-active,
+#root .hq-shell button.hq-wd2-btn[data-active='true'],
+#root .hq-shell button.hq-wd3-rcard.is-active {
+  background: linear-gradient(180deg, #3c3423 0%, #262116 100%) !important;
+  border-color: var(--nm-gold-hi) !important;
+  color: var(--nm-gold-hi) !important;
+  box-shadow: var(--nm-extrude-sm), 0 0 18px rgba(230, 196, 132, 0.3) !important;
+}
+
+/* ============================================================================
+ * 15. VISUAL AUDIT POLISH OVERRIDES (Vitrines, Artist Orbit, Worlds Mobile, Nav)
+ * ============================================================================ */
+/* Keep HARTE museum vitrines as sculpted beveled 3D rectangles (never circular pill buttons!) */
+#root .hq-shell .nm-harte-vitrine {
+  border-radius: 26px !important;
+  padding: 12px !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#root .hq-shell .nm-harte-vitrine .nm-harte-vitrine-well {
+  border-radius: 18px !important;
+  width: 100%;
+  height: 100%;
+}
+#root .hq-shell .nm-harte-bottom-deck button.hpt-mini-btn {
+  border-radius: 10px !important;
+  padding: 6px 12px !important;
+  white-space: nowrap !important;
+}
+/* Give Leonardo / Artist Profile inline 3D ArchiveOrbit concrete stage height */
+#root .hq-shell .nm-harte-artist-orbit {
+  min-height: 450px !important;
+  height: auto !important;
+}
+#root .hq-shell .nm-harte-artist-orbit .orbit-stage {
+  height: 360px !important;
+  min-height: 360px !important;
+  flex: none !important;
+  width: 100% !important;
+}
+#root .hq-shell .nm-harte-artist-orbit .orbit-bar {
+  position: relative !important;
+  margin-top: 8px !important;
+}
+/* Prevent horizontal clipping on mobile 390px in HARQ Worlds */
+#root .hq-shell .nm-worlds-dock {
+  width: min(640px, 100%) !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 640px) {
+  #root .hq-shell main.hq-wd2-gallery.nm-worlds-stage {
+    padding: 12px 10px 14px !important;
+    box-sizing: border-box !important;
+  }
+  #root .hq-shell .nm-worlds-dock {
+    padding: 10px 12px 12px !important;
+  }
+  #root .hq-shell button.nm-harte-vitrine {
+    min-height: 240px !important;
+  }
+}
+/* TitleBar dropdown triggers: crisp separation between label pill & caret */
+#root .hq-shell .hq-header .hq-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+#root .hq-shell .hq-header .hq-nav-caret {
+  margin-left: 1px !important;
+  min-width: 24px !important;
+  padding: 0 5px !important;
+}
+/* Downloads 3D orbit clear visibility */
+#root .hq-shell main.hq-downloads .hq-dl-orbit-wrap .orbit-stage {
+  min-height: 330px !important;
+}

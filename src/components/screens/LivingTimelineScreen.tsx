@@ -2,7 +2,7 @@ import { AtlasInstruments } from '../spatial/AtlasInstruments';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { ArrowLeft, ArrowUpRight, Compass, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Compass, Crown, Landmark, Palette, Pause, Play, Ship, Volume2, VolumeX, X } from 'lucide-react';
 import type { AppSettings, ArchiveWork, WorkItem } from '@/types/harq';
 import {
   formatTimelineYear,
@@ -318,18 +318,35 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
       });
     }
 
-    // Push TRUE 3D pop-up miniature monuments & active elevated expedition arcs into Three.js overlay!
+    // Push TRUE 3D pop-up miniature monuments & active expedition vessels into Three.js overlay!
     const o3 = overlay3dRef.current;
     if (o3) {
       const miniList: OverlayMonumentInput[] = [];
       for (const w of slice.builtWorks) {
-        if (miniList.length >= 16) break;
+        if (miniList.length >= 22) break;
         const k = inferMonumentKind(`${w.id} ${t(w.title, settings.lang)}`);
-        if (k) miniList.push({ id: w.id, lng: w.lng, lat: w.lat, kind: k, accent: '#c48a5a', scale: 0.85 });
+        if (k) miniList.push({ id: w.id, lng: w.lng, lat: w.lat, kind: k, accent: '#e6c484', scale: 1.02 });
       }
       o3.setMonuments(miniList);
-
-
+      if (year >= 1492 && year <= 1830 && slice.activeRoutes.length > 0) {
+        const units = slice.activeRoutes.slice(0, 6).flatMap((r, idx) => {
+          const pts = r.waypoints.filter((wp) => Array.isArray(wp.coordinates) && wp.coordinates.length === 2);
+          if (pts.length === 0) return [];
+          const pick = pts[Math.min(pts.length - 1, Math.floor(pts.length * 0.55))];
+          const [lng, lat] = pick.coordinates as [number, number];
+          return [{
+            id: `lt-ship-${r.id}-${idx}`,
+            kind: (r.type === 'terrestre' ? 'tercio' : 'galleon') as 'tercio' | 'galleon',
+            lng,
+            lat,
+            scale: 1.05,
+            accent: '#e6c484',
+          }];
+        });
+        o3.setUnits(units);
+      } else {
+        o3.setUnits([]);
+      }
     }
 
     if (lastSnapIdRef.current !== slice.snapshot.id) {
@@ -518,13 +535,15 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
         {deckExpanded && (
           <div className="hq-lt2-deck">
             <div className="hq-lt2-col">
-              <div className="hq-lt2-col-hd"><span>{es ? 'Política e Imperios' : 'Politics & Empires'}</span></div>
+              <div className="hq-lt2-col-hd">
+                <span className="inline-flex items-center gap-1.5"><Crown size={12} /> {es ? 'Política e Imperios' : 'Politics & Empires'}</span>
+              </div>
               <p className="hq-lt2-col-p">{es ? slice.politics.polityNoteEs : slice.politics.polityNoteEn}</p>
             </div>
 
             <div className="hq-lt2-col">
               <div className="hq-lt2-col-hd">
-                <span>{es ? 'Arquitectura' : 'Architecture'}</span>
+                <span className="inline-flex items-center gap-1.5"><Landmark size={12} /> {es ? 'Arquitectura' : 'Architecture'}</span>
                 <em>{slice.contemporaryWorks.length}</em>
               </div>
               {slice.contemporaryWorks.length === 0 ? (
@@ -541,7 +560,7 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
 
             <div className="hq-lt2-col">
               <div className="hq-lt2-col-hd">
-                <span>{es ? 'Arte · HARTE' : 'Art · HARTE'}</span>
+                <span className="inline-flex items-center gap-1.5"><Palette size={12} /> {es ? 'Arte · HARTE' : 'Art · HARTE'}</span>
                 <em>{slice.harteItems.length}</em>
               </div>
               {slice.harteItems.length === 0 ? (
@@ -558,7 +577,7 @@ export const LivingTimelineScreen: React.FC<LivingTimelineScreenProps> = ({
 
             <div className="hq-lt2-col">
               <div className="hq-lt2-col-hd">
-                <span>{es ? 'Expediciones' : 'Expeditions'}</span>
+                <span className="inline-flex items-center gap-1.5"><Ship size={12} /> {es ? 'Expediciones' : 'Expeditions'}</span>
                 <em>{slice.activeRoutes.length}</em>
               </div>
               {slice.activeRoutes.length === 0 ? (

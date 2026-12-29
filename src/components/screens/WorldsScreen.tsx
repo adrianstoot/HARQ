@@ -365,8 +365,7 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
           </button>
         </header>
 
-        <div
-          className="hq-wd2-carousel-stage"
+        <div className="hq-wd2-carousel-stage nm-worlds-stage"
           onWheel={(e) => {
             const now = Date.now();
             if (now - wheelLockRef.current < 260) return;
@@ -383,6 +382,23 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
             if (Math.abs(dx) > 48) setCarouselIdx((i) => (i + (dx < 0 ? 1 : -1) + HARQ_WORLDS.length) % HARQ_WORLDS.length);
           }}
         >
+          <div className="nm-worlds-ring-deck" aria-hidden="true">
+            <div className="nm-worlds-ring-surface" />
+            <button
+              type="button"
+              className="nm-knob nm-worlds-knob is-l"
+              style={{ transform: `rotate(${carouselIdx * -45}deg)` }}
+              tabIndex={-1}
+              onClick={() => setCarouselIdx((i) => (i - 1 + HARQ_WORLDS.length) % HARQ_WORLDS.length)}
+            />
+            <button
+              type="button"
+              className="nm-knob nm-worlds-knob is-r"
+              style={{ transform: `rotate(${carouselIdx * 45}deg)` }}
+              tabIndex={-1}
+              onClick={() => setCarouselIdx((i) => (i + 1) % HARQ_WORLDS.length)}
+            />
+          </div>
           <button
             type="button"
             className="hq-wd2-nav-arrow"
@@ -409,8 +425,8 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
                     ['--wd-accent' as string]: w.accent,
                     transform: `translateX(${delta * 270}px) scale(${isCenter ? 1 : Math.max(0.76, 1 - Math.abs(delta) * 0.14)}) translateZ(${-Math.abs(delta) * 80}px)`,
                     zIndex: 10 - Math.abs(delta),
-                    opacity: Math.abs(delta) > 2 ? 0 : isCenter ? 1 : 0.6,
-                    filter: isCenter ? 'none' : 'grayscale(0.75) brightness(0.72)',
+                    opacity: Math.abs(delta) > 2 ? 0 : isCenter ? 1 : 0.78,
+                    filter: isCenter ? 'none' : 'brightness(0.76) saturate(0.82)',
                   }}
                 >
                   <img src={w.heroImage} alt={es ? w.titleEs : w.titleEn} className="hq-wd2-card-img" />
@@ -442,23 +458,24 @@ export const WorldsScreen: React.FC<WorldsScreenProps> = ({
           </button>
         </div>
 
-        <div className="hq-wd2-gal-cta-row">
+        <div className="hq-wd2-gal-cta-row nm-worlds-dock">
           <button type="button" className="hq-wd2-cta" onClick={() => enterWorld(focused.id)}>
             {es ? `Explorar ${focused.titleEs}` : `Explore ${focused.titleEn}`} <ArrowUpRight size={14} />
           </button>
-          <div className="flex items-center gap-4">
-            <div className="hq-wd2-dots">
-              {HARQ_WORLDS.map((w, i) => (
-                <button
-                  key={w.id}
-                  type="button"
-                  aria-label={w.titleEs}
-                  onClick={() => setCarouselIdx(i)}
-                  className={i === carouselIdx ? 'is-active' : ''}
-                />
-              ))}
-            </div>
-            <MagicMouseHint mode="swipe" lang={settings.lang} />
+          <div className="nm-worlds-fader-row">
+            <span className="nm-grille" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></span>
+            <input
+              type="range"
+              className="nm-deck-fader"
+              min={0}
+              max={HARQ_WORLDS.length - 1}
+              value={carouselIdx}
+              aria-label={es ? 'Seleccionar mundo' : 'Select world'}
+              style={{ '--progress': `${(carouselIdx / Math.max(1, HARQ_WORLDS.length - 1)) * 100}%` } as React.CSSProperties}
+              onChange={(e) => setCarouselIdx(Number(e.target.value))}
+            />
+            <span className="nm-worlds-drag-lbl">{es ? 'ARRASTRA O DESLIZA PARA EXPLORAR' : 'DRAG OR SCROLL TO BROWSE'}</span>
+            <span className="nm-grille" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></span>
           </div>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { SettingsModal } from '@/components/layout/SettingsModal';
 import { StartScreen } from '@/components/screens/StartScreen';
 import type { GlobeLaunchIntent } from '@/components/screens/GlobeScreen';
 import { ATELIER_MODEL_IDS } from '@/three/atelier/atelierIds';
+import { isVoltaBcnWorkId, type VoltaBcnWorkId } from '@/three/voltaBcn/registry';
 import { useArchiveNavigation, markWelcomeSeen, type Frame } from '@/components/layout/useArchiveNavigation';
 import { GlobeEscapeMenu } from '@/components/ui/GlobeEscapeMenu';
 import { SkyDropTransition } from '@/components/ui/SkyDropTransition';
@@ -62,6 +63,7 @@ const Fallingwater3DScreen = lazy(() => import('@/components/screens/ModernVisit
 const LeCorbusier3DScreen = lazy(() => import('@/components/screens/LeCorbusier3DScreen').then((m) => ({ default: m.LeCorbusier3DScreen })));
 const RonchampVisit3DScreen = lazy(() => import('@/components/screens/RonchampVisit3DScreen').then((m) => ({ default: m.RonchampVisit3DScreen })));
 const PresaVisit3DScreen = lazy(() => import('@/components/screens/PresaVisit3DScreen').then((m) => ({ default: m.PresaVisit3DScreen })));
+const VoltaBcn3DScreen = lazy(() => import('@/components/screens/VoltaBcn3DScreen').then((m) => ({ default: m.VoltaBcn3DScreen })));
 const GeoTrueSizeScreen = lazy(() => import('@/components/screens/GeoTrueSizeScreen').then((m) => ({ default: m.GeoTrueSizeScreen })));
 const DailyChallengeScreen = lazy(() => import('@/components/screens/DailyChallengeScreen').then((m) => ({ default: m.DailyChallengeScreen })));
 const LivingTimelineScreen = lazy(() => import('@/components/screens/LivingTimelineScreen').then((m) => ({ default: m.LivingTimelineScreen })));
@@ -276,7 +278,7 @@ export const App: React.FC = () => {
       push({page:'ancient-globe', rhodes:'tour'});
       return;
     }
-    if (id === 'ronchamp' || id === 'presa-hoover' || Object.hasOwnProperty.call(studioScreens,id) || ATELIER_MODEL_IDS.has(id)) {
+    if (id === 'ronchamp' || id === 'presa-hoover' || isVoltaBcnWorkId(id) || Object.hasOwnProperty.call(studioScreens,id) || ATELIER_MODEL_IDS.has(id)) {
       push({page:'work3d', workId:id as Work3DId});
     }
   };
@@ -581,6 +583,18 @@ export const App: React.FC = () => {
                   if (trail.some((f) => f.page === 'record' && f.workId === 'ronchamp')) back();
                   else push({ page: 'record', workId: 'ronchamp' });
                 }}
+              />
+            </Suspense>
+          );
+        }
+        if (isVoltaBcnWorkId(frame.workId)) {
+          return (
+            <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+              <VoltaBcn3DScreen
+                workId={frame.workId as VoltaBcnWorkId}
+                settings={settings}
+                onBackToCatalog={() => navigate('catalog')}
+                onSwitchWork={switchStudio}
               />
             </Suspense>
           );

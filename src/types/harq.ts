@@ -46,7 +46,17 @@ export type Work3DId =
   | 'ronchamp'
   | 'presa-hoover'
   | 'villa-mairea'
-  | 'guggenheim-bilbao';
+  | 'guggenheim-bilbao'
+  | 'casa-batllo'
+  | 'casa-mila'
+  | 'casa-vicens'
+  | 'palacio-guell'
+  | 'park-guell'
+  | 'sagrada-familia'
+  | 'palau-musica'
+  | 'finca-guell'
+  | 'casa-calvet'
+  | 'torre-bellesguard';
 export type ArchiveVolume = 'VOL1' | 'VOL2';
 
 export type EraId =

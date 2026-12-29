@@ -286,7 +286,8 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
 
   return (
     <div
-      className={`pointer-events-auto mx-auto w-full max-w-6xl rounded-xl border backdrop-blur-2xl px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.52)] ${
+      data-nm-imp-header
+      className={`nm-imp-header pointer-events-auto mx-auto w-full max-w-6xl rounded-xl border backdrop-blur-2xl px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.52)] ${
         dark
           ? 'bg-[#0E0A0C]/95 text-[#F6F2F3]'
           : 'bg-[#FCFBF8]/95 text-[#181214]'
@@ -479,7 +480,7 @@ export const DocumentaryTelemetryHUD: React.FC<DocumentaryTelemetryHUDProps> = (
     <div
       dir={rtl ? 'rtl' : 'ltr'}
       data-harq-telemetry-hud
-      className={`${
+      className={`nm-imp-left ${
         expanded ? 'w-[420px] sm:w-[500px]' : 'w-[345px] sm:w-[405px]'
       } max-h-[calc(100vh-360px)] flex flex-col rounded-2xl border backdrop-blur-2xl overflow-hidden pointer-events-auto transition-all duration-200 shadow-[0_18px_52px_rgba(0,0,0,0.58)] ${
         dark
@@ -843,7 +844,8 @@ export const DocumentaryChronologyDock: React.FC<DocumentaryChronologyDockProps>
 
       {/* Main Chronology Scrubber & Player Bar */}
       <div
-        className={`pointer-events-auto w-full max-w-5xl rounded-2xl border backdrop-blur-2xl px-4 py-3 space-y-2.5 shadow-[0_14px_44px_rgba(0,0,0,0.55)] ${
+        data-nm-imp-dock
+        className={`nm-imp-dock pointer-events-auto w-full max-w-5xl rounded-2xl border backdrop-blur-2xl px-4 py-3 space-y-2.5 shadow-[0_14px_44px_rgba(0,0,0,0.55)] ${
           dark
             ? 'bg-[#0E0A0C]/95 text-[#F6F2F3]'
             : 'bg-[#FCFBF8]/95 text-[#181214]'
@@ -1421,24 +1423,30 @@ export const HistoricalDetailDrawer: React.FC<HistoricalDetailDrawerProps> = ({
       )}
 
       {/* Culturally Adapted Copyright-Safe Web Audio Bar */}
-      <div className="hq-imp-card mt-auto space-y-1">
+      <div className="hq-imp-card nm-imp-audio mt-auto space-y-1.5">
         <div className="hq-imp-card-label">
           <span>{es ? 'Audio · Banda Sonora' : 'Audio · Score'}</span>
           {onToggleAudio && (
             <button
               type="button"
               onClick={onToggleAudio}
-              className="inline-flex items-center gap-1 px-2 py-0.5 border border-[#e4c587]/50 text-[#f5dfb0] text-[8.5px] hover:bg-[#e4c587]/20"
+              className="nm-imp-audio-btn inline-flex items-center gap-1 px-2.5 py-1 text-[8.5px]"
             >
               {audioMuted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
               <span>{audioMuted ? 'OFF' : 'ON'}</span>
             </button>
           )}
         </div>
-        <div className="font-mono text-[8.5px] text-[#f4d898]">{getCivAudioLabel(world.id, es)}</div>
-        <p className="text-[8.5px] leading-snug text-slate-400">
-          {es ? 'Síntesis Web Audio original libre de derechos (sin música protegida de Hans Zimmer ni Enya).' : 'Original real-time Web Audio synthesis (no copyrighted tracks).'}
-        </p>
+        <div className="nm-imp-audio-row">
+          <span className="nm-knob is-sm" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <div className="font-mono text-[8.5px] text-[#f4d898] truncate">{getCivAudioLabel(world.id, es)}</div>
+            <p className="text-[8.5px] leading-snug text-slate-400">
+              {es ? 'Síntesis Web Audio original libre de derechos.' : 'Original real-time Web Audio synthesis.'}
+            </p>
+          </div>
+          <span className="nm-speaker-grille" aria-hidden="true" />
+        </div>
       </div>
     </aside>
   );

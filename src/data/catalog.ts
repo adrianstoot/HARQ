@@ -22,6 +22,19 @@ import { enrichWorkWithDistinctions } from './distinctions';
 import architecturePhotos from './architecturePhotos.json';
 import localPhotoCovers from './localPhotoCovers.json';
 
+const VOLTA_BCN_3D_IDS = new Set([
+  'casa-batllo',
+  'casa-mila',
+  'casa-vicens',
+  'palacio-guell',
+  'park-guell',
+  'sagrada-familia',
+  'palau-musica',
+  'finca-guell',
+  'casa-calvet',
+  'torre-bellesguard',
+]);
+
 /**
  * Eras ordered chronologically across Archive Volumes I (Antiquity -> Baroque) and II (Industrial -> Contemporary).
  */
@@ -1134,13 +1147,15 @@ export const WORKS: ArchiveWork[] = applyBenchmarkV28Enrichment(applyV4Enrichmen
     .map(work => {
       const photo = photoIndex[work.id];
       const cover = photo?.image ?? localCovers[work.id];
-      if (!cover) return work;
+      const volta3d = VOLTA_BCN_3D_IDS.has(work.id);
+      const base = volta3d ? { ...work, hasInteractive3D: true, hasFull3DStudio: true } : work;
+      if (!cover) return base;
       return {
-        ...work,
+        ...base,
         image: cover,
-        study: work.study ? { ...work.study, diagram: false } : undefined,
-        secondaryImages: [...new Set([...(work.secondaryImages ?? [])].filter(src => src !== cover))],
-        sources: photo ? [...work.sources, `${photo.author || 'Wikimedia Commons'} · ${photo.license} (archivo local)`] : work.sources,
+        study: base.study ? { ...base.study, diagram: false } : undefined,
+        secondaryImages: [...new Set([...(base.secondaryImages ?? [])].filter(src => src !== cover))],
+        sources: photo ? [...base.sources, `${photo.author || 'Wikimedia Commons'} · ${photo.license} (archivo local)`] : base.sources,
       };
     }),
 ))

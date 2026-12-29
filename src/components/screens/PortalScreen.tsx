@@ -2,17 +2,23 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Cpu,
   Download,
   FileJson,
   Globe2,
+  Layers,
   Lock,
   ShieldCheck,
+  Sparkles,
   Trash2,
   Upload,
   UserCog,
   XCircle,
 } from 'lucide-react';
 import type { AppSettings } from '@/types/harq';
+import { WORKS, MAPPED_WORKS } from '@/data/catalog';
+import { CODEX_DIRECTORY } from '@/data/codex';
+import { HARTE_CATALOG } from '@/data/harteCatalog';
 import {
   ALLOWED_LICENSES,
   loadPortalState,
@@ -64,6 +70,42 @@ export const PortalScreen: React.FC<PortalScreenProps> = ({ mode, settings, onSw
   const [claimPkgId, setClaimPkgId] = useState('');
   const [claimAuthor, setClaimAuthor] = useState('');
   const [claimReason, setClaimReason] = useState('');
+  const [expressMode, setExpressMode] = useState(true);
+  const [dragOver, setDragOver] = useState(false);
+
+  const downloadTemplateJson = () => {
+    const sample = {
+      ciudad: 'Toledo',
+      pais: 'España',
+      anioRepresentado: 'c. 1250 d. C.',
+      lat: 39.8628,
+      lng: -4.0273,
+      descripcion: 'Síntesis mudéjar, gótica y judería histórica de Toledo con trazado documentado en cartografía oficial.',
+      autorNombre: 'Tu nombre o institución',
+      fuenteUrl: 'https://whc.unesco.org/en/list/379',
+      certeza: 'verificada',
+      licencia: 'CC BY-SA 4.0',
+      creditos: 'Tu nombre · Archivo personal · 2026',
+      assetsLocales: 'assets/ciudades/toledo/',
+    };
+    const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'plantilla-paquete-harq.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const telemetry = useMemo(() => ({
+    works: WORKS.length,
+    mapped: MAPPED_WORKS.length,
+    uni: WORKS.filter((w) => w.isMandatoryRecognition).length,
+    uni3d: WORKS.filter((w) => w.isMandatoryRecognition && w.hasInteractive3D).length,
+    total3d: WORKS.filter((w) => w.hasInteractive3D).length,
+    architects: CODEX_DIRECTORY.length,
+    harte: HARTE_CATALOG.length,
+  }), []);
 
   useEffect(() => {
     savePortalState(state);
@@ -289,33 +331,38 @@ export const PortalScreen: React.FC<PortalScreenProps> = ({ mode, settings, onSw
         </div>
 
         <div className="hpt-header-right">
-          <div className="hpt-mode-tabs">
-            <button type="button" className={mode === 'community' ? 'is-active' : ''} onClick={() => onSwitchMode('community')} data-portal-tab="community">
-              {es ? 'Portal Comunidad' : 'Community Portal'}
-            </button>
-            <button type="button" className={mode === 'admin' ? 'is-active' : ''} onClick={() => onSwitchMode('admin')} data-portal-tab="admin">
-              <Lock size={12} /> {es ? 'Back Office' : 'Back Office'}
-            </button>
-          </div>
+          {/* Back Office is hidden from public Portal view (only visible when Jalal opens private Back Office via Ctrl+Shift+Alt+J or #/admin) */}
+          {mode === 'admin' && (
+            <>
+              <div className="hpt-mode-tabs">
+                <button type="button" onClick={() => onSwitchMode('community')} data-portal-tab="community">
+                  {es ? 'Portal Comunidad' : 'Community Portal'}
+                </button>
+                <button type="button" className="is-active" onClick={() => onSwitchMode('admin')} data-portal-tab="admin">
+                  <Lock size={12} /> {es ? 'Back Office' : 'Back Office'}
+                </button>
+              </div>
 
-          <label className="hpt-role-switch" title="Simulación local de roles (sin servidor de autenticación real)">
-            <UserCog size={13} />
-            <select
-              value={state.activeActorId}
-              onChange={(e) => {
-                setErrors([]);
-                setNotice(null);
-                setState((prev) => ({ ...prev, activeActorId: e.target.value }));
-              }}
-              data-portal-role-select
-            >
-              {state.members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.nombre} [{m.rol}]
-                </option>
-              ))}
-            </select>
-          </label>
+              <label className="hpt-role-switch" title="Simulación local de roles (solo consola privada)">
+                <UserCog size={13} />
+                <select
+                  value={state.activeActorId}
+                  onChange={(e) => {
+                    setErrors([]);
+                    setNotice(null);
+                    setState((prev) => ({ ...prev, activeActorId: e.target.value }));
+                  }}
+                  data-portal-role-select
+                >
+                  {state.members.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.nombre} [{m.rol}]
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
         </div>
       </header>
 
@@ -427,57 +474,93 @@ export const PortalScreen: React.FC<PortalScreenProps> = ({ mode, settings, onSw
           </section>
 
           <section className="hpt-panel">
-            <h2><Upload size={15} /> {es ? 'Enviar paquete de datos (JSON sin código)' : 'Submit data package (code-free JSON)'}</h2>
+            <div className="hpt-row-between" style={{ marginBottom: 10 }}>
+              <h2 style={{ margin: 0 }}><Upload size={15} /> {es ? 'Adjuntar propuesta (rápido o JSON)' : 'Submit package (quick or JSON)'}</h2>
+              <div className="hpt-mode-tabs" style={{ padding: 2 }}>
+                <button type="button" className={expressMode ? 'is-active' : ''} onClick={() => setExpressMode(true)}>
+                  <Sparkles size={11} /> {es ? 'Rápido' : 'Quick'}
+                </button>
+                <button type="button" className={!expressMode ? 'is-active' : ''} onClick={() => setExpressMode(false)}>
+                  {es ? 'Completo' : 'Full'}
+                </button>
+              </div>
+            </div>
             {!perms.canSubmit ? (
               <p className="hpt-muted">
-                {es ? 'El rol «visitante» solo explora. Cambia a «autor», «editor» o «propietario» arriba para probar el envío.' : 'Visitor role is read-only.'}
+                {es ? 'El rol «visitante» solo explora.' : 'Visitor role is read-only.'}
               </p>
             ) : (
               <form className="hpt-form" onSubmit={handleSubmit} data-portal-submit-form>
-                <label className="hpt-file-btn">
-                  <FileJson size={14} />
-                  <span>{es ? 'Cargar archivo .json (opcional)' : 'Load .json file (optional)'}</span>
-                  <input type="file" accept=".json,application/json" onChange={(e) => void handleJsonUpload(e.target.files?.[0])} hidden />
-                </label>
+                <div
+                  className={`nm-portal-dropzone ${dragOver ? 'is-over' : ''}`}
+                  onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOver(false);
+                    void handleJsonUpload(e.dataTransfer.files?.[0]);
+                  }}
+                >
+                  <FileJson size={18} color="#e6c484" />
+                  <div className="nm-drop-copy">
+                    <strong>{es ? 'Arrastra un archivo .json aquí (autocompleta todo)' : 'Drop a .json package here (auto-fills everything)'}</strong>
+                    <small>{es ? 'Sin código ejecutable · Validación automática de licencia' : 'Code-free JSON · Automatic license check'}</small>
+                  </div>
+                  <div className="nm-drop-actions">
+                    <label className="hpt-mini-btn" style={{ cursor: 'pointer' }}>
+                      <span>{es ? 'Elegir archivo' : 'Browse File'}</span>
+                      <input type="file" accept=".json,application/json" onChange={(e) => void handleJsonUpload(e.target.files?.[0])} hidden />
+                    </label>
+                    <button type="button" className="hpt-mini-btn" onClick={downloadTemplateJson}>
+                      <Download size={12} /> {es ? 'Plantilla' : 'Template'}
+                    </button>
+                  </div>
+                </div>
 
                 <div className="hpt-two">
-                  <label>Ciudad *<input value={draft.ciudad} onChange={(e) => setDraft({ ...draft, ciudad: e.target.value })} placeholder="Ej. Toledo" /></label>
-                  <label>País *<input value={draft.pais} onChange={(e) => setDraft({ ...draft, pais: e.target.value })} placeholder="España" /></label>
+                  <label>{es ? 'Ciudad / Obra *' : 'City / Work *'}<input value={draft.ciudad} onChange={(e) => setDraft({ ...draft, ciudad: e.target.value })} placeholder="Ej. Toledo" /></label>
+                  <label>{es ? 'País *' : 'Country *'}<input value={draft.pais} onChange={(e) => setDraft({ ...draft, pais: e.target.value })} placeholder="España" /></label>
                 </div>
                 <div className="hpt-two">
-                  <label>Año / corte representado *<input value={draft.anioRepresentado} onChange={(e) => setDraft({ ...draft, anioRepresentado: e.target.value })} placeholder="c. 1250 d. C." /></label>
-                  <label>Autoría *<input value={draft.autorNombre} onChange={(e) => setDraft({ ...draft, autorNombre: e.target.value })} placeholder="Nombre / institución" /></label>
+                  <label>{es ? 'Año / época *' : 'Year / period *'}<input value={draft.anioRepresentado} onChange={(e) => setDraft({ ...draft, anioRepresentado: e.target.value })} placeholder="c. 1250 d. C." /></label>
+                  <label>{es ? 'Tu nombre / institución *' : 'Author / institution *'}<input value={draft.autorNombre} onChange={(e) => setDraft({ ...draft, autorNombre: e.target.value })} placeholder="Nombre / institución" /></label>
                 </div>
-                <div className="hpt-two">
-                  <label>Latitud (vacío = null)<input value={draft.lat} onChange={(e) => setDraft({ ...draft, lat: e.target.value })} placeholder="39.8628" /></label>
-                  <label>Longitud (vacío = null)<input value={draft.lng} onChange={(e) => setDraft({ ...draft, lng: e.target.value })} placeholder="-4.0273" /></label>
-                </div>
-                <label>Ficha científica *<textarea rows={3} value={draft.descripcion} onChange={(e) => setDraft({ ...draft, descripcion: e.target.value })} placeholder="Descripción urbana y arquitectónica verificable (mín. 40 caracteres)…" /></label>
+                <label>{es ? 'Descripción breve verificable *' : 'Verifiable historical note *'}<textarea rows={3} value={draft.descripcion} onChange={(e) => setDraft({ ...draft, descripcion: e.target.value })} placeholder="Descripción urbana y arquitectónica verificable (mín. 40 caracteres)…" /></label>
                 <div className="hpt-two">
                   <label>
-                    Certeza *
-                    <select value={draft.certeza} onChange={(e) => setDraft({ ...draft, certeza: e.target.value as CertaintyTag })}>
-                      <option value="verificada">verificada</option>
-                      <option value="probable">probable</option>
-                      <option value="hipotetica">hipotetica</option>
-                    </select>
-                  </label>
-                  <label>
-                    Licencia obligatoria *
+                    {es ? 'Licencia *' : 'License *'}
                     <select value={draft.licencia} onChange={(e) => setDraft({ ...draft, licencia: e.target.value })}>
                       <option value="">— Selecciona licencia —</option>
                       {ALLOWED_LICENSES.map((lic) => <option key={lic} value={lic}>{lic}</option>)}
                     </select>
                   </label>
+                  <label>{es ? 'Fuente oficial (sin Wikipedia) *' : 'Official source URL *'}<input value={draft.fuenteUrl} onChange={(e) => setDraft({ ...draft, fuenteUrl: e.target.value })} placeholder="https://whc.unesco.org/..." /></label>
                 </div>
-                <label>Fuente documental (https://…, sin Wikipedia) *<input value={draft.fuenteUrl} onChange={(e) => setDraft({ ...draft, fuenteUrl: e.target.value })} placeholder="https://whc.unesco.org/..." /></label>
-                <div className="hpt-two">
-                  <label>Créditos obligatorios *<input value={draft.creditos} onChange={(e) => setDraft({ ...draft, creditos: e.target.value })} placeholder="Autor, colección, año" /></label>
-                  <label>Ruta assets locales (sin Sketchfab)<input value={draft.assetsLocales} onChange={(e) => setDraft({ ...draft, assetsLocales: e.target.value })} placeholder="assets/ciudades/toledo/" /></label>
-                </div>
+                <label>{es ? 'Créditos *' : 'Credits *'}<input value={draft.creditos} onChange={(e) => setDraft({ ...draft, creditos: e.target.value })} placeholder="Autor, colección, año" /></label>
+
+                {!expressMode && (
+                  <>
+                    <div className="hpt-two">
+                      <label>{es ? 'Latitud (opcional)' : 'Latitude (optional)'}<input value={draft.lat} onChange={(e) => setDraft({ ...draft, lat: e.target.value })} placeholder="39.8628" /></label>
+                      <label>{es ? 'Longitud (opcional)' : 'Longitude (optional)'}<input value={draft.lng} onChange={(e) => setDraft({ ...draft, lng: e.target.value })} placeholder="-4.0273" /></label>
+                    </div>
+                    <div className="hpt-two">
+                      <label>
+                        {es ? 'Certeza' : 'Certainty'}
+                        <select value={draft.certeza} onChange={(e) => setDraft({ ...draft, certeza: e.target.value as CertaintyTag })}>
+                          <option value="verificada">verificada</option>
+                          <option value="probable">probable</option>
+                          <option value="hipotetica">hipotetica</option>
+                        </select>
+                      </label>
+                      <label>{es ? 'Ruta assets locales (opcional)' : 'Local assets path'}<input value={draft.assetsLocales} onChange={(e) => setDraft({ ...draft, assetsLocales: e.target.value })} placeholder="assets/ciudades/toledo/" /></label>
+                    </div>
+                  </>
+                )}
+
                 <label className="hpt-check">
                   <input type="checkbox" checked={draft.confirmaLicencia} onChange={(e) => setDraft({ ...draft, confirmaLicencia: e.target.checked })} />
-                  <span>{es ? 'Confirmo registro de licencia completo y ausencia de código ejecutable o enlaces externos.' : 'I confirm complete license metadata and zero executable code or external links.'}</span>
+                  <span>{es ? 'Confirmo licencia libre verificada y cero código ejecutable o enlaces externos.' : 'I confirm complete license metadata and zero executable code or external links.'}</span>
                 </label>
 
                 <button type="submit" className="hpt-primary-btn" data-portal-submit-btn>
@@ -503,6 +586,27 @@ export const PortalScreen: React.FC<PortalScreenProps> = ({ mode, settings, onSw
           </section>
         ) : (
           <div className="hpt-admin-stack" data-portal-admin>
+            {/* Private Owner System & Stack Telemetry Panel */}
+            <section className="hpt-panel nm-admin-telemetry">
+              <div className="hpt-row-between">
+                <h2><Cpu size={15} color="#e6c484" /> {es ? 'Panel Privado de Sistema · Arquitectura, Módulos y Catálogo' : 'Private System Telemetry · Stack, Modules & Catalog'}</h2>
+                <span className="hpt-pill is-gold">SOLO PROPIETARIO · Ctrl+Shift+Alt+J</span>
+              </div>
+              <div className="nm-admin-kpis">
+                <div><strong>{telemetry.works}</strong><small>{es ? 'Obras totales' : 'Total works'}</small></div>
+                <div><strong>{telemetry.mapped}</strong><small>{es ? 'Geolocalizadas' : 'Mapped globe'}</small></div>
+                <div><strong>{telemetry.uni3d} / {telemetry.uni}</strong><small>{es ? 'UNI con 3D' : 'UNI with 3D'}</small></div>
+                <div><strong>{telemetry.total3d}</strong><small>{es ? 'Total 3D activos' : 'Active 3D'}</small></div>
+                <div><strong>{telemetry.architects}</strong><small>{es ? 'Arquitectos' : 'Architects'}</small></div>
+                <div><strong>{telemetry.harte}</strong><small>HARTE</small></div>
+              </div>
+              <div className="nm-admin-stack-grid">
+                <div><Layers size={13} /> <span><strong>Motor 3D:</strong> Three.js WebGL2 · ACESFilmic / AgX · MapLibre GL Globe · PMREM HDRI</span></div>
+                <div><ShieldCheck size={13} /> <span><strong>Seguridad:</strong> 0 enlaces externos · 0 Wikipedia · Validación JSON + licencias MIT / CC0 / CC BY</span></div>
+                <div><Globe2 size={13} /> <span><strong>Despliegue:</strong> GitHub Pages SPA + Service Worker acotado (recomendado Cloudflare Access + R2 para edición remota en vivo)</span></div>
+              </div>
+            </section>
+
             <section className="hpt-panel">
               <div className="hpt-row-between">
                 <h2>{es ? 'Cola de revisión' : 'Review queue'} ({state.packages.length})</h2>

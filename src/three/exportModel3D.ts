@@ -167,6 +167,32 @@ export async function exportObject3D(
  * Uses dynamic imports for the 7 flagship builders so the initial bundle stays lean.
  */
 export async function exportWorkModelById(workId: string, format: ExportFormat3D): Promise<void> {
+  const { isVoltaBcnWorkId, VOLTA_BCN_REGISTRY } = await import('./voltaBcn/registry');
+  if (isVoltaBcnWorkId(workId)) {
+    const spec = VOLTA_BCN_REGISTRY[workId];
+    const [{ compile, ensureRuntimeTextures, single }, mod] = await Promise.all([
+      import('./voltaBcn/runtime/kit.js'),
+      spec.loader(),
+    ]);
+    ensureRuntimeTextures();
+    const compiled = await compile(mod, 0);
+    const obj = single(compiled);
+    if (spec.resetSiteJoint && obj.J?.site) {
+      obj.J.site.position.set(0, 0, 0);
+      obj.J.site.rotation.set(0, 0, 0);
+    }
+    const group = new THREE.Group();
+    group.name = workId;
+    group.rotation.y = spec.studioYaw;
+    group.add(obj);
+    group.updateMatrixWorld(true);
+    try {
+      await exportObject3D(group, workId, format);
+    } finally {
+      disposeGroup(group);
+    }
+    return;
+  }
   if (workId === 'neue-nationalgalerie' || workId === 'la-tourette' || workId === 'pabellon-barcelona' || workId === 'casa-farnsworth' || workId === 'casa-cascada') {
     const visit = workId === 'neue-nationalgalerie' ? await (await import('./berlin/model')).loadBerlin()
       : workId === 'la-tourette'

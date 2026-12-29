@@ -1,12 +1,11 @@
 import { SpatialMenu } from '../spatial/SpatialMenu';
-import { Box as ModelIcon, ChevronLeft as SlidePrev, ChevronRight as SlideNext, Play as SlidePlay, Pause as SlidePause } from 'lucide-react';
+import { ChevronLeft as SlidePrev, ChevronRight as SlideNext, Play as SlidePlay, Pause as SlidePause } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AudioLines,
   Maximize,
   Minimize,
   Search,
-  Swords,
   VolumeX,
   X,
 } from 'lucide-react';
@@ -408,13 +407,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({
           <span className="hi-enter-rim-bot" aria-hidden="true" />
           <span className="hi-enter-label">ENTER</span>
         </button>
-        <div className="v7-hero-links">
-          {onNavigate && <button className="hi-daily-pill" type="button" disabled={entering} onClick={()=>onNavigate('atelier')}><ModelIcon size={16}/> Atelier 3D</button>}
-          <button type="button" className="hi-daily-pill" disabled={entering}
-          onClick={() => location.assign('duelo.html')}>
-          <Swords size={16} /> {es ? 'Duelo de Reinos' : 'Duel of Kingdoms · ES'}
-        </button>
-        </div>
       </section>
 
       <div className="nm-start-bottom-right" hidden={entering || searchOpen}>
@@ -443,7 +435,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         </div>
       </div>
 
-      {/* Bottom sculpted bezel dock: AUDIO ON/OFF + mini rotary dial + active era caption */}
+      {/* Bottom sculpted bezel dock: ONLY AUDIO ON/OFF + mini rotary dial (no spoilers before entering) */}
       <footer className="hi-bottom" aria-hidden={entering}>
         <div className="nm-start-dock-pod">
           <div className="nm-start-dock-row">
@@ -470,9 +462,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({
               onClick={onToggleSound}
             />
           </div>
-          <span className="hi-slide-caption" key={slide.id}>
-            {t(slide.era, lang)} · {t(slide.title, lang)}
-          </span>
         </div>
       </footer>
 

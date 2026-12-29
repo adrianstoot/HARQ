@@ -1440,13 +1440,29 @@ export class GlobeScene {
   }
 
   private resolveUnitKind(route: TacticalUnitRoute): GlobeUnitKind {
+    const labelStr = `${route.label.es} ${route.label.en}`.toLowerCase();
     if (route.kind === 'fleet') {
-      if (this.historicalWorldId === 'espana' || this.historicalWorldId === 'portugal' || this.historicalWorldId === 'francia' || this.historicalWorldId === 'reino-unido') {
-        return 'caravel';
+      if (this.historicalWorldId === 'espana' || this.historicalWorldId === 'reino-unido' || this.historicalWorldId === 'francia') {
+        return this.historicalDisplayYear >= 1520 ? 'galleon' : 'caravel';
       }
+      if (this.historicalWorldId === 'portugal') return 'caravel';
+      if (this.historicalWorldId === 'marruecos' || this.historicalWorldId === 'otomano') return 'dhow';
       return 'trireme';
     }
-    if (this.historicalWorldId === 'marruecos' || this.historicalWorldId === 'egipto') return 'caravan';
+    if (labelStr.includes('asedio') || labelStr.includes('siege') || labelStr.includes('catapult') || labelStr.includes('artiller')) {
+      return 'siege';
+    }
+    if (this.historicalWorldId === 'espana' || this.historicalWorldId === 'portugal') {
+      return this.historicalDisplayYear >= 1490 ? 'tercio' : 'cavalry';
+    }
+    if (this.historicalWorldId === 'marruecos' || this.historicalWorldId === 'otomano') {
+      return labelStr.includes('caravan') || labelStr.includes('sahar') ? 'caravan' : 'cavalry';
+    }
+    if (this.historicalWorldId === 'egipto') return 'caravan';
+    if (this.historicalWorldId === 'grecia') return 'hoplite';
+    if (this.historicalWorldId === 'francia' || this.historicalWorldId === 'reino-unido') {
+      return this.historicalDisplayYear >= 1650 ? 'line-infantry' : 'cavalry';
+    }
     return 'legion';
   }
 
@@ -1472,7 +1488,7 @@ export class GlobeScene {
         lng: pt.lng,
         lat: pt.lat,
         headingDeg,
-        scale: isFleet ? 1.15 : 0.95,
+        scale: isFleet ? 1.38 : 1.28,
         accent: activeTheme?.gold ?? '#c48a5a',
       });
       arcs3d.push({
@@ -1531,7 +1547,7 @@ export class GlobeScene {
         lng: pt.lng,
         lat: pt.lat,
         headingDeg,
-        scale: isFleet ? 1.15 : 0.95,
+        scale: isFleet ? 1.38 : 1.28,
         accent: activeTheme?.gold ?? '#c48a5a',
       });
       arcs3d.push({

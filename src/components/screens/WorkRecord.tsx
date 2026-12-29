@@ -40,6 +40,7 @@ import { RestorationMission } from '@/components/ui/RestorationMission';
 import { recordText } from '@/components/ui/recordText';
 import { EraMotif, extractMaterialSwatches } from '@/components/ui/EraMotif';
 import { getChingEnrichmentForWork } from '@/data/chingWorkEnrichment';
+import { getV7LibrosForWork, V7_LIBROS_ASPECTO_LABELS } from '@/data/v7LibrosEnrichment';
 import { VALENCIA_CAPA_LABELS } from '@/data/v4Enrichment';
 import { harteForBuilding } from '@/data/harteCatalog';
 import { RESTAURACION_POR_OBRA } from '@/data/restorationData';
@@ -107,6 +108,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
   const titleCardRef = useRef<HTMLDivElement>(null);
   useHarqSpringEntrance(titleCardRef, [work.id], { y: 12, scale: 0.97, delay: 20, stiffness: 290, damping: 26 });
   const linkedHarte = harteForBuilding(work.id);
+  const v7Libros = getV7LibrosForWork(work.id);
   const restorationLayer = RESTAURACION_POR_OBRA[work.id];
   const isRuinOrRestored =
     work.conservationState === 'ruin' ||
@@ -527,6 +529,120 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                       <li key={i}>{d}</li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {v7Libros && (
+                <div className="wrh-block" data-v7-libros-section>
+                  <h3>
+                    {es
+                      ? `Bibliografía de estudio verificada (${v7Libros.libros.length} ${v7Libros.libros.length === 1 ? 'libro' : 'libros'})`
+                      : `Verified study bibliography (${v7Libros.libros.length} ${v7Libros.libros.length === 1 ? 'book' : 'books'})`}
+                  </h3>
+                  <p className="wrh-note" style={{ marginBottom: 8 }}>
+                    {es
+                      ? 'Referencias libro + página y síntesis en palabras propias. Figuras indicadas únicamente como localización para futuro redibujo en grafismo HARQ.'
+                      : 'Book + page citations and own-words synthesis. Located figures serve solely as references for future HARQ drafting.'}
+                  </p>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {v7Libros.libros.map((lib, i) => (
+                      <div
+                        key={i}
+                        style={{
+                          border: '1px solid rgba(255,255,255,0.12)',
+                          borderLeft: '3px solid rgba(228,197,135,0.7)',
+                          padding: '6px 8px',
+                          fontSize: 11,
+                          background: 'rgba(255,255,255,0.03)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap' }}>
+                          <strong>{lib.titulo}</strong>
+                          <span style={{ color: '#e4c587', fontWeight: 600, fontSize: 10 }}>{lib.rol}</span>
+                        </div>
+                        <div className="wrh-mono" style={{ opacity: 0.78, marginTop: 2, fontSize: 10.5 }}>
+                          {lib.paginas}
+                          {lib.mencionesVerificadas
+                            ? ` · ${lib.mencionesVerificadas} ${es ? 'págs. verificadas' : 'verified pp.'}`
+                            : ''}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {v7Libros.discrepancias && v7Libros.discrepancias.length > 0 && (
+                    <div
+                      data-v7-libros-discrepancias
+                      style={{
+                        marginTop: 8,
+                        borderLeft: '2px solid #fbbf24',
+                        paddingLeft: 8,
+                        fontSize: 11,
+                      }}
+                    >
+                      <div style={{ color: '#fbbf24', fontWeight: 600, fontSize: 10.5, marginBottom: 3 }}>
+                        {es ? 'Discrepancias verificadas entre fuentes (sin promediar)' : 'Verified source discrepancies (unaveraged)'}
+                      </div>
+                      <ul className="wrh-bullets" style={{ margin: 0 }}>
+                        {v7Libros.discrepancias.map((d, i) => (
+                          <li key={i}>{d}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {v7Libros.elementos.length > 0 && (
+                    <details style={{ marginTop: 8 }}>
+                      <summary
+                        style={{
+                          cursor: 'pointer',
+                          color: '#e4c587',
+                          fontSize: 11,
+                          fontWeight: 600,
+                        }}
+                      >
+                        {es
+                          ? `Síntesis arquitectónica en palabras propias (${v7Libros.elementos.length})`
+                          : `Own-words architectural synthesis (${v7Libros.elementos.length})`}
+                      </summary>
+                      <ul className="wrh-bullets" style={{ marginTop: 6, fontSize: 11 }}>
+                        {v7Libros.elementos.map((el, i) => (
+                          <li key={i}>
+                            <strong style={{ color: '#f3dfb0' }}>
+                              {es ? V7_LIBROS_ASPECTO_LABELS[el.aspecto].es : V7_LIBROS_ASPECTO_LABELS[el.aspecto].en}
+                            </strong>{' '}
+                            <span style={{ opacity: 0.72 }}>({el.fuente})</span>: {el.texto}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+
+                  {v7Libros.figuras.length > 0 && (
+                    <details style={{ marginTop: 6 }}>
+                      <summary
+                        style={{
+                          cursor: 'pointer',
+                          color: '#e4c587',
+                          fontSize: 11,
+                          fontWeight: 600,
+                        }}
+                      >
+                        {es
+                          ? `Figuras localizadas para redibujo HARQ (${v7Libros.figuras.length})`
+                          : `Located figures for HARQ redraw (${v7Libros.figuras.length})`}
+                      </summary>
+                      <ul className="wrh-bullets" style={{ marginTop: 6, fontSize: 10.5, opacity: 0.88 }}>
+                        {v7Libros.figuras.map((fig, i) => (
+                          <li key={i}>
+                            <strong>{fig.tipo}</strong> · {fig.fuente}{' '}
+                            <span className="wrh-mono" style={{ opacity: 0.8 }}>({fig.paginas})</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                 </div>
               )}
 
