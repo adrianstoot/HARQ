@@ -3,13 +3,14 @@ import type {VisitModel} from '../visit/model'
 
 // Share one reflected camera between three levels. Only the reflecting
 // plane closest to the visitor is sampled. No reflection pass in plan views.
-export function museumReflections(model:VisitModel){
+export function museumReflections(model:VisitModel,villa=false){
   const target=new T.WebGLRenderTarget(720,456,{depthBuffer:true})
   const eye=new T.PerspectiveCamera(),dir=new T.Vector3(),size=new T.Vector2()
   const image:{value:T.Texture|null}={value:null}
   const active={value:-20}
   const last=new T.Matrix4(),projection=new T.Matrix4()
-  for(const name of ['polished','pond']){
+  const primary=villa?'lino':'polished'
+  for(const name of villa?['lino','pvc']:['polished','pond']){
     const material=model.materials.get(name)!
     const before=material.onBeforeCompile.bind(material)
     const key=material.customProgramCacheKey()
@@ -45,8 +46,8 @@ export function museumReflections(model:VisitModel){
       const {x,y,z}=camera.position
       const old=active.value
       active.value=-20
-      if(renderer.clippingPlanes.length||y>10||!model.root.visible||!model.pieces.some(p=>p.finish.name==='polished'&&p.node.visible&&p.node.material===p.finish&&p.node.position.y===0))return
-      const plane=y>0&&Math.max(Math.abs(x),Math.abs(z))<29?0:
+      if(renderer.clippingPlanes.length||y>10||!model.root.visible||!model.pieces.some(p=>(p.finish.name===primary||villa&&p.finish.name==='pvc')&&p.node.visible&&p.node.material===p.finish&&p.node.position.y===0))return
+      const plane=villa?(x>-10&&x<14.5&&z>-8&&z<7.4&&y>.1&&y<3.16?0:null):y>0&&Math.max(Math.abs(x),Math.abs(z))<29?0:
         y<-.22&&Math.abs(z)<27?(x< -54?-5.57:x> -5&&x<33?-5.6:null):null
       if(plane===null||y<=plane)return
       renderer.getDrawingBufferSize(size)

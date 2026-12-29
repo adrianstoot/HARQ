@@ -1,3 +1,8 @@
+import {villaDoors} from '../tugendhat/doors'
+import {starts as villaStops} from '../tugendhat/navigation'
+import {views as villaViews} from '../tugendhat/views'
+import {loadVilla} from '../tugendhat/model'
+import {landscape as brno} from '../tugendhat/landscape'
 import {museumOptics} from '../berlin/optics'
 import {museumReflections} from '../berlin/reflections'
 import {landscape as kulturforum} from '../berlin/landscape'
@@ -99,8 +104,8 @@ export class VisitScene {
   private water?:ReturnType<typeof poolMirror>
   private polished?:ReturnType<typeof marbleMirror>
   private basinTick?:(t:number,flow:number)=>void
-  private garden:ReturnType<typeof kulturforum>|ReturnType<typeof landscape> | ReturnType<typeof forest>
-  private doors?:ReturnType<typeof createDoors>|ReturnType<typeof conventDoors>|ReturnType<typeof galleryDoors>
+  private garden:ReturnType<typeof brno>|ReturnType<typeof kulturforum>|ReturnType<typeof landscape> | ReturnType<typeof forest>
+  private doors?:ReturnType<typeof createDoors>|ReturnType<typeof conventDoors>|ReturnType<typeof galleryDoors>|ReturnType<typeof villaDoors>
   private lastDoor=''
   onDoor?:(door:ReturnType<ReturnType<typeof createDoors>['nearby']>)=>void
   inspect?: (surface:string)=>void
@@ -136,12 +141,12 @@ export class VisitScene {
   readonly ready:Promise<void>
   readonly tour:Promenade
 
-  constructor(private host:HTMLElement,quality:GraphicsQuality,mark:Marker,escape:()=>void,private wright:boolean,private fox=false,private convent=false,private berlin=false){
+  constructor(private host:HTMLElement,quality:GraphicsQuality,mark:Marker,escape:()=>void,private wright:boolean,private fox=false,private convent=false,private berlin=false,private tug=false){
     if(berlin){
       this.camera.far=540
-      this.hour=19.3
+      this.hour=tug?10:19.3
     }
-    this.poses=berlin?berlinViews:convent?conventViews:wright?house:fox?plano:barcelona
+    this.poses=tug?villaViews:berlin?berlinViews:convent?conventViews:wright?house:fox?plano:barcelona
     this.mobile=host.clientWidth<760
     this.ultra=quality==='ultra'
     const renderer=this.renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
@@ -157,12 +162,13 @@ export class VisitScene {
     sun.shadow.mapSize.set(resolution,resolution)
     Object.assign(sun.shadow.camera,{left:-34,right:34,top:25,bottom:-25,near:3,far:138})
     if(convent)Object.assign(sun.shadow.camera,{left:-54,right:54,top:50,bottom:-50,near:.5,far:213})
-    if(berlin)Object.assign(sun.shadow.camera,{left:-78,right:78,top:69,bottom:-69,near:.5,far:235})
+    if(tug)Object.assign(sun.shadow.camera,{left:-32,right:32,top:26,bottom:-26,near:.5,far:222})
+    else if(berlin)Object.assign(sun.shadow.camera,{left:-78,right:78,top:69,bottom:-69,near:.5,far:235})
     sun.shadow.camera.updateProjectionMatrix()
     sun.shadow.bias=-.00013
     sun.shadow.normalBias=.018
     if(berlin){
-      this.doors=galleryDoors()
+      this.doors=tug?villaDoors():galleryDoors()
       this.scene.add(this.doors.root)
       this.bindHouse(renderer.domElement)
     }else if(convent){
@@ -210,7 +216,7 @@ export class VisitScene {
     }
     this.scene.background=new T.Color(0xb2cfe1)
     this.scene.fog=new T.FogExp2(0xd1d7d2,this.berlin?.0033:.0052)
-    this.garden=(berlin?kulturforum:convent?hillside:wright?forest:fox?meadow:landscape)(this.invalidate)
+    this.garden=(tug?brno:berlin?kulturforum:convent?hillside:wright?forest:fox?meadow:landscape)(this.invalidate)
     this.scene.add(sun,sun.target,this.sky,this.garden.root)
     if(this.water)this.scene.add(this.water)
     this.orbit=new OrbitControls(this.camera,renderer.domElement)
@@ -288,7 +294,7 @@ export class VisitScene {
 
   private async load(){
     const {signal}=this.abort
-    new RGBELoader().loadAsync(this.berlin?'assets/berlin/twilight.hdr':'assets/pantheon/kloofendal_48d_partly_cloudy_puresky.hdr').then(hdr=>{
+    new RGBELoader().loadAsync(this.berlin&&!this.tug?'assets/berlin/twilight.hdr':'assets/pantheon/kloofendal_48d_partly_cloudy_puresky.hdr').then(hdr=>{
       if(signal.aborted){hdr.dispose();return}
       hdr.mapping=T.EquirectangularReflectionMapping
       this.scene.environment=this.hdr=hdr
@@ -296,7 +302,8 @@ export class VisitScene {
       this.sunlight(this.hour)
       this.update()
     }).catch(()=>{ /* Keep the fallback sky if the optional HDR is unavailable. */ })
-    if(this.berlin)this.model=await loadBerlin(signal,this.mobile)
+    if(this.tug)this.model=await loadVilla(signal,this.mobile)
+    else if(this.berlin)this.model=await loadBerlin(signal,this.mobile)
     else if(this.convent)this.model=await loadTourette(signal,this.mobile)
     else if(this.wright)this.model=await loadFallingwater(signal,this.mobile)
     else if(this.fox)this.model=await loadFarnsworth(signal,this.mobile)
@@ -308,7 +315,7 @@ export class VisitScene {
     if(signal.aborted){this.model.dispose();return}
     this.scene.add(this.model.root)
     if(this.berlin&&!this.mobile){
-      this.interiorMirror=museumReflections(this.model)
+      if(!this.tug||this.ultra)this.interiorMirror=museumReflections(this.model,this.tug)
       this.optics=museumOptics(this.renderer,this.ultra)
     }
     if(this.wright&&!this.mobile)this.interiorMirror=interiorReflection(this.model.materials.get('flag')!,this.model.materials.get('mirror')!)
@@ -324,7 +331,8 @@ export class VisitScene {
         this.lift||!this.garden.root.visible||Object.values(this.layers).includes(false))return
     const target=new T.WebGLCubeRenderTarget(128,{type:this.renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType})
     const probe=new T.CubeCamera(.12,120,target)
-    if(this.berlin)probe.position.set(-23.6,2.1,22.2)
+    if(this.tug)probe.position.set(6.54,1.51,3.98)
+    else if(this.berlin)probe.position.set(-23.6,2.1,22.2)
     else if(this.convent)probe.position.set(-25,-1,7)
     else if(this.river)probe.position.set(-3.3,1.73,6.94)
     else if(this.fox)probe.position.set(-2.28,2.91,2.25)
@@ -395,13 +403,14 @@ export class VisitScene {
   setBerlinPeriod(period:'mies'|'dca'){
     if(!this.berlin||period===this.period)return
     this.period=period
+    if(this.doors&&'period' in this.doors)this.doors.period(period==='mies')
     this.update()
   }
   private update(){
     const section=this.view==='section',plan=this.view==='plan2d'
     const clip=this.cut!==null
-    this.renderer.clippingPlanes=clip?[new T.Plane(new T.Vector3(0,-1,0),this.berlin?this.cut!*17-6:this.convent?this.cut!*24-10:this.cut!*(this.wright?10:this.fox?4.94:3.65))]:
-      section?[new T.Plane(new T.Vector3(0,0,-1),this.berlin?0:this.convent?-3:this.wright?-.9:this.fox?0:Z(7.55))]:
+    this.renderer.clippingPlanes=clip?[new T.Plane(new T.Vector3(0,-1,0),this.tug?this.cut!*12-4:this.berlin?this.cut!*17-6:this.convent?this.cut!*24-10:this.cut!*(this.wright?10:this.fox?4.94:3.65))]:
+      section?[new T.Plane(new T.Vector3(0,0,-1),this.tug?3.16:this.berlin?0:this.convent?-3:this.wright?-.9:this.fox?0:Z(7.55))]:
       plan?[new T.Plane(new T.Vector3(0,-1,0),this.convent?1.27:this.fox?2.54:1.22)]:[]
     const studio=section||plan||this.clay||this.view==='elevation'
     this.scene.background=studio?new T.Color(0xe4e0d9):(this.hdr??new T.Color(0xbad5e3))
@@ -431,6 +440,7 @@ export class VisitScene {
     this.sun.position.set(-Math.cos(phase)*56,7+high*(this.wright?42:45),25+high*9)
     if(this.convent)this.sun.position.set(-58*Math.cos(phase)*1.48-28,16+high*56,48+high*13)
     if(this.berlin)this.sun.position.set(Math.cos(phase)*102,12+high*78,64)
+    if(this.tug)this.sun.position.set(Math.cos(phase)*109+31,12+high*78,84)
     this.sun.color.set(0xffb875).lerp(new T.Color(0xfff6e8),Math.sqrt(high))
     this.sun.intensity=1.06+(this.wright?2.16:1.79)*high
     this.sky.intensity=.41+high*(this.wright?.36:.43)
@@ -503,7 +513,7 @@ export class VisitScene {
     this.flight=undefined
     this.orbit.enabled=false
     if(this.doors&&'auto' in this.doors)this.doors.auto(mode==='guided'||mode==='paused')
-    const start=spawn?(this.berlin?berlinStops:this.convent?conventStops:this.wright?starts:this.fox?foxStops:barcelonaStops)[spawn]:undefined
+    const start=spawn?(this.tug?villaStops:this.berlin?berlinStops:this.convent?conventStops:this.wright?starts:this.fox?foxStops:barcelonaStops)[spawn]:undefined
     this.tour.set(mode,progress,start?{...start}:undefined)
     this.tweenFov=mode==='walk'?68:61
     this.fit()
@@ -520,7 +530,10 @@ export class VisitScene {
       return
     }
     this.tour.tick(dt)
-    if(this.doors?.tick(dt,this.tour.mode==='walk'||this.berlin&&this.tour.mode!=='orbit'?this.camera:undefined))this.invalidate()
+    if(this.doors?.tick(dt,this.tour.mode==='walk'||this.berlin&&this.tour.mode!=='orbit'?this.camera:undefined)){
+      if(this.tug)this.dirty=true
+      else this.invalidate()
+    }
     this.refreshDoor()
     if(this.flight){
       const f=this.flight,t=T.MathUtils.smoothstep(time-f.time,0,860)

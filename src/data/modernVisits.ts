@@ -14,6 +14,11 @@ export const modernVisits:Record<string,[string,string,string,string][]>={
     ['section','¿Todas las losas llegan a las dos fachadas?','Observa las medias plantas y los huecos de doble altura. El corte simplifica el encaje de células con alturas distintas.','Trace the partial floors and double heights in this conceptual section through interlocking apartments.'],
     ['plan2d','¿Dónde se repite una misma crujía?','Sigue los tabiques transversales del cuerpo largo. El ritmo doméstico contrasta con el gran espacio colectivo.','Transverse walls establish a repeated bay along the residential wing.']
   ],
+  'villa-tugendhat':[
+    ['dining','¿Cómo se delimita el comedor?','Observa el medio cilindro de ébano y compara el zócalo de 1985 con el estado restaurado.','Observe the ebony half-cylinder. Compare the 1985 plinth with the restored finish.'],
+    ['glass','¿Dónde se guarda el vidrio?','Baja el paño en el recorrido y visita la sala de motores.','Lower a pane while walking, then visit the machine room.'],
+    ['section','¿Cómo cambia la cota de acceso?','La calle conecta con los dormitorios. El salón mira al jardín un nivel más abajo.','Enter at bedroom level. The living room overlooks the garden one floor below.']
+  ],
   'neue-nationalgalerie':[
     ['support','¿Dónde se apoya la cubierta?','Localiza la rótula sobre el pilar cruciforme y sigue la retícula hasta la esquina libre.','Locate the bearing over the cruciform column and trace the grid to the free corner.'],
     ['section','¿Qué esconde la terraza?','Compara la altura de la sala diáfana con la sala de la colección.','Compare the height of the clear-span hall with the collection gallery.'],

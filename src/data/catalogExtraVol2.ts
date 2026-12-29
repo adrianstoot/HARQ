@@ -1194,6 +1194,7 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: 'Salón continuo de 237 m² · ventanales mecanizados de 5 × 3,2 m escamoteables en el suelo', en: '237 m² open living floor · motorized 5 × 3.2 m glass walls retracting into floor' },
     materials: { es: 'Pilares metálicos cruciformes cromados, muro exento de ónice dorado, ébano de Macasar y vidrio', en: 'Chrome-plated steel cruciform columns, freestanding golden onyx wall, Macassar ebony and plate glass' },
     img: 'villa-tugendhat.jpg',
+    hasInteractive3D: true,
     summary: {
       es: 'Traslación doméstica directa de la espacialidad fluida del Pabellón de Barcelona. En el nivel principal panorámico, un solo muro de ónice traslúcido y un cilindro curvo de ébano zonifican el gran salón sin cerrarlo, mientras dos enormes vidrieras descienden eléctricamente en el suelo fundiendo la casa con el jardín.',
       en: 'Domestic translation of the Barcelona Pavilion’s fluid space. On the panoramic main level, a single golden onyx slab and a curved Macassar ebony screen zone the living room without enclosing it, while vast glass panels retract electrically into the floor to merge house and garden.',

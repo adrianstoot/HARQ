@@ -126,3 +126,8 @@
 }
 
 .ber-time{display:flex;flex-wrap:wrap;gap:4px;padding-block:4px 12px}.mv-panel .ber-time button{padding:7px 10px;font-size:12px;border:1px solid #ada18952;border-radius:20px}.mv-panel .ber-time button[aria-pressed=true]{color:#241f19;background:#dfc28a}
+
+@media (max-width: 650px) {
+  .mv-brno .mv-map {width:min(27vw,112px);max-height:17vh}
+  .mv-brno .fw-door {bottom:calc(88px + min(32vw, 17vh))}
+}

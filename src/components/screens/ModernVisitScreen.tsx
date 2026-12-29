@@ -1,3 +1,5 @@
+import {VillaMap,VillaStudy,villaPlaces} from './TugendhatStudy'
+import {starts as villaStops} from '@/three/tugendhat/navigation'
 import {BuildingPeriods} from './BuildingPeriods'
 import {BerlinMap,BerlinStudy,berlinPlaces} from './BerlinStudy'
 import {starts as berlinStops} from '@/three/berlin/navigation'
@@ -89,7 +91,7 @@ function MapInset({wright,fox,level,marker,pose}:{wright:boolean;fox:boolean;lev
   </svg>
 }
 
-function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,onBackToCatalog}:ModernVisitProps & {wright:boolean;fox?:boolean;convent?:boolean;berlin?:boolean}){
+function ModernVisitBase({wright,fox=false,convent=false,berlin=false,tug=false,settings,onBackToCatalog}:ModernVisitProps & {wright:boolean;fox?:boolean;convent?:boolean;berlin?:boolean;tug?:boolean}){
   const es=settings.lang==='es'
   const host=useRef<HTMLDivElement>(null)
   const scene=useRef<VisitScene|null>(null)
@@ -108,7 +110,7 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
   const [surface,setSurface]=useState('home')
   const [period,setPeriod]=useState<'mies'|'dca'>('dca')
   const original=period==='mies'
-  const [hour,setHour]=useState(berlin?19.3:11.5)
+  const [hour,setHour]=useState(tug?10:berlin?19.3:11.5)
   const [flow,setFlow]=useState(1)
   const [photo,setPhoto]=useState<'ready'|'busy'|'failed'>('ready')
   const [clay,setClay]=useState(false)
@@ -116,9 +118,9 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
   const [cut,setCut]=useState(1)
   const [layers,setLayers]=useState(initial)
   const walking=mode==='walk', touring=mode==='guided'||mode==='paused'
-  const Study=berlin?BerlinStudy:convent?TouretteStudy:wright?FallingwaterStudy:MiesStudy
-  const destinations=berlin?berlinStops:convent?conventStops:wright?starts:fox?foxStops:barcelonaStops
-  const places=berlin?berlinPlaces(es,original):convent?conventPlaces(es):points(es,wright,fox)
+  const Study=tug?VillaStudy:berlin?BerlinStudy:convent?TouretteStudy:wright?FallingwaterStudy:MiesStudy
+  const destinations=tug?villaStops:berlin?berlinStops:convent?conventStops:wright?starts:fox?foxStops:barcelonaStops
+  const places=tug?villaPlaces(es,original):berlin?berlinPlaces(es,original):convent?conventPlaces(es):points(es,wright,fox)
   const current=places.find(p=>p.id===preset)
   const views:Record<string,string>={
     orbit:es?'Vista general':'Overview',aerial:es?'Vista aérea':'Aerial view',
@@ -141,7 +143,7 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
         if(scrub.current)scrub.current.value=String(t)
         setLevel(floor)
         if(m==='paused')setMode('paused')
-      },()=>{sc.visit('orbit');setMode('orbit');setPreset('orbit')},wright,fox,convent,berlin)
+      },()=>{sc.visit('orbit');setMode('orbit');setPreset('orbit')},wright,fox,convent,berlin,tug)
     }catch(error){console.error(error);setStatus('error');return ()=>node.replaceChildren()}
     setNear(null)
     sc.onDoor=setNear
@@ -150,7 +152,7 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
       if(live){console.error(error);setStatus('error')}
     })
     return ()=>{live=false;sc.dispose();scene.current=null}
-  },[wright,fox,convent,berlin,settings.graphicsQuality,attempt])
+  },[wright,fox,convent,berlin,tug,settings.graphicsQuality,attempt])
   useEffect(()=>{
     const sc=scene.current
     if(!sc||status!=='ready')return
@@ -168,7 +170,7 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
     const sc=scene.current
     if(!sc||status!=='ready'||!pins||mode!=='orbit')return
     const nodes=Array.from(pinGroup.current!.children) as HTMLElement[]
-    const anchors=berlin?berlinPlaces(es,original):convent?conventPlaces(es):points(es,wright,fox)
+    const anchors=tug?villaPlaces(es,original):berlin?berlinPlaces(es,original):convent?conventPlaces(es):points(es,wright,fox)
     sc.onRender=()=>{
       const occupied:{x:number;y:number}[]=[]
       nodes.forEach((node,i)=>{
@@ -179,13 +181,13 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
     }
     sc.onRender()
     return ()=>{sc.onRender=undefined}
-  },[status,pins,mode,es,wright,fox,convent,berlin,preset])
+  },[status,pins,mode,es,wright,fox,convent,berlin,tug,original,preset])
 
   useEffect(()=>{
     if(berlin&&status==='ready')scene.current?.setBerlinPeriod(period)
   },[period,berlin,status])
   function compareRoom(){
-    const stops=['shop','cloak','cafe','desk','jointPost']
+    const stops=tug?['dining','glass','salon']:['shop','cloak','cafe','desk','jointPost']
     restore()
     show(stops[(stops.indexOf(preset)+1)%stops.length])
   }
@@ -220,7 +222,7 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
       const url=URL.createObjectURL(file)
       const a=document.createElement('a')
       a.href=url
-      a.download=(berlin?'Neue-Nationalgalerie':convent?'La-Tourette':wright?'Fallingwater':fox?'Farnsworth':'Barcelona')+(berlin?(original?'-1968':'-2021'):'')+'-'+preset+'-'+size+'.png'
+      a.download=(tug?'Villa-Tugendhat':berlin?'Neue-Nationalgalerie':convent?'La-Tourette':wright?'Fallingwater':fox?'Farnsworth':'Barcelona')+(tug?(original?'-1985':'-2012'):berlin?(original?'-1968':'-2021'):'')+'-'+preset+'-'+size+'.png'
       a.click()
       window.setTimeout(()=>URL.revokeObjectURL(url),15000)
       setPhoto('ready')
@@ -229,12 +231,12 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
   }
   const label=es?'Paseo guiado':'Guided walk'
   const walkLabel=es?'Recorrer':'Walk'
-  return <div className={"mv-visit fw-visit"+(convent||berlin?" lc-convent":"")+(panel==="study"?" fw-inspect":"")}>
+  return <div className={"mv-visit fw-visit"+(tug?" mv-brno":"")+(convent||berlin?" lc-convent":"")+(panel==="study"?" fw-inspect":"")}>
     <div ref={host} className="mv-stage"/>
     <div className="mv-head">
       <button onClick={onBackToCatalog}><ArrowLeft size={15}/>{es?'Obras':'Works'}</button>
-      <h1>{berlin?'Neue Nationalgalerie':convent?'Sainte-Marie de La Tourette':fox?(es?'Casa Farnsworth':'Edith Farnsworth House'):wright?(es?'Casa de la Cascada':'Fallingwater'):(es?'Pabellón de Barcelona':'Barcelona Pavilion')}</h1>
-      <p>{berlin?(original?'Ludwig Mies van der Rohe · 1968':(es?'Mies · Reforma Chipperfield · 2021':'Mies · Chipperfield restoration · 2021')):convent?'Le Corbusier · Iannis Xenakis · Éveux · 1953–1960':fox?'Mies van der Rohe · Plano, Illinois · 1945–1951':wright?'Frank Lloyd Wright · Bear Run · 1935–1939':'Mies van der Rohe · Lilly Reich · 1929 / 1986'}</p>
+      <h1>{tug?'Villa Tugendhat':berlin?'Neue Nationalgalerie':convent?'Sainte-Marie de La Tourette':fox?(es?'Casa Farnsworth':'Edith Farnsworth House'):wright?(es?'Casa de la Cascada':'Fallingwater'):(es?'Pabellón de Barcelona':'Barcelona Pavilion')}</h1>
+      <p>{tug?'Ludwig Mies van der Rohe · Brno · 1930':berlin?(original?'Ludwig Mies van der Rohe · 1968':(es?'Mies · Reforma Chipperfield · 2021':'Mies · Chipperfield restoration · 2021')):convent?'Le Corbusier · Iannis Xenakis · Éveux · 1953–1960':fox?'Mies van der Rohe · Plano, Illinois · 1945–1951':wright?'Frank Lloyd Wright · Bear Run · 1935–1939':'Mies van der Rohe · Lilly Reich · 1929 / 1986'}</p>
     </div>
     {status!=='ready'?<div className="mv-loading" role="status">
       <span>{status==='loading'?(es?'Preparando la visita…':'Preparing your visit…'):(es?'No se ha podido cargar el modelo.':'Unable to load model.')}</span>
@@ -243,7 +245,10 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
       {berlin&&!panel&&<BuildingPeriods<'mies'|'dca'>
         label={es?'Estado del edificio':'Building phase'}
         selected={period} select={setPeriod}
-        options={[
+        options={tug?[
+          {id:'mies',year:'1985',name:es?'Reforma':'Alterations',title:es?'Comparación parcial de acabados de 1985':'Selected finishes from 1985'},
+          {id:'dca',year:'2012',name:es?'Restauración':'Restoration',title:es?'Restauración de 2010–2012':'2010–2012 restoration'}
+        ]:[
           {id:'mies',year:'1968',name:'Mies',title:es?'Edificio original · recreación interpretativa':'Original building · interpretive model'},
           {id:'dca',year:'2021',name:'Chipperfield',title:es?'Rehabilitación de David Chipperfield Architects':'Restored by David Chipperfield Architects'}
         ]}
@@ -316,7 +321,8 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
         {mode!=='orbit'&&<button onClick={()=>show('orbit')}><X/>{es?'Salir':'Exit'}</button>}
       </nav>
       {mode!=='orbit'&&convent&&<TouretteMap level={level} marker={marker} pose={pose.current}/>}
-      {mode!=='orbit'&&berlin&&<BerlinMap level={level} marker={marker} pose={pose.current}/>}
+      {mode!=='orbit'&&tug&&<VillaMap level={level} marker={marker} pose={pose.current}/>}
+      {mode!=='orbit'&&berlin&&!tug&&<BerlinMap level={level} marker={marker} pose={pose.current}/>}
       {mode!=='orbit'&&!convent&&!berlin&&<MapInset marker={marker} wright={wright} fox={fox} level={level} pose={pose.current}/>}
       {walking&&<div className="mv-pad">{['W','A','S','D'].map((k,i)=>
         <button key={k} aria-label={k} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);scene.current?.tour.press('Key'+k,true)}} onLostPointerCapture={()=>scene.current?.tour.press('Key'+k,false)}>{['↑','←','↓','→'][i]}</button>)}</div>}
@@ -331,3 +337,4 @@ export const Fallingwater3DScreen=(props:ModernVisitProps)=><ModernVisitBase {..
 export const Tourette3DScreen=(props:ModernVisitProps)=><ModernVisitBase {...props} wright={false} convent/>
 
 export const Berlin3DScreen=(props:ModernVisitProps)=><ModernVisitBase {...props} wright={false} berlin/>
+export const Tugendhat3DScreen=(props:ModernVisitProps)=><ModernVisitBase {...props} wright={false} berlin tug/>

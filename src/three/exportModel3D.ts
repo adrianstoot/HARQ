@@ -193,8 +193,9 @@ export async function exportWorkModelById(workId: string, format: ExportFormat3D
     }
     return;
   }
-  if (workId === 'neue-nationalgalerie' || workId === 'la-tourette' || workId === 'pabellon-barcelona' || workId === 'casa-farnsworth' || workId === 'casa-cascada') {
-    const visit = workId === 'neue-nationalgalerie' ? await (await import('./berlin/model')).loadBerlin()
+  if (workId === 'villa-tugendhat' || workId === 'neue-nationalgalerie' || workId === 'la-tourette' || workId === 'pabellon-barcelona' || workId === 'casa-farnsworth' || workId === 'casa-cascada') {
+    const visit = workId === 'villa-tugendhat' ? await (await import('./tugendhat/model')).loadVilla()
+      : workId === 'neue-nationalgalerie' ? await (await import('./berlin/model')).loadBerlin()
       : workId === 'la-tourette'
       ? await (await import('./tourette/model')).loadTourette()
       : workId === 'casa-farnsworth'
@@ -202,7 +203,8 @@ export async function exportWorkModelById(workId: string, format: ExportFormat3D
       : workId === 'casa-cascada'
       ? await (await import('./fallingwater/model')).loadFallingwater()
       : await (await import('./barcelona/model')).loadPavilion();
-    const doors = workId === 'neue-nationalgalerie' ? (await import('./berlin/doors')).galleryDoors()
+    const doors = workId === 'villa-tugendhat' ? (await import('./tugendhat/doors')).villaDoors()
+      : workId === 'neue-nationalgalerie' ? (await import('./berlin/doors')).galleryDoors()
       : workId === 'la-tourette' ? (await import('./tourette/doors')).conventDoors() : null
     if (doors) {
       doors.display(visit.materials, null, true, 0)

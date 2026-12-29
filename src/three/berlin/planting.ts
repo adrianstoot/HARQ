@@ -165,15 +165,17 @@ export function berlinPlants(root:T.Group,load:(path:string)=>T.Texture,random:(
     }
   }
 
-  function ivy(x:number,z:number,h:number){
+  function ivy(x:number,z:number,h:number,front=false){
     const y=grade(z)+.04,phase=rand()*6.28
     const tint=new T.Color(rand()<.45?0x567844:0x416638)
     for(let t=0;t<h;t+=compact?.19:.115){
       const f=t/h,d=.14+.46*(1-f)
-      const p=new T.Vector3(x+.08*rand(),y+t,z+.39*Math.sin(phase+t*1.49))
+      const sway=.39*Math.sin(phase+t*1.49)
+      const p=front?new T.Vector3(x+sway,y+t,z+.03*rand()):new T.Vector3(x+.08*rand(),y+t,z+sway)
       for(const side of [-1,1]){
-        p.z+=side*d*rand()
-        spray(tips,p,side*.12,d+.19,.28+.21*rand(),.057,tint,.64+.71*rand(),4)
+        if(front)p.x+=side*d*rand()
+        else p.z+=side*d*rand()
+        spray(tips,p,(front?Math.PI/2:0)+side*.12,d+.19,.28+.21*rand(),.057,tint,.64+.71*rand(),4)
       }
     }
   }
