@@ -1,3 +1,4 @@
+import {BuildingPeriods} from './BuildingPeriods'
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppSettings,
@@ -243,6 +244,14 @@ export const Hagia3DScreen: React.FC<Hagia3DScreenProps> = ({ settings, onSwitch
         setSunHour(h);
         sceneRef.current?.setSunHour(h);
       }}
+      periodSwitch={<BuildingPeriods<HagiaMode>
+        label={es?'Estado histórico':'Historical state'}
+        selected={mode} select={applyMode}
+        options={[
+          {id:'byzantine562',name:es?'Bizantina · 562':'Byzantine · 562'},
+          {id:'istanbul',name:es?'Estambul':'Istanbul'}
+        ]}
+      />}
       extraLayerControls={
         <div className="hq-s3d-seg-block">
           <span className="hq-s3d-seg-label">{es ? 'Época y análisis' : 'Era & analysis'}</span>

@@ -1,3 +1,4 @@
+import {BuildingPeriods} from './BuildingPeriods'
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppSettings,
@@ -119,6 +120,12 @@ export const Work3DScreen: React.FC<Work3DScreenProps> = ({ settings, onSwitchWo
     }
     sceneRef.current?.select(null);
     sceneRef.current?.setCameraPreset(preset);
+    ambientAudio.playSubtleClick();
+  };
+
+  const changeAttic = (mode: AtticEraMode) => {
+    setAtticMode(mode);
+    sceneRef.current?.setAtticEra(mode);
     ambientAudio.playSubtleClick();
   };
 
@@ -255,6 +262,18 @@ export const Work3DScreen: React.FC<Work3DScreenProps> = ({ settings, onSwitchWo
         setSunHour(h);
         sceneRef.current?.setSunHour(h);
       }}
+      periodSwitch={<BuildingPeriods<AtticEraMode>
+        label={es?'Diseño del ático':'Attic state'}
+        selected={atticMode} select={changeAttic}
+        options={[
+          {id:'hadrianic',name:es?'Ático · s. II':'Attic · 2nd c.',title:es?'Estado adrianeo':'Hadrianic state'},
+          {id:'baroque18',name:es?'Ático · s. XVIII':'Attic · 18th c.',title:es?'Reforma de Paolo Posi':'Paolo Posi’s remodelling'}
+        ]}
+        jump={{label:es?'Ver interior':'View interior',go:()=>{
+          if(!layers.interiorOrder)toggleLayer('interiorOrder');
+          handleCameraPreset('interior');
+        }}}
+      />}
       extraLayerControls={
         <>
           <div className="hq-s3d-seg-block">
@@ -275,11 +294,7 @@ export const Work3DScreen: React.FC<Work3DScreenProps> = ({ settings, onSwitchWo
                 type="button"
                 className="hq-s3d-seg-btn"
                 data-active={atticMode === 'hadrianic'}
-                onClick={() => {
-                  setAtticMode('hadrianic');
-                  sceneRef.current?.setAtticEra('hadrianic');
-                  ambientAudio.playSubtleClick();
-                }}
+                onClick={() => changeAttic('hadrianic')}
               >
                 {es ? 'Siglo II' : '2nd c.'}
               </button>
@@ -287,11 +302,7 @@ export const Work3DScreen: React.FC<Work3DScreenProps> = ({ settings, onSwitchWo
                 type="button"
                 className="hq-s3d-seg-btn"
                 data-active={atticMode === 'baroque18'}
-                onClick={() => {
-                  setAtticMode('baroque18');
-                  sceneRef.current?.setAtticEra('baroque18');
-                  ambientAudio.playSubtleClick();
-                }}
+                onClick={() => changeAttic('baroque18')}
               >
                 {es ? 'Siglo XVIII' : '18th c.'}
               </button>

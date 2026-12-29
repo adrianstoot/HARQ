@@ -1,3 +1,4 @@
+import {BuildingPeriods} from './BuildingPeriods'
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppSettings,
@@ -338,6 +339,15 @@ export const Parthenon3DScreen: React.FC<Parthenon3DScreenProps> = ({ settings, 
         setSunHour(h);
         sceneRef.current?.setSunHour(h);
       }}
+      periodSwitch={<BuildingPeriods<ParthenonMode>
+        label={es?'Estado histórico':'Historical state'}
+        selected={mode} select={applyMode}
+        options={[
+          {id:'classical',name:es?'Clásico':'Classical'},
+          {id:'polychrome',name:es?'Policromía':'Polychromy'},
+          {id:'ruin',name:es?'Ruina':'Ruin'}
+        ]}
+      />}
       extraLayerControls={
         <>
           <div className="hq-s3d-seg-block">

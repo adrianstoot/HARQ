@@ -86,6 +86,7 @@ export interface Studio3DShellProps {
   sunHour?: number;
   onSunHourChange?: (h: number) => void;
   /** Optional extra controls rendered at the bottom of the Capas panel (e.g. Inscribed Sphere, Attic Era) */
+  periodSwitch?: React.ReactNode;
   extraLayerControls?: React.ReactNode;
   /** Optional rich custom construction/history timeline items */
   historyItems?: StudioTimelineItem[];
@@ -137,6 +138,7 @@ export const Studio3DShell: React.FC<Studio3DShellProps> = ({
   onToggleMaquette,
   sunHour = 11.75,
   onSunHourChange,
+  periodSwitch,
   extraLayerControls,
   historyItems,
   constructionContent,
@@ -219,6 +221,7 @@ export const Studio3DShell: React.FC<Studio3DShellProps> = ({
         <p>
           {t(work.city, lang).toUpperCase()}, {t(work.country, lang).toUpperCase()} · {t(work.dateLabel, lang).toUpperCase()}
         </p>
+        {periodSwitch}
       </div>
 
       {/* Top-Right Quiet Utility & View Controls */}

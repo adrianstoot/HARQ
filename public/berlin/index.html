@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>HARQ · Berlín · Dos fechas, un encuadre</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f2efe9;--gold:#e5c084;--line:#393934}
+body{margin:0 auto;width:min(94%,1680px);background:#121413;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{height:60px;border-bottom:1px solid var(--line);font-size:13px}
+header b,small{font:12px monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+h1{font:normal clamp(27px,3vw,53px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:19px 0}
+a{color:inherit;text-underline-offset:.25em;text-decoration-color:#948161}
+nav{gap:4px;justify-content:flex-start}
+button{color:inherit;background:transparent;border-radius:20px;cursor:pointer;font:inherit;font-size:13px;padding:8px 15px;border:1px solid var(--line)}
+button[aria-pressed=true]{color:#1a1814;background:var(--gold);border-color:transparent}
+button:hover{border-color:var(--gold)}
+#places{margin:0 0 15px}
+figure{margin:0}
+#frame{position:relative;overflow:hidden;border-radius:6px;isolation:isolate;--pos:50%;width:100%;margin:auto}
+img{display:block;width:100%;user-select:none;pointer-events:none}
+#past{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+input{cursor:ew-resize;opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;touch-action:pan-y}
+#frame:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+i{position:absolute;height:100%;top:0;left:var(--pos);width:2px;background:#fff;pointer-events:none;box-shadow:0 0 6px #0006}
+i:after{content:'↔';position:absolute;top:50%;left:0;transform:translate(-50%,-50%);border-radius:100%;background:#fffaf0;color:#171715;text-align:center;width:40px;font:22px/40px system-ui}
+#frame span{position:absolute;top:14px;left:14px;font:12px monospace;color:#fff4d8;background:#111917de;padding:7px 12px;border-radius:4px;pointer-events:none}
+#frame span:last-child{right:14px;left:auto}
+figcaption{padding:14px 0 23px}
+p{margin:0;max-width:79ch;color:#dbd9d2}
+footer{padding:18px 0 36px;border-top:1px solid var(--line);font-size:13px;color:#b9b8af}
+@media(min-width:950px){figure{max-width:min(100%,125vh);margin:auto}#places{justify-content:center}}
+@media(max-width:720px){.row{gap:10px}#places{margin:14px 0}button{padding:7px 11px;font-size:12px}#frame span{font-size:10px;top:6px;left:6px;padding:4px 6px}#frame span:last-child{right:6px}i:after{width:30px;font:18px/30px system-ui}header b{font-size:10px;letter-spacing:.07em}}
+</style>
+<header><b>HARQ / Berlín</b><a href="../#/3d/neue-nationalgalerie">Abrir la visita en 3D ↗</a></header>
+<main>
+<div class="row"><h1>Neue Nationalgalerie</h1><nav id="mode" aria-label="Tipo de comparación">
+<button aria-pressed="true">1968 y 2021</button><button aria-pressed="false">Mejoras del modelo</button></nav></div>
+<nav id="places" aria-label="Punto de vista"></nav>
+<figure>
+<div id="frame">
+<img id="now" alt=""><img id="past" alt="">
+<span id="left"></span><i></i><input aria-label="Desliza para comparar" type="range" min="0" max="100" step=".1" value="50">
+<span id="right"></span>
+</div>
+<figcaption class="row"><p id="note" aria-live="polite"></p>
+<nav aria-label="Mostrar una vista completa"><button id="a"></button><button id="both">Dividir</button><button id="b"></button></nav></figcaption>
+</figure>
+</main>
+<footer><p>Vistas obtenidas en HARQ. Las dos fechas comparten la estructura, el contexto urbano y la iluminación. La posición del mobiliario y la recreación de los almacenes son interpretativas. Las obras del Met ilustran un montaje posible.</p>
+<nav><a href="https://www.spkmagazin.de/en/new-neue-nationalgalerie-from-the-outside-in-part-2.html">Documentación de la SPK</a> · <a href="https://www.archdaily.com/960604/neue-nationalgalerie-david-chipperfield-architects">Fotografías de referencia</a></nav></footer>
+<script>
+const data=[
+[
+['shop','Librería','El antiguo depósito de esculturas se convirtió en librería. Desliza la línea para ver cómo cambia el uso de la misma sala.'],
+['cloak','Guardarropa','El depósito de pintura se destinó a guardarropa. El traslado recuperó la continuidad del recorrido de las salas.'],
+['cafe','Café','La sala de refrigerios con máquinas expendedoras dio paso a una cafetería atendida.'],
+['desk','Sala superior','En las cajas de roble de la planta superior se aprecia el paso del guardarropa al servicio de entradas.'],
+['jointPost','Fachada','La nueva junta permite la dilatación del acero sin alterar la modulación de la fachada. El detalle se representa esquemáticamente.']
+],
+[
+['orbit','Plaza','Nuevo cielo, tratamiento del vidrio, reflejos, iluminación y granito en la explanada.'],
+['hall','Sala superior','Retícula negra con luminarias empotradas, panelado de roble y pavimento pulido.'],
+['pool','Estanque','Se han revisado la vegetación del jardín, la hiedra y los reflejos.'],
+['gallery','Galería','Iluminación de las salas y montaje ilustrativo con obras de la colección abierta del Met.'],
+['shop','Librería','Mobiliario, libros y detalles del techo.'],
+['aerial','Vista aérea','Encuadre del podio en el Kulturforum. El paisaje urbano está simplificado.']
+]]
+const el=s=>document.querySelector(s), slider=el('input')
+function split(pos){
+  slider.value=pos
+  el('#frame').style.setProperty('--pos',pos+'%')
+  el('#left').hidden=pos<23;el('#right').hidden=pos>77
+  slider.setAttribute('aria-valuetext',Math.round(pos)+'% '+el('#left').textContent)
+}
+function select(m,i){
+  const [id,label,desc]=data[m][i], l=m?'Versión anterior':'1968 · Mies',r=m?'Versión nueva':'2021 · Chipperfield'
+  el('#left').textContent=l;el('#right').textContent=r
+  el('#a').textContent=m?'Antes':'1968';el('#b').textContent=m?'Ahora':'2021'
+  el('#note').textContent=desc
+  el('#past').src=(m?'Berlin-':'NNG-1968-')+id+'.webp';el('#now').src='NNG-2021-'+id+'.webp'
+  el('#past').alt=label+' · '+l;el('#now').alt=label+' · '+r
+  Array.from(el('#places').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+  split(id==='jointPost'?42:50)
+}
+function mode(m){
+  Array.from(el('#mode').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===m))
+  el('#places').replaceChildren(...data[m].map((item,i)=>{
+    const b=document.createElement('button');b.textContent=item[1];b.onclick=()=>select(m,i);return b
+  }));select(m,0)
+}
+Array.from(el('#mode').children).forEach((b,j)=>b.onclick=()=>mode(j))
+slider.oninput=()=>split(slider.value)
+el('#a').onclick=()=>split(100);el('#b').onclick=()=>split(0);el('#both').onclick=()=>split(50)
+mode(0)
+</script></html>

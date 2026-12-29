@@ -3,10 +3,10 @@ import plan from './plan.json' with {type:'json'}
 const view=(x:number,z:number,level:number,yaw:number,pitch=-3):Visitor=>({x,z,level,yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180})
 export const starts:Record<string,Visitor>={
   plaza:view(58,4,-1.05,90,7),calder:view(-47,49,0,-40,8),support:view(-24,36,0,-36,27),
-  portal:view(26.65,5.4,0,90),hall:view(19,1,0,91,5),roofgrid:view(2,-1,0,132,46),
+  jointPost:view(25.95,.31,0,65,21),portal:view(26.65,5.4,0,90),hall:view(19,1,0,91,5),roofgrid:view(2,-1,0,132,46),
   marble:view(-5,5,0,138,9),chairs:view(-10,7.36,0,135,-14),stairs:view(12.58,8.24,0,180,-29),
   foyer:view(7,0,-5.6,90),prints:view(23,1,-5.6,165),cafe:view(-6.76,24.4,-5.6,176),
-  shop:view(6,23,-5.6,198),small:view(-13,0,-5.6,43),
+  desk:view(8.66,6.54,0,180,-2),cloak:view(7.81,-22.11,-5.6,2),shop:view(6,23,-5.6,198),small:view(-13,0,-5.6,43),
   gallery:view(-32,0,-5.6,59),garden:view(-57.2,0,-5.6,52),
   pool:view(-67.4,7,-5.6,27),moore:view(32,-37,0,-39,8)
 }

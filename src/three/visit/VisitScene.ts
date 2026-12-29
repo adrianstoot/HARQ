@@ -1,3 +1,4 @@
+import {museumOptics} from '../berlin/optics'
 import {museumReflections} from '../berlin/reflections'
 import {landscape as kulturforum} from '../berlin/landscape'
 import {loadBerlin} from '../berlin/model'
@@ -106,6 +107,7 @@ export class VisitScene {
   private observer:ResizeObserver
   private abort=new AbortController()
   private model?:VisitModel
+  private optics?:ReturnType<typeof museumOptics>
   private hdr?:T.Texture
   private probe?:T.WebGLCubeRenderTarget
   private interiorMirror?:ReturnType<typeof interiorReflection>
@@ -275,7 +277,7 @@ export class VisitScene {
   }
   toggleDoor(id?:string){
     const target=id??this.doors?.nearby(this.camera)?.id
-    if(target&&this.doors?.toggle(target))this.invalidate()
+    if(target&&this.doors?.toggle(target)){this.invalidate();this.refreshDoor()}
   }
   private refreshDoor(){
     if(!this.doors)return
@@ -286,7 +288,7 @@ export class VisitScene {
 
   private async load(){
     const {signal}=this.abort
-    new RGBELoader().loadAsync('assets/pantheon/kloofendal_48d_partly_cloudy_puresky.hdr').then(hdr=>{
+    new RGBELoader().loadAsync(this.berlin?'assets/berlin/twilight.hdr':'assets/pantheon/kloofendal_48d_partly_cloudy_puresky.hdr').then(hdr=>{
       if(signal.aborted){hdr.dispose();return}
       hdr.mapping=T.EquirectangularReflectionMapping
       this.scene.environment=this.hdr=hdr
@@ -305,7 +307,10 @@ export class VisitScene {
     }
     if(signal.aborted){this.model.dispose();return}
     this.scene.add(this.model.root)
-    if(this.berlin&&!this.mobile)this.interiorMirror=museumReflections(this.model)
+    if(this.berlin&&!this.mobile){
+      this.interiorMirror=museumReflections(this.model)
+      this.optics=museumOptics(this.renderer,this.ultra)
+    }
     if(this.wright&&!this.mobile)this.interiorMirror=interiorReflection(this.model.materials.get('flag')!,this.model.materials.get('mirror')!)
     this.hydrated=true
     this.update()
@@ -356,6 +361,12 @@ export class VisitScene {
     })
   }
 
+  private renderView(){
+    if(this.optics&&this.garden.root.visible&&!this.lift&&this.cut===null)
+      this.optics.render(this.scene,this.camera)
+    else this.renderer.render(this.scene,this.camera)
+  }
+
   // Re-render at the requested long edge, preserving the current framing.
   // toBlob snapshots the drawing buffer before the live viewport is restored.
   snapshot(longEdge:number):Promise<Blob>{
@@ -368,7 +379,7 @@ export class VisitScene {
       renderer.setDrawingBufferSize(width,height,1)
       if(canvas.width!==width||canvas.height!==height)throw new Error('Unsupported output size')
       this.interiorMirror?.update(renderer,this.scene,this.camera,this.pendingShadow)
-      renderer.render(this.scene,this.camera)
+      this.renderView()
       return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
         if(blob)resolve(blob)
         else reject(new Error('PNG encoding failed'))
@@ -380,6 +391,12 @@ export class VisitScene {
   }
 
   private invalidate=()=>{this.dirty=true;this.pendingShadow=true}
+  private period:'mies'|'dca'='dca'
+  setBerlinPeriod(period:'mies'|'dca'){
+    if(!this.berlin||period===this.period)return
+    this.period=period
+    this.update()
+  }
   private update(){
     const section=this.view==='section',plan=this.view==='plan2d'
     const clip=this.cut!==null
@@ -390,12 +407,12 @@ export class VisitScene {
     this.scene.background=studio?new T.Color(0xe4e0d9):(this.hdr??new T.Color(0xbad5e3))
     this.garden.root.visible=!studio&&this.layers.site
     if(this.model)this.doors?.display(this.model.materials,this.clay?this.model.clay:null,this.layers.envelope,gap.envelope*this.lift)
-    this.scene.fog=studio?null:new T.FogExp2(0xd1d7d2,this.berlin?.0037:.0052)
+    this.scene.fog=studio?null:new T.FogExp2(0xd1d7d2,this.berlin?.00243:.0052)
     if(this.berlin)this.sunlight(this.hour)
     if(this.water)this.water.visible=this.layers.site&&!studio
     if(this.river)this.river.root.visible=this.layers.site&&!studio
     for(const {node,layer,finish} of this.model?.pieces??[]){
-      node.visible=this.layers[layer]
+      node.visible=this.layers[layer]&&(!node.userData.phase||node.userData.phase===this.period)
       const contact=finish.userData.contactStrength
       if(contact)contact.value=Number(this.layers.ornament&&!this.lift)
       node.position.y=gap[layer]*this.lift
@@ -424,14 +441,15 @@ export class VisitScene {
       this.sun.position.y=Math.max(9,high*78)
       this.sky.color.set(0xfffbf4).lerp(new T.Color(0x9abff9),dusk)
       this.sky.groundColor.set(0xb09d80).lerp(new T.Color(0x6f7691),dusk)
-      this.sky.intensity=.87+.14*high
-      this.scene.environmentIntensity=.34-.17*dusk
-      this.scene.backgroundIntensity=.53-.22*dusk
-      if(this.scene.fog)this.scene.fog.color.set(0xd5dfe6).lerp(new T.Color(0x7897bf),dusk)
-      if('dusk' in this.garden)this.garden.dusk(dusk)
+      this.sky.intensity=.62+.24*high
+      this.scene.environmentIntensity=.39-.18*dusk
+      this.scene.backgroundIntensity=.60-.295*dusk
+      this.scene.backgroundRotation.y=.28
+      this.scene.environmentRotation.y=.28
+      if(this.scene.fog)this.scene.fog.color.set(0xd5dfe6).lerp(new T.Color(0x99a9b5),dusk)
+      if('dusk' in this.garden)this.garden.dusk(dusk,this.hdr??null)
       for(const [key,m] of this.model?.materials??[]){
         if(m.userData.dusk)m.userData.dusk.value=dusk
-        if(key==='lightwell')m.emissiveIntensity=.08+.59*dusk
         if(key==='lamp')m.emissiveIntensity=2.2+3*dusk
       }
     }
@@ -490,6 +508,7 @@ export class VisitScene {
     this.tweenFov=mode==='walk'?68:61
     this.fit()
     if(exitingOrbit)this.update()
+    if(this.berlin)this.refreshDoor()
   }
 
   private draw=(time:number)=>{
@@ -535,7 +554,7 @@ export class VisitScene {
         this.basinTick?.(t,this.flow)
       }
       this.interiorMirror?.update(this.renderer,this.scene,this.camera,this.pendingShadow)
-      this.renderer.render(this.scene,this.camera)
+      this.renderView()
       this.onRender?.()
       this.pendingShadow=false
       this.dirty=false
@@ -559,6 +578,7 @@ export class VisitScene {
     this.garden.dispose()
     this.hdr?.dispose()
     this.probe?.dispose()
+    this.optics?.dispose()
     this.interiorMirror?.dispose()
     this.sun.shadow.dispose()
     this.renderer.renderLists.dispose()

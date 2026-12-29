@@ -1,3 +1,4 @@
+import {BuildingPeriods} from './BuildingPeriods'
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppSettings,
@@ -219,6 +220,14 @@ export const Thermae3DScreen: React.FC<Thermae3DScreenProps> = ({ settings, onSw
         setSunHour(h);
         sceneRef.current?.setSunHour(h);
       }}
+      periodSwitch={<BuildingPeriods<ThermaeMode>
+        label={es?'Estado histórico':'Historical state'}
+        selected={mode} select={applyMode}
+        options={[
+          {id:'intact',name:es?'Reconstrucción':'Reconstruction'},
+          {id:'ruin',name:es?'Ruina':'Ruin'}
+        ]}
+      />}
       extraLayerControls={
         <div className="hq-s3d-seg-block">
           <span className="hq-s3d-seg-label">{es ? 'Estado de las termas' : 'Baths state'}</span>

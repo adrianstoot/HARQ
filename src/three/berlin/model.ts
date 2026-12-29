@@ -7,7 +7,7 @@ import {samples,finishes} from '../visit/miesMaterials'
 function paving(m:T.MeshStandardMaterial,atlas:T.Texture,stone:boolean){
   const gain={value:1}
   m.userData.contactStrength=gain
-  m.customProgramCacheKey=()=>stone?'berlin-joints':'berlin-wool'
+  m.customProgramCacheKey=()=>stone?'berlin-joints-'+m.name:'berlin-wool'
   m.onBeforeCompile=shader=>{
     shader.uniforms.contactMap={value:atlas}
     shader.uniforms.contactGain=gain
@@ -22,13 +22,17 @@ function paving(m:T.MeshStandardMaterial,atlas:T.Texture,stone:boolean){
       vec2 p=vMapUv*5.;
       vec2 fw=max(fwidth(p),vec2(.0001));
       vec2 joint=abs(fract(p+.5)-.5);
-      vec2 fade=vec2(.003)/(.003+fw);
-      vec2 cuts=(1.-smoothstep(vec2(0.),fw+.003,joint))*fade;
-      vec2 st=(floor(p)+.065+.87*fract(p))*.2;
+      // Integrate the footprint of a 7 mm joint including the dark arris.
+      vec2 cuts=(1.-smoothstep(.0*fw,fw*.75+.004,joint))*min(vec2(1.),.014/fw);
+      float seam=max(cuts.x,cuts.y);
+      vec2 tile=floor(p);
+      float fleck=rand(tile);
+      vec2 st=(floor(vec2(rand(tile+11.),rand(tile-17.))*5.)+.047+.906*fract(p))*.2;
       vec3 mineral=textureGrad(map,st,dFdx(vMapUv),dFdy(vMapUv)).rgb;
-      float fleck=rand(floor(p));
-      vec3 base=mix(mineral,vec3(dot(mineral,vec3(.32,.54,.14))),.67);
-      diffuseColor.rgb*=base*(.91+.18*fleck)*(1.-.73*max(cuts.x,cuts.y));
+      vec3 base=mix(mineral,vec3(dot(mineral,vec3(.32,.54,.14))),.69);
+      float saw=rand(tile+.825);
+      float change=${m.name==='polished'?'.98+.085*fleck+.025*saw':'.826+.26*fleck+.094*saw'};
+      diffuseColor.rgb*=base*vec3(change+.046*(saw-.5),change,change+.08*(fleck-.5))*(1.-.61*seam);
     `)
   }
 }
@@ -40,28 +44,29 @@ export async function loadBerlin(signal?:AbortSignal,compact=false){
   const model=await loadVisit('Neue Nationalgalerie · Berlin','assets/berlin/gallery.bin',[
     ...samples(compact),['barcelona/tinos.webp',.30,.46],
     ...slab.map((file):[string,number,number]=>[file,1/6,1/6]),
-    ['berlin/contact.png',1,1]
+    ['berlin/contact.png',1,1],['berlin/paintings/atlas'+(compact?'-2k':'')+'.jpg',1,1]
   ],maps=>{
     const {common,glass,cloth,veneer}=finishes(maps)
-    const [marble,map,normalMap,roughnessMap,contact]=maps.slice(8)
+    const [marble,map,normalMap,roughnessMap,contact,collection]=maps.slice(8)
     atlas=contact;atlas.flipY=false
     atlas.wrapS=atlas.wrapT=T.ClampToEdgeWrapping
     for(const tex of [normalMap,roughnessMap,atlas])tex.colorSpace=T.NoColorSpace
     const stone=(value:number,r:number,scale:number)=>({map,normalMap,roughnessMap,
       color:new T.Color(0xfffaf3).multiplyScalar(value),
       normalScale:new T.Vector2(scale,scale),roughness:r})
-    const painted=(color:number)=>({color,roughness:.43,metalness:.27})
+    const painted=(color:number)=>({color,roughness:.34,metalness:.44})
     const bulb=(color:number,power:number)=>({color,emissive:color,emissiveIntensity:power})
     return {
-      ...common,granite:stone(2.95,.94,.24),polished:stone(3.04,.35,.088),
-      tinos:{map:marble,roughness:.22,bumpMap:marble,bumpScale:.0018,color:0xdfede3},
+      paintings:{map:collection,roughness:.8},ceiling:painted(0xe4e1d9),
+      ...common,granite:stone(2.95,.94,.24),polished:stone(3.31,.31,.069),
+      tinos:{map:marble,roughness:.146,bumpMap:marble,bumpScale:.0018,color:0xdfede3},
       marble:{map:marble,roughness:.29},carpet:cloth(0x9d9a95),
-      oak:veneer(0xe4c49b),walnut:veneer(0xb28a6a),
-      drape:{...cloth(0xe3e2dd),transparent:true,opacity:.48,depthWrite:false},
-      smoke:glass(0x779699,.36),glass:glass(0xafd9df,.135),rail:glass(0xbddedc,.21),
-      calder:painted(0x282b30),steel:painted(0x252931),black:painted(0x13161a),flange:painted(0x36393c),
-      track:painted(0x515352),membrane:painted(0x4a4b4c),fascia:painted(0x414951),
-      lightwell:bulb(0x827865,.10),glow:bulb(0xffe6c1,1.3),lamp:bulb(0xffedcd,3.8),
+      oak:veneer(0xffdfb5),walnut:veneer(0xb28a6a),
+      drape:{...cloth(0xbdb6a9),transparent:true,opacity:.35,depthWrite:false},
+      smoke:glass(0x779699,.36),glass:glass(0xacc7c7,.086),rail:glass(0xbddedc,.21),
+      calder:{...painted(0x333843),roughness:.51,metalness:.33},steel:painted(0x303138),black:painted(0x13161a),flange:painted(0x36393c),
+      track:painted(0x515352),membrane:{color:0x454448,map,roughness:.89},fascia:painted(0x4d565f),
+      lightwell:painted(0x15181b),glow:bulb(0xffe6c1,1.3),lamp:bulb(0xffedcd,3.8),
       leather:{...common.leather,color:0x423e3d,roughness:.32},
       bronze:{color:0x83684b,metalness:.73,roughness:.39,normalMap,normalScale:new T.Vector2(.11,.11)},
       brass:{color:0xc2a36a,roughness:.32,metalness:.79},
@@ -71,13 +76,20 @@ export async function loadBerlin(signal?:AbortSignal,compact=false){
       ochre:{color:0xd9a142},blue:{color:0x1b4883},red:{color:0xb83925},green:{color:0x235340}
     }
   },signal)
+  for(const piece of model.pieces){
+    const tag=/^(mies|dca)_(.+)$/.exec(piece.layer)
+    if(!tag)continue
+    piece.node.userData.phase=tag[1]
+    piece.node.visible=tag[1]==='dca'
+    piece.layer=tag[2] as typeof piece.layer
+  }
   for(const [key,m] of model.materials){
     if(['granite','polished','carpet'].includes(key))paving(m,atlas,key!=='carpet')
     if(key==='glass'||key==='rail'||key==='smoke'){
       m.onBeforeCompile=shader=>{
         shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
           float edge=1.-abs(dot(normal,normalize(vViewPosition)));
-          diffuseColor.a+=.63*edge*edge;
+          diffuseColor.a+=.49*edge*edge;
           outgoingLight*=1.24;
           #include <opaque_fragment>
         `)
@@ -93,7 +105,7 @@ export async function loadBerlin(signal?:AbortSignal,compact=false){
 function interiorLight(m:T.MeshStandardMaterial){
   const before=m.onBeforeCompile.bind(m)
   const dusk=m.userData.dusk={value:0}
-  const cache=m.customProgramCacheKey()
+  const cache=m.customProgramCacheKey()+(m.name==='ceiling'?'-perforated':m.name==='lightwell'?'-grid':'')
   m.customProgramCacheKey=()=>cache+'-gallery'
   m.onBeforeCompile=(shader,renderer)=>{
     before(shader,renderer)
@@ -113,31 +125,47 @@ function interiorLight(m:T.MeshStandardMaterial){
         float edgeLight=exp(-abs(extent-25.2)*.38);
         if(pB.y>=-.025){
           float soffit=1.-smoothstep(31.3,32.6,extent);
-          vec3 warm=vec3(1.,.714,.398);
-          vec3 lamps=warm*(.25+1.28*dusk)*(.58+.40*downLight+.39*edgeLight);
+          vec3 warm=vec3(1.,.765,.477);
+          vec3 lamps=warm*(.25+1.52*dusk)*(.58+.40*downLight+.39*edgeLight);
           float angle=clamp(.65+.45*N.y,.26,1.);
           outgoingLight+=lamps*baseLight*ceiling*angle*soffit*(.22+.78*gallery);
-          outgoingLight+=vec3(.105,.058,.021)*dusk*edgeLight*ceiling*exp(-abs(pB.y)*.87);
+          float spill=exp(-abs(extent-25.2)*.61);
+          float lampTrail=.27+.73*pow(max(0.,cos((abs(pB.z)>abs(pB.x)?pB.x:pB.z)*.8726646)),8.);
+          outgoingLight+=vec3(.51,.32,.115)*dusk*spill*ceiling*max(N.y,0.)*(.44+lampTrail);
           float halo=exp(-abs(extent-25.2)*.178);
-          outgoingLight+=vec3(.135,.094,.052)*dusk*halo*max(0.,N.y);
+          outgoingLight+=vec3(.124,.087,.044)*dusk*halo*max(0.,N.y);
           // The underside of the roof is reflected by the exterior metalwork.
           outgoingLight+=vec3(.007,.009,.014)*dusk*(1.-abs(N.y))*ceiling;
           float vent=length(pB.xz-vec2(-39.6,42.8));
           if(vent<5.&&abs(pB.y)<.01)outgoingLight*=1.-.4*exp(-vent*vent*.18);
-          if(extent>33.&&abs(pB.y)<.01)outgoingLight*=.79;
+          if(extent>33.&&abs(pB.y)<.01)outgoingLight*=.96;
+          if(pB.y<.01&&pB.y>-.01&&extent>25.)outgoingLight+=baseLight*vec3(.079,.093,.14)*dusk;
           outgoingLight+=warm*dusk*vec3(.014,.014,.013)*edgeLight*ceiling;
           // Grazing uplight on the narrow bottom flange of the girder.
-          outgoingLight+=warm*max(0.,-N.y)*(.009+.167*dusk)
+          outgoingLight+=warm*max(0.,-N.y)*(.007+.113*dusk)
             *smoothstep(8.34,8.4,pB.y)*(1.-smoothstep(8.45,8.57,pB.y));
           outgoingLight+=baseLight*dusk*vec3(.142,.19,.276)*smoothstep(8.46,10.,pB.y);
         }else if(pB.x> -55.34&&pB.x<32.45&&abs(pB.z)<39.6){
           float wash=exp(-pow(abs(pB.y+3.62),2.)*1.04);
           float rhythm=.5+.5*cos((abs(N.z)>.65?pB.x:pB.z)*1.74533);
-          float angle=.38+.25*N.y+(.19+.60*rhythm)*wash+.18*downLight;
+          float angle=.23+.17*N.y+(.14+1.26*rhythm)*wash+.39*downLight;
           outgoingLight+=baseLight*vec3(1.,.91,.775)*angle*(.36+.19*dusk);
           outgoingLight+=vec3(.084,.074,.061)*max(0.,-N.y);
         }
         ${m.userData.contactStrength?"outgoingLight*=mix(1.,pow(contact,1.69),contactGain*.98);":""}
+        ${m.userData.contactStrength&&m.name!=='carpet'?(m.name==='polished'?"outgoingLight*=1.-.095*seam;":"outgoingLight*=1.-.42*seam;"):""}
+        ${m.name==='lightwell'?`
+          vec2 coords=pB.xz/.24;
+          vec2 net=abs(fract(coords+.5)-.5);
+          vec2 pixel=max(fwidth(coords),vec2(.0001));
+          vec2 lines=(1.-smoothstep(vec2(0.),pixel*.8+.034,net))*min(vec2(1.),.098/pixel);
+          outgoingLight=vec3(.004,.006,.008)+vec3(.072,.075,.078)*max(lines.x,lines.y);
+        `:""}
+        ${m.name==='ceiling'?`
+          vec2 meshGrain=pB.xz*112.;
+          float pixels=max(fwidth(meshGrain.x),fwidth(meshGrain.y));
+          outgoingLight*=.97-.47*(1.-smoothstep(.105,.23,length(fract(meshGrain)-.5)))*(1.-smoothstep(.25,1.3,pixels));
+        `:""}
         #include <opaque_fragment>
       `)
   }

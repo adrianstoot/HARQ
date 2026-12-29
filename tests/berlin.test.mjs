@@ -63,3 +63,30 @@ test('Berlin · baked model covers the structure, glazing, fit-out and garden',(
     assert.ok(batches.some(b=>b.mat===m&&b.i>0),m)
   }
 })
+
+test('Berlin · both periods share a shell with distinct geometry at the five comparison stops',()=>{
+  const data=gunzipSync(readFileSync('public/assets/berlin/gallery.bin'))
+  const n=data.readUInt32LE(0),batches=JSON.parse(data.subarray(4,n+4))
+  const regions={
+    desk:[6,11,9,12,0,3],shop:[7,16,26,32,-5.6,-2],
+    cloak:[4,17,-32,-28,-5.6,-2],cafe:[-9,-4,27,29,-5.6,-3],
+    jointPost:[25.3,25.4,-.08,.08,0,8.4]
+  }
+  for(const id of Object.keys(regions))assert.ok(starts[id],id)
+  const hits={mies:new Set(),dca:new Set()}
+  let offset=4+4*Math.ceil(n/4)
+  for(const {layer,v,i} of batches){
+    if(layer.includes('_')){
+      assert.match(layer,/^(mies|dca)_(ornament|envelope)$/)
+      const period=layer.split('_')[0]
+      for(let j=offset;j<offset+36*v;j+=36){
+        const x=data.readFloatLE(j),y=data.readFloatLE(j+4),z=data.readFloatLE(j+8)
+        for(const [id,[a,b,c,d,e,f]] of Object.entries(regions)){
+          if(x>=a&&x<=b&&z>=c&&z<=d&&y>=e&&y<=f)hits[period].add(id)
+        }
+      }
+    }
+    offset+=36*v+4*i
+  }
+  for(const [tag,ids] of Object.entries(hits))assert.deepEqual(ids,new Set(Object.keys(regions)),tag)
+})

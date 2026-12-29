@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {gardenPlants} from '../barcelona/gardenPlants'
+import {berlinPlants as gardenPlants} from './planting'
 
 // Coordinates follow the gallery, so Potsdamer Straße runs along Z. Heights
 // interpolate between the east steps and the west service road.
@@ -8,6 +8,42 @@ function street(x:number) { return T.MathUtils.clamp(-1.05+(x-40)/30,-4.25,-1.05
 export function landscape(invalidate:()=>void){
   const root=new T.Group()
   root.name='Kulturforum · Potsdamer Straße · Skulpturengarten'
+  // Radiance retained for reflections. Map the HDR sky separately so the
+  // blue hour does not clip the clouds when the gallery lighting comes on.
+  const air=new T.ShaderMaterial({
+    uniforms:{clouds:{value:null as T.Texture|null},twilight:{value:0}},
+    side:T.BackSide,depthWrite:false,
+    vertexShader:`
+      varying vec3 ray;
+      void main(){
+        ray=position;
+        vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*ray,1.);
+        gl_Position=p.xyww;
+      }`,
+    fragmentShader:`
+      varying vec3 ray;
+      uniform sampler2D clouds;
+      uniform float twilight;
+      void main(){
+        vec3 d=normalize(ray);
+        vec2 st=vec2(atan(d.z,d.x)*.159154943+.5,asin(clamp(d.y,-1.,1.))*.318309886+.5);
+        vec3 hdr=texture2D(clouds,vec2(fract(st.x+.045),st.y)).rgb;
+        float altitude=smoothstep(-.018,.37,d.y);
+        vec3 evening=mix(vec3(.58,.65,.79),vec3(.076,.179,.415),sqrt(altitude));
+        vec3 blue=mix(vec3(.81,1.,1.2),vec3(.25,.49,.9),sqrt(altitude));
+        float haze=dot(hdr,vec3(.24,.62,.14));
+        vec3 sky=mix(blue,evening,twilight)*(.58+.61*haze/(.67+haze));
+        sky+=hdr/(1.+hdr)*vec3(.27,.21,.17)*(1.-.68*twilight);
+        gl_FragColor=vec4(sky,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  })
+  const heavens=new T.Mesh(new T.SphereGeometry(1,32,20),air)
+  heavens.frustumCulled=false
+  heavens.visible=false
+  heavens.renderOrder=10
+  root.add(heavens)
   const compact=window.innerWidth<760
   let seed=1968,disposed=false
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
@@ -117,7 +153,7 @@ export function landscape(invalidate:()=>void){
     trim(x,y+h-.064,z,1.76,.116,.21,metal)
     for(const dir of [-1,1]){
       trim(x+dir*.86,y+h,z,.54,.16,.41,steel)
-      trim(x+dir*.86,y+h-.086,z,.46,.028,.34,0xffefc6)
+      lit.add(x+dir*.86,y+h-.086,z,.46,.028,.34,0xffefc6)
     }
   }
   for(let i=-4;i<=2;i++)lamp(73,i*24,9.3)
@@ -177,10 +213,25 @@ export function landscape(invalidate:()=>void){
       block(x,v+h-.48,z,w,.97,d,color)
       windowPane(x,v+(h-1)*.5,z,w-.26,h-.97,d-.26,i%3===0?0x596068:pane)
       for(let j=1;j<Math.floor(d/3.26);j++)if(Math.sin(i*18+j*73+x)>-.23)
-        lit.add(x-(w-.27)*.5,v+1.24,z+d*(j/Math.floor(d/3.26)-.5)-1.54,.063,2.25,2.78,j%3?0xffdea6:0xd9e4f6)
+        lit.add(x-(w-.27)*.5,v+1.24,z+d*(j/Math.floor(d/3.26)-.5)-1.54,.063,2.25,2.78,[0xbe9667,0xffd49d,0x896a46,0xffdeb7,0x96a7bc][(i+j)%5])
+      // Window returns, fluted transoms and occasional half-drawn blinds.
+      if(x>0&&x<139&&z> -149){
+        const n=Math.floor(d/3.26),face=x-w*.5
+        block(face-.052,v+h-.89,z,.135,.12,d,steel)
+        block(face-.012,v+.135,z,.116,.22,d,warm)
+        for(let j=0;j<n;j++){
+          const u=z+d*((j+.5)/n-.5)
+          block(face,v+(h-1)*.5,u,.15,h-.98,.075,steel)
+          if(Math.cos(i*13+j*3+x)>.08){
+            const drop=1.27+.79*Math.sin(j*i+z)
+            block(face+.063,v+h-1-drop/2,u,.039,drop,d/n-.31,0xb7ac96)
+          }
+          if(i===0)block(face-.5,v+h-.28,u,1.4,.109,d/n-.09,0x413f3c)
+        }
+      }
       const bays=Math.floor(w/3.26)
       for(let j=0;j<bays;j++)if(Math.cos(i*53+j*19+z)>.14)
-        lit.add(x+(w-.36)*((j+.5)/bays-.5),v+(h-1)*.5,z-Math.sign(z)*(d-.27)*.5,(w-.36)/bays-.4,h-1.23,.063,j%4?0xffd297:0xe5eeff)
+        lit.add(x+(w-.36)*((j+.5)/bays-.5),v+(h-1)*.5,z-Math.sign(z)*(d-.27)*.5,(w-.36)/bays-.4,h-1.23,.063,[0x8c7960,0x9f8461,0xedd3a4,0xffd48d,0xc3cfce][(i+j)%5])
     }
     // Narrow piers at the corners leave the first and last window bays open.
     for(const a of [-1,1])for(const b of [-1,1])
@@ -198,6 +249,15 @@ export function landscape(invalidate:()=>void){
     }
     block(x,y+h*floors+.2,z,w+.13,.45,d+.13,warm)
     block(x+.12*w,y+h*floors+.85,z-.13*d,w*.43,1.3,d*.34,steel)
+    if(x>0&&x<150){
+      const cornice=y+h*floors+.44
+      for(let j=0;j<3;j++){
+        const a=x-.25*w+j*.91
+        block(a,cornice+.4,z+.24*d,.72,.81,1.33,steel)
+        block(a,cornice+.82,z+.24*d,.79,.055,1.41,metal)
+      }
+      pole(x+.31*w,cornice+1.85,z+.29*d,.047,3.7,.047,metal)
+    }
   }
   city(112,6,26,28,4,0xe2dace)
   city(117,40,34,32,5,0xc0ad98)
@@ -223,13 +283,27 @@ export function landscape(invalidate:()=>void){
     city(-176+i*55,211-i*17,42,37,5+Math.floor(rand()*3),i%2?ivory:0xc2a68a)
     city(-205,-44+i*28,49,24,4+Math.floor(rand()*4),i%3?0xb5a798:0xf4eee1)
   }
-  // Folded golden silhouette of the chamber music hall in the distance.
-  for(let j=0;j<7;j++){
-    const a=2*Math.PI*j/7
-    block(8+23*Math.sin(a),11,-264+23*Math.cos(a),24,24,9,gold,a,.13,(j%3-1)*.18)
-    block(8+15*Math.sin(a),24,-264+15*Math.cos(a),24,.56,33,roof,a,.35)
+  // A low glass foyer and folded gold cladding break up the northern
+  // silhouette. The roofscape is a contextual approximation at this scale.
+  city(-12,-173,46,22,3,0xbdb6a4,3.92)
+  for(const [x,z,w,h,angle] of [[-25,-202,32,18,-.21],[4,-201,32,22,.17],[29,-220,26,24,.51]]){
+    const place=(u:number,v:number,offset:number,width:number,height:number,t:number,c:number,litUp=false)=>
+      (litUp?lit.add:block)(x+u*Math.cos(angle)+offset*Math.sin(angle),v,z-u*Math.sin(angle)+offset*Math.cos(angle),width,height,t,c,angle)
+    place(0,h*.5+3,-6,w,h,12,gold)
+    place(0,h+3,-6,w+.6,.38,12.76,roof)
+    for(let i=0;i<w;i++){
+      const u=i-w/2+.5
+      place(u,h*.5+3,.069,.91,h-.36,.14,0xb88235,true)
+      place(u+.48,h*.5+3,.12,.083,h,.21,0x574b36)
+      place(u,1,.05,.79,3.65,.123,0xe3dbc0,true)
+    }
   }
-
+  for(const z of [-32,32]){
+    for(const x of [51,54])for(const side of [-1,1])
+      trim(x,street(x)+.24,z+.89*side,.47,.48,.082,metal)
+    for(const x of [51,54])for(let n=0;n<6;n++)
+      trim(x+n*.082-.20,street(x)+.505,z,.069,.047,2.25,0x976444)
+  }
   let baseY=0
   const plants=gardenPlants(root,texture,rand,()=>baseY,compact,false)
   textures.push(...plants.textures)
@@ -279,14 +353,9 @@ export function landscape(invalidate:()=>void){
     [-72.8,42,10.7],[-60.6,33.2,9.6],[-64.5,41.8,8.3],[-59.6,44.5,10.5]
   ])plants.tree(x,z,h)
   // Irregular ivy tendrils against the western garden wall.
-  for(let i=0;i<38;i++){
+  for(let i=0;i<68;i++){
     const z=rand()*89-38,h=1.35+rand()*3.92
-    for(let j=0;j<h;j+=compact?.18:.094){
-      const turn=i+j*.91
-      const d=.094+rand()*.089
-      leaves.add(-74.86+.11*Math.cos(turn),baseY+.09+j,z+.47*Math.sin(turn),
-        d,d,d,rand()<.5?0x51622e:0x34482d,rand()*2,.37,rand()*3.1)
-    }
+    plants.ivy(-75.26,z,h)
   }
   // Plantings around the private drive and along the embankment.
   for(let i=0;i<14;i++){
@@ -340,7 +409,12 @@ export function landscape(invalidate:()=>void){
     mesh.receiveShadow=true
     root.add(mesh)
   }
-  return {root,dusk(strength:number){glow.color.setScalar(.18+3.1*strength)},dispose(){
+  return {root,dusk(strength:number,hdr:T.Texture|null){
+    air.uniforms.twilight.value=strength
+    air.uniforms.clouds.value=hdr
+    heavens.visible=!!hdr
+    glow.color.setScalar(.14+1.67*strength)
+  },dispose(){
     disposed=true
     textures.forEach(t=>t.dispose())
     root.traverse(obj=>{

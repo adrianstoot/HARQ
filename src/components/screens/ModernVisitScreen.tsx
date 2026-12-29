@@ -1,3 +1,4 @@
+import {BuildingPeriods} from './BuildingPeriods'
 import {BerlinMap,BerlinStudy,berlinPlaces} from './BerlinStudy'
 import {starts as berlinStops} from '@/three/berlin/navigation'
 import {TouretteMap,TouretteStudy,conventPlaces} from './TouretteStudy'
@@ -105,6 +106,8 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
   const [panel,setPanel]=useState('')
   const [near,setNear]=useState<{id:string;open:boolean;es:string;en:string}|null>(null)
   const [surface,setSurface]=useState('home')
+  const [period,setPeriod]=useState<'mies'|'dca'>('dca')
+  const original=period==='mies'
   const [hour,setHour]=useState(berlin?19.3:11.5)
   const [flow,setFlow]=useState(1)
   const [photo,setPhoto]=useState<'ready'|'busy'|'failed'>('ready')
@@ -115,7 +118,7 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
   const walking=mode==='walk', touring=mode==='guided'||mode==='paused'
   const Study=berlin?BerlinStudy:convent?TouretteStudy:wright?FallingwaterStudy:MiesStudy
   const destinations=berlin?berlinStops:convent?conventStops:wright?starts:fox?foxStops:barcelonaStops
-  const places=berlin?berlinPlaces(es):convent?conventPlaces(es):points(es,wright,fox)
+  const places=berlin?berlinPlaces(es,original):convent?conventPlaces(es):points(es,wright,fox)
   const current=places.find(p=>p.id===preset)
   const views:Record<string,string>={
     orbit:es?'Vista general':'Overview',aerial:es?'Vista aérea':'Aerial view',
@@ -165,7 +168,7 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
     const sc=scene.current
     if(!sc||status!=='ready'||!pins||mode!=='orbit')return
     const nodes=Array.from(pinGroup.current!.children) as HTMLElement[]
-    const anchors=berlin?berlinPlaces(es):convent?conventPlaces(es):points(es,wright,fox)
+    const anchors=berlin?berlinPlaces(es,original):convent?conventPlaces(es):points(es,wright,fox)
     sc.onRender=()=>{
       const occupied:{x:number;y:number}[]=[]
       nodes.forEach((node,i)=>{
@@ -178,6 +181,14 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
     return ()=>{sc.onRender=undefined}
   },[status,pins,mode,es,wright,fox,convent,berlin,preset])
 
+  useEffect(()=>{
+    if(berlin&&status==='ready')scene.current?.setBerlinPeriod(period)
+  },[period,berlin,status])
+  function compareRoom(){
+    const stops=['shop','cloak','cafe','desk','jointPost']
+    restore()
+    show(stops[(stops.indexOf(preset)+1)%stops.length])
+  }
   function restore(){setLayers(initial);setLift(0);setCut(1);setClay(false)}
   function show(id:string){
     setPanel('')
@@ -209,7 +220,7 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
       const url=URL.createObjectURL(file)
       const a=document.createElement('a')
       a.href=url
-      a.download=(berlin?'Neue-Nationalgalerie':convent?'La-Tourette':wright?'Fallingwater':fox?'Farnsworth':'Barcelona')+'-'+preset+'-'+size+'.png'
+      a.download=(berlin?'Neue-Nationalgalerie':convent?'La-Tourette':wright?'Fallingwater':fox?'Farnsworth':'Barcelona')+(berlin?(original?'-1968':'-2021'):'')+'-'+preset+'-'+size+'.png'
       a.click()
       window.setTimeout(()=>URL.revokeObjectURL(url),15000)
       setPhoto('ready')
@@ -223,12 +234,21 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
     <div className="mv-head">
       <button onClick={onBackToCatalog}><ArrowLeft size={15}/>{es?'Obras':'Works'}</button>
       <h1>{berlin?'Neue Nationalgalerie':convent?'Sainte-Marie de La Tourette':fox?(es?'Casa Farnsworth':'Edith Farnsworth House'):wright?(es?'Casa de la Cascada':'Fallingwater'):(es?'Pabellón de Barcelona':'Barcelona Pavilion')}</h1>
-      <p>{berlin?'Ludwig Mies van der Rohe · Berlin · 1968':convent?'Le Corbusier · Iannis Xenakis · Éveux · 1953–1960':fox?'Mies van der Rohe · Plano, Illinois · 1945–1951':wright?'Frank Lloyd Wright · Bear Run · 1935–1939':'Mies van der Rohe · Lilly Reich · 1929 / 1986'}</p>
+      <p>{berlin?(original?'Ludwig Mies van der Rohe · 1968':(es?'Mies · Reforma Chipperfield · 2021':'Mies · Chipperfield restoration · 2021')):convent?'Le Corbusier · Iannis Xenakis · Éveux · 1953–1960':fox?'Mies van der Rohe · Plano, Illinois · 1945–1951':wright?'Frank Lloyd Wright · Bear Run · 1935–1939':'Mies van der Rohe · Lilly Reich · 1929 / 1986'}</p>
     </div>
     {status!=='ready'?<div className="mv-loading" role="status">
       <span>{status==='loading'?(es?'Preparando la visita…':'Preparing your visit…'):(es?'No se ha podido cargar el modelo.':'Unable to load model.')}</span>
       {status==='error'&&<button onClick={()=>retry(n=>n+1)}>{es?'Reintentar':'Retry'}</button>}
     </div>:<>
+      {berlin&&!panel&&<BuildingPeriods<'mies'|'dca'>
+        label={es?'Estado del edificio':'Building phase'}
+        selected={period} select={setPeriod}
+        options={[
+          {id:'mies',year:'1968',name:'Mies',title:es?'Edificio original · recreación interpretativa':'Original building · interpretive model'},
+          {id:'dca',year:'2021',name:'Chipperfield',title:es?'Rehabilitación de David Chipperfield Architects':'Restored by David Chipperfield Architects'}
+        ]}
+        jump={mode==='orbit'?{label:es?'Comparar salas':'Compare rooms',go:compareRoom}:undefined}
+      />}
       <div className="mv-tools">
         <button aria-label={es?'Estudio constructivo':'Construction study'} title={es?'Estudio constructivo':'Construction study'} aria-pressed={panel==='study'} onClick={()=>{setPins(false);toggle('study')}}><BookOpen/><span>{es?'Estudio':'Study'}</span></button>
         {mode==='orbit'&&<button onClick={()=>{setPins(!pins);setPanel('')}} aria-pressed={pins}><CircleDot/>{es?'Puntos':'Points'}</button>}
@@ -243,7 +263,7 @@ function ModernVisitBase({wright,fox=false,convent=false,berlin=false,settings,o
         </button>
       </div>}
       {panel&&<aside className={'mv-panel'+(panel==='study'?' fw-sheet':'')}>
-        {panel==='study'&&<Study fox={fox} es={es} surface={surface} onPick={setSurface} onView={id=>{restore();show(id)}} onClose={()=>setPanel('')}/>}
+        {panel==='study'&&<Study {...(berlin?{original}:{})} fox={fox} es={es} surface={surface} onPick={setSurface} onView={id=>{restore();show(id)}} onClose={()=>setPanel('')}/>}
         {panel==='photo'&&<div className="mv-shot">
           <strong>{es?'Fotografía sin interfaz':'Clean photograph'}</strong>
           {[1920,3840].map(size=><button key={size} disabled={photo==='busy'} onClick={()=>capture(size)}><Camera/>PNG · {size} px</button>)}

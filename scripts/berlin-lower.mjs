@@ -1,7 +1,7 @@
 // Neue Nationalgalerie, visitor rooms below the plinth. The refurbished
 // lower-ground plan (David Chipperfield Architects, sheet 3/6) uses a
 // 7.2 m structural grid. The art and exhibition furniture are indicative.
-export function lower({T,emit,layer,box,cyl,rect,block,walk}){
+export function lower({T,emit,era,layer,box,cyl,rect,block,walk}){
   const y=-5.6, H=4.1, soffit=y+H
   const both=[-1,1]
   // Thin liners and light fittings need no intermediate subdivisions.
@@ -28,13 +28,13 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
   // visitor stairwells stay open through both surfaces and all grid lines.
   const holes=(x,z)=>x>11.4&&x<16.2&&Math.abs(z)>10.8&&Math.abs(z)<17.4
   function ceiling(x,z,a,b){
-    rect('white',x,z,a,b,soffit,.17,false)
+    rect('ceiling',x,z,a,b,soffit,.17,false)
     const grid=1.2
     for(let i=Math.ceil((x+.001)/grid);i*grid<a-.001;i++){
-      trim('slate',i*grid,H-.003,(z+b)/2,.012,.006,b-z)
+      trim('slate',i*grid,H-.003,(z+b)/2,.004,.004,b-z)
     }
     for(let i=Math.ceil((z+.001)/grid);i*grid<b-.001;i++){
-      trim('slate',(x+a)/2,H-.003,i*grid,a-x,.006,.012)
+      trim('slate',(x+a)/2,H-.003,i*grid,a-x,.004,.004)
     }
   }
   ceiling(-55.35,-39.6,-25.2,39.6)
@@ -50,8 +50,22 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
     if(holes(x,z)||x>18&&az>18||x>3.6&&az>25.2||x>-25.2&&x< -10.8&&az>10.8||x>-10.8&&az>32.4)continue
     const hall=x> -3.6&&x<18
     const w=hall?.37:1.04,d=hall?.37:.43
+    if(hall){
+      cyl('black',x,soffit-.012,z,.103,.103,.019)
+      cyl('steel',x,soffit-.025,z,.065,.075,.009)
+      continue
+    }
     trim('slate',x,H-.009,z,w+.057,.018,d+.057)
     trim('lamp',x,H-.019,z,w,.005,d)
+    for(const side of both)trim('chrome',x,H-.024,z+side*(d/2+.003),w+.042,.009,.015)
+    if(!hall){
+      trim('steel',x,H-.048,z+.79,1.16,.045,.05)
+      for(const dir of both){
+        cyl('steel',x+.46*dir,y+H-.119,z+.79,.046,.048,.14)
+        cyl('slate',x+.46*dir,y+H-.191,z+.79,.068,.071,.149,dir*.44)
+        cyl('lamp',x+.46*dir,y+H-.259,z+.79-dir*.033,.057,.057,.009,dir*.44)
+      }
+    }
   }
   // Former storage rooms have an exposed concrete ribbed soffit.
   for(const s of both){
@@ -59,10 +73,12 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
     rect('concrete',3.6,z-3.6,18,z+3.6,soffit+.42,.18,false)
     for(let i=0;i<13;i++)trim('concrete',3.6+i*1.2,H+.211,z,.115,.42,7.2)
     for(let i=-3;i<=3;i++)trim('concrete',10.8,H+.211,z+i*1.2,14.4,.42,.115)
-    for(let i=0;i<4;i++){
-      const x=5.4+i*3.6
-      trim('black',x,H-.035,z,.055,.07,6.6)
-      trim('lamp',x,H-.074,z,.04,.01,6.44)
+    for(let i=0;i<12;i++)for(let j=0;j<6;j++){
+      const x=4.2+i*1.2,v=z+j*1.2-3
+      if((i+2)%4===0)continue
+      trim('ceiling',x,H+.398,v,1.055,.019,1.055)
+      cyl('white',x,soffit+.316,v,.196,.173,.147)
+      cyl('lamp',x,soffit+.239,v,.148,.156,.014)
     }
   }
   // The column centre lines pass through alternate display walls.
@@ -153,40 +169,41 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
     emit('bronze',form.rotateY(Math.sign(z)*.68).translate(-32.4,y+2.158,z))
   }
   layer('ornament')
-  // Rotating displays vary by exhibition. These small original studies
-  // are built directly in the wall plane, including their mount and label.
+  // An illustrative hang. Retain the former panels, mounts and caption rails.
   let serial=0
-  const swatches=['ochre','black','red','cream','green','slate','blue','walnut']
+  // Open Access art. Each cell has the same pixel size, so restore each
+  // painting's photographed proportions on the support before framing it.
+  const ratios=[1.426,1.256,.856,.814,.795,1.368,.712,.8,.796,.768,1.24,1.687,1.245,1.247,1.258,1.261,1.297,1.217,1.25,.769,1.396,1.361,1.501,.746,1.245,1.37,1.442,1.408,.756,.694,1.472,1.389,3.25,.718,1.46,1.21,.788,.731,.814,1.23,.763,.827,.819,.875,1.122,.882,1.266,.712,.88,.854,2.29]
+  function picture(x,h,z,w,height,id,angle,du=.017,dv=.017){
+    const g=new T.PlaneGeometry(w,height),uv=g.attributes.uv
+    for(let i=0;i<uv.count;i++){
+      uv.setXY(i,((id%8)+du+uv.getX(i)*(1-du*2))/8,
+        1-(Math.floor(id/8)+dv+(1-uv.getY(i))*(1-2*dv))/8)
+    }
+    emit('paintings',g.rotateY(angle).translate(x,y+h,z))
+  }
   function work(x,z,horizontal,face,size,print=false){
-    const n=serial++,h=print?1.12:[1.43,1.6,1.97,1.23][n%4],w=size
+    const n=serial++,id=(n*13+5)%ratios.length
+    const a=ratios[id],width=Math.min(a*(print?.89:1.75),size*.86),height=width/a
+    const w=width+(print?.21:.092),h=height+(print?.21:.092)
     const plane=(m,u,v,f,d,e,depth=.009)=>{
       if(horizontal)trim(m,x+u,1.58+v,z+face*f,d,e,depth)
       else trim(m,x+face*f,1.58+v,z+u,depth,e,d)
     }
-    plane(n%3===0?'oak':n%3===1?'black':'walnut',0,0,.048,w,h,.095)
-    plane('cream',0,0,.099,w-.066,h-.066)
-    const a=print?w-.29:w-.107,b=print?h-.31:h-.107
-    const part=(k,u,v,p,q,i)=>plane(print?(k%3?'black':'slate'):swatches[(n+k)%8],u*a,v*b,.108+.008*i,p*a,q*b)
-    if(n%3===0){
-      part(1,0,0,1,1,0)
-      part(2,-.18,.06,.55,.64,1)
-      part(4,.25,.135,.27,.54,2)
-      part(5,-.05,-.288,.53,.2,3)
-      part(6,-.217,.1,.047,.7,4)
-    }else if(n%3===1){
-      for(let j=0;j<6;j++){
-        const height=.14+(.61*Math.sin((j+n)*.74)**2)
-        part(1+j,j*.144-.36,height*.5-.4,.125,height,j)
-      }
-      part(4,0,.08,.92,.035,6)
-    }else{
-      part(5,0,.175,.84,.57,1)
-      part(3,-.127,.074,.587,.37,2)
-      part(1,.286,-.05,.259,.51,3)
-      part(7,0,-.339,.84,.142,4)
+    plane('walnut',0,0,.043,w,h,.076)
+    plane('cream',0,0,.084,w-.035,h-.035)
+    for(const s of [-1,1]){
+      const frame=print?'black':n%4===0?'oak':n%3===0?'walnut':'brass'
+      plane(frame,0,s*(h/2-.022),.081,w,.044,.061)
+      plane(frame,s*(w/2-.022),0,.081,.044,h,.061)
+      plane('black',0,s*(h/2-.044),.091,w-.085,.009,.025)
+      plane('black',s*(w/2-.044),0,.091,.009,h-.085,.025)
+      plane('brass',0,s*(h/2-.01),.113,w,.005,.006)
+      plane('brass',s*(w/2-.01),0,.113,.005,h,.006)
     }
+    picture(x+(horizontal?0:.092*face),1.58,z+(horizontal?.092*face:0),width,height,id,horizontal?(face>0?0:Math.PI):face*Math.PI*.5)
     plane('white',w/2+.198,-.34,.011,.227,.14,.02)
-    for(let j=0;j<4;j++)plane('slate',w/2+.181,-.302-.019*j,.022,.16-j*.013,.005,.002)
+    for(let j=0;j<5;j++)plane('slate',w/2+.181,-.302-.019*j,.022,.16-j*.013,.005,.002)
   }
   for(const [x,z,a,b] of displays){
     const across=a>x,span=across?a-x:b-z,count=Math.max(1,Math.floor(span/3.91))
@@ -245,6 +262,7 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
     }
     counter(7.2,z,6.39,.8)
     for(const x of [4.42,9.98])counter(x,z+1.58*s,.83,2.35)
+    era('dca')
     for(const x of [5.8,8.6]){
       trim('steel',x,1.163,z,.055,.202,.042)
       trim('black',x,1.337,z,.53,.325,.043)
@@ -253,8 +271,22 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
       trim('cream',x-.477,1.091,z,.225,.058,.282)
     }
   }
+  era()
+  // Wayfinding signs printed on the lintels and counter fascias.
+  for(const [cx,cz,id] of [[-3.407,-2.36,62],[-3.407,2.36,63],[-25.05,2.36,63],[-25.05,-2.36,62]]){
+    trim('cream',cx,3.37,cz,.035,.28,1.34)
+    picture(cx+.019,3.37,cz,1.30,.26,id,Math.PI*.5,.014,.39)
+  }
+  for(const s of both){
+    picture(7.2,.65,s*13.087,1.14,.42,61,s>0?Math.PI:0,.076,.24)
+    for(let i=0;i<3;i++){
+      const u=6.31+i*.25
+      trim('white',u,1.09,s*13.42,.206,.055,.266)
+      trim('walnut',u,1.121,s*13.41,.2,.003,.258)
+    }
+  }
   // Double-sided freestanding tables and wall units in the museum shop.
-  const cover=['black','red','cream','green','ochre','slate','white','blue']
+  const cover=['black','walnut','cream','slate','ochre','slate','white','steel']
   function titles(x,h,z,count,front=1){
     for(let i=0;i<count;i++){
       const w=.207+i%3*.009,t=.026*(1+(i*11+Math.floor(x))%4)
@@ -265,6 +297,7 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
       trim(material==='black'?'white':'black',u,h+t+.009,z-.061*front,w*.68,.003,.021)
     }
   }
+  era('dca')
   for(const x of [7.89,10,12.11]){
     wall(x-.362,26.83,x+.362,30.77,'oak',.901)
     trim('black',x,.932,28.8,.89,.062,4.14)
@@ -281,7 +314,8 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
       const x=4.504+j*1.873+k*.411
       const tone=cover[(j*7+k*5+i)%8]
       trim(tone,x,h+.206,31.131,.262,.363,.069)
-      trim(tone==='black'?'cream':'black',x,h+.29,31.092,.194,.036,.012)
+      picture(x,h+.18,31.091,.234,.226,((i*28+j*4+k)*13)%51,Math.PI)
+      trim(tone==='black'?'cream':'black',x,h+.33,31.092,.191,.018,.012)
       trim('cream',x,h+.128,31.092,.144,.012,.01)
     }
   }
@@ -290,6 +324,26 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
   trim('black',15.38,1.125,28.5,.124,.301,.109)
   trim('black',15.38,1.356,28.5,.06,.33,.544)
   trim('slate',15.41,1.356,28.5,.007,.302,.501)
+  // Former sculpture store. The crates occupy the same aisles as the
+  // display tables so changing date never puts a wall across the visitor.
+  era('mies')
+  function crate(x,z,w,d,h){
+    trim('oak',x,.10+h/2,z,w,h,d)
+    for(const s of both){
+      trim('walnut',x+s*(w/2-.06),.057,z,.087,.114,d+.028)
+      for(const v of both)trim('walnut',x+s*w/2,.095+h/2,z+v*d/2,.067,h+.02,.076)
+      for(const v of [.17,h+.045]){
+        trim('walnut',x,v,z+s*d/2,w,.063,.053)
+        trim('walnut',x+s*w/2,v,z,.053,.063,d)
+      }
+      trim('cream',x,.78*h,z+s*(d/2+.006),.26,.136,.01)
+      for(let j=0;j<4;j++)trim('black',x-.025,.78*h+.032-.022*j,z+s*(d/2+.012),.166-j*.02,.008,.003)
+    }
+  }
+  for(const x of [7.89,10,12.11,15.32])for(let i=0;i<3;i++)
+    crate(x,27.47+i*1.28,.678,1.14,.66+((Math.floor(x)*5+i*7)%6)*.19)
+  for(let i=0;i<8;i++)crate(4.97+i*1.64,31.75,1.48,.636,1.1+i%3*.56)
+  era('dca')
   // Cloakroom desk, locker fronts set into the new oak lining and hanging rail.
   wall(4.67,-29.68,16.75,-28.92,'oak',.956)
   trim('black',10.71,.989,-29.3,12.22,.066,.852)
@@ -309,6 +363,32 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
   }
   bench(6.11,-25.91)
   bench(13.45,-26.44)
+  era('mies')
+  // Painting depot with wheeled mesh racks and backs of stretched canvases.
+  function rack(x,z,w,h){
+    trim('slate',x,.174,z,w,.16,.38)
+    for(const end of both)trim('steel',x+end*w*.494,h/2,z,.06,h,.12)
+    trim('steel',x,h-.04,z,w,.08,.113)
+    for(let i=1;i<12;i++)trim('track',x-w/2+w*i/12,h/2,z,.012,h,.016)
+    for(let i=1;i<18;i++)trim('track',x,h*i/18,z,w,.012,.016)
+    for(let i=0;i<2;i++){
+      const a=x+w*(i-.5)/2,b=h*(i?.46:.58),d=w*.406
+      trim('cream',a,b,z+.064,d,1.23,.036)
+      for(const s of both){
+        trim('oak',a+s*d*.48,b,z+.106,.052,1.24,.059)
+        trim('oak',a,b+s*.595,z+.106,d,.049,.059)
+      }
+      trim('oak',a,b,z+.106,.046,1.23,.042)
+      trim('white',a-.098,b-.41,z+.094,.102,.069,.014)
+    }
+  }
+  for(let i=0;i<5;i++){
+    rack(5.85+i*2.424,-29.295,2.4,2.73)
+    rack(5.45+i*2.64,-31.92,2.62,3.01)
+  }
+  for(let i=0;i<4;i++)crate(10.52,-24.12+i*1.67,.411,1.51,1.62)
+  for(const [x,z] of [[6.11,-25.91],[13.45,-26.44]])crate(x,z,2.66,.59,.63)
+  era()
   // The sanitary core is outside the public tour.
   wall(-3.73,-25.25,-3.45,-17.95,'oak')
   for(const z of [-19.99,-23.32]){
@@ -345,6 +425,7 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
     cyl('steel',x,y+3.156,z,.004,.004,1.867)
     emit('lamp',new T.SphereGeometry(.142,14,9).translate(x,y+2.089,z))
   }
+  era('dca')
   wall(-9.01,27.51,-4.23,28.49,'oak',1.05)
   wall(-9.01,28.49,-8.22,29.24,'oak',1.05)
   trim('cream',-6.62,1.082,28,4.916,.064,1.077)
@@ -371,5 +452,26 @@ export function lower({T,emit,layer,box,cyl,rect,block,walk}){
     cyl('cream',x,y+1.128,z,.123,.123,.022)
     cyl(i%2?'walnut':'ochre',x,y+1.184,z,.081,.099,.098)
   }
+  era('mies')
+  // Period vending machines. Recessed cup well, coin return and selection keys.
+  for(let i=0;i<4;i++){
+    const x=-8.36+i*1.15
+    trim('steel',x,.08,28,1.026,.16,.75)
+    trim(i%2?'walnut':'slate',x,1.052,28,1.126,1.812,.85)
+    trim('chrome',x,1.047,27.554,1.11,1.795,.049)
+    trim('cream',x,1.047,27.521,1.06,1.752,.022)
+    trim('black',x,1.67,27.501,.99,.384,.025)
+    trim('ochre',x-.105,1.669,27.484,.67,.308,.011)
+    trim('black',x-.15,.86,27.502,.5,.386,.033)
+    trim('slate',x-.15,.82,27.483,.441,.241,.015)
+    trim('chrome',x-.15,.68,27.445,.516,.037,.141)
+    trim('steel',x+.346,1.136,27.494,.18,.512,.04)
+    trim('black',x+.346,1.257,27.471,.071,.021,.01)
+    for(let j=0;j<5;j++)trim('walnut',x-.391+j*.128,1.291,27.483,.1,.063,.044)
+  }
+  trim('walnut',-7.175,1.32,31.733,6.63,2.64,.74)
+  for(let j=0;j<9;j++)trim('oak',-10.1+j*.73,1.32,31.35,.719,2.633,.04)
+  trim('walnut',-8.615,.466,28.927,.853,.932,.781)
+  era()
   layer('structure')
 }

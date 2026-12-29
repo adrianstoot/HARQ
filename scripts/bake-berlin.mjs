@@ -14,16 +14,23 @@ const block=(...r)=>walls.push(r)
 function slope(x,z,a,b,lo,hi,alongZ=true){stairs.push([x,z,a,b,lo,hi,+alongZ])}
 let group='structure',seed=1968
 const layer=key=>{group=key==='interior'?'ornament':key}
+// Keep one mesh for every shared part. Only changed fittings carry a date.
+let period=''
+const era=tag=>{period=tag}
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
 function emit(mat,g,f=1){
-  const key=group+'-'+mat
-  if(!batches.has(key))batches.set(key,{layer:group,mat,vertices:[],indices:[]})
+  const bucket=period?period+'_'+group:group
+  const key=bucket+'-'+mat
+  if(!batches.has(key))batches.set(key,{layer:bucket,mat,vertices:[],indices:[]})
   const {vertices:v,indices}=batches.get(key),base=v.length/9
   const {position:p,normal:n}=g.attributes
   const shift=rand()*.035
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i)
     let u=Math.abs(nx)>.6?z:x,w=Math.abs(ny)>.6?z:y
+    if(mat==='paintings'){u=g.attributes.uv.getX(i);w=g.attributes.uv.getY(i)}
+    if(mat==='oak'){const horizontal=u;u=w*.41;w=horizontal*.74+Math.floor(shift*94)*.31}
+    if(mat==='tinos'){u*=.78;w*=.40}
     const underside=Math.abs(x)<=32.45&&Math.abs(z)<=32.45&&y>-.01&&y<=8.49
     let ao=1
     if(underside)ao*=.59+.40*T.MathUtils.smoothstep(Math.max(Math.abs(x),Math.abs(z)),17,32.4)
@@ -43,7 +50,7 @@ function box(m,x,y,z,w,h,d,r=0,a=0,f=1){
   emit(m,g.rotateY(a).translate(x,y,z),f)
 }
 function cyl(m,x,y,z,r,b,h,rx=0,rz=0){
-  emit(m,new T.CylinderGeometry(r,b,h,16).rotateX(rx).rotateZ(rz).translate(x,y,z))
+  emit(m,new T.CylinderGeometry(r,b,h,r<.09?10:16).rotateX(rx).rotateZ(rz).translate(x,y,z))
 }
 // Rectangles below use plan coordinates, with elevation measured at the finished surface.
 function rect(m,x,z,a,b,y,h,solid=true){
@@ -100,6 +107,16 @@ for(const [x,z] of [[23.4,-46.2],[49.2,-44.4],[45,-29.4],[40.8,27]]){
 for(const z of [-32.4,32.4])for(let x=-32.4;x<=32.4;x+=7.2){
   cyl('steel',x,.004,z,.11,.11,.01)
   cyl('lamp',x,.011,z,.075,.075,.007)
+}
+// Cast iron maintenance covers and flush lights in the public terrace.
+for(const [x,z,r] of [[-43.2,45.6,.295],[-42,40.8,.34],[-38.4,39.6,.34],[-36,36,.25],[-31.2,39.6,.23],[31.2,39.6,.23]]){
+  cyl('steel',x,.006,z,r,r,.009)
+  cyl('chrome',x,.011,z,r-.023,r-.023,.004)
+  cyl('grip',x,.014,z,r-.04,r-.04,.006)
+  for(let i=0;i<8;i++){
+    const a=2*Math.PI*i/8
+    cyl('black',x+(r-.031)*Math.cos(a),.017,z+(r-.031)*Math.sin(a),.009,.009,.005)
+  }
 }
 // Western court, reflecting pool and a continuous granite boundary.
 layer('site')
@@ -170,27 +187,77 @@ for(const s of [-1,1]){
     for(let i=1;i<Math.round(w/1.65);i++)box('joint',x-w/2+w*i/Math.round(w/1.65),4.19,s*z,.012,8.34,d+.008)
   }
   layer('envelope')
-  const [p,q]=ext(9.6,18)
+  // Independent oak screens, expressed as vertical veneer panels. Photograph
+  // 10 (S. Menges) shows the tall return, low bench and black shadow joint.
   for(const x of [6,10.8]){
-    rect('smoke',x-.025,p,x+.025,q,0,2.35)
-    for(const z of [9.6,12,15,18])box('black',x,1.18,s*z,.05,2.36,.052)
-    box('black',x,2.34,s*13.8,.062,.06,8.45)
+    const h=x===6?3.58:2.65
+    for(let i=0;i<8;i++){
+      const z=s*(10.125+i*1.05)
+      box('oak',x,.031+h/2,z,.113,h,1.044)
+    }
+    const [p,q]=ext(9.6,18)
+    block(x-.057,p,x+.057,q,0,h)
+    box('walnut',x,.021,s*13.8,.097,.042,8.4)
+    box('oak',x,h+.036,s*13.8,.122,.01,8.4)
   }
-  for(const z of [12,16.99])for(const x of [6.9,9.9])box('oak',x,1.14,s*z,1.78,2.28,.071)
-  box('steel',8.4,1.18,s*18,4.8,2.36,.15)
-  for(const x of [8.52,9.48])box('chrome',x,1.13,s*17.92,.946,2.27,.039)
+  for(const d of [6.9,9.9])box('oak',d,1.33,s*16.99,1.78,2.66,.071)
+  era('dca')
+  if(s<0){
+    box('steel',8.4,1.18,s*18,4.8,2.36,.15)
+    for(const x of [8.52,9.48])box('chrome',x,1.13,s*18.09,.946,2.27,.039)
+  }else box('oak',8.4,1.32,s*18,4.8,2.64,.15)
+  era('mies')
+  box('oak',8.4,1.32,s*18,4.8,2.64,.15)
+  era()
+  for(let i=0;i<10;i++){
+    const x=6.54+1.08*i
+    box('oak',x,1.816,s*17.73,1.074,3.54,.095)
+  }
+  rect('walnut',6,s*17.73-.044,16.8,s*17.73+.044,0,3.52)
   layer('ornament')
+  rect('oak',5.39,s*13.8-2.36,5.91,s*13.8+2.36,.039,.368)
+  box('oak',5.65,.438,s*13.8,.63,.057,4.76,.009)
+  box('walnut',5.65,.021,s*13.8,.43,.042,4.6)
   rect('oak',6.9,s*10.28-.37,9.9,s*10.28+.37,0,.99)
   box('leather',8.4,1.017,s*10.28,3.09,.064,.86,.019)
   for(let i=0;i<30;i++)box('walnut',6.98+i*.098,.52,s*10.28-s*.38,.015,.94,.045)
+  era('dca')
   for(const x of [7.28,8.12,8.96]){
     box('black',x,1.21,s*10.27,.043,.31,.06)
     box('steel',x,1.42,s*10.27,.51,.285,.041,.018)
   }
+  era('mies')
+  // An indicative cloak rail and open timber hangers behind the oak counter.
+  for(const u of [7.18,9.62])box('chrome',u,1.34,s*10.56,.04,2.63,.045)
+  box('chrome',8.4,2.64,s*10.56,2.52,.04,.044)
+  for(let i=0;i<17;i++){
+    const x=7.32+i*.134,z=s*10.54
+    bar('chrome',[x,2.65,z],[x,2.47,z],.008)
+    for(const sign of [-1,1])bar('walnut',[x,2.47,z],[x+sign*.085,2.33,z+sign*.206],.016)
+    bar('oak',[x-.085,2.33,z-.206],[x+.085,2.33,z+.206],.011)
+  }
+  era()
   layer('structure')
 }
 
+// Entrance thresholds, continuous drainage, paired stainless trim strips.
+for(const s of [-1,1])for(const rot of [true,false]){
+  const rail=(m,u,y,w,h,t,d)=>box(m,rot?s*d:u,y,rot?u:s*d,rot?t:w,h,rot?w:t)
+  rail('black',0,.003,50.9,.005,.235,25.44)
+  for(let i=0;i<6;i++)rail('steel',0,.008,50.88,.008,.016,25.35+i*.035)
+  rail('chrome',0,.015,50.4,.025,.023,25.306)
+  for(let i=-7;i<=7;i++){
+    for(const k of [-1,1])rail('steel',3.6*i+.057*k,4.2,.018,8.35,.025,25.376)
+    for(const y of [.23,2.64,2.96,8.19])rail('chrome',3.6*i,y,.023,.023,.01,25.39)
+  }
+}
+layer('roof')
+for(const s of [-1,1])for(const x of [-32.44,32.44]){
+  box('steel',x,10.22,s*32.44,.137,.055,.137)
+  cyl('chrome',x,10.83,s*32.44,.008,.016,1.21)
+}
 // Eight welded, tapered cruciform columns. The roof bears on a compact pin.
+layer('structure')
 function column(x,z){
   block(x-.445,z-.445,x+.445,z+.445,0,8.4)
   for(const a of [0,Math.PI/2]){
@@ -212,16 +279,19 @@ function column(x,z){
 }
 for(const c of [-32.4,32.4])for(const a of [-14.4,14.4]){column(a,c);column(c,a)}
 layer('roof')
-box('membrane',0,10.15,0,64.87,.112,64.87)
+// Keep the weathering surface above the top flange even at aerial depth.
+box('membrane',0,10.205,0,64.46,.126,64.46)
 for(let i=-9;i<=9;i++){
   const p=i*3.6
   for(const rot of [false,true]){
     const beam=(m,y,h,w,length)=>box(m,rot?p:0,y,rot?0:p,rot?w:length,h,rot?length:w)
     beam('steel',9.3,1.76,.036,64.88)
-    beam('flange',8.429,.058,.29,64.88)
+    beam('flange',8.429,.058,.329,64.88)
     beam('steel',10.16,.098,.324,64.94)
     if(Math.abs(i)===9){
       beam('fascia',9.286,1.67,.07,64.88)
+      beam('chrome',10.14,.017,.19,64.96)
+      beam('steel',10.03,.036,.13,64.94)
       beam('black',10.21,.026,.354,64.99)
     }
   }
@@ -233,12 +303,13 @@ for(let i=-9;i<=9;i++){
 for(let i=-9;i<9;i++)for(let j=-9;j<9;j++){
   const x=i*3.6+1.8,z=j*3.6+1.8
   if(Math.abs(x)<25&&Math.abs(z)<25){
-    box('black',x,8.69,z,2.77,.16,2.77)
-    box('lightwell',x,8.592,z,2.62,.041,2.62)
-    for(const k of [-1,1])box('track',x,8.534,z+k*1.27,2.48,.055,.047)
-    if((i+j)%2===0)for(const d of [-1,1]){
-      cyl('steel',x+.81*d,8.42,z,.108,.108,.21)
-      cyl('lamp',x+.81*d,8.31,z,.088,.088,.015)
+    // Each bay has a dark recessed ventilation grille and four flush fixtures.
+    box('lightwell',x,8.677,z,3.29,.041,3.29)
+    for(const k of [-1,1])box('track',x,8.606,z+k*1.49,3.16,.045,.048)
+    for(const dx of [-.9,.9])for(const dz of [-.9,.9]){
+      cyl('black',x+dx,8.561,z+dz,.126,.118,.181)
+      cyl('track',x+dx,8.474,z+dz,.112,.12,.021)
+      cyl('lamp',x+dx,8.452,z+dz,.077,.089,.027)
     }
   }else if((i+j)%2===0){
     cyl('black',x,8.67,z,.22,.21,.31)
@@ -253,7 +324,19 @@ for(const eastWest of [true,false])for(const s of [-1,1]){
   for(let i=-7;i<=7;i++){
     const u=i*3.6
     face('black',u,4.2,.085,8.4,.267)
-    face('steel',u,4.2,.146,8.4,.046,.138)
+    // Three movement posts per side. The joint detail and positions are
+    // diagrammatic. Both states retain Mies's 3.60 m glass rhythm.
+    if(i===-4||i===0||i===4){
+      era('mies')
+      face('steel',u,4.2,.146,8.4,.046,.138)
+      era('dca')
+      face('black',u,4.2,.155,8.4,.033,.14)
+      for(const side of [-1,1]){
+        face('steel',u+side*.043,4.2,.069,8.4,.046,.138)
+        face('flange',u+side*.012,4.2,.006,8.4,.019,.159)
+      }
+      era()
+    }else face('steel',u,4.2,.146,8.4,.046,.138)
     if(i===7)continue
     const c=u+1.8,entry=eastWest&&s>0&&Math.abs(Math.abs(c)-5.4)<.01
     face('glass',c,5.6,3.54,5.538,.016)
@@ -286,12 +369,20 @@ for(const eastWest of [true,false])for(const s of [-1,1]){
     }
   }
 }
-const tools={T,emit,layer,box,cyl,bar,rect,block,walk}
+const tools={T,emit,era,layer,box,cyl,bar,rect,block,walk}
 lower(tools)
 art(tools)
 const round=(_,v)=>typeof v==='number'?Math.round(v*10000)/10000:v
 mkdirSync('public/assets/berlin',{recursive:true})
-bakeOcclusion(batches,{res:5,X:746,Y:110,Z:606,originX:401,originY:43,originZ:297})
-bakeContact(batches,'public/assets/berlin/contact.png',[0,-5.6,-2.8],-6,0,146,true)
+// Bake against common geometry and each period separately. Reuse shared
+// buffers for export, without shadowing books with the historical crates.
+const forPeriod=tag=>[...batches.values()].filter(b=>!b.layer.includes('_')||b.layer.startsWith(tag+'_'))
+  .map(b=>({...b,layer:b.layer.replace(/^(mies|dca)_/,'')}))
+const restored=forPeriod('dca'),original=forPeriod('mies')
+const light=groups=>bakeOcclusion(groups,{res:5,X:746,Y:110,Z:606,originX:401,originY:43,originZ:297})
+const commonBuffers=new Set(restored.map(b=>b.vertices))
+light(original.map(b=>commonBuffers.has(b.vertices)?{...b,vertices:b.vertices.slice()}:b))
+light(restored)
+bakeContact(restored,'public/assets/berlin/contact.png',[0,-5.6,-2.8],-6,0,146,true)
 writeVisit('public/assets/berlin/gallery.bin',batches)
 writeFileSync('src/three/berlin/plan.json',JSON.stringify({floors,walls,stairs,doors},round)+'\n')

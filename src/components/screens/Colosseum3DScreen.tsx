@@ -1,3 +1,4 @@
+import {BuildingPeriods} from './BuildingPeriods'
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppSettings,
@@ -260,6 +261,14 @@ export const Colosseum3DScreen: React.FC<Colosseum3DScreenProps> = ({ settings, 
         setSunHour(h);
         sceneRef.current?.setSunHour(h);
       }}
+      periodSwitch={<BuildingPeriods<ColosseumStateMode>
+        label={es?'Estado histórico':'Historical state'}
+        selected={stateMode} select={applyStateMode}
+        options={[
+          {id:'reconstructed',name:es?'Reconstrucción':'Reconstruction'},
+          {id:'ruin',name:es?'Ruina':'Ruin'}
+        ]}
+      />}
       extraLayerControls={
         <div className="hq-s3d-seg-block">
           <span className="hq-s3d-seg-label">{es ? 'Estado del anfiteatro' : 'Amphitheatre state'}</span>
