@@ -1,10 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Send, Sparkles, X } from 'lucide-react';
 import type { AppScreen, ArchiveWork, Language } from '@/types/harq';
 import { WORKS } from '@/data/catalog';
 import { WORLD_DESERTS, WORLD_RIVERS } from '@/data/worldGeography';
 import { WORLD_COUNTRY_PEAKS } from '@/three/worldPeaksLayer';
-import { t } from '@/data/translations';
+import { L, t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
 
 interface MelisMsg {
@@ -25,6 +25,16 @@ function norm(s: string) {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
+const MELIS_WELCOME = {
+  es: 'Salve. Soy Melis, avatar de Vitruvio. Puedo guiarte por HARQ, activar ríos, desiertos, geología o True Size, abrir el Quiz, o llevarte a cualquier obra (p. ej. «llévame al Panteón» o «activa ríos»).',
+  en: 'Salve. I am Melis, avatar of Vitruvius. I can guide you across HARQ, toggle rivers, deserts, geology or True Size, open the Quiz, or jump to any monument.',
+  fr: 'Salve. Je suis Melis, avatar de Vitruve. Je peux vous guider dans HARQ, activer les fleuves, déserts, la géologie ou True Size, ouvrir le Quiz ou vous conduire vers n’importe quel monument.',
+  pt: 'Salve. Sou Melis, avatar de Vitrúvio. Posso guiar-te no HARQ, ativar rios, desertos, geologia ou True Size, abrir o Quiz ou levar-te a qualquer obra.',
+  de: 'Salve. Ich bin Melis, Avatar des Vitruv. Ich führe dich durch HARQ, aktiviere Flüsse, Wüsten, Geologie oder True Size, öffne das Quiz oder springe zu jedem Bauwerk.',
+  ar: 'مرحباً. أنا ميليس، مجسّد فيتروفيوس. يمكنني إرشادك داخل HARQ وتفعيل الأنهار والصحاري والجيولوجيا أو True Size، وفتح الاختبار أو الانتقال إلى أي معلم.',
+  zh: '你好，我是维特鲁威化身 Melis。我可以引导你探索 HARQ、开启河流/沙漠/地质或 True Size 图层、打开问答挑战，或直达任意建筑作品。',
+};
+
 export const MelisAssistant: React.FC<MelisAssistantProps> = ({
   lang,
   rightOffsetPx = 16,
@@ -39,12 +49,18 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
   const [msgs, setMsgs] = useState<MelisMsg[]>([
     {
       role: 'melis',
-      text: es
-        ? 'Salve. Soy Melis, avatar de Vitruvio. Puedo guiarte por HARQ, activar ríos, desiertos, geología o True Size, abrir el Quiz, o llevarte a cualquier obra (p. ej. «llévame al Panteón» o «activa ríos»).'
-        : 'Salve. I am Melis, avatar of Vitruvius. I can guide you across HARQ, toggle rivers, deserts, geology or True Size, open the Quiz, or jump to any monument.',
+      text: L(lang, MELIS_WELCOME),
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMsgs((prev) =>
+      prev.length === 1 && prev[0].role === 'melis'
+        ? [{ role: 'melis', text: L(lang, MELIS_WELCOME) }]
+        : prev,
+    );
+  }, [lang]);
 
   const reply = (text: string) => {
     setMsgs((prev) => [...prev, { role: 'melis', text }]);
@@ -59,13 +75,13 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
     setInput('');
     const q = norm(qText);
 
-    // Direct navigation & Geo actions
-    if (/(mundo antiguo|ancient world|rodas|rhodes)/.test(q)) {
+    // Direct navigation & Geo actions (all 7 languages)
+    if (/(mundo antiguo|ancient world|monde antique|antike welt|rodas|rhodes|العالم القديم|古代世界)/.test(q)) {
       onNavigate?.('ancient-globe');
       reply(es ? 'Abriendo el Globo del Mundo Antiguo.' : 'Opening the Ancient World Globe.');
       return;
     }
-    if (/(nuevo mundo|new world|conquistador)/.test(q)) {
+    if (/(nuevo mundo|new world|nouveau monde|neue welt|conquistador|العالم الجديد|新世界)/.test(q)) {
       window.location.hash = '#/mundos/nuevo-mundo';
       reply(es ? 'Abriendo Nuevo Mundo · Conquistadores y rutas.' : 'Opening New World · Voyages & routes.');
       return;
@@ -75,35 +91,35 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
       reply(es ? 'Abriendo True Size (comparador esférico Mercator) dentro del Globo.' : 'Opening True Size inside the Globe.');
       return;
     }
-    if (/(rio|river|nilo|tiber|turia|danubio|eufrates)/.test(q)) {
+    if (/(rio|river|fleuve|fluss|flusse|nilo|tiber|turia|danubio|eufrates|نهر|أنهار|河)/.test(q)) {
       onGeoAction?.('rivers');
       const r = WORLD_RIVERS.find((x) => q.includes(norm(x.name.es)) || q.includes(norm(x.name.en)));
       if (r) {
         const mid = r.coords[Math.floor(r.coords.length / 2)];
         onFlyTo?.(mid[0], mid[1], 4.2);
-        reply(`${r.name[es ? 'es' : 'en']} (${r.lengthKm.toLocaleString()} km): ${r.archNote[es ? 'es' : 'en']}`);
+        reply(`${t(r.name, lang)} (${r.lengthKm.toLocaleString()} km): ${t(r.archNote, lang)}`);
       } else {
         reply(es ? 'Capa de ríos animados activada en el Atlas Geográfico.' : 'Animated rivers layer enabled in the Geography Atlas.');
       }
       return;
     }
-    if (/(desierto|desert|sahara|gobi|atacama|arabia)/.test(q)) {
+    if (/(desierto|desert|wuste|sahara|gobi|atacama|arabia|صحراء|صحاري|沙漠)/.test(q)) {
       onGeoAction?.('deserts');
       const d = WORLD_DESERTS.find((x) => q.includes(norm(x.name.es)) || q.includes(norm(x.name.en)) || q.includes(x.id));
       if (d) {
         onFlyTo?.(d.center[0], d.center[1], 3.2);
-        reply(`${d.name[es ? 'es' : 'en']} (${d.areaKm2.toLocaleString()} km²): ${d.archNote[es ? 'es' : 'en']}`);
+        reply(`${t(d.name, lang)} (${d.areaKm2.toLocaleString()} km²): ${t(d.archNote, lang)}`);
       } else {
         reply(es ? 'Capa de desiertos activada (semitransparente bajo los imperios).' : 'Deserts layer enabled beneath empires.');
       }
       return;
     }
-    if (/(geolog|estrat|roca|stone)/.test(q)) {
+    if (/(geolog|estrat|roca|stone|جيولوج|地质)/.test(q)) {
       onGeoAction?.('geology');
       reply(es ? 'Activada la capa de geología y columna estratigráfica en el panel Geo.' : 'Geology layer and stratigraphic column opened.');
       return;
     }
-    if (/(cumbre|pico|montan|everest|toubkal|mulhacen|teide)/.test(q)) {
+    if (/(cumbre|pico|montan|berg|everest|toubkal|mulhacen|teide|جبل|قمم|山)/.test(q)) {
       onGeoAction?.('peaks');
       const pk = WORLD_COUNTRY_PEAKS.find((p) => q.includes(norm(p.peak)));
       if (pk) {
@@ -119,7 +135,7 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
       reply(es ? 'Alternada la visibilidad de obras para despejar la lectura geográfica.' : 'Toggled works visibility for a clearer geography view.');
       return;
     }
-    if (/(quiz|examen|test)/.test(q)) {
+    if (/(quiz|examen|test|اختبار|问答)/.test(q)) {
       onNavigate?.('quizz');
       reply(es ? 'Abriendo el Quiz de las 143 obras obligatorias.' : 'Opening the 143 mandatory-works Quiz.');
       return;
@@ -130,17 +146,17 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
         : 'Open any work record and click "PDF Plate" to export either a 1-sheet A4 portrait portfolio or a 5-sheet technical dossier.');
       return;
     }
-    if (/(ciudad|ciudades|city|cities)/.test(q)) {
+    if (/(ciudad|ciudades|city|cities|ville|stadt|مدن|مدينة|城市)/.test(q)) {
       onNavigate?.('cities');
       reply(es ? 'Abriendo el Atlas de Ciudades Históricas.' : 'Opening the Historic Cities Atlas.');
       return;
     }
-    if (/(arquitect|codex|codice|mies)/.test(q)) {
+    if (/(arquitect|architect|architekt|codex|codice|mies|معماري|建筑师)/.test(q)) {
       onNavigate?.('codex');
       reply(es ? 'Abriendo el archivo de Arquitectos y Códice.' : 'Opening Architects & Codex.');
       return;
     }
-    if (/(harte|pintura|escultura)/.test(q)) {
+    if (/(harte|pintura|peinture|escultura|sculpture|رسم|نحت|绘画|雕塑)/.test(q)) {
       onNavigate?.('harte');
       reply(es ? 'Abriendo HARTE.' : 'Opening HARTE.');
       return;
@@ -151,11 +167,17 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
       return;
     }
 
-    // Search real WORKS catalog
+    // Search real WORKS catalog across Spanish, English & current selected language
     const hit = WORKS.find((w) => {
       const ti = norm(t(w.title, 'es'));
       const te = norm(t(w.title, 'en'));
-      return q.includes(ti) || q.includes(te) || (q.length >= 4 && (ti.includes(q) || te.includes(q)));
+      const tl = norm(t(w.title, lang));
+      return (
+        q.includes(ti) ||
+        q.includes(te) ||
+        (tl.length >= 2 && q.includes(tl)) ||
+        (q.length >= 3 && (ti.includes(q) || te.includes(q) || tl.includes(q)))
+      );
     });
     if (hit) {
       if (hit.lat !== null && hit.lng !== null) onFlyTo?.(hit.lng, hit.lat, 5.5);
@@ -163,7 +185,7 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
       reply(
         es
           ? `Encontré ${t(hit.title, 'es')} (${t(hit.city, 'es')}, ${t(hit.dateLabel, 'es')}). Abriendo su ficha.`
-          : `Found ${t(hit.title, 'en')} (${t(hit.city, 'en')}, ${t(hit.dateLabel, 'en')}). Opening its record.`,
+          : `${t(hit.title, lang)} (${t(hit.city, lang)}, ${t(hit.dateLabel, lang)})`,
       );
       return;
     }

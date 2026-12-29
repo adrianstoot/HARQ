@@ -439,7 +439,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                   onClick={() => go('community')}
                 >
                   <Users size={13} />
-                  <span>{es ? 'Portal comunidad' : 'Community portal'}</span>
+                  <span>{L(lang, { es: 'Portal comunidad', en: 'Community portal', fr: 'Portail communauté', pt: 'Portal comunidade', de: 'Community-Portal', ar: 'بوابة المجتمع', zh: '社区门户' })}</span>
                 </button>
               </div>
             </div>
@@ -544,7 +544,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                   onClick={() => go('quizz')}
                 >
                   <Trophy size={16} />
-                  <span>Quiz</span>
+                  <span>{L(lang, { es: 'Quiz', en: 'Quiz', fr: 'Quiz', pt: 'Quiz', de: 'Quiz', ar: 'اختبار', zh: '问答挑战' })}</span>
                 </button>
               </div>
             </div>
@@ -618,7 +618,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                   onClick={() => goHarteDiscipline('pintura')}
                 >
                   <Palette size={15} />
-                  <span>{es ? 'Arte · Pintura' : 'Art · Painting'}</span>
+                  <span>{L(lang, { es: 'Arte · Pintura', en: 'Art · Painting', fr: 'Art · Peinture', pt: 'Arte · Pintura', de: 'Kunst · Malerei', ar: 'الفن · الرسم', zh: '艺术 · 绘画' })}</span>
                 </button>
                 <button
                   type="button"
@@ -627,7 +627,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                   onClick={() => goHarteDiscipline('escultura')}
                 >
                   <Landmark size={15} />
-                  <span>{es ? 'Escultura' : 'Sculpture'}</span>
+                  <span>{L(lang, { es: 'Escultura', en: 'Sculpture', fr: 'Sculpture', pt: 'Escultura', de: 'Skulptur', ar: 'النحت', zh: '雕塑' })}</span>
                 </button>
               </div>
             </div>
@@ -702,39 +702,37 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
         )}
-        {!isGlobe && (
-          <div ref={langMenuRef} className="hq-lang">
-            <button
-              ref={langToggleRef}
-              type="button"
-              aria-expanded={langOpen}
-              onClick={() => setLangOpen((v) => !v)}
-              title={t(UI_TEXT.languageLabel, lang)}
-            >
-              <span>{lang.toUpperCase()}</span>
-            </button>
-            {langOpen && (
-              <div className="hq-lang-list hq-popover">
-                {LANGUAGE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.code}
-                    type="button"
-                    aria-pressed={lang === opt.code}
-                    onClick={() => {
-                      onSetLang(opt.code);
-                      setLangOpen(false);
-                      langToggleRef.current?.focus();
-                    }}
-                  >
-                    <LanguageFlag lang={opt.code} />
-                    <span lang={opt.code}>{opt.nativeName}</span>
-                    {lang === opt.code && <Check size={14} />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        <div ref={langMenuRef} className="hq-lang">
+          <button
+            ref={langToggleRef}
+            type="button"
+            aria-expanded={langOpen}
+            onClick={() => setLangOpen((v) => !v)}
+            title={t(UI_TEXT.languageLabel, lang)}
+          >
+            <span>{lang.toUpperCase()}</span>
+          </button>
+          {langOpen && (
+            <div className="hq-lang-list hq-popover" data-no-i18n>
+              {LANGUAGE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  aria-pressed={lang === opt.code}
+                  onClick={() => {
+                    onSetLang(opt.code);
+                    setLangOpen(false);
+                    langToggleRef.current?.focus();
+                  }}
+                >
+                  <LanguageFlag lang={opt.code} />
+                  <span lang={opt.code}>{opt.nativeName}</span>
+                  {lang === opt.code && <Check size={14} />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <button type="button" className="hq-cog" title={t(UI_TEXT.settingsButton, lang)} onClick={onOpenSettings}>
           <Settings size={15} />
         </button>
@@ -759,15 +757,15 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             <div className="hq-mobile-drawer-backdrop" onClick={() => setMobileDrawerOpen(false)} />
             <aside className="hq-cad-frame hq-mobile-drawer" data-mobile-drawer-panel aria-label={es ? 'Menú móvil HARQ' : 'HARQ mobile menu'}>
               {([
-                ['start', es ? 'Inicio' : 'Start'],
-                ['globe', 'Globo 360°'],
-                ['cities', es ? 'Ciudades' : 'Cities'],
-                ['codex', es ? 'Arquitectos' : 'Architects'],
+                ['start', t(UI_TEXT.navStart, lang)],
+                ['globe', t(UI_TEXT.navGlobe, lang)],
+                ['cities', t(UI_TEXT.navCities, lang)],
+                ['codex', L(lang, { es: 'Arquitectos', en: 'Architects', fr: 'Architectes', de: 'Architekten', pt: 'Arquitetos', ar: 'المعماريون', zh: '建筑师' })],
                 ['catalog', t(UI_TEXT.navWorks, lang)],
-                ['quizz', 'Quiz'],
+                ['quizz', L(lang, { es: 'Quiz', en: 'Quiz', fr: 'Quiz', pt: 'Quiz', de: 'Quiz', ar: 'اختبار', zh: '问答挑战' })],
                 ['harte', 'HARTE'],
-                ['downloads', es ? 'Descargas' : 'Downloads'],
-                ['community', es ? 'Portal comunidad' : 'Community Portal'],
+                ['downloads', t(UI_TEXT.navDownloads, lang)],
+                ['community', L(lang, { es: 'Portal comunidad', en: 'Community Portal', fr: 'Portail communauté', pt: 'Portal comunidade', de: 'Community-Portal', ar: 'بوابة المجتمع', zh: '社区门户' })],
               ] as [AppScreen, string][]).map(([id, lbl]) => (
                 <button
                   key={id}

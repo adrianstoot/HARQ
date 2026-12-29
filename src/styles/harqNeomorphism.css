@@ -3244,3 +3244,113 @@
 #root .hq-shell main.hq-downloads .hq-dl-orbit-wrap .orbit-stage {
   min-height: 330px !important;
 }
+
+/* ============================================================================
+ * 16. FULL 7-LANGUAGE RTL (ARABIC) & CJK (CHINESE) TYPOGRAPHY & LAYOUT GUARD
+ * ============================================================================ */
+html[lang='ar'] body,
+html[lang='ar'] #root .hq-shell {
+  font-family: 'Noto Sans Arabic', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
+html[lang='ar'] #root .hq-shell h1,
+html[lang='ar'] #root .hq-shell h2,
+html[lang='ar'] #root .hq-shell h3,
+html[lang='ar'] #root .hq-shell .nm-hero-title,
+html[lang='ar'] #root .hq-shell .nm-harte-quote {
+  font-family: 'Amiri', 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Segoe UI', serif !important;
+  letter-spacing: 0 !important;
+}
+/* Arabic is a cursive connected script: letter-spacing breaks ligatures */
+html[lang='ar'] #root .hq-shell * {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[lang='zh'] body,
+html[lang='zh'] #root .hq-shell {
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+html[lang='zh'] #root .hq-shell h1,
+html[lang='zh'] #root .hq-shell h2,
+html[lang='zh'] #root .hq-shell h3,
+html[lang='zh'] #root .hq-shell .nm-hero-title {
+  font-family: 'Noto Serif SC', 'Songti SC', 'Microsoft YaHei', serif !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* Keep 3D WebGL viewports, MapLibre globe, coordinates, orbital physics & numeric sliders LTR even in RTL mode */
+html[dir='rtl'] canvas,
+html[dir='rtl'] .maplibregl-map,
+html[dir='rtl'] .orbit-stage,
+html[dir='rtl'] .nm-dock-rail,
+html[dir='rtl'] .nm-deck-fader,
+html[dir='rtl'] .hq-lt2-track,
+html[dir='rtl'] .nm-worlds-orbit,
+html[dir='rtl'] .hq-wd2-orbit,
+html[dir='rtl'] [data-no-i18n] {
+  direction: ltr !important;
+}
+html[dir='rtl'] #root .hq-shell .hq-header {
+  direction: rtl;
+}
+html[dir='rtl'] #root .hq-shell .hq-header .at-nav-pill {
+  gap: 10px !important;
+}
+html[dir='rtl'] #root .hq-shell .hq-header .at-harq-trigger-group {
+  direction: ltr !important;
+  gap: 2px !important;
+}
+/* Anchor language dropdown inside viewport in RTL & keep native autonyms crisp */
+html[dir='rtl'] #root .hq-shell .hq-header .hq-lang-list {
+  right: auto !important;
+  left: 0 !important;
+  direction: ltr !important;
+  text-align: left !important;
+  min-width: 196px !important;
+}
+#root .hq-shell .hq-header .hq-lang-list button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 7px 12px !important;
+  font-size: 12.5px !important;
+  color: #f8f2e4 !important;
+  white-space: nowrap !important;
+}
+#root .hq-shell .hq-header .hq-lang-list button span {
+  display: inline-block !important;
+  color: inherit !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+/* Mirror WorkRecord title HUD, drawer & share pill cleanly in RTL so Gallery/Plans never occludes */
+html[dir='rtl'] #root .hq-shell .hq-record-hud .wrh-title-hud,
+html[dir='rtl'] #root .hq-shell .wrh-title-hud {
+  left: auto !important;
+  right: 24px !important;
+  text-align: right !important;
+}
+html[dir='rtl'] #root .hq-shell .wrh-pet-drawer {
+  right: auto !important;
+  left: 18px !important;
+}
+html[dir='rtl'] #root .hq-shell .wrh-top-share {
+  right: auto !important;
+  left: 198px !important;
+}
+html[dir='rtl'] #root .hq-shell .nm-harte-vitrine,
+html[dir='rtl'] #root .hq-shell .nm-harte-mini-card,
+html[dir='rtl'] #root .hq-shell .hpt-city-card {
+  text-align: right;
+}
+html[dir='rtl'] #root .hq-shell .hpt-city-card.is-verified {
+  border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-right: 3px solid #34d399 !important;
+}
+html[dir='rtl'] #root .hq-shell .hq-lt2-item {
+  border-left: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-right: 2.5px solid var(--nm-gold) !important;
+}
+

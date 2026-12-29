@@ -405,7 +405,9 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         >
           <span className="hi-enter-rim-top" aria-hidden="true" />
           <span className="hi-enter-rim-bot" aria-hidden="true" />
-          <span className="hi-enter-label">ENTER</span>
+          <span className="hi-enter-label">
+            {L(lang, { es: 'ENTER', en: 'ENTER', fr: 'ENTRER', pt: 'ENTRAR', de: 'STARTEN', ar: 'دخول', zh: '进入' })}
+          </span>
         </button>
       </section>
 

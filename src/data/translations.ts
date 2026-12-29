@@ -962,32 +962,184 @@ function localizeDateMarkers(str: string, lang: Exclude<Language, 'es' | 'en'>):
   }
 }
 
+const RUNTIME_PACKS: Partial<Record<Language, Record<string, string>>> = {};
+const RUNTIME_PACK_LOWER: Partial<Record<Language, Record<string, string>>> = {};
+const PENDING_PACKS: Partial<Record<Language, Promise<void>>> = {};
+
+function resolveAssetBase(): string {
+  const b =
+    typeof import.meta !== 'undefined' && import.meta.env && typeof import.meta.env.BASE_URL === 'string'
+      ? import.meta.env.BASE_URL
+      : './';
+  return b.endsWith('/') ? b : `${b}/`;
+}
+
+/** Lazy-loads the offline pre-translated dictionary for non-Spanish languages (cached in memory). */
+export async function loadLanguagePack(lang: Language): Promise<void> {
+  if (lang === 'es' || RUNTIME_PACKS[lang]) return;
+  if (PENDING_PACKS[lang]) return PENDING_PACKS[lang];
+  const req = fetch(`${resolveAssetBase()}assets/i18n/${lang}.json`)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((dict: Record<string, string> | null) => {
+      if (dict && typeof dict === 'object') {
+        RUNTIME_PACKS[lang] = dict;
+        const lower: Record<string, string> = {};
+        for (const [k, v] of Object.entries(dict)) {
+          const lk = k.trim().toLowerCase();
+          if (!(lk in lower)) lower[lk] = v;
+        }
+        RUNTIME_PACK_LOWER[lang] = lower;
+      } else {
+        RUNTIME_PACKS[lang] = {};
+        RUNTIME_PACK_LOWER[lang] = {};
+      }
+    })
+    .catch(() => {
+      RUNTIME_PACKS[lang] = {};
+      RUNTIME_PACK_LOWER[lang] = {};
+    })
+    .finally(() => {
+      delete PENDING_PACKS[lang];
+    });
+  PENDING_PACKS[lang] = req;
+  return req;
+}
+
+export function getLanguagePack(lang: Language): Record<string, string> | null {
+  return RUNTIME_PACKS[lang] ?? null;
+}
+
+function lookupSingle(trimmed: string, lang: Language): string | null {
+  if (!trimmed || lang === 'es') return null;
+  const pack = RUNTIME_PACKS[lang];
+  if (pack && pack[trimmed]) return pack[trimmed];
+  if (lang !== 'en') {
+    const lex = ARCH_LEXICON[lang];
+    if (lex[trimmed]) return lex[trimmed];
+  }
+  const lowerPack = RUNTIME_PACK_LOWER[lang];
+  if (lowerPack) {
+    const hit = lowerPack[trimmed.toLowerCase()];
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/** Translates any UI/catalog string (including compound "A · B", arrow labels, or count badges "Painting (41)") using the loaded offline pack. */
+export function translatePhrase(raw: string, lang: Language): string {
+  if (!raw || lang === 'es') return raw;
+  const lead = raw.match(/^\s*/)?.[0] ?? '';
+  const trail = raw.match(/\s*$/)?.[0] ?? '';
+  const core = raw.trim();
+  if (!core || core.length < 2) return raw;
+
+  const direct = lookupSingle(core, lang);
+  if (direct) return `${lead}${direct}${trail}`;
+
+  // Preserve leading/trailing directional arrows or decorative glyphs ("← Back", "Explore →")
+  const arrowMatch = core.match(/^([←→‹›«»✦•·]\s+)?(.+?)(\s+[←→‹›«»✦])?$/);
+  if (arrowMatch && (arrowMatch[1] || arrowMatch[3])) {
+    const inner = arrowMatch[2].trim();
+    const innerHit = lookupSingle(inner, lang);
+    if (innerHit) return `${lead}${arrowMatch[1] ?? ''}${innerHit}${arrowMatch[3] ?? ''}${trail}`;
+  }
+
+  // Preserve parenthesized count suffixes like "Painting (41)" or "Works (38)"
+  const parenMatch = core.match(/^(.+?)\s*(\([^()]{1,24}\))$/);
+  if (parenMatch) {
+    const headHit = lookupSingle(parenMatch[1].trim(), lang);
+    if (headHit) return `${lead}${headHit} ${parenMatch[2]}${trail}`;
+  }
+
+  // Preserve numeric leading counters like "41 paintings", "143 works", "22 masters"
+  const numLeadMatch = core.match(/^(\d[\d.,+]*)\s+([A-Za-zÀ-ÿ].+)$/);
+  if (numLeadMatch) {
+    const nounHit = lookupSingle(numLeadMatch[2].trim(), lang);
+    if (nounHit) return `${lead}${numLeadMatch[1]} ${nounHit}${trail}`;
+  }
+
+  // Preserve numeric trailing counters like "View 1", "Constructive key 2", "Cut 03"
+  const numTrailMatch = core.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s·-]+?)\s+(\d+(?:\s*\/\s*\d+)?)$/);
+  if (numTrailMatch) {
+    const labelHit = lookupSingle(numTrailMatch[1].trim(), lang);
+    if (labelHit) return `${lead}${labelHit} ${numTrailMatch[2]}${trail}`;
+  }
+
+  // Preserve trailing colon or ellipsis labels ("Materials:", "Search artwork...")
+  const suffixMatch = core.match(/^(.+?)(:|…|\.\.\.)$/);
+  if (suffixMatch) {
+    const stemHit = lookupSingle(suffixMatch[1].trim(), lang);
+    if (stemHit) return `${lead}${stemHit}${suffixMatch[2]}${trail}`;
+  }
+
+  // Compound separators (" · ", " — ", " | ", ": ", " / ")
+  for (const sep of [' · ', ' — ', ' | ', ': ', ' / ']) {
+    if (!core.includes(sep)) continue;
+    const parts = core.split(sep);
+    let changed = false;
+    const nextParts = parts.map((part) => {
+      const tPart = translatePhrase(part, lang);
+      if (tPart !== part) changed = true;
+      return tPart;
+    });
+    if (changed) return `${lead}${nextParts.join(sep)}${trail}`;
+  }
+
+  // Dynamic verb prefix ("Explore Ancient World", "Works by Leonardo da Vinci (9)")
+  const verbMatch = core.match(/^(Explore|Works by|Frame|Open CC BY 3D)\s+(.+)$/i);
+  if (verbMatch) {
+    const vHit = lookupSingle(verbMatch[1], lang);
+    if (vHit) {
+      const rest = translatePhrase(verbMatch[2], lang);
+      return `${lead}${vHit} ${rest}${trail}`;
+    }
+  }
+
+  return lang === 'en' ? raw : localizeDateMarkers(raw, lang);
+}
+
 /**
  * Resolves any BilingualText into the user's selected language:
  * 1. Explicit native translation on the object (`text[lang]`)
- * 2. Curated idiomatic architectural lexicon (`ARCH_LEXICON[lang]`)
- * 3. Smart date marker localization + clean English/Spanish international scholarly fallback
+ * 2. Complete offline language pack (`public/assets/i18n/<lang>.json`)
+ * 3. Curated idiomatic architectural lexicon (`ARCH_LEXICON[lang]`)
+ * 4. Smart compound + date marker localization
  */
 export const t = (text: BilingualText, lang: Language): string => {
   if (lang === 'es') return text.es;
-  if (lang === 'en') return text.en;
+  if (lang === 'en') return text.en || translatePhrase(text.es, 'en');
   const direct = text[lang];
   if (direct) return direct;
+
+  const pack = RUNTIME_PACKS[lang];
+  if (pack) {
+    if (text.en && pack[text.en]) return pack[text.en];
+    if (text.es && pack[text.es]) return pack[text.es];
+  }
 
   const lex = ARCH_LEXICON[lang];
   if (lex[text.es]) return lex[text.es];
   if (lex[text.en]) return lex[text.en];
 
-  // For Romance-adjacent Portuguese/French, date-adapted English or Spanish works naturally
-  const base = lang === 'pt' ? text.es : text.en;
-  return localizeDateMarkers(base, lang);
+  const base = text.en || text.es;
+  const translated = translatePhrase(base, lang);
+  if (translated !== base) return translated;
+  if (text.es && text.es !== base) {
+    const fromEs = translatePhrase(text.es, lang);
+    if (fromEs !== text.es) return fromEs;
+  }
+  return localizeDateMarkers(lang === 'pt' ? text.es : base, lang);
 };
 
 /** Helper for inline multi-language UI strings with full 7-language idiomatic coverage */
 export const L = (
   lang: Language,
-  map: Record<Language, string>,
-): string => map[lang];
+  map: Partial<Record<Language, string>> & { es: string; en: string },
+): string => {
+  const direct = map[lang];
+  if (direct) return direct;
+  return t(map, lang);
+};
 
 /** Helper for legacy { es, en } records used in 3D studios */
 export const pickBi = (

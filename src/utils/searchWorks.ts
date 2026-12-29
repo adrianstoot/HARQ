@@ -33,16 +33,18 @@ export function scoreWorkMatch(work: ArchiveWork, rawQuery: string, lang: Langua
   const titleEn = normalizeSearchText(work.title.en ?? '');
   const titleCur = normalizeSearchText(t(work.title, lang));
   const titles = `${titleCur} ${titleEs} ${titleEn}`;
-  const architect = normalizeSearchText(`${work.architect.es} ${work.architect.en ?? ''}`);
-  const city = normalizeSearchText(`${work.city.es} ${work.city.en ?? ''}`);
-  const country = normalizeSearchText(`${work.country.es} ${work.country.en ?? ''}`);
-  const typology = normalizeSearchText(`${work.typology.es} ${work.typology.en ?? ''}`);
-  const materials = normalizeSearchText(`${work.materials?.es ?? ''} ${work.materials?.en ?? ''}`);
+  const architect = normalizeSearchText(`${t(work.architect, lang)} ${work.architect.es} ${work.architect.en ?? ''}`);
+  const city = normalizeSearchText(`${t(work.city, lang)} ${work.city.es} ${work.city.en ?? ''}`);
+  const country = normalizeSearchText(`${t(work.country, lang)} ${work.country.es} ${work.country.en ?? ''}`);
+  const typology = normalizeSearchText(`${t(work.typology, lang)} ${work.typology.es} ${work.typology.en ?? ''}`);
+  const materials = normalizeSearchText(`${work.materials ? t(work.materials, lang) : ''} ${work.materials?.es ?? ''} ${work.materials?.en ?? ''}`);
   const meta = `${work.dateLabel.es} ${work.unescoYear ? 'unesco' : ''} ${work.wonderKind ? 'maravilla wonder' : ''} ${work.pritzkerYear ? 'pritzker' : ''}`.toLowerCase();
   const idNorm = normalizeSearchText(work.id);
 
   const wholeWord = (hay: string, tok: string) => {
     if (!tok) return false;
+    // CJK ideographs don't separate words with spaces
+    if (/[\u3400-\u9fff]/.test(tok)) return hay.includes(tok);
     if (tok.length <= 2) return new RegExp(`(^|\\s)${escapeRegExp(tok)}(\\s|$)`).test(hay);
     return new RegExp(`(^|\\s)${escapeRegExp(tok)}`).test(hay);
   };

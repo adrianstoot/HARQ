@@ -100,7 +100,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
 
   const es = lang === 'es';
   const rtl = isRtlLanguage(lang);
-  const copy = (esText: string, enText: string) => es ? esText : enText;
+  const copy = (esText: string, enText: string) => t({ es: esText, en: enText }, lang);
   const [view, setView] = useState<Stage>('hub');
   const [mode, setMode] = useState<Mode>('recognition');
   const [loading, setLoading] = useState(false);

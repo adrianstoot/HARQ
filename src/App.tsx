@@ -2,6 +2,8 @@ import { VANISHED_WONDER_IDS } from '@/data/ancientFootprints';
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { AppSettings, Work3DId, ArchiveWork } from '@/types/harq';
 import { WORKS, MAPPED_WORKS } from '@/data/catalog';
+import { getLanguagePack, isRtlLanguage, L, loadLanguagePack, t } from '@/data/translations';
+import { disposeDomLanguage, syncDomLanguage } from '@/utils/i18nRuntime';
 import { ambientAudio } from '@/utils/ambientAudio';
 import { TitleBar } from '@/components/layout/TitleBar';
 import { SettingsModal } from '@/components/layout/SettingsModal';
@@ -74,7 +76,7 @@ const CivilizationsScreen = lazy(() => import('@/components/screens/Civilization
 const ConceptsScreen = lazy(() => import('@/components/screens/ConceptsScreen').then((m) => ({ default: m.ConceptsScreen })));
 const Atelier3DScreen = lazy(() => import('@/components/screens/Atelier3DScreen').then((m) => ({ default: m.Atelier3DScreen })));
 
-function DeferredFallback({ es }: { es: boolean }) {
+function DeferredFallback({ lang }: { lang: AppSettings['lang'] }) {
   return (
     <div
       className="flex-1 flex items-center justify-center bg-[#070a10] text-[#e4c587] text-xs font-mono tracking-[0.2em] uppercase"
@@ -82,7 +84,15 @@ function DeferredFallback({ es }: { es: boolean }) {
       aria-live="polite"
       data-harq-deferred-loader
     >
-      {es ? 'Cargando vista…' : 'Loading view…'}
+      {L(lang, {
+        es: 'Cargando vista…',
+        en: 'Loading view…',
+        fr: 'Chargement de la vue…',
+        pt: 'A carregar vista…',
+        de: 'Ansicht wird geladen…',
+        ar: 'جارٍ تحميل العرض…',
+        zh: '正在加载视图…',
+      })}
     </div>
   );
 }
@@ -147,6 +157,7 @@ export const App: React.FC = () => {
   const [presentationMode, setPresentationMode] = useState(false);
   const [skyDrop, setSkyDrop] = useState<{ title: string; coords?: string; key: number } | null>(null);
   const [entering, setEntering] = useState(false);
+  const [langPackVer, setLangPackVer] = useState(0);
   const [globeCoords, setGlobeCoords] = useState('41.359°N · 12.477°E');
   const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
   const [settings, setSettings] = useState<AppSettings>(() => {
@@ -174,15 +185,22 @@ export const App: React.FC = () => {
     };
   }, [entering, finishEntry, reduced]);
 
-  // Sync HTML dark class, language attribute, document title & persist preferences
+  // Sync HTML dark class, language & RTL dir attributes, document title & persist preferences
   useEffect(() => {
     const root = document.documentElement;
     root.lang = settings.lang;
+    root.dir = isRtlLanguage(settings.lang) ? 'rtl' : 'ltr';
     root.dataset.v7Theme = settings.theme;
     root.dataset.v7Motion = reduced ? 'still' : 'full';
-    document.title = settings.lang === 'es'
-      ? 'HARQ — Atlas 3D de Arquitectura, Historia y Construcción'
-      : 'HARQ — 3D Atlas of Architecture, History & Construction';
+    document.title = L(settings.lang, {
+      es: 'HARQ — Atlas 3D de Arquitectura, Historia y Construcción',
+      en: 'HARQ — 3D Atlas of Architecture, History & Construction',
+      fr: 'HARQ — Atlas 3D d’Architecture, d’Histoire et de Construction',
+      pt: 'HARQ — Atlas 3D de Arquitetura, História e Construção',
+      de: 'HARQ — 3D-Atlas für Architektur, Geschichte und Baukunst',
+      ar: 'HARQ — أطلس ثلاثي الأبعاد للعمارة والتاريخ والبناء',
+      zh: 'HARQ — 三维建筑、历史与建造图谱',
+    });
     if (settings.theme === 'dark') {
       root.classList.add('dark');
     } else {
@@ -194,6 +212,29 @@ export const App: React.FC = () => {
       // ignore
     }
   }, [settings, reduced]);
+
+  // Lazy-load complete offline translation pack for non-Spanish languages & keep full DOM synced
+  useEffect(() => {
+    if (settings.lang === 'es') {
+      syncDomLanguage('es');
+      return;
+    }
+    let cancelled = false;
+    loadLanguagePack(settings.lang).then(() => {
+      if (cancelled) return;
+      setLangPackVer((v) => v + 1);
+      syncDomLanguage(settings.lang);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.lang]);
+
+  useEffect(() => {
+    syncDomLanguage(settings.lang);
+  }, [settings.lang, langPackVer, top.key]);
+
+  useEffect(() => () => disposeDomLanguage(), []);
 
   // Sync Ambient Sound Engine & route music vs procedural simulation ambience!
   useEffect(() => {
@@ -262,6 +303,16 @@ export const App: React.FC = () => {
   }, []);
 
   const updateSettings = (patch: Partial<AppSettings>) => {
+    if (patch.lang && patch.lang !== 'es' && !getLanguagePack(patch.lang)) {
+      const targetLang = patch.lang;
+      Promise.race([
+        loadLanguagePack(targetLang),
+        new Promise<void>((res) => window.setTimeout(res, 2500)),
+      ]).then(() => {
+        setSettings((prev) => ({ ...prev, ...patch }));
+      });
+      return;
+    }
     setSettings((prev) => ({ ...prev, ...patch }));
   };
 
@@ -271,7 +322,7 @@ export const App: React.FC = () => {
     const w = works.get(id);
     if (w && !reduced) {
       setSkyDrop({
-        title: w.title[settings.lang] ?? w.title.es,
+        title: t(w.title, settings.lang),
         coords: w.coordinates ?? undefined,
         key: Date.now(),
       });
@@ -363,14 +414,14 @@ export const App: React.FC = () => {
     switch (frame.page) {
       case 'atelier':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <InstrumentLab suspended={suspended} site={frame.site} onSelect={switchStudy} es={settings.lang==='es'} light={settings.theme==='light'} reduced={reduced}
               onVisit={id=>push({page:'globe',visitId:id})} />
           </Suspense>
         );
       case 'catalog':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <CatalogScreen settings={settings} reduced={reduced} suspended={suspended}
               onOpenRecord={openRecord} onOpenWork3D={openWork3D}
               onNavigate={navigate}
@@ -384,7 +435,7 @@ export const App: React.FC = () => {
           mode:frame.mode, epochId:frame.epochId, snapshotId:frame.snapshotId as GlobeLaunchIntent['snapshotId'], work:sites.get(frame.workId ?? ''), nonce:frame.key
         } : null;
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <GlobeScreen settings={settings} launchIntent={intent} suspended={suspended}
               onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords}
               onBack={() => navigate('start')} onNavigateSection={(s) => navigate(s)} />
@@ -393,14 +444,14 @@ export const App: React.FC = () => {
       }
       case 'ancient-globe':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <AncientWondersGlobe settings={settings} suspended={suspended} rhodes={frame.rhodes} visitId={frame.visitId}
               onExit={() => navigate('globe')} onOpenRecord={openRecord} />
           </Suspense>
         );
       case 'cities':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <CitiesScreen onStudy={site=>push({page:'atelier',site})} onMap={(id,past)=> id==='rodas' ? push({page:'ancient-globe',rhodes:'city'}) :
               push({page:past?'ancient-globe':'globe',visitId:id})} onRhodes={()=>push({page:'ancient-globe',rhodes:'tour'})} settings={settings} initialWork={sites.get(frame.workId ?? '')}
               reduced={reduced} onOpenRecord={openRecord} suspended={suspended}/>
@@ -410,7 +461,7 @@ export const App: React.FC = () => {
         const recordWork = works.get(frame.workId);
         if (!recordWork) {
           return (
-            <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
               <NotFoundScreen
                 path={`obra/${frame.workId}`}
                 settings={settings}
@@ -431,7 +482,7 @@ export const App: React.FC = () => {
       }
       case 'harte':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <HarteScreen settings={settings}
               onOpenWork={workId => push({page:'record', workId})}
               onOpenAuthor={openAuthor} />
@@ -439,25 +490,25 @@ export const App: React.FC = () => {
         );
       case 'geo':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <GeoTrueSizeScreen settings={settings} suspended={suspended} onBack={returnToOrigin} />
           </Suspense>
         );
       case 'daily':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <DailyChallengeScreen settings={settings} suspended={suspended} onBack={returnToOrigin} onOpenRecord={openRecord} />
           </Suspense>
         );
       case 'timeline':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <LivingTimelineScreen settings={settings} suspended={suspended} onBack={returnToOrigin} onOpenRecord={openRecord} />
           </Suspense>
         );
       case 'worlds':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <WorldsScreen
               settings={settings}
               initialWorldId={frame.worldId as import('@/data/harqWorlds').HarqWorldSlug | undefined}
@@ -468,7 +519,7 @@ export const App: React.FC = () => {
         );
       case 'campaign':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <CampaignScreen
               settings={settings}
               onBack={returnToOrigin}
@@ -478,7 +529,7 @@ export const App: React.FC = () => {
         );
       case 'civilizations':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <CivilizationsScreen
               settings={settings}
               onBack={returnToOrigin}
@@ -489,13 +540,13 @@ export const App: React.FC = () => {
         );
       case 'concepts':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <ConceptsScreen settings={settings} onBack={returnToOrigin} />
           </Suspense>
         );
       case 'constructor':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <GlobeScreen settings={settings} launchIntent={null} suspended={suspended}
               onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords}
               onBack={() => navigate('start')} onNavigateSection={(s) => navigate(s)} />
@@ -503,19 +554,19 @@ export const App: React.FC = () => {
         );
       case 'community':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <PortalScreen mode="community" settings={settings} onSwitchMode={(m) => navigate(m)} />
           </Suspense>
         );
       case 'admin':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <PortalScreen mode="admin" settings={settings} onSwitchMode={(m) => navigate(m)} />
           </Suspense>
         );
       case 'codex':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <CodexScreen settings={settings} reduced={reduced} suspended={suspended}
               initialAuthorId={frame.authorId} initialChingPlateId={frame.chingPlateId} onAuthor={openAuthor}
               onOpenWork={workId => push({page:'record',workId})} onOpenWork3D={openWork3D}
@@ -524,26 +575,26 @@ export const App: React.FC = () => {
         );
       case 'concrete':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <ConcreteSteelScreen settings={settings} suspended={suspended} />
           </Suspense>
         );
       case 'alarife':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <AlarifeScreen settings={settings} suspended={suspended} />
           </Suspense>
         );
       case 'downloads':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <DownloadsScreen settings={settings} reduced={reduced} suspended={suspended}
               onOpenWork3D={openWork3D} onOpenRecord={openRecord} />
           </Suspense>
         );
       case 'quizz':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <QuizzScreen
               settings={settings} suspended={suspended || paletteOpen} onOpenRecord={openRecord}
               onOpen3D={openWork3D}
@@ -553,7 +604,7 @@ export const App: React.FC = () => {
         );
       case 'notfound':
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <NotFoundScreen
               path={frame.path}
               settings={settings}
@@ -565,7 +616,7 @@ export const App: React.FC = () => {
       case 'work3d': {
         if (frame.workId === 'presa-hoover') {
           return (
-            <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
               <PresaVisit3DScreen
                 settings={settings}
                 onBackToRecord={() => {
@@ -578,7 +629,7 @@ export const App: React.FC = () => {
         }
         if (frame.workId === 'ronchamp') {
           return (
-            <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
               <RonchampVisit3DScreen
                 settings={settings}
                 onBackToRecord={() => {
@@ -591,7 +642,7 @@ export const App: React.FC = () => {
         }
         if (isVoltaBcnWorkId(frame.workId)) {
           return (
-            <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+            <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
               <VoltaBcn3DScreen
                 workId={frame.workId as VoltaBcnWorkId}
                 settings={settings}
@@ -604,7 +655,7 @@ export const App: React.FC = () => {
         const Studio = studioScreens[frame.workId as keyof typeof studioScreens];
         const studioProps = {settings, onBackToCatalog:() => navigate('catalog'), onSwitchWork:switchStudio};
         return (
-          <Suspense fallback={<DeferredFallback es={settings.lang === 'es'} />}>
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             {Studio ? <Studio {...studioProps}/> : <Atelier3DScreen workId={frame.workId} {...studioProps}/>}
           </Suspense>
         );
@@ -615,7 +666,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      data-v7-theme={settings.theme} data-v7-screen={top.page} data-still={reduced} data-entering={entering}
+      data-v7-theme={settings.theme} data-v7-screen={top.page} data-still={reduced} data-entering={entering} data-i18n-ver={langPackVer}
       className={`hq-shell w-screen h-screen overflow-hidden flex flex-col transition-colors duration-300 ${
         settings.theme === 'dark' ? 'bg-[#070709] text-[#F5F5F7]' : 'bg-[#F6F6F8] text-[#09090B]'
       }`}
@@ -710,7 +761,15 @@ export const App: React.FC = () => {
           className="hq-cinema-badge"
           onClick={() => setPresentationMode(false)}
         >
-          {settings.lang === 'es' ? 'MODO PRESENTACIÓN · PULSA F O ESC PARA SALIR' : 'PRESENTATION MODE · PRESS F OR ESC TO EXIT'}
+          {L(settings.lang, {
+            es: 'MODO PRESENTACIÓN · PULSA F O ESC PARA SALIR',
+            en: 'PRESENTATION MODE · PRESS F OR ESC TO EXIT',
+            fr: 'MODE PRÉSENTATION · APPUYEZ SUR F OU ÉCHAP POUR QUITTER',
+            pt: 'MODO APRESENTAÇÃO · PRIMA F OU ESC PARA SAIR',
+            de: 'PRÄSENTATIONSMODUS · F ODER ESC ZUM BEENDEN',
+            ar: 'وضع العرض · اضغط F أو ESC للخروج',
+            zh: '演示模式 · 按 F 或 ESC 退出',
+          })}
         </button>
       )}
 
