@@ -1345,6 +1345,7 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: 'Cubierta cuadrada 64,8 × 64,8 m · voladizo 18 m en esquinas · 8 pilares cruciformes', en: '64.8 × 64.8 m square roof · 18 m corner cantilevers · 8 cruciform columns' },
     materials: { es: 'Retícula espacial soldada de acero negro (1.250 t), vidrio retranqueado y granito gris', en: '1,250-ton welded black steel space-grid roof, recessed glass walls and grey granite plinth' },
     img: 'neue-nationalgalerie.jpg',
+    hasInteractive3D: true,
     summary: {
       es: 'Obra póstuma de Mies en su regreso a Berlín y culminación de cuarenta años de búsqueda del espacio diáfano. Una sola losa reticular de acero de 65 metros de lado se posa con articulaciones de rótula sobre ocho pilares exteriores —dos por lado—, dejando las cuatro esquinas en audaz voladizo libre sobre un podio de granito que alberga las galerías permanentes.',
       en: 'Mies’s final work upon returning to Berlin and the climax of a forty-year quest for universal space. A single 65-meter steel coffered roof plane rests on pin joints atop just eight exterior columns—two per side—leaving all four corners in daring cantilever above a granite plinth housing permanent galleries.',

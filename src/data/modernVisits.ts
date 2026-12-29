@@ -14,6 +14,11 @@ export const modernVisits:Record<string,[string,string,string,string][]>={
     ['section','¿Todas las losas llegan a las dos fachadas?','Observa las medias plantas y los huecos de doble altura. El corte simplifica el encaje de células con alturas distintas.','Trace the partial floors and double heights in this conceptual section through interlocking apartments.'],
     ['plan2d','¿Dónde se repite una misma crujía?','Sigue los tabiques transversales del cuerpo largo. El ritmo doméstico contrasta con el gran espacio colectivo.','Transverse walls establish a repeated bay along the residential wing.']
   ],
+  'neue-nationalgalerie':[
+    ['support','¿Dónde se apoya la cubierta?','Localiza la rótula sobre el pilar cruciforme y sigue la retícula hasta la esquina libre.','Locate the bearing over the cruciform column and trace the grid to the free corner.'],
+    ['section','¿Qué esconde la terraza?','Compara la altura de la sala diáfana con la sala de la colección.','Compare the height of the clear-span hall with the collection gallery.'],
+    ['plan2d','¿Dónde está el jardín?','Baja el plano de corte y sigue el eje entre las dos escaleras.','Lower the cut and trace the axis between the two stairs.']
+  ],
   'la-tourette':[
     ['orbit','¿Cómo salva la pendiente?','Sigue los pilotis bajo el ala sur y compara la cota del puente con la del refectorio.','Trace the pilotis below the south wing and compare the entrance bridge and refectory levels.'],
     ['section','¿Cómo se distribuye el programa?','Localiza las dos plantas de celdas sobre las salas comunes.','Find the two cell floors above the shared rooms.'],

@@ -167,15 +167,17 @@ export async function exportObject3D(
  * Uses dynamic imports for the 7 flagship builders so the initial bundle stays lean.
  */
 export async function exportWorkModelById(workId: string, format: ExportFormat3D): Promise<void> {
-  if (workId === 'la-tourette' || workId === 'pabellon-barcelona' || workId === 'casa-farnsworth' || workId === 'casa-cascada') {
-    const visit = workId === 'la-tourette'
+  if (workId === 'neue-nationalgalerie' || workId === 'la-tourette' || workId === 'pabellon-barcelona' || workId === 'casa-farnsworth' || workId === 'casa-cascada') {
+    const visit = workId === 'neue-nationalgalerie' ? await (await import('./berlin/model')).loadBerlin()
+      : workId === 'la-tourette'
       ? await (await import('./tourette/model')).loadTourette()
       : workId === 'casa-farnsworth'
       ? await (await import('./farnsworth/model')).loadFarnsworth()
       : workId === 'casa-cascada'
       ? await (await import('./fallingwater/model')).loadFallingwater()
       : await (await import('./barcelona/model')).loadPavilion();
-    const doors = workId === 'la-tourette' ? (await import('./tourette/doors')).conventDoors() : null
+    const doors = workId === 'neue-nationalgalerie' ? (await import('./berlin/doors')).galleryDoors()
+      : workId === 'la-tourette' ? (await import('./tourette/doors')).conventDoors() : null
     if (doors) {
       doors.display(visit.materials, null, true, 0)
       visit.root.add(doors.root)

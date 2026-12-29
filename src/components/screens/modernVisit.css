@@ -124,3 +124,5 @@
   .lc-convent .mv-head p{letter-spacing:.04em}
   .lc-convent .fw-door{width:max-content;max-width:calc(100% - 24px)}
 }
+
+.ber-time{display:flex;flex-wrap:wrap;gap:4px;padding-block:4px 12px}.mv-panel .ber-time button{padding:7px 10px;font-size:12px;border:1px solid #ada18952;border-radius:20px}.mv-panel .ber-time button[aria-pressed=true]{color:#241f19;background:#dfc28a}

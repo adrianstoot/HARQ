@@ -1,13 +1,13 @@
 // Bake short-range ambient occlusion into the vertex stream. Rasterize the
 // opaque triangle soup once, then trace a cosine-weighted hemisphere about
 // each normal. Windows stay transparent. No per-frame SSAO on the visitor's GPU.
-export function bakeOcclusion(batches){
-  const res=10,X=568,Y=328,plane=X*Y,grid=new Uint8Array(plane*856)
-  const ix=x=>Math.floor(x*res+X*.5)
-  const iy=y=>Math.floor(y*res+157)
-  const iz=z=>Math.floor(z*res+478)
+export function bakeOcclusion(batches,{res=10,X=568,Y=328,Z=856,originX=X*.5,originY=157,originZ=478}={}){
+  const plane=X*Y,grid=new Uint8Array(plane*Z)
+  const ix=x=>Math.floor(x*res+originX)
+  const iy=y=>Math.floor(y*res+originY)
+  const iz=z=>Math.floor(z*res+originZ)
   for(const {mat,vertices:v,indices:f} of batches.values()){
-    if(['glass','frost','lamp','glowBlue','glowGold','glowRed'].includes(mat))continue
+    if(['glass','frost','lamp','glow','lightwell','rail','drape','glowBlue','glowGold','glowRed'].includes(mat))continue
     for(let k=0;k<f.length;k+=3){
       const a=f[k]*9,b=f[k+1]*9,c=f[k+2]*9
       const x=v[a],y=v[a+1],z=v[a+2]
@@ -30,10 +30,10 @@ export function bakeOcclusion(batches){
   }
   const weights=Array.from({length:28},(_,i)=>Math.exp(-i*.093))
   for(const {mat,vertices:v} of batches.values()){
-    if(['glass','frost','lamp','glowBlue','glowGold','glowRed'].includes(mat))continue
+    if(['glass','frost','lamp','glow','lightwell','rail','drape','glowBlue','glowGold','glowRed'].includes(mat))continue
     for(let j=0;j<v.length;j+=9){
       const a=v[j+3],b=v[j+4],c=v[j+5]
-      const x=v[j]*res+X*.5+a*1.24,y=v[j+1]*res+157+b*1.24,z=v[j+2]*res+478+c*1.24
+      const x=v[j]*res+originX+a*1.24,y=v[j+1]*res+originY+b*1.24,z=v[j+2]*res+originZ+c*1.24
       let total=0,occ=0
       for(let k=0;k<rays.length;k++){
         const d=rays[k],u=d[0],w=d[1],t=d[2],cos=a*u+b*w+c*t
