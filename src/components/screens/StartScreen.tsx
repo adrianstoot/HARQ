@@ -177,7 +177,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
   return (
     <main
       ref={rootRef}
-      className="hi-screen"
+      className="hi-screen nm-start"
       data-entry={entering}
       data-mode={mode}
       data-slide={slide.id}
@@ -215,7 +215,52 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         suspended={suspended}
       />
 
-      {/* Minimal top chrome: small HARQ left · ONLY sound, search, fullscreen right */}
+      {/* Sculpted gunmetal monitor bezel overlay with warm champagne-gold edge tubes */}
+      <div className="nm-start-chassis" aria-hidden="true">
+        <svg className="nm-start-chassis-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
+          <defs>
+            <linearGradient id="nmBezelMetal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#323842" />
+              <stop offset="50%" stopColor="#232730" />
+              <stop offset="100%" stopColor="#16191f" />
+            </linearGradient>
+            <linearGradient id="nmGoldGlowH" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#e6c484" stopOpacity="0" />
+              <stop offset="20%" stopColor="#e6c484" stopOpacity="0.82" />
+              <stop offset="50%" stopColor="#fff2cb" stopOpacity="0.96" />
+              <stop offset="80%" stopColor="#e6c484" stopOpacity="0.82" />
+              <stop offset="100%" stopColor="#e6c484" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="nmGoldGlowV" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#e6c484" stopOpacity="0" />
+              <stop offset="25%" stopColor="#e6c484" stopOpacity="0.72" />
+              <stop offset="50%" stopColor="#fff2cb" stopOpacity="0.92" />
+              <stop offset="75%" stopColor="#e6c484" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#e6c484" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {/* Outer hardware mask with notched corners (top-left brand, top-right controls, bottom-center audio pod) */}
+          <path
+            d="M0 0 H1440 V900 H0 Z M172 34 L140 60 H48 C34 60 28 68 28 82 V816 C28 830 36 838 50 838 H566 L596 814 H844 L874 838 H1390 C1404 838 1412 830 1412 816 V94 C1412 80 1404 72 1390 72 H1124 L1092 34 H172 Z"
+            fill="url(#nmBezelMetal)"
+            fillRule="evenodd"
+          />
+          {/* Inner machined bevel outline */}
+          <path
+            d="M172 34 L140 60 H48 C34 60 28 68 28 82 V816 C28 830 36 838 50 838 H566 L596 814 H844 L874 838 H1390 C1404 838 1412 830 1412 816 V94 C1412 80 1404 72 1390 72 H1124 L1092 34 Z"
+            stroke="rgba(255,255,255,0.14)"
+            strokeWidth="1.5"
+          />
+          {/* Luminous champagne-gold optical accent rails */}
+          <line x1="250" y1="26" x2="1020" y2="26" stroke="url(#nmGoldGlowH)" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="18" y1="210" x2="18" y2="690" stroke="url(#nmGoldGlowV)" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="1422" y1="210" x2="1422" y2="690" stroke="url(#nmGoldGlowV)" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="240" y1="864" x2="545" y2="864" stroke="url(#nmGoldGlowH)" strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="895" y1="864" x2="1120" y2="864" stroke="url(#nmGoldGlowH)" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      </div>
+
+      {/* Minimal top chrome: small HARQ left · machined hardware knobs + sound, search, fullscreen right */}
       <header className="hi-topbar">
         <button
           type="button"
@@ -230,6 +275,28 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         </button>
 
         <div className="hi-top-icons">
+          <div className="nm-start-knobs">
+            <button
+              type="button"
+              className="nm-knob is-sm"
+              style={{ transform: `rotate(${index * -36}deg)` }}
+              aria-label={es ? 'Obra anterior' : 'Previous slide'}
+              title={es ? 'Obra anterior' : 'Previous slide'}
+              onClick={() => { stepSlide(-1); setPaused(true); }}
+            />
+            <span className="nm-start-leds" aria-hidden="true">
+              <span><i className="is-lit" /><i className="is-lit" /><i /><i /></span>
+              <span><i className={soundEnabled ? 'is-lit' : ''} /><i className={soundEnabled ? 'is-lit' : ''} /><i className={!paused ? 'is-lit' : ''} /><i /></span>
+            </span>
+            <button
+              type="button"
+              className="nm-knob is-sm"
+              style={{ transform: `rotate(${index * 36}deg)` }}
+              aria-label={es ? 'Obra siguiente' : 'Next slide'}
+              title={es ? 'Obra siguiente' : 'Next slide'}
+              onClick={() => { stepSlide(1); setPaused(true); }}
+            />
+          </div>
           {onNavigate && <SpatialMenu es={es} page="start" go={onNavigate}/>}
           <button
             type="button"
@@ -350,30 +417,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         </div>
       </section>
 
-      <div className="v7-sequence" hidden={entering||searchOpen}>
-        <button type="button" aria-label={es?'Obra anterior':'Previous work'} onClick={()=>{stepSlide(-1);setPaused(true)}}><SlidePrev size={17}/></button>
-        <span>{String(index+1).padStart(2,'0')} <em>/ {SLIDES.length}</em></span>
-        {!reduced&&<button type="button" aria-label={paused?(es?'Reanudar':'Resume'):(es?'Pausar':'Pause')} onClick={()=>setPaused(v=>!v)}>{paused?<SlidePlay size={14}/>:<SlidePause size={14}/>}</button>}
-        <button type="button" aria-label={es?'Obra siguiente':'Next work'} onClick={()=>{stepSlide(1);setPaused(true)}}><SlideNext size={17}/></button>
-      </div>
-      {/* Discreet bottom audio ON/OFF control + ultra-subtle era progress dots */}
-      <footer className="hi-bottom" aria-hidden={entering}>
-        <button
-          type="button"
-          className={`hi-audio-toggle ${soundEnabled ? 'is-on' : ''}`}
-          onClick={onToggleSound}
-          aria-pressed={soundEnabled}
-          data-inicio-audio-bottom
-        >
-          <span className="hi-audio-dot" aria-hidden="true" />
-          {soundEnabled ? <AudioLines size={13} strokeWidth={1.7} /> : <VolumeX size={13} strokeWidth={1.7} />}
-          <span>
-            {soundEnabled
-              ? L(lang, { es: 'AUDIO ON', en: 'AUDIO ON', fr: 'AUDIO ON', pt: 'AUDIO ON', de: 'AUDIO ON', ar: 'الصوت مفعّل', zh: '音频 开' })
-              : L(lang, { es: 'AUDIO OFF', en: 'AUDIO OFF', fr: 'AUDIO OFF', pt: 'AUDIO OFF', de: 'AUDIO OFF', ar: 'الصوت مغلق', zh: '音频 关' })}
-          </span>
-        </button>
-
+      <div className="nm-start-bottom-right" hidden={entering || searchOpen}>
         <div className="hi-dots" role="tablist" aria-label={es ? 'Épocas en escena' : 'Featured eras'}>
           {SLIDES.map((s, i) => (
             <button
@@ -391,10 +435,45 @@ export const StartScreen: React.FC<StartScreenProps> = ({
             />
           ))}
         </div>
+        <div className="v7-sequence" hidden={entering || searchOpen}>
+          <button type="button" aria-label={es ? 'Obra anterior' : 'Previous work'} onClick={() => { stepSlide(-1); setPaused(true); }}><SlidePrev size={16} /></button>
+          <span>{String(index + 1).padStart(2, '0')} <em>/ {SLIDES.length}</em></span>
+          {!reduced && <button type="button" aria-label={paused ? (es ? 'Reanudar' : 'Resume') : (es ? 'Pausar' : 'Pause')} onClick={() => setPaused(v => !v)}>{paused ? <SlidePlay size={13} /> : <SlidePause size={13} />}</button>}
+          <button type="button" aria-label={es ? 'Obra siguiente' : 'Next work'} onClick={() => { stepSlide(1); setPaused(true); }}><SlideNext size={16} /></button>
+        </div>
+      </div>
 
-        <span className="hi-slide-caption" key={slide.id}>
-          {t(slide.era, lang)} · {t(slide.title, lang)}
-        </span>
+      {/* Bottom sculpted bezel dock: AUDIO ON/OFF + mini rotary dial + active era caption */}
+      <footer className="hi-bottom" aria-hidden={entering}>
+        <div className="nm-start-dock-pod">
+          <div className="nm-start-dock-row">
+            <button
+              type="button"
+              className={`hi-audio-toggle ${soundEnabled ? 'is-on' : ''}`}
+              onClick={onToggleSound}
+              aria-pressed={soundEnabled}
+              data-inicio-audio-bottom
+            >
+              <span className="hi-audio-dot" aria-hidden="true" />
+              {soundEnabled ? <AudioLines size={13} strokeWidth={1.7} /> : <VolumeX size={13} strokeWidth={1.7} />}
+              <span>
+                {soundEnabled
+                  ? L(lang, { es: 'AUDIO ON', en: 'AUDIO ON', fr: 'AUDIO ON', pt: 'AUDIO ON', de: 'AUDIO ON', ar: 'الصوت مفعّل', zh: '音频 开' })
+                  : L(lang, { es: 'AUDIO OFF', en: 'AUDIO OFF', fr: 'AUDIO OFF', pt: 'AUDIO OFF', de: 'AUDIO OFF', ar: 'الصوت مغلق', zh: '音频 关' })}
+              </span>
+            </button>
+            <button
+              type="button"
+              className="nm-knob is-sm"
+              style={{ transform: `rotate(${soundEnabled ? 42 : -42}deg)` }}
+              aria-label={es ? 'Alternar audio' : 'Toggle audio'}
+              onClick={onToggleSound}
+            />
+          </div>
+          <span className="hi-slide-caption" key={slide.id}>
+            {t(slide.era, lang)} · {t(slide.title, lang)}
+          </span>
+        </div>
       </footer>
 
       {/* Soft cinematic transition veil during ENTER */}

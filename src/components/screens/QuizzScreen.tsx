@@ -358,10 +358,15 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
   return (
     <main ref={mainRef} dir={rtl ? 'rtl' : 'ltr'} className={'q51 ' + (view === 'album' ? 'hq-quizz is-dark' : '')} data-harq-quizz>
       <header className="q51-top">
-        {view === 'hub' ? <h1>HARQ <i>/</i> Quiz</h1>
-          : <button data-quizz-tab="arena" disabled={view === 'play' && choice !== null && !answered}
-              onClick={() => view === 'play' ? finish() : setView('hub')}>
-            <ArrowLeft size={16}/>{view === 'play' && log.length ? copy('Terminar', 'End run') : 'Quiz'}</button>}
+        <div className="nm-q51-brand-box">
+          <span className="nm-grille" aria-hidden="true">
+            <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
+          </span>
+          {view === 'hub' ? <h1>HARQ <i>/</i> Quiz</h1>
+            : <button data-quizz-tab="arena" disabled={view === 'play' && choice !== null && !answered}
+                onClick={() => view === 'play' ? finish() : setView('hub')}>
+              <ArrowLeft size={16}/>{view === 'play' && log.length ? copy('Terminar', 'End run') : 'Quiz'}</button>}
+        </div>
         <div className="q51-tools">
           <span title={copy('Puntuación', 'Score')}><Trophy size={16}/>{view === 'hub' ? saved.bestScore : score}</span>
           <span title={copy('Racha', 'Streak')}><Flame size={16}/>{view === 'hub' ? saved.bestStreak : streak}×</span>
@@ -369,6 +374,14 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
           {view === 'album' && <button data-quizz-reset-album onClick={handleResetCollection}><Trash2 size={16}/>{confirmResetAlbum ? copy('Confirmar', 'Confirm') : copy('Borrar', 'Reset')}</button>}
           {view === 'play' && <button data-quizz-pause-toggle onClick={() => setPaused(!paused)} disabled={answered || choice !== null}>
             {paused ? <Play size={16}/> : <Pause size={16}/>} P</button>}
+          <button
+            type="button"
+            className="nm-knob is-sm"
+            style={{ transform: `rotate(${timed ? 40 : -40}deg)` }}
+            title={timed ? copy('Temporizador: 10 s', 'Timer: 10 s') : copy('Sin tiempo', 'Untimed')}
+            aria-label={timed ? copy('Temporizador 10 s', 'Timer 10 s') : copy('Sin tiempo', 'Untimed')}
+            onClick={() => setTimed((v) => !v)}
+          />
         </div>
       </header>
       {view === 'hub' && (
@@ -382,26 +395,32 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
             ))}
           </nav>
           <article className="q51-hero">
-            <img key={mode} src={'assets/works/' + selected.image} alt="" />
-            <div className="q51-info">
-              <small>{selected.caption}{arena && ' · 15 ' + copy('preguntas', 'questions')}</small>
-              <h2>{drill?.name ?? selected.label}</h2>
-              <p>{selected.detail}</p>
-              {mode === 'recognition' && <div className="q51-tools q51-formats">
-                {drill ? <button onClick={() => setFocusedArchitectId(null)}><X size={15}/>{copy('Quitar filtro', 'Clear filter')}</button>
-                  : FORMATS.map((id) => <button key={id} data-quizz-cat={id} aria-pressed={category === id}
-                    onClick={() => setCategory(id)}>{formats[id]}</button>)}
-              </div>}
-              <div className="q51-tools">
-                <button className="q51-gold" data-quizz-start-btn onClick={start} disabled={loading}>
-                  {loading ? copy('Preparando…', 'Preparing…') : copy('Jugar', 'Play')} <ArrowRight size={18}/></button>
-                {arena && <button data-quizz-timer-toggle aria-pressed={timed} onClick={() => setTimed(!timed)}>
-                  <Clock size={16}/>{timed ? '10 s' : copy('Sin tiempo', 'Untimed')}</button>}
-                {mode === 'atlas' && <button onClick={() => onExplore('geo')}>True Size <ArrowUpRight size={15}/></button>}
-                {mode === 'expeditions' && <button onClick={() => onExplore('worlds')}>{copy('Nuevo Mundo', 'New World')} <ArrowUpRight size={15}/></button>}
-                {mode === 'chronology' && <button onClick={() => onExplore('timeline')}>{copy('Línea del tiempo', 'Timeline')} <ArrowUpRight size={15}/></button>}
+            <span className="nm-screw is-tl" aria-hidden="true" />
+            <span className="nm-screw is-tr" aria-hidden="true" />
+            <span className="nm-screw is-bl" aria-hidden="true" />
+            <span className="nm-screw is-br" aria-hidden="true" />
+            <div className="nm-q51-crt-well">
+              <img key={mode} src={'assets/works/' + selected.image} alt="" />
+              <div className="q51-info">
+                <small>{selected.caption}{arena && ' · 15 ' + copy('preguntas', 'questions')}</small>
+                <h2>{drill?.name ?? selected.label}</h2>
+                <p>{selected.detail}</p>
+                {mode === 'recognition' && <div className="q51-tools q51-formats">
+                  {drill ? <button onClick={() => setFocusedArchitectId(null)}><X size={15}/>{copy('Quitar filtro', 'Clear filter')}</button>
+                    : FORMATS.map((id) => <button key={id} data-quizz-cat={id} aria-pressed={category === id}
+                      onClick={() => setCategory(id)}>{formats[id]}</button>)}
+                </div>}
+                <div className="q51-tools">
+                  <button className="q51-gold" data-quizz-start-btn onClick={start} disabled={loading}>
+                    {loading ? copy('Preparando…', 'Preparing…') : copy('Jugar', 'Play')} <ArrowRight size={18}/></button>
+                  {arena && <button data-quizz-timer-toggle aria-pressed={timed} onClick={() => setTimed(!timed)}>
+                    <Clock size={16}/>{timed ? '10 s' : copy('Sin tiempo', 'Untimed')}</button>}
+                  {mode === 'atlas' && <button onClick={() => onExplore('geo')}>True Size <ArrowUpRight size={15}/></button>}
+                  {mode === 'expeditions' && <button onClick={() => onExplore('worlds')}>{copy('Nuevo Mundo', 'New World')} <ArrowUpRight size={15}/></button>}
+                  {mode === 'chronology' && <button onClick={() => onExplore('timeline')}>{copy('Línea del tiempo', 'Timeline')} <ArrowUpRight size={15}/></button>}
+                </div>
+                {failed && <p role="alert">{copy('No se pudo cargar el reto. Vuelve a intentarlo.', 'Could not load challenge. Please try again.')}</p>}
               </div>
-              {failed && <p role="alert">{copy('No se pudo cargar el reto. Vuelve a intentarlo.', 'Could not load challenge. Please try again.')}</p>}
             </div>
           </article>
           <footer className="q51-tools">
@@ -419,6 +438,10 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
             <button className="q51-gold" onClick={() => setPaused(false)}>{copy('Continuar', 'Continue')} · P</button>
           </div> : <>
             <div className="q51-main">
+              <span className="nm-screw is-tl" aria-hidden="true" />
+              <span className="nm-screw is-tr" aria-hidden="true" />
+              <span className="nm-screw is-bl" aria-hidden="true" />
+              <span className="nm-screw is-br" aria-hidden="true" />
               <div className="q51-line"><small>{number(round + 1)} / 15 · {question.badge}</small>
                 <span>{timed ? Math.ceil(time / 1000) + ' s' : '∞'}</span>
               </div>
@@ -467,6 +490,8 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
               </article>}
             </div>
             <aside className="q51-ladder">
+              <span className="nm-screw is-tl" aria-hidden="true" />
+              <span className="nm-screw is-tr" aria-hidden="true" />
               <small><Crown size={16}/> {hits} / 15 · {copy('Aciertos', 'Correct')}</small>
               <ol>{STEPS.map((titles, i) => <li key={i} className={i < hits ? 'done' : i === hits ? 'current' : ''}>
                 <span>{number(i + 1)}</span>{titles[es ? 0 : 1]}{i < hits && <Check size={14}/>}

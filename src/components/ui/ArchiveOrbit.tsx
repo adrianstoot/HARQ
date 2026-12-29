@@ -223,7 +223,7 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
   function begin(e: React.PointerEvent<HTMLElement>) {
     if (stoppedRef.current || !e.isPrimary || e.button !== 0 || countRef.current < 2) return;
     const target = e.target as Element | null;
-    if (target?.closest('.orbit-prev, .orbit-next, .orbit-actions')) return;
+    if (target?.closest('.orbit-prev, .orbit-next, .orbit-actions, .nm-orbit-deck-controls')) return;
 
     cleanupWindowDrag.current?.();
     ignoreClick.current = false;
@@ -347,6 +347,49 @@ export function ArchiveOrbit({ lang, mode, items, current, onSelect, onOpen, onS
       }}
     >
       <SurveyRing clipId={clipId} />
+      <div className="nm-orbit-deck" aria-hidden={count < 2}>
+        <div className="nm-orbit-deck-surface" />
+        {count > 1 && (
+          <div className="nm-orbit-deck-controls">
+            <div className="nm-orbit-deck-side">
+              <button
+                type="button"
+                className="nm-knob is-sm"
+                style={{ transform: `rotate(${current * -28}deg)` }}
+                title={ui('previous')}
+                aria-label={ui('previous')}
+                onClick={() => { onInteract(); step(-1); }}
+              />
+              <div className="nm-rocker">
+                <button type="button" title={ui('previous')} aria-label={ui('previous')} onClick={() => { onInteract(); step(-1); }}>
+                  <ChevronLeft size={14} />
+                </button>
+                <button type="button" title={ui('next')} aria-label={ui('next')} onClick={() => { onInteract(); step(1); }}>
+                  <ChevronRight size={14} />
+                </button>
+              </div>
+            </div>
+            <div className="nm-orbit-deck-side">
+              <button
+                type="button"
+                className="nm-knob is-sm"
+                style={{ transform: `rotate(${current * 28}deg)` }}
+                title={ui('next')}
+                aria-label={ui('next')}
+                onClick={() => { onInteract(); step(1); }}
+              />
+              <button
+                type="button"
+                className="nm-knob is-sm"
+                style={{ transform: `rotate(${paused ? -35 : 35}deg)` }}
+                title={ui(paused ? 'play' : 'pause')}
+                aria-label={ui(paused ? 'play' : 'pause')}
+                onClick={onPause}
+              />
+            </div>
+          </div>
+        )}
+      </div>
       <div ref={track} className="orbit-track" data-drag={dragging}>
         {orbitWindow(current, count).map(({index, offset}) => {
           const item = items[index];

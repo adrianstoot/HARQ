@@ -33,3 +33,4 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
 import './components/screens/visitGallery.css';
 import './components/spatial/spatial.css';
+import './styles/harqNeomorphism.css';

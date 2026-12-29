@@ -1,23 +1,51 @@
 /* ============================================================================
- * HARQ · ORGANIC SCULPTED ARCHITECT PROFILE (FULL-VIEWPORT, ALL 81 ARCHITECTS)
- * Fills 100% viewport edge-to-edge without dead side bands or boxy yellow
- * rectangles; extends & justifies bio text; preserves organic blue/gold curves.
+ * HARQ — Physical 3D Neomorphism Architect Studio (Gunmetal Titanium & Brass)
+ * Tactile extruded & recessed hardware architecture applied uniformly to all 81
+ * Codex architect profiles, with bespoke physical 3D distinction medallions.
  * ============================================================================ */
 
-main.cdx.cdx-profile.cdx-org-mode {
+.cdx-profile.cdx-org-mode {
+  --nm-bg-top: #282c34;
+  --nm-bg-mid: #1e2228;
+  --nm-bg-deep: #15181d;
+  --nm-surface-hi: #343942;
+  --nm-surface: #272b33;
+  --nm-surface-lo: #1d2026;
+  --nm-recess: #16191f;
+  --nm-recess-deep: #111318;
+  --nm-gold: #e6c484;
+  --nm-gold-mid: #c9a156;
+  --nm-gold-deep: #87662c;
+  --nm-ink: #ebe4d6;
+  --nm-ink-dim: #b4b9c2;
+  --nm-muted: #848b96;
+  --nm-bevel-hi: rgba(255, 255, 255, 0.11);
+  --nm-bevel-lo: rgba(0, 0, 0, 0.65);
+
+  /* Extruded physical gadget shadow */
+  --nm-extrude:
+    -7px -7px 18px rgba(255, 255, 255, 0.036),
+    12px 14px 30px rgba(0, 0, 0, 0.64),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.12),
+    inset -1px -1px 2px rgba(0, 0, 0, 0.52);
+
+  /* Debossed recessed cavity shadow */
+  --nm-inset:
+    inset 3px 4px 9px rgba(0, 0, 0, 0.78),
+    inset -1px -1px 2px rgba(255, 255, 255, 0.075);
+
   position: relative;
+  overflow: hidden !important;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: radial-gradient(circle at 12% 24%, rgba(72, 134, 214, 0.16), transparent 46%),
-              radial-gradient(circle at 90% 18%, rgba(214, 174, 102, 0.16), transparent 46%),
-              linear-gradient(160deg, #060c14 0%, #09101a 55%, #060a11 100%) !important;
-  color: #f3f0e9;
-  isolation: isolate;
+  background:
+    radial-gradient(ellipse 68% 48% at 76% 18%, rgba(214, 176, 106, 0.11), transparent 64%),
+    radial-gradient(ellipse 52% 46% at 14% 78%, rgba(128, 142, 165, 0.08), transparent 62%),
+    linear-gradient(155deg, var(--nm-bg-top) 0%, var(--nm-bg-mid) 50%, var(--nm-bg-deep) 100%) !important;
+  color: var(--nm-ink) !important;
 }
 
+/* Engraved matte-metal background architectural contour relief */
 .cdx-org-waves {
   position: absolute;
   inset: 0;
@@ -25,599 +53,1114 @@ main.cdx.cdx-profile.cdx-org-mode {
   height: 100%;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.94;
+  opacity: 0.78;
 }
 
-/* Clean chapter strip without boxy yellow squares */
+/* ─────────────────────────── TOP MACHINED HARDWARE SUB-BAR ─────────────────────────── */
 .cdx-profile.cdx-org-mode > nav.cdx-tabs {
   position: relative;
-  z-index: 6;
-  background: linear-gradient(180deg, rgba(6, 10, 18, 0.58) 0%, rgba(6, 10, 18, 0) 100%);
-  border-bottom: 1px solid rgba(168, 206, 250, 0.12);
-  padding: 6px clamp(20px, 2.8vw, 44px);
-  min-height: 46px;
+  z-index: 4;
+  min-height: 54px;
+  padding: 6px clamp(18px, 2.8vw, 44px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(180deg, #2d323b 0%, #22262d 100%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.72);
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
-html .hq-shell .cdx-profile.cdx-org-mode > nav.cdx-tabs button {
-  border-radius: 0 !important;
-  border: none !important;
-  border-bottom: 1.5px solid transparent !important;
-  padding: 8px 6px !important;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(226, 234, 246, 0.68);
-  background: transparent !important;
-  box-shadow: none !important;
-}
-html .hq-shell .cdx-profile.cdx-org-mode > nav.cdx-tabs button[aria-pressed='true'] {
-  color: #fff2cf !important;
-  border-bottom-color: #f0cf88 !important;
+.cdx-profile.cdx-org-mode > nav.cdx-tabs::-webkit-scrollbar {
+  display: none;
 }
 
-/* Full-screen scroll container with zero side dead space */
+.cdx-profile.cdx-org-mode > nav.cdx-tabs .cdx-signature {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-end: auto;
+  font-family: var(--at-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e6dfd1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.cdx-nm-sig-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #323740, #20242b);
+  box-shadow:
+    -2px -2px 5px rgba(255, 255, 255, 0.05),
+    3px 4px 8px rgba(0, 0, 0, 0.6),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.11);
+  color: var(--nm-gold);
+}
+
+html .hq-shell .cdx-profile.cdx-org-mode > nav.cdx-tabs button {
+  align-self: center;
+  min-height: 32px;
+  padding: 5px 15px;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: linear-gradient(155deg, #2e333c, #21252c) !important;
+  color: #b7bdc7 !important;
+  font-family: var(--at-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow:
+    -2px -2px 6px rgba(255, 255, 255, 0.04),
+    4px 5px 10px rgba(0, 0, 0, 0.56),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.08) !important;
+  transition: transform 0.15s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+html .hq-shell .cdx-profile.cdx-org-mode > nav.cdx-tabs button:hover {
+  color: #f3e4c3 !important;
+  border-color: rgba(230, 196, 132, 0.36) !important;
+}
+
+html .hq-shell .cdx-profile.cdx-org-mode > nav.cdx-tabs button[aria-pressed='true'] {
+  color: #fff4d8 !important;
+  border-color: rgba(230, 196, 132, 0.78) !important;
+  background: linear-gradient(160deg, #4b4232 0%, #312c24 55%, #23201b 100%) !important;
+  box-shadow:
+    0 0 14px rgba(230, 196, 132, 0.22),
+    3px 4px 10px rgba(0, 0, 0, 0.65),
+    inset 1px 1px 1px rgba(255, 236, 190, 0.28) !important;
+}
+
+/* ─────────────────────────── SCROLL CONTAINER & 2-COLUMN HARDWARE GRID ─────────────────────────── */
 .cdx-profile.cdx-org-mode > .cdx-scroll {
   position: relative;
   z-index: 2;
   flex: 1;
   min-height: 0;
   width: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
-  padding: 16px clamp(20px, 2.8vw, 48px) 22px;
+  padding: 20px clamp(18px, 2.8vw, 44px) 28px;
   display: flex;
   flex-direction: column;
+  background: none !important;
   scrollbar-width: thin;
-  scrollbar-color: rgba(228, 197, 135, 0.34) transparent;
+  scrollbar-color: rgba(230, 196, 132, 0.35) transparent;
 }
 .cdx-profile.cdx-org-mode > .cdx-scroll > * {
-  max-width: none !important;
+  max-width: 1580px !important;
   width: 100%;
-  margin: 0 !important;
-}
-.cdx-profile.cdx-org-mode > .cdx-scroll::-webkit-scrollbar { width: 5px; }
-.cdx-profile.cdx-org-mode > .cdx-scroll::-webkit-scrollbar-thumb {
-  background: rgba(228, 197, 135, 0.34);
-  border-radius: 9999px;
+  margin-inline: auto !important;
 }
 
-/* Full-width two-column layout spanning full viewport height & breathing generously */
 .cdx-org-cover {
   display: grid;
-  grid-template-columns: minmax(260px, clamp(280px, 23vw, 370px)) minmax(0, 1fr);
-  gap: clamp(24px, 3vw, 52px);
-  align-items: stretch;
+  grid-template-columns: minmax(264px, clamp(276px, 22vw, 336px)) minmax(0, 1fr);
+  gap: clamp(22px, 2.6vw, 40px);
+  align-items: start;
   width: 100%;
-  flex: 1;
-  min-height: 100%;
 }
 
-/* ─────────────────────────── LEFT ORGANIC PORTRAIT WING ─────────────────────────── */
+/* ─────────────────────────── LEFT COLUMN: TWO EXTRUDED CHASSIS MODULES ─────────────────────────── */
 .cdx-org-left {
-  position: relative;
-  height: 100%;
-  border-radius: 96px 28px 42px 28px;
-  border: 1px solid rgba(154, 206, 255, 0.36);
-  background: linear-gradient(180deg, rgba(16, 28, 46, 0.62) 0%, rgba(10, 18, 30, 0.68) 62%, rgba(8, 13, 22, 0.78) 100%);
-  backdrop-filter: blur(22px) saturate(130%);
-  -webkit-backdrop-filter: blur(22px) saturate(130%);
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.56),
-    0 0 32px rgba(108, 178, 255, 0.14),
-    inset 0 1px 0 rgba(210, 234, 255, 0.24);
-  overflow: hidden;
-  padding: 16px 16px 22px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  height: auto;
+  overflow: visible;
 }
 
+/* Module 1: Portrait & Machined Metadata Wells */
+.cdx-nm-chassis {
+  position: relative;
+  border-radius: 58px 20px 20px 20px;
+  padding: 15px 15px 18px;
+  background: linear-gradient(155deg, var(--nm-surface-hi) 0%, var(--nm-surface) 52%, var(--nm-surface-lo) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--nm-extrude);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Sculpted asymmetric portrait recess */
 .cdx-org-portrait-frame {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1.02;
-  padding: 0;
-  border-radius: 82px 20px 36px 20px !important;
-  border: 1.5px solid rgba(166, 214, 255, 0.54);
+  aspect-ratio: 1 / 1.06;
+  padding: 4px;
+  border-radius: 46px 14px 14px 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--nm-recess-deep);
+  box-shadow: var(--nm-inset);
   overflow: hidden;
-  background: #0c131d;
   cursor: zoom-in;
-  box-shadow: 0 0 24px rgba(120, 188, 255, 0.2), inset 0 0 20px rgba(0, 0, 0, 0.35);
 }
+
 .cdx-org-portrait-frame img {
   width: 100%;
   height: 100%;
+  border-radius: 42px 10px 10px 10px;
   object-fit: cover;
   object-position: center top;
   display: block;
   filter: none;
   transition: transform 0.35s ease;
 }
-.cdx-org-portrait-frame:hover img { transform: scale(1.03); }
+.cdx-org-portrait-frame:hover img { transform: scale(1.025); }
+
+/* Physical recessed tactile zoom button */
 .cdx-org-portrait-zoom {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  width: 28px;
-  height: 28px;
+  right: 11px;
+  bottom: 11px;
+  width: 30px;
+  height: 30px;
   border-radius: 9999px;
-  background: rgba(8, 12, 20, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #f4dfae;
+  background: linear-gradient(145deg, #3c424d, #23272e);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    -2px -2px 5px rgba(255, 255, 255, 0.08),
+    3px 4px 10px rgba(0, 0, 0, 0.72),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.18);
+  color: var(--nm-gold);
   display: grid;
   place-items: center;
 }
+
 .cdx-org-no-portrait-tag {
   position: absolute;
   left: 10px;
-  bottom: 10px;
-  right: 46px;
+  bottom: 11px;
+  right: 48px;
   padding: 4px 10px;
   border-radius: 9999px;
-  background: rgba(8, 12, 20, 0.82);
-  border: 1px solid rgba(228, 197, 135, 0.44);
+  background: rgba(18, 21, 26, 0.88);
+  border: 1px solid rgba(230, 196, 132, 0.48);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
   font-size: 9.5px;
   color: #f4dfae;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
 .cdx-org-portrait-empty {
-  aspect-ratio: 1 / 0.72;
-  border-radius: 72px 20px 30px 20px;
-  border: 1px dashed rgba(166, 214, 255, 0.35);
-  background: rgba(8, 14, 24, 0.55);
+  aspect-ratio: 1 / 0.78;
+  border-radius: 44px 14px 14px 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  background: var(--nm-recess);
+  box-shadow: var(--nm-inset);
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   padding: 18px;
   font-size: 11px;
-  color: rgba(214, 224, 240, 0.7);
+  color: var(--nm-ink-dim);
 }
-.cdx-org-pic-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.cdx-org-pic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 html .hq-shell .cdx-org-pic-chips button {
   border-radius: 9999px !important;
-  padding: 3px 10px;
-  font-size: 10px;
-  border: 1px solid rgba(168, 206, 250, 0.28);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(230, 236, 246, 0.82);
+  padding: 4px 10px;
+  font-size: 9.5px;
+  font-weight: 500;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(155deg, #2f343d, #22262d);
+  box-shadow:
+    -2px -2px 5px rgba(255, 255, 255, 0.03),
+    3px 4px 8px rgba(0, 0, 0, 0.52);
+  color: var(--nm-ink-dim);
   cursor: pointer;
 }
 html .hq-shell .cdx-org-pic-chips button[aria-pressed='true'] {
-  border-color: rgba(232, 198, 128, 0.72);
-  background: rgba(228, 197, 135, 0.16);
+  border-color: rgba(230, 196, 132, 0.7);
+  background: linear-gradient(155deg, #3f382b, #28241d);
   color: #fff2cf;
+  box-shadow: var(--nm-inset), 0 0 10px rgba(230, 196, 132, 0.18);
 }
+
 .cdx-org-credit {
   margin: 0;
   font-size: 9.5px;
-  line-height: 1.4;
-  color: rgba(206, 218, 236, 0.62);
+  line-height: 1.42;
+  color: var(--nm-muted);
 }
 
+/* Individual Machined Debossed Spec Wells */
 .cdx-org-meta {
-  margin: 0;
-  padding: 0 6px;
+  margin: 2px 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  flex: 1;
+  gap: 10px;
 }
 .cdx-org-meta > div {
-  padding: 10px 0;
-  border-top: 1px solid rgba(168, 206, 250, 0.15);
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
-.cdx-org-meta > div:first-child { border-top: none; padding-top: 2px; }
 .cdx-org-meta dt {
-  font-family: var(--at-mono);
+  margin: 0;
+  padding-inline-start: 4px;
+  font-family: var(--at-mono, ui-monospace, monospace);
   font-size: 9px;
-  letter-spacing: 0.16em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(182, 204, 234, 0.66);
-  margin-bottom: 3px;
+  color: var(--nm-muted);
 }
 .cdx-org-meta dd {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.42;
-  color: #f4f7fb;
-}
-
-/* Strip legacy boxy rectangle around Prizes completely */
-.cdx-org-prizes {
-  padding: 10px 6px 0;
-  border-top: 1px solid rgba(228, 197, 135, 0.22);
-}
-.cdx-org-prizes .cdx-facts {
-  background: transparent !important;
-  border: none !important;
-  padding: 0 !important;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: var(--nm-recess);
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  box-shadow: var(--nm-inset);
   font-size: 12px;
-  color: rgba(244, 224, 178, 0.92);
-}
-.cdx-org-prizes .cdx-label {
-  color: rgba(182, 204, 234, 0.66) !important;
-  font-size: 9px !important;
-  letter-spacing: 0.16em !important;
+  font-weight: 500;
+  line-height: 1.38;
+  color: #e6e0d3;
 }
 
-/* ─────────────────────────── RIGHT EDITORIAL COLUMN (FULL WIDTH & HEIGHT) ─────────────────────────── */
-.cdx-org-right {
+/* ─────────────────────────── MODULE 2: 3D PHYSICAL DISTINCTIONS MEDALLION BAY ─────────────────────────── */
+.cdx-nm-awards-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 18px 15px 16px;
+  background: linear-gradient(155deg, var(--nm-surface-hi) 0%, var(--nm-surface) 54%, var(--nm-surface-lo) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--nm-extrude);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(14px, 1.8vh, 22px);
-  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.cdx-nm-medal-well {
+  position: relative;
+  width: 192px;
+  height: 192px;
+  border-radius: 9999px;
+  padding: 10px;
+  background: radial-gradient(circle at 38% 32%, #23272f 0%, #14171c 74%, #0f1116 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 6px 8px 18px rgba(0, 0, 0, 0.86),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.07),
+    0 2px 0 rgba(255, 255, 255, 0.05);
+  display: grid;
+  place-items: center;
+}
+
+.cdx-nm-medal-well::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  border: 1px solid rgba(230, 196, 132, 0.14);
+  pointer-events: none;
+}
+.cdx-nm-medal-well.is-archive::after {
+  border-color: rgba(164, 174, 190, 0.14);
+}
+
+.cdx-nm-medal-svg {
   width: 100%;
   height: 100%;
-  padding-top: 4px;
-}
-.cdx-org-kicker {
-  font-family: var(--at-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(214, 224, 240, 0.72);
-}
-.cdx-org-name {
-  margin: 2px 0 0;
-  font-family: var(--at-serif);
-  font-size: clamp(38px, 4.4vw, 66px);
-  font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: 0.01em;
-  color: #fbf8f1;
-  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.45);
+  display: block;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.72));
+  animation: nm-medal-pop 0.34s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 
-/* Luminous golden organic quotation wave pill spanning full width */
+@keyframes nm-medal-pop {
+  from { opacity: 0.4; transform: scale(0.94) rotate(-6deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.cdx-nm-awards-meta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cdx-nm-awards-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 3px;
+}
+
+.cdx-nm-awards-kicker {
+  font-family: var(--at-mono, ui-monospace, monospace);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nm-muted);
+}
+
+.cdx-nm-awards-count {
+  font-family: var(--at-mono, ui-monospace, monospace);
+  font-size: 9.5px;
+  color: var(--nm-gold);
+}
+
+/* Tactile icon switcher rack for architects holding multiple distinctions */
+.cdx-nm-medal-rack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html .hq-shell .cdx-nm-medal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(155deg, #323741, #22262d);
+  box-shadow:
+    -2px -2px 5px rgba(255, 255, 255, 0.035),
+    3px 4px 9px rgba(0, 0, 0, 0.56),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.08);
+  color: #c2c7d0;
+  font-family: var(--at-mono, ui-monospace, monospace);
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, color 0.16s ease;
+}
+html .hq-shell .cdx-nm-medal-pill:hover {
+  color: #f6e1b2;
+  border-color: rgba(230, 196, 132, 0.42);
+}
+html .hq-shell .cdx-nm-medal-pill[aria-selected='true'] {
+  color: #fff4d6;
+  border-color: rgba(230, 196, 132, 0.78);
+  background: linear-gradient(155deg, #4a402e, #2a251d);
+  box-shadow: var(--nm-inset), 0 0 12px rgba(230, 196, 132, 0.22);
+}
+
+/* Recessed bottom distinction readout capsule */
+.cdx-nm-award-readout {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--nm-recess);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  box-shadow: var(--nm-inset);
+  color: #ece3d0;
+}
+.cdx-nm-award-readout.is-muted {
+  color: var(--nm-muted);
+  font-size: 11px;
+}
+
+.cdx-nm-award-badge-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #4d412c, #282218);
+  border: 1px solid rgba(230, 196, 132, 0.55);
+  color: var(--nm-gold);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+.cdx-nm-award-badge-ico.is-docomomo {
+  background: linear-gradient(145deg, #3f434a, #23262c);
+  border-color: rgba(218, 210, 190, 0.5);
+  color: #e4decb;
+}
+
+.cdx-nm-award-readout-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cdx-nm-award-readout-text strong {
+  font-family: var(--at-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #f4e3bd;
+  line-height: 1.25;
+}
+.cdx-nm-award-readout-text small {
+  font-size: 10px;
+  line-height: 1.32;
+  color: var(--nm-ink-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ─────────────────────────── RIGHT EDITORIAL HARDWARE COLUMN ─────────────────────────── */
+.cdx-org-right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.cdx-org-kicker {
+  display: block;
+  font-family: var(--at-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #a6aab3;
+  margin-bottom: 4px;
+}
+
+.cdx-org-name {
+  margin: 0;
+  font-family: var(--roman, 'Cinzel', 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(32px, 3.6vw, 56px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.04;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #f3e8d2 0%, #cfc3ac 65%, #a59b89 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7));
+}
+
+/* ── SCULPTED STEPPED QUOTE CAPSULE + LUMINOUS CHAMPAGNE-GOLD HARDWARE RAIL ── */
 .cdx-org-quote {
   margin: 0;
-  width: 100%;
-  padding: 13px 26px;
-  border-radius: 38px 38px 20px 38px;
-  border: 1px solid rgba(236, 202, 132, 0.56);
-  background: linear-gradient(90deg, rgba(228, 197, 135, 0.14) 0%, rgba(16, 26, 40, 0.54) 45%, rgba(228, 197, 135, 0.1) 100%);
-  box-shadow: 0 0 26px rgba(228, 197, 135, 0.15), inset 0 1px 0 rgba(255, 244, 214, 0.22);
-  backdrop-filter: blur(18px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(120px, 0.85fr);
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
 }
+
+.cdx-nm-quote-body {
+  position: relative;
+  z-index: 2;
+  padding: 15px 22px;
+  border-radius: 16px 28px 28px 16px;
+  background: linear-gradient(155deg, #2b3038 0%, #20242b 62%, #191c22 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    -5px -5px 14px rgba(255, 255, 255, 0.03),
+    10px 12px 24px rgba(0, 0, 0, 0.62),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.11);
+}
+
 .cdx-org-quote p {
   margin: 0;
-  font-family: var(--at-italic-serif);
-  font-size: clamp(16px, 1.45vw, 22px);
+  font-family: var(--roman, 'Cormorant Garamond', Georgia, serif);
   font-style: italic;
+  font-size: clamp(15px, 1.25vw, 19px);
   line-height: 1.4;
-  color: #faf0d8;
-}
-.cdx-org-quote footer {
-  margin-top: 4px;
-  font-family: var(--at-mono);
-  font-size: 9.5px;
-  color: rgba(236, 206, 146, 0.78);
+  color: #efe7d8;
 }
 
-/* Full-width justified editorial biography */
+.cdx-org-quote footer {
+  margin-top: 6px;
+  font-family: var(--at-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--nm-muted);
+}
+
+/* Signature illuminated golden metallic rail extending right from quote capsule */
+.cdx-nm-quote-rail {
+  position: relative;
+  margin-inline-start: -18px;
+  height: 52px;
+  border-radius: 0 26px 26px 0;
+  background: linear-gradient(180deg, #1b1d22 0%, #24211b 50%, #17191e 100%);
+  border: 1.5px solid rgba(232, 197, 132, 0.65);
+  border-left: none;
+  box-shadow:
+    0 0 22px rgba(230, 196, 132, 0.2),
+    inset 0 6px 14px rgba(238, 200, 128, 0.16),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.72),
+    6px 10px 22px rgba(0, 0, 0, 0.52);
+  overflow: hidden;
+}
+.cdx-nm-quote-rail::before {
+  content: '';
+  position: absolute;
+  inset: 0 12px auto 18px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(255, 232, 180, 0.15), rgba(255, 234, 186, 0.9), rgba(255, 232, 180, 0.2));
+}
+
 .cdx-org-bio {
   margin: 0;
-  width: 100%;
-  max-width: none;
-  font-size: clamp(13.5px, 1.05vw, 16px);
+  font-size: 13.5px;
   line-height: 1.66;
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
-  color: rgba(232, 238, 248, 0.9);
+  color: #d4d7de;
+  max-width: 96ch;
 }
 
-/* Organic translucent Concepts & Contributions panel spanning full width */
+/* ── MECHANICAL STEPPED "CONCEPTOS Y APORTES" CHASSIS + SLIDER TRACK ── */
 .cdx-org-concepts {
-  width: 100%;
-  padding: 16px 26px;
-  border-radius: 28px 46px 46px 24px;
-  border: 1px solid rgba(154, 206, 255, 0.28);
-  background: linear-gradient(120deg, rgba(18, 30, 48, 0.64) 0%, rgba(10, 18, 30, 0.52) 100%);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(200, 228, 255, 0.14);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(130px, 0.95fr);
+  align-items: center;
+  gap: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  box-shadow: none;
 }
+
+.cdx-nm-concept-chassis {
+  position: relative;
+  z-index: 2;
+  padding: 13px 20px 14px;
+  border-radius: 16px 26px 26px 16px;
+  background: linear-gradient(155deg, #2d323b 0%, #22262d 58%, #1a1e24 100%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: var(--nm-extrude);
+}
+
 .cdx-org-section-label {
   display: block;
-  font-family: var(--at-mono);
+  margin-bottom: 6px;
+  font-family: var(--at-mono, ui-monospace, monospace);
   font-size: 9.5px;
-  letter-spacing: 0.2em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(206, 220, 242, 0.7);
-  margin-bottom: 8px;
+  color: var(--nm-muted);
 }
+
 .cdx-org-concept-body {
-  padding-left: 14px;
-  border-left: 2px solid #e4c587;
+  padding-inline-start: 12px;
+  border-inline-start: 2.5px solid var(--nm-gold);
 }
 .cdx-org-concept-body h3 {
-  margin: 0 0 4px;
-  font-size: 16px;
+  margin: 0 0 3px;
+  font-size: 14px;
   font-weight: 600;
-  color: #f8f1e2;
+  color: #f4ecdc;
 }
 .cdx-org-concept-body p {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  text-align: justify;
-  color: rgba(224, 232, 244, 0.86);
+  font-size: 12.2px;
+  line-height: 1.5;
+  color: #bfc5d0;
 }
 
-/* Actions pill bar: soft organic frosted pills (no heavy yellow boxes) */
+/* Machined linear hardware rail with tactile detent sliders */
+.cdx-nm-concept-rail {
+  position: relative;
+  margin-inline-start: -16px;
+  height: 36px;
+  border-radius: 0 18px 18px 0;
+  background: linear-gradient(180deg, #323740 0%, #242830 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: none;
+  box-shadow:
+    8px 10px 22px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  padding: 0 18px 0 28px;
+}
+
+.cdx-nm-concept-groove {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--nm-recess-deep);
+  box-shadow: var(--nm-inset);
+}
+
+.cdx-nm-concept-pin {
+  position: absolute;
+  top: 50%;
+  left: 24%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 12px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #525965, #2b3038);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+}
+.cdx-nm-concept-pin.is-second {
+  left: 78%;
+  width: 18px;
+  background: linear-gradient(180deg, #d7b26d, #8a6a2e);
+  border-color: rgba(255, 236, 190, 0.45);
+}
+
+/* ─────────────────────────── EXTRUDED NEOMORPHIC ACTION BUTTONS ─────────────────────────── */
 .cdx-org-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
+
 html .hq-shell .cdx-org-actions button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 36px;
-  padding: 0 20px;
+  min-height: 36px;
+  padding: 7px 16px;
   border-radius: 9999px !important;
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: filter 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-}
-html .hq-shell .cdx-org-actions button.is-gold {
-  border: 1px solid rgba(236, 202, 132, 0.78);
-  background: linear-gradient(180deg, rgba(228, 197, 135, 0.28) 0%, rgba(164, 128, 66, 0.16) 100%);
-  color: #fff6de;
-  font-family: var(--at-mono);
+  font-family: var(--at-mono, ui-monospace, monospace);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  box-shadow: 0 0 22px rgba(228, 197, 135, 0.2), inset 0 1px 0 rgba(255, 244, 214, 0.26);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
+
+html .hq-shell .cdx-org-actions button.is-gold {
+  color: #fff3d2;
+  border: 1.5px solid rgba(235, 200, 134, 0.82);
+  background: linear-gradient(155deg, #5a4c34 0%, #372f22 55%, #241f18 100%);
+  box-shadow:
+    -3px -3px 8px rgba(255, 255, 255, 0.04),
+    5px 7px 16px rgba(0, 0, 0, 0.65),
+    0 0 16px rgba(230, 196, 132, 0.2),
+    inset 1px 1px 1px rgba(255, 238, 198, 0.34);
+}
+html .hq-shell .cdx-org-actions button.is-gold:hover {
+  border-color: #f7de9e;
+  box-shadow:
+    0 0 22px rgba(235, 200, 134, 0.34),
+    5px 7px 16px rgba(0, 0, 0, 0.68),
+    inset 1px 1px 1px rgba(255, 242, 208, 0.44);
+}
+html .hq-shell .cdx-org-actions button.is-gold:active {
+  transform: translateY(1px);
+  box-shadow: var(--nm-inset);
+}
+
 html .hq-shell .cdx-org-actions button.is-glass {
-  border: 1px solid rgba(168, 206, 250, 0.3);
-  background: rgba(14, 24, 38, 0.56);
-  color: rgba(238, 243, 250, 0.9);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #d4d8e0;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(155deg, #333842 0%, #242830 58%, #1c1f26 100%);
+  box-shadow:
+    -3px -3px 8px rgba(255, 255, 255, 0.038),
+    5px 7px 15px rgba(0, 0, 0, 0.62),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.11);
 }
 html .hq-shell .cdx-org-actions button.is-glass:hover,
 html .hq-shell .cdx-org-actions button.is-glass[aria-pressed='true'] {
-  border-color: rgba(232, 198, 128, 0.72);
-  background: rgba(228, 197, 135, 0.16);
-  color: #fff2cf;
+  color: #f6e4bc;
+  border-color: rgba(230, 196, 132, 0.56);
+}
+html .hq-shell .cdx-org-actions button.is-glass[aria-pressed='true'] {
+  box-shadow: var(--nm-inset);
+  background: linear-gradient(155deg, #272b33, #1b1e24);
 }
 
 .cdx-org-sort-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 9999px;
-  border: 1px solid rgba(168, 206, 250, 0.24);
-  background: rgba(10, 18, 30, 0.7);
-  width: fit-content;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--nm-recess);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: var(--nm-inset);
 }
 html .hq-shell .cdx-org-sort-bar button {
-  padding: 4px 12px;
+  padding: 5px 12px;
   border-radius: 9999px !important;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: transparent;
-  color: rgba(230, 236, 246, 0.8);
-  font-size: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(155deg, #31363f, #22262d);
+  color: #c5cad3;
+  font-family: var(--at-mono, ui-monospace, monospace);
+  font-size: 10px;
   cursor: pointer;
 }
 html .hq-shell .cdx-org-sort-bar button[aria-pressed='true'] {
-  border-color: rgba(232, 198, 128, 0.78);
-  background: rgba(228, 197, 135, 0.2);
   color: #fff2cf;
+  border-color: rgba(230, 196, 132, 0.72);
+  background: linear-gradient(155deg, #4b4130, #2b251c);
 }
 
-/* Compact inline 3D curved works carousel nestled between actions and Cronología */
+/* ─────────────────────────── RECESSED 3D HARDWARE CAROUSEL BAY + ROTARY KNOBS ─────────────────────────── */
 .cdx-org-inline-orbit {
   position: relative;
+  width: 100%;
+  height: clamp(320px, 37vh, 410px);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(ellipse 68% 54% at 50% 62%, rgba(230, 196, 132, 0.14), transparent 72%),
+    linear-gradient(180deg, #13161b 0%, #1a1e25 60%, #14171d 100%);
+  box-shadow:
+    inset 0 12px 28px rgba(0, 0, 0, 0.85),
+    inset 0 -2px 0 rgba(255, 255, 255, 0.07),
+    0 12px 26px rgba(0, 0, 0, 0.52);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.cdx-org-inline-orbit .orbit {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: clamp(295px, 37vh, 390px);
-  min-height: 255px;
-  border-radius: 28px 40px 28px 40px;
-  border: 1px solid rgba(154, 206, 255, 0.2);
-  background:
-    radial-gradient(ellipse 68% 60% at 50% 56%, rgba(28, 50, 84, 0.28) 0%, transparent 72%),
-    radial-gradient(ellipse 52% 40% at 50% 94%, rgba(228, 197, 135, 0.12) 0%, transparent 64%),
-    rgba(6, 12, 20, 0.52);
-  overflow: hidden;
-  backdrop-filter: blur(12px);
-  box-shadow: inset 0 1px 0 rgba(200, 228, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.34);
 }
-.cdx-org-inline-orbit .orbit-stage {
-  min-height: 0 !important;
-  flex: 1 1 auto;
+
+/* Warm illuminated champagne-gold hardware orbit ring */
+.cdx-org-inline-orbit .orbit-ring {
+  color: #ecc67d !important;
+  opacity: 0.92 !important;
+  filter: drop-shadow(0 0 10px rgba(236, 198, 125, 0.48));
 }
+
 .cdx-org-inline-orbit .orbit-plate {
-  --frame: min(35cqw, 98cqh) !important;
-  height: min(56cqh, 20cqw) !important;
+  --frame: min(36cqw, 66cqh);
+  width: var(--frame);
+  height: min(62cqh, 25cqw);
 }
-.cdx-org-inline-orbit .orbit-id,
-.cdx-org-inline-orbit .orbit-badge:not(:empty) {
-  font-size: 9.5px !important;
-  padding: 2px 8px !important;
-  top: 7.5% !important;
+.cdx-org-inline-orbit .orbit-plate[aria-current='true'] .orbit-plate-rim {
+  color: #f4d492 !important;
 }
-.cdx-org-inline-orbit .orbit-legend {
-  bottom: 9.5% !important;
-  gap: 2px !important;
-}
-.cdx-org-inline-orbit .orbit-period {
-  font-size: 9.5px !important;
-}
-.cdx-org-inline-orbit .orbit-legend strong {
-  font-size: clamp(14px, min(2cqw, 6.2cqh), 24px) !important;
-  line-height: 1.08 !important;
-  -webkit-line-clamp: 1 !important;
-}
-.cdx-org-inline-orbit .orbit-caption {
-  font-size: 10.5px !important;
-  -webkit-line-clamp: 1 !important;
-}
-.cdx-org-inline-orbit .orbit-plate[data-depth='1'] .orbit-legend strong {
-  font-size: clamp(12px, 1.5cqw, 19px) !important;
-}
-html .hq-shell .cdx-org-inline-orbit .orbit-stage :is(.orbit-prev, .orbit-next) {
+.cdx-org-inline-orbit .orbit-next,
+.cdx-org-inline-orbit .orbit-prev {
   width: 34px !important;
-  height: 92px !important;
+  height: 86px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(155deg, rgba(46, 51, 60, 0.82), rgba(26, 29, 35, 0.9)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6) !important;
 }
 .cdx-org-inline-orbit .orbit-actions {
-  top: 90% !important;
+  top: 89% !important;
   gap: 8px !important;
 }
 html .hq-shell .cdx-org-inline-orbit .orbit-actions button.hq-primary {
-  min-height: 30px !important;
-  height: 30px !important;
+  min-height: 31px !important;
+  height: 31px !important;
   padding: 0 18px !important;
+  border-radius: 9999px !important;
   font-size: 10px !important;
   letter-spacing: 0.12em !important;
+  background: linear-gradient(160deg, #ede5d4 0%, #c6bba6 100%) !important;
+  color: #17191e !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.68), 0 0 14px rgba(235, 200, 134, 0.24) !important;
 }
 html .hq-shell .cdx-org-inline-orbit .orbit-actions button.orbit-studio {
-  height: 30px !important;
+  height: 31px !important;
   padding: 0 13px !important;
   font-size: 10.5px !important;
+  border-radius: 9999px !important;
 }
+
 .cdx-org-inline-orbit .orbit-footer {
-  min-height: 36px !important;
-  padding: 0 16px !important;
+  min-height: 38px !important;
+  padding: 0 18px !important;
   gap: 14px !important;
-  border-top: 1px solid rgba(168, 206, 250, 0.12) !important;
+  background: linear-gradient(180deg, #22262e 0%, #191c22 100%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 .cdx-org-inline-orbit .orbit-folio {
   font-size: 11px !important;
+  color: var(--nm-ink-dim) !important;
 }
 .cdx-org-inline-orbit .orbit-folio b {
-  font-size: 14px !important;
+  font-size: 13px !important;
+  color: var(--nm-gold) !important;
 }
 .cdx-org-inline-orbit .orbit-range {
-  height: 28px !important;
+  height: 26px !important;
 }
 html .hq-shell .cdx-org-inline-orbit .orbit-play {
-  min-height: 24px !important;
-  height: 24px !important;
-  padding: 0 10px !important;
+  min-height: 25px !important;
+  height: 25px !important;
+  padding: 0 11px !important;
   font-size: 10px !important;
+  border-radius: 9999px !important;
+  background: linear-gradient(155deg, #323740, #20242b) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #d6dbe2 !important;
 }
 
-/* ─────────────────────────── FULL-WIDTH BOTTOM CRONOLOGÍA WITH GOLDEN LINE ─────────────────────────── */
+/* Interactive Physical 3D Machined Knurled Rotary Knobs */
+.cdx-nm-knob {
+  position: absolute;
+  bottom: 48px;
+  z-index: 8;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(circle at 32% 28%, #5b6270 0%, #373c46 42%, #1d2128 84%, #14171c 100%);
+  box-shadow:
+    0 10px 18px rgba(0, 0, 0, 0.8),
+    0 0 0 5px rgba(17, 20, 25, 0.9),
+    0 0 0 6px rgba(230, 196, 132, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.24),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.72);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+.cdx-nm-knob.is-left { left: 26px; }
+.cdx-nm-knob.is-right { right: 26px; }
+
+.cdx-nm-knob::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.14) 0deg 4deg,
+    rgba(0, 0, 0, 0.45) 4deg 8deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
+  mask: radial-gradient(circle, transparent 58%, #000 60%);
+  pointer-events: none;
+}
+
+.cdx-nm-knob-cap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #4b515d 0%, #2b2f38 65%, #1d2027 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.22);
+}
+.cdx-nm-knob-cap::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--nm-gold);
+  box-shadow: 0 0 6px rgba(230, 196, 132, 0.85);
+}
+
+.cdx-nm-knob:hover {
+  box-shadow:
+    0 10px 20px rgba(0, 0, 0, 0.85),
+    0 0 0 5px rgba(17, 20, 25, 0.9),
+    0 0 0 6px rgba(230, 196, 132, 0.56),
+    inset 0 2px 3px rgba(255, 255, 255, 0.28);
+}
+
+/* ─────────────────────────── BOTTOM RECESSED CHRONOLOGY / CAREERS STRIP ─────────────────────────── */
 .cdx-org-timeline-wrap {
   width: 100%;
-  margin-top: 0;
-  padding-top: 4px;
+  margin-top: 4px;
+  padding-top: 6px;
 }
+
 .cdx-org-timeline-track {
   position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
   gap: 14px;
   width: 100%;
+  padding-top: 12px;
 }
+
+/* Subtle horizontal machined guide bar above chronology cards */
 .cdx-org-timeline-track::before {
   content: '';
   position: absolute;
-  left: 16px;
-  right: 16px;
-  top: 50%;
-  height: 1.5px;
-  transform: translateY(-50%);
-  background: linear-gradient(90deg, rgba(228, 197, 135, 0.14), rgba(242, 208, 136, 0.75), rgba(228, 197, 135, 0.14));
-  box-shadow: 0 0 12px rgba(232, 196, 120, 0.5);
+  left: 12px;
+  right: 12px;
+  top: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(230, 196, 132, 0.36), rgba(255, 255, 255, 0.05));
   pointer-events: none;
-  z-index: 0;
 }
+
 .cdx-org-tcard {
   position: relative;
   z-index: 1;
-  padding: 15px 18px;
-  border-radius: 24px 32px 24px 24px !important;
-  border: 1px solid rgba(186, 212, 245, 0.26);
-  background: linear-gradient(180deg, rgba(16, 26, 40, 0.76) 0%, rgba(10, 15, 24, 0.84) 100%);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 -1.5px 0 rgba(232, 196, 120, 0.42);
-  backdrop-filter: blur(18px);
+  padding: 14px 16px;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  background: linear-gradient(155deg, #2a2e37 0%, #20242b 58%, #181b21 100%);
+  box-shadow:
+    -4px -4px 12px rgba(255, 255, 255, 0.028),
+    8px 10px 20px rgba(0, 0, 0, 0.56),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.09);
   text-align: left;
   color: inherit;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 button.cdx-org-tcard { cursor: pointer; }
 button.cdx-org-tcard:hover {
-  border-color: rgba(240, 206, 132, 0.72);
+  border-color: rgba(230, 196, 132, 0.58);
   transform: translateY(-2px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52), 0 0 18px rgba(228, 197, 135, 0.18);
+  box-shadow:
+    8px 12px 24px rgba(0, 0, 0, 0.68),
+    0 0 14px rgba(230, 196, 132, 0.14),
+    inset 1px 1px 1px rgba(255, 238, 196, 0.18);
 }
+
 .cdx-org-tcard-year {
-  font-family: var(--at-mono);
-  font-size: 10.5px;
+  font-family: var(--at-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 600;
   letter-spacing: 0.08em;
-  color: #f0cf8b;
+  color: var(--nm-gold);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 6px;
 }
+
 .cdx-org-tcard h4 {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
-  color: #f8f4ec;
+  color: #f4ecdc;
 }
+
 .cdx-org-tcard p {
   margin: 2px 0 0;
-  font-size: 11.5px;
+  font-size: 11.2px;
   line-height: 1.48;
-  text-align: justify;
-  color: rgba(214, 224, 238, 0.78);
+  color: #aeb4bf;
 }
+
 .cdx-org-empty-note {
   font-size: 11.5px;
-  color: rgba(214, 224, 238, 0.65);
+  color: var(--nm-muted);
   font-style: italic;
 }
 
-/* Override any stray cyan bottom border inside Codex screen */
+/* Override any stray cyan highlight in global header when inside Codex */
 html .hq-shell .hq-header.at-header[data-screen='codex'] nav [aria-current='page']::after,
 html .hq-shell .hq-header.at-header[data-screen='codex'] .at-harq-trigger-group:has(button[aria-current='page']) {
-  border-color: rgba(232, 196, 120, 0.62) !important;
+  border-color: rgba(230, 196, 132, 0.65) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdx-nm-medal-svg,
+  .cdx-nm-knob,
+  .cdx-org-portrait-frame img,
+  .cdx-org-tcard {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ─────────────────────────── RESPONSIVE MOBILE 360 / 390 / TABLET ─────────────────────────── */
+@media (max-width: 1080px) {
+  .cdx-org-quote,
+  .cdx-org-concepts {
+    grid-template-columns: 1fr;
+  }
+  .cdx-nm-quote-rail,
+  .cdx-nm-concept-rail {
+    display: none;
+  }
+  .cdx-nm-quote-body,
+  .cdx-nm-concept-chassis {
+    border-radius: 16px;
+  }
 }
 
 @media (max-width: 960px) {
   .cdx-org-cover {
     grid-template-columns: 1fr;
-    flex: none;
-    min-height: auto;
-    align-items: start;
+    gap: 18px;
   }
   .cdx-org-left {
     max-width: none;
     height: auto;
     overflow: visible;
-    border-radius: 36px 20px 28px 20px;
+  }
+  .cdx-nm-chassis {
+    border-radius: 34px 18px 18px 18px;
   }
   .cdx-org-portrait-frame {
-    max-width: 320px;
+    max-width: 310px;
     margin-inline: auto;
+    border-radius: 28px 12px 12px 12px !important;
+  }
+  .cdx-org-portrait-frame img {
+    border-radius: 24px 9px 9px 9px;
+  }
+  .cdx-nm-medal-well {
+    width: 156px;
+    height: 156px;
   }
   .cdx-profile.cdx-org-mode > nav.cdx-tabs {
-    gap: 12px;
-    padding: 0 12px;
+    gap: 8px;
+    padding: 6px 12px;
   }
-  .cdx-profile.cdx-org-mode > nav.cdx-tabs button {
-    font-size: 11px;
-    padding: 4px 6px;
+  .cdx-profile.cdx-org-mode > nav.cdx-tabs .cdx-signature {
+    display: none;
   }
-  .cdx-org-quote, .cdx-org-concepts { border-radius: 24px; }
-  .cdx-org-timeline-track::before { display: none; }
-  .cdx-org-bio, .cdx-org-concept-body p, .cdx-org-tcard p { text-align: left; }
+  html .hq-shell .cdx-profile.cdx-org-mode > nav.cdx-tabs button {
+    font-size: 9.5px;
+    padding: 4px 10px;
+  }
+  .cdx-org-timeline-track::before {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cdx-nm-knob {
+    display: none;
+  }
+  .cdx-org-inline-orbit {
+    height: 300px;
+  }
 }

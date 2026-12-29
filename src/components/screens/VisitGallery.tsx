@@ -1,6 +1,6 @@
 import {studySites} from '@/data/visits';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Compass, MapPin, MapPinned, Orbit, Search } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Compass, MapPin, MapPinned, Orbit, Search } from 'lucide-react';
 import type { Language } from '@/types/harq';
 import type { CityEntry, VisitStop } from '@/data/cityVisits';
 import type { Exhibit } from '@/components/ui/ArchiveOrbit';
@@ -94,8 +94,25 @@ export function VisitGallery({ lang, onStudy, onMap, onRhodes, suspended, cities
     ? L(lang, { es: 'Abrir atlas', en: 'Open atlas', fr: 'Ouvrir l’atlas', pt: 'Abrir atlas', de: 'Atlas öffnen', ar: 'فتح الأطلس', zh: '打开地图集' })
     : L(lang, { es: 'Ver obras', en: 'View works', fr: 'Voir les œuvres', pt: 'Ver obras', de: 'Werke ansehen', ar: 'عرض المعالم', zh: '查看作品' });
 
-  return <section className="visit-gallery" data-visit-gallery>
-    <aside>
+  const activeOptPos = Math.max(0, options.findIndex(o => o.index === current));
+  const stepOption = (delta: number) => {
+    if (!options.length) return;
+    const nextPos = (activeOptPos + delta + options.length) % options.length;
+    const row = options[nextPos];
+    if (row) onSelect(row.index, row.target?.id ?? row.stops[0]?.id);
+  };
+  const selectOptionPos = (pos: number) => {
+    const row = options[pos];
+    if (row) onSelect(row.index, row.target?.id ?? row.stops[0]?.id);
+  };
+  const meterProgress = options.length > 1 ? Math.round((activeOptPos / (options.length - 1)) * 100) : 100;
+  const knobAngle = activeOptPos * 32;
+
+  return <section className="visit-gallery nm-cities-deck" data-visit-gallery>
+    <aside className="nm-city-wing">
+      <h2 className="nm-city-wing-title">
+        {L(lang, { es: 'Ciudades', en: 'Cities', fr: 'Villes', pt: 'Cidades', de: 'Städte', ar: 'المدن', zh: '城市' })}
+      </h2>
       <label className="visit-search">
         <Search size={16}/>
         <input type="search" aria-label={search} placeholder={search} value={query} onChange={e => narrow(filter, e.target.value)}/>
@@ -107,13 +124,86 @@ export function VisitGallery({ lang, onStudy, onMap, onRhodes, suspended, cities
             {filters[key]}
           </button>)}
       </div>
-      <div ref={list} className="visit-list">
-        {options.map(({ city: entry, index, stops: variants, target }) => {
+      <div className="nm-city-instrument-bay">
+        <button
+          type="button"
+          className="nm-knob is-sm"
+          style={{ transform: `rotate(${-knobAngle}deg)` }}
+          aria-label={es ? 'Ciudad anterior' : 'Previous city'}
+          onClick={() => stepOption(-1)}
+        />
+        <button
+          type="button"
+          className="nm-knob is-sm"
+          style={{ transform: `rotate(${knobAngle}deg)` }}
+          aria-label={es ? 'Ciudad siguiente' : 'Next city'}
+          onClick={() => stepOption(1)}
+        />
+        <div className="nm-city-meters" aria-hidden="true">
+          <span className="nm-city-meter-col"><i style={{ height: `${Math.max(22, meterProgress)}%` }} /></span>
+          <span className="nm-city-meter-col"><i style={{ height: `${Math.max(30, Math.round((options.length / Math.max(1, cities.length)) * 100))}%` }} /></span>
+          <span className="nm-city-meter-col"><i style={{ height: `${Math.max(25, 100 - Math.round(meterProgress * 0.55))}%` }} /></span>
+        </div>
+        <button
+          type="button"
+          className="nm-knob is-lg"
+          style={{ transform: `rotate(${knobAngle * 1.4}deg)` }}
+          aria-label={es ? 'Siguiente ciudad' : 'Next city'}
+          title={es ? 'Girar · Siguiente ciudad' : 'Turn · Next city'}
+          onClick={() => stepOption(1)}
+        />
+      </div>
+    </aside>
+    {!chosen ? <div className="visit-empty" role="status">
+      <p>{es ? 'No se encontraron ciudades.' : 'No cities found.'}</p>
+      <button onClick={() => narrow('all', '')}>{es ? 'Ver todas' : 'Show all'}</button>
+    </div> : <article className="nm-city-monitor">
+      <div className="nm-city-screen-well">
+        <img className="visit-photo" key={cover} alt="" src={cover}/>
+        <div className="visit-caption nm-city-cutout">
+          <small><Compass size={14}/> {stop ? [t(city.country, lang), t(stop.label, lang)].filter(Boolean).join(' · ') : item.period}
+            {scene && '  /  ' + scene.lat.toFixed(4) + '°, ' + scene.lng.toFixed(4) + '°'}</small>
+          <h2>{name}</h2>
+          {stops.length > 1 && <div className="visit-stops">
+            {stops.map(s => <button key={s.id} data-stop={s.id} aria-pressed={s === stop} onClick={() => onSelect(current, s.id)}>
+              {t(s.label, lang)}
+            </button>)}
+          </div>}
+          <p>{stop ? description(stop) : item.caption}</p>
+          <div className="visit-actions">
+            {city.atlas && <button data-open-city={city.id} onClick={onOpenAtlas}><MapPinned size={16}/>{atlasLabel}</button>}
+            {stop && <>
+              {stop.id === 'guiza' ? <AtlasAccess lang={lang} workId="piramide-guiza" compact/> :
+                <button data-start-visit={stop.id} onClick={() => stop.id === 'rodas' ? onRhodes() : enter(true)}>
+                  <Orbit size={16}/>{['edinburgh','bolivia'].includes(stop.id) ? (es ? 'Visita 360°' : '360° tour') : es ? 'Explorar 3D' : 'Explore 3D'}
+                </button>}
+              {studySites.some(study=>study.id===stop.id)&&
+                <button data-study={stop.id} onClick={()=>onStudy(stop.id)}><Compass size={15}/> Atelier 3D</button>}
+              <button data-map-visit={stop.id} onClick={() => onMap(stop.id, stop.past)}>
+                <MapPin size={15}/>{es ? 'Ver en el globo' : 'Locate on globe'}
+              </button>
+            </>}
+          </div>
+          {city.atlas && !stop && <PhotoCredit workId={city.atlas.coverWorkId} src={item.image}/>}
+        </div>
+      </div>
+    </article>}
+    <div className="nm-city-carousel-deck">
+      <div
+        ref={list}
+        className="visit-list nm-city-strip"
+        onWheel={(e) => {
+          const el = list.current;
+          if (!el || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+          el.scrollLeft += e.deltaY;
+        }}
+      >
+        {options.map(({ city: entry, index, stops: variants, target }, pos) => {
           const first = variants[0];
           const thumbnail = index === current ? cover : target?.image ?? first?.image ?? items[index].image;
           return <button key={entry.id} aria-pressed={index === current} data-place={first?.id ?? entry.id}
             onClick={() => onSelect(index, target?.id ?? first?.id)}>
-            <img alt="" loading="lazy" src={thumbnail}/>
+            <img alt="" loading={pos < 12 ? 'eager' : 'lazy'} decoding="async" src={thumbnail}/>
             <span>
               <b>{t(entry.name, lang)}</b>
               <small>{variants.length > 1 ? variants.length + (es ? ' visitas' : ' tours')
@@ -123,39 +213,56 @@ export function VisitGallery({ lang, onStudy, onMap, onRhodes, suspended, cities
           </button>;
         })}
       </div>
-    </aside>
-    {!chosen ? <div className="visit-empty" role="status">
-      <p>{es ? 'No se encontraron ciudades.' : 'No cities found.'}</p>
-      <button onClick={() => narrow('all', '')}>{es ? 'Ver todas' : 'Show all'}</button>
-    </div> : <article>
-      <img className="visit-photo" key={cover} alt="" src={cover}/>
-      <div className="visit-caption">
-        <small><Compass size={15}/> {stop ? [t(city.country, lang), t(stop.label, lang)].filter(Boolean).join(' · ') : item.period}
-          {scene && '  /  ' + scene.lat.toFixed(4) + '°, ' + scene.lng.toFixed(4) + '°'}</small>
-        <h2>{name}</h2>
-        {stops.length > 1 && <div className="visit-stops">
-          {stops.map(s => <button key={s.id} data-stop={s.id} aria-pressed={s === stop} onClick={() => onSelect(current, s.id)}>
-            {t(s.label, lang)}
-          </button>)}
-        </div>}
-        <p>{stop ? description(stop) : item.caption}</p>
-        <div className="visit-actions">
-          {city.atlas && <button data-open-city={city.id} onClick={onOpenAtlas}><MapPinned size={17}/>{atlasLabel}</button>}
-          {stop && <>
-            {stop.id === 'guiza' ? <AtlasAccess lang={lang} workId="piramide-guiza" compact/> :
-              <button data-start-visit={stop.id} onClick={() => stop.id === 'rodas' ? onRhodes() : enter(true)}>
-                <Orbit size={17}/>{['edinburgh','bolivia'].includes(stop.id) ? (es ? 'Visita 360°' : '360° tour') : es ? 'Explorar 3D' : 'Explore 3D'}
-              </button>}
-            {studySites.some(study=>study.id===stop.id)&&
-              <button data-study={stop.id} onClick={()=>onStudy(stop.id)}><Compass size={16}/> Atelier 3D</button>}
-            <button data-map-visit={stop.id} onClick={() => onMap(stop.id, stop.past)}>
-              <MapPin size={16}/>{es ? 'Ver en el globo' : 'Locate on globe'}
-            </button>
-          </>}
+      <div className="nm-deck-controls">
+        <button
+          type="button"
+          className="nm-knob is-sm"
+          style={{ transform: `rotate(${-knobAngle}deg)` }}
+          aria-label={es ? 'Ciudad anterior' : 'Previous city'}
+          onClick={() => stepOption(-1)}
+        />
+        <div className="nm-rocker">
+          <button type="button" aria-label={es ? 'Anterior' : 'Previous'} onClick={() => stepOption(-1)}><ChevronLeft size={15} /></button>
+          <button type="button" aria-label={es ? 'Siguiente' : 'Next'} onClick={() => stepOption(1)}><ChevronRight size={15} /></button>
         </div>
-        {city.atlas && !stop && <PhotoCredit workId={city.atlas.coverWorkId} src={item.image}/>}
+        <input
+          type="range"
+          className="nm-deck-fader"
+          min={0}
+          max={Math.max(0, options.length - 1)}
+          value={activeOptPos}
+          disabled={options.length < 2}
+          aria-label={es ? 'Seleccionar ciudad' : 'Select city'}
+          style={{ '--progress': `${meterProgress}%` } as React.CSSProperties}
+          onChange={(e) => selectOptionPos(Number(e.target.value))}
+        />
+        <div className="nm-counter-pill" aria-live="polite">
+          {String(activeOptPos + 1).padStart(2, '0')} <span>/</span> {String(Math.max(1, options.length)).padStart(2, '0')}
+        </div>
+        <div className="nm-deck-nav-label">
+          <span>{es ? 'ANTERIOR' : 'PREVIOUS'}</span>
+          <div className="nm-rocker">
+            <button type="button" aria-label={es ? 'Anterior' : 'Previous'} onClick={() => stepOption(-1)}><ChevronLeft size={14} /></button>
+            <button type="button" aria-label={es ? 'Siguiente' : 'Next'} onClick={() => stepOption(1)}><ChevronRight size={14} /></button>
+          </div>
+          <span>{es ? 'SIGUIENTE' : 'NEXT'}</span>
+        </div>
+        <button
+          type="button"
+          className="nm-knob is-sm"
+          style={{ transform: `rotate(${knobAngle}deg)` }}
+          aria-label={es ? 'Siguiente ciudad' : 'Next city'}
+          onClick={() => stepOption(1)}
+        />
+        <button
+          type="button"
+          className="nm-knob is-sm"
+          style={{ transform: `rotate(${knobAngle * 0.7}deg)` }}
+          aria-label={es ? 'Abrir atlas' : 'Open atlas'}
+          onClick={onOpenAtlas}
+        />
       </div>
-    </article>}
+    </div>
     {scene && inside && !suspended && <VisitStage city={scene} lang={lang} close={() => enter(false)}
       returnLabel={es && scene.id !== 'forbidden-city' ? 'Volver a ciudades' : 'Back to cities'}/>}
   </section>;

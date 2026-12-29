@@ -229,6 +229,11 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({
       {selected && <div className="hq-ambient" key={selected.id} aria-hidden="true"
         style={{backgroundImage:'url("' + selected.image + '")'}}/>}
       <EraStageBackdrop eraId={activeEraTheme} immersive={!eraMode} />
+      {relevantEra && (
+        <div className="nm-era-watermark" key={relevantEra.id} aria-hidden="true">
+          {t(relevantEra.period, lang)} — {t(relevantEra.name, lang)}
+        </div>
+      )}
       <div className="hq-catalog-bar">
         <div className="hq-collections">
           <button onClick={() => switchTo('eras')} aria-pressed={eraMode}>

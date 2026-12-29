@@ -15,6 +15,7 @@ import { UI_TEXT } from '@/data/translations';
 import { ChingChronologyPanel } from './ChingChronologyPanel';
 import { TeoriaTarPanel } from './TeoriaTarPanel';
 import { MiesCompleteArchive } from '@/components/ui/MiesCompleteArchive';
+import { DistinctionMedallionModule } from '@/components/ui/DistinctionMedallion';
 import { FLW_CORPUS_SUMMARY, FLW_HABS_SURVEYS } from '@/data/flwHabsInventory';
 import './codex.css';
 import './authorProfileOrganic.css';
@@ -1108,25 +1109,25 @@ function OrganicWavesBg() {
   return (
     <svg className="cdx-org-waves" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient id="cdxBlueRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#86c5ff" stopOpacity="0.62" />
-          <stop offset="55%" stopColor="#3f73b0" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#86c5ff" stopOpacity="0" />
+        <linearGradient id="cdxTitaniumGroove" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.11" />
+          <stop offset="50%" stopColor="#8d96a6" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id="cdxGoldRibbon" x1="100%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#f2cf84" stopOpacity="0.58" />
-          <stop offset="55%" stopColor="#b08a49" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#f2cf84" stopOpacity="0" />
+        <linearGradient id="cdxBrassLine" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#ecc780" stopOpacity="0.46" />
+          <stop offset="55%" stopColor="#a78446" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#ecc780" stopOpacity="0" />
         </linearGradient>
       </defs>
-      {/* Sweeping blue organic waves on left */}
-      <path d="M -60 120 C 160 60, 260 280, 120 480 C -10 660, 180 860, 420 930" fill="none" stroke="url(#cdxBlueRibbon)" strokeWidth="1.8" />
-      <path d="M -40 40 C 210 110, 320 350, 160 560 C 40 720, 110 860, 300 940" fill="none" stroke="url(#cdxBlueRibbon)" strokeWidth="0.9" opacity="0.65" />
-      <path d="M 10 -20 C 180 90, 480 40, 560 90 C 640 140, 920 110, 1020 -20" fill="none" stroke="url(#cdxBlueRibbon)" strokeWidth="1.1" opacity="0.45" />
-      {/* Sweeping golden organic waves on right */}
-      <path d="M 1490 90 C 1220 120, 1140 310, 1290 520 C 1410 690, 1250 860, 1030 930" fill="none" stroke="url(#cdxGoldRibbon)" strokeWidth="1.9" />
-      <path d="M 1500 -20 C 1280 80, 1080 260, 1240 450 C 1380 620, 1480 780, 1180 930" fill="none" stroke="url(#cdxGoldRibbon)" strokeWidth="0.95" opacity="0.65" />
-      <path d="M 1460 180 C 1180 220, 1090 120, 960 40" fill="none" stroke="url(#cdxGoldRibbon)" strokeWidth="0.9" opacity="0.45" />
+      {/* Subtle engraved machined architectural relief curves in matte titanium */}
+      <path d="M 1020 -30 C 1100 180, 1260 220, 1480 180" fill="none" stroke="rgba(0,0,0,0.48)" strokeWidth="4" />
+      <path d="M 1020 -28 C 1100 182, 1260 222, 1480 182" fill="none" stroke="url(#cdxBrassLine)" strokeWidth="1.2" />
+      <path d="M 1490 95 C 1230 140, 1140 310, 1295 520 C 1410 680, 1260 855, 1020 930" fill="none" stroke="rgba(0,0,0,0.44)" strokeWidth="3.5" />
+      <path d="M 1490 97 C 1230 142, 1140 312, 1295 522 C 1410 682, 1260 857, 1020 932" fill="none" stroke="url(#cdxBrassLine)" strokeWidth="1.1" />
+      <path d="M -50 160 C 170 90, 290 290, 130 490 C 10 650, 160 850, 400 930" fill="none" stroke="rgba(0,0,0,0.42)" strokeWidth="3" />
+      <path d="M -50 162 C 170 92, 290 292, 130 492 C 10 652, 160 852, 400 932" fill="none" stroke="url(#cdxTitaniumGroove)" strokeWidth="1" />
+      <path d="M 280 -20 C 460 110, 740 85, 920 -20" fill="none" stroke="url(#cdxTitaniumGroove)" strokeWidth="1.1" />
     </svg>
   );
 }
@@ -1243,6 +1244,7 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
   const [hover,setHover] = useState(false);
   const [organizeOpen, setOrganizeOpen] = useState(false);
   const [timelineSort, setTimelineSort] = useState<TimelineSort>('asc');
+  const [knobAngle, setKnobAngle] = useState(0);
   const primary = works.find(w => w.hasInteractive3D);
   const selected = works[index] ?? works[0];
   const mainCity = lc ? 'París' : primaryCityForWorks(works, lang);
@@ -1266,6 +1268,15 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
   const [inlineIndex, setInlineIndex] = useState(0);
   const safeInlineIndex = inlineWorks.length ? Math.min(inlineIndex, inlineWorks.length - 1) : 0;
   const inlineSelected = inlineWorks[safeInlineIndex] ?? inlineWorks[0];
+  const stepInlineOrbit = useCallback((dir: -1 | 1) => {
+    if (!inlineWorks.length) return;
+    const nextIdx = (safeInlineIndex + dir + inlineWorks.length) % inlineWorks.length;
+    setInlineIndex(nextIdx);
+    const orig = works.findIndex((w) => w.id === inlineWorks[nextIdx]?.id);
+    if (orig >= 0) setIndex(orig);
+    setKnobAngle((a) => a + dir * 36);
+    pause(true);
+  }, [inlineWorks, safeInlineIndex, works]);
 
   const entries = useMemo<Exhibit[]>(()=>works.map(w=>({
     id:w.id, title:t(w.title,lang), period:t(w.dateLabel,lang), number:'#'+w.numberCode, image:w.image,
@@ -1296,7 +1307,15 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
       <OrganicWavesBg />
 
       <nav className="cdx-tabs" aria-label={name}>
-        <span className="cdx-signature">{chapter==='reading' ? t(UI_TEXT.navCodex,lang) : name}</span>
+        <span className="cdx-signature">
+          <span className="cdx-nm-sig-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7">
+              <path d="M4 9.5 12 5l8 4.5H4Z" strokeLinejoin="round" />
+              <path d="M7 11v6.5M12 11v6.5M17 11v6.5M4.5 18.5h15" strokeLinecap="round" />
+            </svg>
+          </span>
+          <span>{chapter==='reading' ? t(UI_TEXT.navCodex,lang) : name}</span>
+        </span>
         {tabs.map(tab => (
           <button key={tab} type="button" data-chapter={tab} aria-pressed={chapter===tab} onClick={()=>go(tab)}>
             {tab==='works' ? `${worksLabel} · ${works.length}` : ui(tab)}
@@ -1316,45 +1335,43 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
         <div className="cdx-scroll" key={chapter}>
           {chapter==='reading' && (
             <section className="cdx-org-cover">
-              {/* LEFT SCULPTED ORGANIC PORTRAIT & METADATA WING */}
+              {/* LEFT HARDWARE COLUMN: EXTRUDED PORTRAIT CHASSIS + 3D DISTINCTION MEDALLION BAY */}
               <aside className="cdx-org-left">
-                <OrganicPortrait author={author} lang={lang} work={works[0]} zoom={setZoomImg} />
+                <div className="cdx-nm-chassis">
+                  <OrganicPortrait author={author} lang={lang} work={works[0]} zoom={setZoomImg} />
 
-                <dl className="cdx-org-meta">
-                  <div>
-                    <dt>{lc ? (es ? 'Nombre de nacimiento' : 'Birth name') : (es ? 'Nombre' : 'Name')}</dt>
-                    <dd>{lc ? profile.legalName : authorName(author, lang)}</dd>
-                  </div>
-                  <div>
-                    <dt>{es ? 'Nacimiento – Muerte' : ui('life')}</dt>
-                    <dd>{lc && es ? profile.lifespan : years(author, lang)}</dd>
-                  </div>
-                  {reading && (
+                  <dl className="cdx-org-meta">
                     <div>
-                      <dt>{es ? 'Lugar de nacimiento' : ui('origin')}</dt>
-                      <dd>{lc ? t(profile.birthPlace, lang) : reading.place}</dd>
+                      <dt>{lc ? (es ? 'Nombre de nacimiento' : 'Birth name') : (es ? 'Nombre' : 'Name')}</dt>
+                      <dd>{lc ? profile.legalName : authorName(author, lang)}</dd>
                     </div>
-                  )}
-                  <div>
-                    <dt>{es ? 'Obras principales' : ui('reference')}</dt>
-                    <dd>{t(author.keyWork, lang)}</dd>
-                  </div>
-                  {mainCity && (
                     <div>
-                      <dt>{es ? 'Ciudad de trabajo principal' : 'Primary city'}</dt>
-                      <dd>{mainCity}</dd>
+                      <dt>{es ? 'Nacimiento – Muerte' : ui('life')}</dt>
+                      <dd>{lc && es ? profile.lifespan : years(author, lang)}</dd>
                     </div>
-                  )}
-                </dl>
+                    {reading && (
+                      <div>
+                        <dt>{es ? 'Lugar de nacimiento' : ui('origin')}</dt>
+                        <dd>{lc ? t(profile.birthPlace, lang) : reading.place}</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>{es ? 'Obras principales' : ui('reference')}</dt>
+                      <dd>{t(author.keyWork, lang)}</dd>
+                    </div>
+                    {mainCity && (
+                      <div>
+                        <dt>{es ? 'Ciudad principal' : 'Primary city'}</dt>
+                        <dd>{mainCity}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
 
-                {(ARCHITECT_PRITZKER[author.id] || AIA_GOLD_MEDALS[author.id] || STIRLING_SHORTLIST_2014[author.id]) && (
-                  <div className="cdx-org-prizes">
-                    <Prizes author={author} lang={lang} />
-                  </div>
-                )}
+                <DistinctionMedallionModule author={author} works={works} lang={lang} />
               </aside>
 
-              {/* RIGHT EDITORIAL COLUMN */}
+              {/* RIGHT EDITORIAL HARDWARE COLUMN */}
               <div className="cdx-org-right">
                 <div>
                   <span className="cdx-org-kicker">
@@ -1365,10 +1382,13 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
 
                 {(lc || quote) && (
                   <blockquote className="cdx-org-quote" data-org-quote>
-                    <p>{lc ? t(profile.quote, lang) : es ? `«${quote.text.es}»` : `“${quote.text.en}”`}</p>
-                    <footer>
-                      {lc ? profile.quoteSource : <ExternalLink url={quote.url}>{quote.attribution}</ExternalLink>}
-                    </footer>
+                    <div className="cdx-nm-quote-body">
+                      <p>{lc ? t(profile.quote, lang) : es ? `«${quote.text.es}»` : `“${quote.text.en}”`}</p>
+                      <footer>
+                        {lc ? profile.quoteSource : <ExternalLink url={quote.url}>{quote.attribution}</ExternalLink>}
+                      </footer>
+                    </div>
+                    <div className="cdx-nm-quote-rail" aria-hidden="true" />
                   </blockquote>
                 )}
 
@@ -1376,12 +1396,20 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
 
                 {reading && (
                   <section className="cdx-org-concepts" data-org-concepts>
-                    <span className="cdx-org-section-label">
-                      {es ? 'Conceptos y aportes' : ui('theory')}
-                    </span>
-                    <div className="cdx-org-concept-body">
-                      <h3>{t(reading.concept, lang)}</h3>
-                      <p>{t(reading.impact, lang)}</p>
+                    <div className="cdx-nm-concept-chassis">
+                      <span className="cdx-org-section-label">
+                        {es ? 'Conceptos y aportes' : ui('theory')}
+                      </span>
+                      <div className="cdx-org-concept-body">
+                        <h3>{t(reading.concept, lang)}</h3>
+                        <p>{t(reading.impact, lang)}</p>
+                      </div>
+                    </div>
+                    <div className="cdx-nm-concept-rail" aria-hidden="true">
+                      <div className="cdx-nm-concept-groove">
+                        <span className="cdx-nm-concept-pin" />
+                        <span className="cdx-nm-concept-pin is-second" />
+                      </div>
                     </div>
                   </section>
                 )}
@@ -1437,6 +1465,32 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
 
                 {inlineSelected && (
                   <div className="cdx-org-inline-orbit" data-org-inline-orbit>
+                    {inlineWorks.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          className="cdx-nm-knob is-left"
+                          data-nm-knob="prev"
+                          aria-label={es ? 'Obra anterior' : 'Previous work'}
+                          title={es ? 'Girar · Obra anterior' : 'Turn · Previous work'}
+                          style={{ transform: `rotate(${knobAngle}deg)` }}
+                          onClick={() => stepInlineOrbit(-1)}
+                        >
+                          <span className="cdx-nm-knob-cap" />
+                        </button>
+                        <button
+                          type="button"
+                          className="cdx-nm-knob is-right"
+                          data-nm-knob="next"
+                          aria-label={es ? 'Obra siguiente' : 'Next work'}
+                          title={es ? 'Girar · Obra siguiente' : 'Turn · Next work'}
+                          style={{ transform: `rotate(${-knobAngle}deg)` }}
+                          onClick={() => stepInlineOrbit(1)}
+                        >
+                          <span className="cdx-nm-knob-cap" />
+                        </button>
+                      </>
+                    )}
                     <ArchiveOrbit
                       items={inlineEntries}
                       lang={lang}
