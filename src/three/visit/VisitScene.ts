@@ -1,3 +1,8 @@
+import {landscape as hillside} from '../tourette/landscape'
+import {loadTourette} from '../tourette/model'
+import {views as conventViews} from '../tourette/views'
+import {starts as conventStops} from '../tourette/navigation'
+import {conventDoors} from '../tourette/doors'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js'
@@ -88,7 +93,7 @@ export class VisitScene {
   private polished?:ReturnType<typeof marbleMirror>
   private basinTick?:(t:number,flow:number)=>void
   private garden:ReturnType<typeof landscape> | ReturnType<typeof forest>
-  private doors?:ReturnType<typeof createDoors>
+  private doors?:ReturnType<typeof createDoors>|ReturnType<typeof conventDoors>
   private lastDoor=''
   onDoor?:(door:ReturnType<ReturnType<typeof createDoors>['nearby']>)=>void
   inspect?: (surface:string)=>void
@@ -123,8 +128,8 @@ export class VisitScene {
   readonly ready:Promise<void>
   readonly tour:Promenade
 
-  constructor(private host:HTMLElement,quality:GraphicsQuality,mark:Marker,escape:()=>void,private wright:boolean,private fox=false){
-    this.poses=wright?house:fox?plano:barcelona
+  constructor(private host:HTMLElement,quality:GraphicsQuality,mark:Marker,escape:()=>void,private wright:boolean,private fox=false,private convent=false){
+    this.poses=convent?conventViews:wright?house:fox?plano:barcelona
     this.mobile=host.clientWidth<760
     this.ultra=quality==='ultra'
     const renderer=this.renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
@@ -139,10 +144,24 @@ export class VisitScene {
     const resolution=this.mobile?1536:(this.ultra?4096:3072)
     sun.shadow.mapSize.set(resolution,resolution)
     Object.assign(sun.shadow.camera,{left:-34,right:34,top:25,bottom:-25,near:3,far:138})
+    if(convent)Object.assign(sun.shadow.camera,{left:-54,right:54,top:50,bottom:-50,near:.5,far:213})
     sun.shadow.camera.updateProjectionMatrix()
     sun.shadow.bias=-.00013
     sun.shadow.normalBias=.018
-    if(wright){
+    if(convent){
+      this.doors=conventDoors()
+      this.scene.add(this.doors.root)
+      this.bindHouse(renderer.domElement)
+      for(const [color,x,y,z,intensity,reach] of [
+        [0xffe7b9,5.25,.04,-28,85,7.8],[0xff4131,9,-2.9,-38,52,7.8],
+        [0x658ffa,.26,-3.1,-37,35,6.6],[0xffefcf,5,-2,-37.5,64,7],
+        [0xffefd6,10.43,3.37,9.64,14,6],[0xffdec0,1.05,-4.32,-26,5,7]
+      ]){
+        const light=new T.PointLight(color,intensity,reach)
+        light.position.set(x,y,z)
+        this.scene.add(light)
+      }
+    }else if(wright){
       this.river=creek(this.invalidate,this.mobile)
       this.doors=createDoors()
       this.scene.add(this.doors.root)
@@ -174,7 +193,7 @@ export class VisitScene {
     }
     this.scene.background=new T.Color(0xb2cfe1)
     this.scene.fog=new T.FogExp2(0xd1d7d2,.0052)
-    this.garden=(wright?forest:fox?meadow:landscape)(this.invalidate)
+    this.garden=(convent?hillside:wright?forest:fox?meadow:landscape)(this.invalidate)
     this.scene.add(sun,sun.target,this.sky,this.garden.root)
     if(this.water)this.scene.add(this.water)
     this.orbit=new OrbitControls(this.camera,renderer.domElement)
@@ -182,7 +201,7 @@ export class VisitScene {
     this.orbit.dampingFactor=.105
     this.orbit.minDistance=.2
     this.orbit.maxDistance=142
-    this.orbit.maxPolarAngle=Math.PI*(wright?.63:.522)
+    this.orbit.maxPolarAngle=Math.PI*(convent?.72:wright?.63:.522)
     this.orbit.addEventListener('change',()=>{this.dirty=true})
     this.orbit.addEventListener('start',()=>{this.flight=undefined})
     this.tour=new Promenade(renderer.domElement,this.camera,this.doors?.navigation??(fox?farnsworthWalk:barcelonaWalk),(p,t,m)=>{
@@ -223,7 +242,8 @@ export class VisitScene {
       const hit=ray.intersectObjects(candidates,true).find(h=>
         this.renderer.clippingPlanes.every(plane=>plane.distanceToPoint(h.point)>=0))
       if(!hit)return
-      const {doorId,finish}=hit.object.userData
+      const {finish,doorIds}=hit.object.userData
+      const doorId=doorIds?.[hit.instanceId??0]??hit.object.userData.doorId
       if(this.inspect){
         const piece=this.model.pieces.find(p=>p.node===hit.object)
         const surface=finish??piece?.finish.name
@@ -259,7 +279,8 @@ export class VisitScene {
       this.sunlight(this.hour)
       this.update()
     }).catch(()=>{ /* Keep the fallback sky if the optional HDR is unavailable. */ })
-    if(this.wright)this.model=await loadFallingwater(signal,this.mobile)
+    if(this.convent)this.model=await loadTourette(signal,this.mobile)
+    else if(this.wright)this.model=await loadFallingwater(signal,this.mobile)
     else if(this.fox)this.model=await loadFarnsworth(signal,this.mobile)
     else{
       const pavilion=await loadPavilion(signal,this.mobile)
@@ -281,7 +302,8 @@ export class VisitScene {
         this.lift||!this.garden.root.visible||Object.values(this.layers).includes(false))return
     const target=new T.WebGLCubeRenderTarget(128,{type:this.renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType})
     const probe=new T.CubeCamera(.12,120,target)
-    if(this.river)probe.position.set(-3.3,1.73,6.94)
+    if(this.convent)probe.position.set(-25,-1,7)
+    else if(this.river)probe.position.set(-3.3,1.73,6.94)
     else if(this.fox)probe.position.set(-2.28,2.91,2.25)
     else probe.position.set(X(35.3),1.32,Z(7.7))
     if(this.doors)this.doors.root.visible=false
@@ -294,11 +316,11 @@ export class VisitScene {
     }
     this.probe=target
     if(!this.river){
-      for(const key of ['chrome','smoke','clear','aqua','bronze','alpine','tinos','onyx','travertine']){
+      for(const key of this.convent?['inox','glass']:['chrome','smoke','clear','aqua','bronze','alpine','tinos','onyx','travertine']){
         const m=this.model.materials.get(key)
         if(!m)continue
         m.envMap=target.texture
-        m.envMapIntensity=key==='chrome'?.73:key==='bronze'?.56:.56
+        m.envMapIntensity=key==='chrome'?.73:key==='bronze'?.56:this.convent?1.13:.56
         m.needsUpdate=true
       }
       return
@@ -343,9 +365,9 @@ export class VisitScene {
   private update(){
     const section=this.view==='section',plan=this.view==='plan2d'
     const clip=this.cut!==null
-    this.renderer.clippingPlanes=clip?[new T.Plane(new T.Vector3(0,-1,0),this.cut!*(this.wright?10:this.fox?4.94:3.65))]:
-      section?[new T.Plane(new T.Vector3(0,0,-1),this.wright?-.9:this.fox?0:Z(7.55))]:
-      plan?[new T.Plane(new T.Vector3(0,-1,0),this.fox?2.54:1.22)]:[]
+    this.renderer.clippingPlanes=clip?[new T.Plane(new T.Vector3(0,-1,0),this.convent?this.cut!*24-10:this.cut!*(this.wright?10:this.fox?4.94:3.65))]:
+      section?[new T.Plane(new T.Vector3(0,0,-1),this.convent?-3:this.wright?-.9:this.fox?0:Z(7.55))]:
+      plan?[new T.Plane(new T.Vector3(0,-1,0),this.convent?1.27:this.fox?2.54:1.22)]:[]
     const studio=section||plan||this.clay||this.view==='elevation'
     this.scene.background=studio?new T.Color(0xe4e0d9):(this.hdr??new T.Color(0xbad5e3))
     this.garden.root.visible=!studio&&this.layers.site
@@ -371,6 +393,7 @@ export class VisitScene {
     const phase=(hour-6.5)*Math.PI/13
     const high=Math.max(0,Math.sin(phase))
     this.sun.position.set(-Math.cos(phase)*56,7+high*(this.wright?42:45),25+high*9)
+    if(this.convent)this.sun.position.set(-58*Math.cos(phase)*1.48-28,16+high*56,48+high*13)
     this.sun.color.set(0xffb875).lerp(new T.Color(0xfff6e8),Math.sqrt(high))
     this.sun.intensity=1.06+(this.wright?2.16:1.79)*high
     this.sky.intensity=.41+high*(this.wright?.36:.43)
@@ -401,6 +424,7 @@ export class VisitScene {
     if(!this.poses[name])return
     const visiting=this.tour.mode!=='orbit'
     this.tour.set('orbit')
+    if(this.doors&&'auto' in this.doors)this.doors.auto(false)
     this.orbit.enabled=true
     this.view=name
     const [eye,target,fov]=this.poses[name]
@@ -423,7 +447,8 @@ export class VisitScene {
     this.view='orbit'
     this.flight=undefined
     this.orbit.enabled=false
-    const start=spawn?(this.wright?starts:this.fox?foxStops:barcelonaStops)[spawn]:undefined
+    if(this.doors&&'auto' in this.doors)this.doors.auto(mode==='guided'||mode==='paused')
+    const start=spawn?(this.convent?conventStops:this.wright?starts:this.fox?foxStops:barcelonaStops)[spawn]:undefined
     this.tour.set(mode,progress,start?{...start}:undefined)
     this.tweenFov=mode==='walk'?68:61
     this.fit()

@@ -1,3 +1,5 @@
+import {TouretteMap,TouretteStudy,conventPlaces} from './TouretteStudy'
+import {starts as conventStops} from '@/three/tourette/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 import {MiesStudy} from './MiesStudy'
 import { FallingwaterStudy } from './FallingwaterStudy'
@@ -84,7 +86,7 @@ function MapInset({wright,fox,level,marker,pose}:{wright:boolean;fox:boolean;lev
   </svg>
 }
 
-function ModernVisitBase({wright,fox=false,settings,onBackToCatalog}:ModernVisitProps & {wright:boolean;fox?:boolean}){
+function ModernVisitBase({wright,fox=false,convent=false,settings,onBackToCatalog}:ModernVisitProps & {wright:boolean;fox?:boolean;convent?:boolean}){
   const es=settings.lang==='es'
   const host=useRef<HTMLDivElement>(null)
   const scene=useRef<VisitScene|null>(null)
@@ -109,9 +111,9 @@ function ModernVisitBase({wright,fox=false,settings,onBackToCatalog}:ModernVisit
   const [cut,setCut]=useState(1)
   const [layers,setLayers]=useState(initial)
   const walking=mode==='walk', touring=mode==='guided'||mode==='paused'
-  const Study=wright?FallingwaterStudy:MiesStudy
-  const destinations=wright?starts:fox?foxStops:barcelonaStops
-  const places=points(es,wright,fox)
+  const Study=convent?TouretteStudy:wright?FallingwaterStudy:MiesStudy
+  const destinations=convent?conventStops:wright?starts:fox?foxStops:barcelonaStops
+  const places=convent?conventPlaces(es):points(es,wright,fox)
   const current=places.find(p=>p.id===preset)
   const views:Record<string,string>={
     orbit:es?'Vista general':'Overview',aerial:es?'Vista aérea':'Aerial view',
@@ -134,7 +136,7 @@ function ModernVisitBase({wright,fox=false,settings,onBackToCatalog}:ModernVisit
         if(scrub.current)scrub.current.value=String(t)
         setLevel(floor)
         if(m==='paused')setMode('paused')
-      },()=>{sc.visit('orbit');setMode('orbit');setPreset('orbit')},wright,fox)
+      },()=>{sc.visit('orbit');setMode('orbit');setPreset('orbit')},wright,fox,convent)
     }catch(error){console.error(error);setStatus('error');return ()=>node.replaceChildren()}
     setNear(null)
     sc.onDoor=setNear
@@ -143,7 +145,7 @@ function ModernVisitBase({wright,fox=false,settings,onBackToCatalog}:ModernVisit
       if(live){console.error(error);setStatus('error')}
     })
     return ()=>{live=false;sc.dispose();scene.current=null}
-  },[wright,fox,settings.graphicsQuality,attempt])
+  },[wright,fox,convent,settings.graphicsQuality,attempt])
   useEffect(()=>{
     const sc=scene.current
     if(!sc||status!=='ready')return
@@ -161,7 +163,7 @@ function ModernVisitBase({wright,fox=false,settings,onBackToCatalog}:ModernVisit
     const sc=scene.current
     if(!sc||status!=='ready'||!pins||mode!=='orbit')return
     const nodes=Array.from(pinGroup.current!.children) as HTMLElement[]
-    const anchors=points(es,wright,fox)
+    const anchors=convent?conventPlaces(es):points(es,wright,fox)
     sc.onRender=()=>{
       const occupied:{x:number;y:number}[]=[]
       nodes.forEach((node,i)=>{
@@ -172,7 +174,7 @@ function ModernVisitBase({wright,fox=false,settings,onBackToCatalog}:ModernVisit
     }
     sc.onRender()
     return ()=>{sc.onRender=undefined}
-  },[status,pins,mode,es,wright,fox,preset])
+  },[status,pins,mode,es,wright,fox,convent,preset])
 
   function restore(){setLayers(initial);setLift(0);setCut(1);setClay(false)}
   function show(id:string){
@@ -205,7 +207,7 @@ function ModernVisitBase({wright,fox=false,settings,onBackToCatalog}:ModernVisit
       const url=URL.createObjectURL(file)
       const a=document.createElement('a')
       a.href=url
-      a.download=(wright?'Fallingwater':fox?'Farnsworth':'Barcelona')+'-'+preset+'-'+size+'.png'
+      a.download=(convent?'La-Tourette':wright?'Fallingwater':fox?'Farnsworth':'Barcelona')+'-'+preset+'-'+size+'.png'
       a.click()
       window.setTimeout(()=>URL.revokeObjectURL(url),15000)
       setPhoto('ready')
@@ -214,12 +216,12 @@ function ModernVisitBase({wright,fox=false,settings,onBackToCatalog}:ModernVisit
   }
   const label=es?'Paseo guiado':'Guided walk'
   const walkLabel=es?'Recorrer':'Walk'
-  return <div className={"mv-visit fw-visit"+(panel==="study"?" fw-inspect":"")}>
+  return <div className={"mv-visit fw-visit"+(convent?" lc-convent":"")+(panel==="study"?" fw-inspect":"")}>
     <div ref={host} className="mv-stage"/>
     <div className="mv-head">
       <button onClick={onBackToCatalog}><ArrowLeft size={15}/>{es?'Obras':'Works'}</button>
-      <h1>{fox?(es?'Casa Farnsworth':'Edith Farnsworth House'):wright?(es?'Casa de la Cascada':'Fallingwater'):(es?'Pabellón de Barcelona':'Barcelona Pavilion')}</h1>
-      <p>{fox?'Mies van der Rohe · Plano, Illinois · 1945–1951':wright?'Frank Lloyd Wright · Bear Run · 1935–1939':'Mies van der Rohe · Lilly Reich · 1929 / 1986'}</p>
+      <h1>{convent?'Sainte-Marie de La Tourette':fox?(es?'Casa Farnsworth':'Edith Farnsworth House'):wright?(es?'Casa de la Cascada':'Fallingwater'):(es?'Pabellón de Barcelona':'Barcelona Pavilion')}</h1>
+      <p>{convent?'Le Corbusier · Iannis Xenakis · Éveux · 1953–1960':fox?'Mies van der Rohe · Plano, Illinois · 1945–1951':wright?'Frank Lloyd Wright · Bear Run · 1935–1939':'Mies van der Rohe · Lilly Reich · 1929 / 1986'}</p>
     </div>
     {status!=='ready'?<div className="mv-loading" role="status">
       <span>{status==='loading'?(es?'Preparando la visita…':'Preparing your visit…'):(es?'No se ha podido cargar el modelo.':'Unable to load model.')}</span>
@@ -230,10 +232,10 @@ function ModernVisitBase({wright,fox=false,settings,onBackToCatalog}:ModernVisit
         {mode==='orbit'&&<button onClick={()=>{setPins(!pins);setPanel('')}} aria-pressed={pins}><CircleDot/>{es?'Puntos':'Points'}</button>}
         <button aria-pressed={panel==='layers'} aria-label={es?'Capas':'Layers'} onClick={()=>toggle('layers')}><Layers/></button>
         <button aria-pressed={panel==='sun'} aria-label={es?'Luz solar':'Sunlight'} onClick={()=>toggle('sun')}><Sun/></button>
-        <button aria-pressed={panel==='flow'} aria-label={wright?(es?'Caudal':'Flow'):(es?'Ondulación del agua':'Water ripples')} onClick={()=>toggle('flow')}><Waves/></button>
+        {!convent&&<button aria-pressed={panel==='flow'} aria-label={wright?(es?'Caudal':'Flow'):(es?'Ondulación del agua':'Water ripples')} onClick={()=>toggle('flow')}><Waves/></button>}
         <button aria-pressed={panel==='photo'} aria-label={es?'Fotografía':'Photography'} onClick={()=>toggle('photo')}><Camera/></button>
       </div>
-      {wright&&near&&walking&&panel!=='study'&&<div className="fw-door">
+      {(wright||convent)&&near&&walking&&panel!=='study'&&<div className="fw-door">
         <button onClick={()=>scene.current?.toggleDoor(near.id)}><DoorOpen/>
           {es?(near.open?'Cerrar':'Abrir'):(near.open?'Close':'Open')} · {es?near.es:near.en} <kbd>E</kbd>
         </button>
@@ -285,12 +287,13 @@ function ModernVisitBase({wright,fox=false,settings,onBackToCatalog}:ModernVisit
             <option value="" disabled>{es?'Destinos':'Destinations'}</option>
             {Object.keys(destinations).map(k=><option value={k} key={k}>{k==='west'?(es?'Puerta plegable':'Folding door'):views[k]??(es?'Terraza oeste':'West terrace')}</option>)}
           </select><ChevronDown/></label>
-          <span className="mv-keys">WASD · {es?'Arrastra para mirar':'Drag to look'}{wright&&(es?' · E Puertas':' · E Doors')}</span>
+          <span className="mv-keys">WASD · {es?'Arrastra para mirar':'Drag to look'}{(wright||convent)&&(es?' · E Puertas':' · E Doors')}</span>
           <button onClick={()=>visit('guided',0)}><Play/>{label}</button>
         </>}
         {mode!=='orbit'&&<button onClick={()=>show('orbit')}><X/>{es?'Salir':'Exit'}</button>}
       </nav>
-      {mode!=='orbit'&&<MapInset marker={marker} wright={wright} fox={fox} level={level} pose={pose.current}/>}
+      {mode!=='orbit'&&convent&&<TouretteMap level={level} marker={marker} pose={pose.current}/>}
+      {mode!=='orbit'&&!convent&&<MapInset marker={marker} wright={wright} fox={fox} level={level} pose={pose.current}/>}
       {walking&&<div className="mv-pad">{['W','A','S','D'].map((k,i)=>
         <button key={k} aria-label={k} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);scene.current?.tour.press('Key'+k,true)}} onLostPointerCapture={()=>scene.current?.tour.press('Key'+k,false)}>{['↑','←','↓','→'][i]}</button>)}</div>}
     </>}
@@ -300,3 +303,5 @@ function ModernVisitBase({wright,fox=false,settings,onBackToCatalog}:ModernVisit
 export const Farnsworth3DScreen=(props:ModernVisitProps)=><ModernVisitBase {...props} wright={false} fox/>
 export const Barcelona3DScreen=(props:ModernVisitProps)=><ModernVisitBase {...props} wright={false}/>
 export const Fallingwater3DScreen=(props:ModernVisitProps)=><ModernVisitBase {...props} wright/>
+
+export const Tourette3DScreen=(props:ModernVisitProps)=><ModernVisitBase {...props} wright={false} convent/>

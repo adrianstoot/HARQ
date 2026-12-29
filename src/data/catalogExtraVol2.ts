@@ -1468,6 +1468,7 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: '100 celdas individuales · iglesia prismática de hormigón + claustro en pendiente', en: '100 individual cells · raw-concrete prismatic church + sloped courtyard' },
     materials: { es: 'Hormigón armado visto (béton brut), paneles de vidrio ondulatoires musicales y policromía interior', en: 'Raw board-formed concrete (béton brut), musical ondulatoires glazing and primary-colour light' },
     img: 'la-tourette.jpg',
+    hasInteractive3D: true,
     summary: {
       es: 'Reinterpretación radical de la abadía cisterciense de Le Thoronet sobre una colina lionesa. En lugar de excavar la ladera, Le Corbusier nivela la corona superior con cien celdas y hace descolgar pilotes y salas comunitarias hacia el valle, diseñando con el compositor Iannis Xenakis fachadas de vidrio de ritmo musical y los célebres «cañones de luz» coloreados de la iglesia.',
       en: 'Radical modern reinterpretation of the Cistercian abbey on a Lyonnais hillside. Rather than leveling the slope, Le Corbusier aligns the top horizon with 100 cells while stilts drop down the hill, collaborating with composer Iannis Xenakis on musical ondulatoires glass walls and coloured roof “light cannons.”',

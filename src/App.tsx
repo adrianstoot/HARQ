@@ -54,6 +54,7 @@ const Parthenon3DScreen = lazy(() => import('@/components/screens/Parthenon3DScr
 const Thermae3DScreen = lazy(() => import('@/components/screens/Thermae3DScreen').then((m) => ({ default: m.Thermae3DScreen })));
 const Hagia3DScreen = lazy(() => import('@/components/screens/Hagia3DScreen').then((m) => ({ default: m.Hagia3DScreen })));
 const VillaSavoye3DScreen = lazy(() => import('@/components/screens/VillaSavoye3DScreen').then((m) => ({ default: m.VillaSavoye3DScreen })));
+const Tourette3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Tourette3DScreen })));
 const Farnsworth3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Farnsworth3DScreen })));
 const Barcelona3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Barcelona3DScreen })));
 const Fallingwater3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Fallingwater3DScreen })));
@@ -112,6 +113,7 @@ const studioScreens = {
   panteon: Work3DScreen, coliseo: Colosseum3DScreen, domus: Domus3DScreen, teatro: Theatre3DScreen,
   'villa-savoye': VillaSavoye3DScreen,
   'pabellon-barcelona': Barcelona3DScreen,
+  'la-tourette': Tourette3DScreen,
   'casa-farnsworth': Farnsworth3DScreen,
   'casa-cascada': Fallingwater3DScreen,
   'cabanon-roquebrune-cap-martin': LeCorbusier3DScreen,

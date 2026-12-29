@@ -14,6 +14,11 @@ export const modernVisits:Record<string,[string,string,string,string][]>={
     ['section','¿Todas las losas llegan a las dos fachadas?','Observa las medias plantas y los huecos de doble altura. El corte simplifica el encaje de células con alturas distintas.','Trace the partial floors and double heights in this conceptual section through interlocking apartments.'],
     ['plan2d','¿Dónde se repite una misma crujía?','Sigue los tabiques transversales del cuerpo largo. El ritmo doméstico contrasta con el gran espacio colectivo.','Transverse walls establish a repeated bay along the residential wing.']
   ],
+  'la-tourette':[
+    ['orbit','¿Cómo salva la pendiente?','Sigue los pilotis bajo el ala sur y compara la cota del puente con la del refectorio.','Trace the pilotis below the south wing and compare the entrance bridge and refectory levels.'],
+    ['section','¿Cómo se distribuye el programa?','Localiza las dos plantas de celdas sobre las salas comunes.','Find the two cell floors above the shared rooms.'],
+    ['plan2d','¿Dónde está el claustro?','Observa el patio y desplaza el corte hasta los conductos en cruz.','Look at the courtyard and lower the cut plane to the crossing of the passages.']
+  ],
   'casa-farnsworth':[
     ['orbit','¿Cómo se eleva la casa?','Sigue las dos escaleras desde la pradera hasta el porche. La terraza inferior queda a media altura.','Trace both flights of steps from the meadow to the porch. The terrace sits halfway up.'],
     ['detail','¿Qué queda fuera de la fachada?','Identifica las alas de los pilares blancos por delante del vidrio.','Locate the flanges of the white columns outside the glass line.'],

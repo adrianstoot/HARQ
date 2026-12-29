@@ -112,3 +112,15 @@
 @media(max-height:500px){.fw-visit .fw-sheet{top:56px;max-height:calc(100% - 130px)}}
 
 .fw-notes .mv-close{position:absolute;right:9px;top:8px}
+
+/* Leave the second navigation row clear in narrow landscape windows. */
+@media(min-width:641px) and (max-width:960px){
+  .lc-convent .mv-head,.lc-convent .mv-tools{top:48px}
+  .lc-convent .mv-panel{top:101px;max-height:calc(100% - 177px)}
+}
+.lc-convent .mv-map{width:clamp(128px,13vw,194px)}
+@media(max-width:670px){
+  .lc-convent .mv-head h1{font-size:clamp(16px,5vw,20px);margin-top:11px}
+  .lc-convent .mv-head p{letter-spacing:.04em}
+  .lc-convent .fw-door{width:max-content;max-width:calc(100% - 24px)}
+}

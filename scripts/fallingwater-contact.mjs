@@ -26,18 +26,19 @@ function chunk(type,data) {
   block.writeUInt32BE(crc32(block.subarray(4,-4)),block.length-4)
   return block
 }
-export function bakeContact(batches,file,levels=[0,2.72,5.1],cx=0,cz=0){
+export function bakeContact(batches,file,levels=[0,2.72,5.1],cx=0,cz=0,span=extent,includeWalls=false){
+  const scale=N/span
   const data=Buffer.alloc((3*N+1)*N)
   for(const [channel,level] of levels.entries()){
     const depth=new Float32Array(N*N).fill(1.3)
     for(const {layer,mat,vertices:v,indices} of batches.values()){
-      if(layer!=='ornament'||['rug','grout','quarry','glow'].includes(mat))continue
+      if((layer!=='ornament'&&!(includeWalls&&layer==='envelope'))||['rug','grout','quarry','glow','glass','frost'].includes(mat))continue
       for(let j=0;j<indices.length;j+=3){
         const a=indices[j]*9,b=indices[j+1]*9,c=indices[j+2]*9
         const ha=v[a+1]-level,hb=v[b+1]-level,hc=v[c+1]-level
         if(Math.min(ha,hb,hc)>1.24||Math.max(ha,hb,hc)<.026)continue
-        const x=(v[a]-cx)*N/extent+N*.5,z=(v[a+2]-cz)*N/extent+N*.5
-        const u=(v[b]-v[a])*50,w=(v[b+2]-v[a+2])*50,p=(v[c]-v[a])*50,q=(v[c+2]-v[a+2])*50
+        const x=(v[a]-cx)*scale+N*.5,z=(v[a+2]-cz)*scale+N*.5
+        const u=(v[b]-v[a])*scale,w=(v[b+2]-v[a+2])*scale,p=(v[c]-v[a])*scale,q=(v[c+2]-v[a+2])*scale
         const det=u*q-w*p
         if(Math.abs(det)<.001)continue
         const x0=Math.max(0,Math.floor(x+Math.min(0,u,p))),x1=Math.min(N,Math.ceil(x+Math.max(0,u,p)))
@@ -52,7 +53,7 @@ export function bakeContact(batches,file,levels=[0,2.72,5.1],cx=0,cz=0){
       }
     }
     const field=new Float32Array(N*N)
-    for(const [r,h,weight] of [[1,.072,.63],[4,.28,.48],[13,.65,.62],[27,1.22,.47]]){
+    for(const [r,h,weight] of (includeWalls?[[0,.106,.61],[1,.3,.43],[3,.78,.62],[6,1.22,.44]]:[[1,.072,.63],[4,.28,.48],[13,.65,.62],[27,1.22,.47]])){
       const o=blurred(blurred(depth.map(y=>Math.max(0,1-y/h)),r),r)
       for(let i=0;i<o.length;i++)field[i]+=o[i]*weight
     }

@@ -71,7 +71,7 @@ const LC_ROADMAP: { tier: string; id: string; title: string; year: string; statu
   { tier: 'T3', id: 'rio', title: 'Ministerio de Educación (Río)', year: '1943', status: 'queued' },
   { tier: 'T3', id: 'centrosoyuz', title: 'Centrosoyuz (Moscú)', year: '1933', status: 'queued' },
   { tier: 'T3', id: 'unite', title: 'Unité d’Habitation (Marsella)', year: '1952', status: 'queued' },
-  { tier: 'T4', id: 'tourette', title: 'Sainte-Marie de La Tourette', year: '1960', status: 'queued' },
+  { tier: 'T4', id: 'tourette', title: 'Sainte-Marie de La Tourette', year: '1960', status: 'done', route: 'la-tourette' },
   { tier: 'T4', id: 'hautecour', title: 'Haute Cour (Chandigarh)', year: '1955', status: 'queued' },
   { tier: 'T4', id: 'ronchamp', title: 'Notre-Dame du Haut (Ronchamp)', year: '1955', status: 'queued' },
   { tier: 'T4', id: 'asamblea', title: 'Palacio de la Asamblea', year: '1962', status: 'queued' },
