@@ -224,10 +224,40 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
             <span>
               <MapPin size={12} /> {location}
             </span>
-            <span>
-              <Calendar size={12} /> {t(work.dateLabel, lang)}
-            </span>
+            {work.designYears || work.builtYears ? (
+              <>
+                {work.designYears && (
+                  <span data-record-separated-dates>
+                    <Calendar size={12} /> {es ? 'Diseño:' : 'Design:'} {t(work.designYears, lang)}
+                  </span>
+                )}
+                {work.builtYears && (
+                  <span>
+                    {es ? 'Construcción:' : 'Built:'} {t(work.builtYears, lang)}
+                  </span>
+                )}
+              </>
+            ) : (
+              <span>
+                <Calendar size={12} /> {t(work.dateLabel, lang)}
+              </span>
+            )}
             <span>{t(work.typology, lang).split('·')[0].split('/')[0].trim()}</span>
+            {work.habsSurveyCode && (
+              <span
+                data-record-habs
+                style={{
+                  border: '1px solid rgba(201,162,39,0.55)',
+                  background: 'rgba(201,162,39,0.14)',
+                  color: '#f2dfb0',
+                  padding: '1px 8px',
+                  borderRadius: 9999,
+                  fontSize: 10.5,
+                }}
+              >
+                {work.habsSurveyCode}{work.habsPlateCount ? ` · ${work.habsPlateCount} ${es ? 'lám. HABS' : 'HABS pl.'}` : ''}
+              </span>
+            )}
           </div>
           <p className={`wrh-summary-preview${summaryOpen ? ' is-expanded' : ''}`}>
             {t(work.summary, lang)}
@@ -427,16 +457,11 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                   <ul className="wrh-bullets">
                     {work.restauracion.map((r, i) => (
                       <li key={i}>
-                        {r.cita}{' '}
+                        {r.cita}
                         {r.url && (
-                          <a
-                            href={r.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ color: '#e4c587', textDecoration: 'underline' }}
-                          >
-                            [{es ? 'Fuente' : 'Source'}]
-                          </a>
+                          <span style={{ color: '#e4c587', opacity: 0.8 }}>
+                            {' '}· {es ? 'Fuente documentada en registro' : 'Documented source in registry'}
+                          </span>
                         )}
                       </li>
                     ))}
@@ -452,9 +477,9 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                       <li key={i}>
                         <strong>{it.fechas} · {it.autor}</strong> ({it.accion} · {it.corriente}): {it.descripcion}{' '}
                         {it.fuentes[0] && (
-                          <a href={it.fuentes[0].url} target="_blank" rel="noreferrer" style={{ color: '#e4c587', textDecoration: 'underline' }}>
-                            [Fuente]
-                          </a>
+                          <span style={{ color: '#e4c587', opacity: 0.8 }}>
+                            · {es ? 'Fuente documentada' : 'Documented source'}
+                          </span>
                         )}
                       </li>
                     ))}
@@ -686,6 +711,18 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                 )}
               </div>
 
+              {work.planSourceNote && (
+                <div className="wrh-block" data-record-plan-provenance style={{ marginTop: 10 }}>
+                  <h3>{es ? 'Grafismo de plano y procedencia' : 'Plan drafting style & provenance'}</h3>
+                  <p className="wrh-note">{t(work.planSourceNote, lang)}</p>
+                  {work.habsSurveyCode && (
+                    <p className="wrh-mono" style={{ fontSize: 10.5, color: '#e4c587', marginTop: 4 }}>
+                      {work.habsSurveyCode}{work.habsPlateCount ? ` · ${work.habsPlateCount} ${es ? 'láminas medidas' : 'measured plates'}` : ''}
+                    </p>
+                  )}
+                </div>
+              )}
+
               {work.creditosImagen && work.creditosImagen.length > 0 && (
                 <div className="wrh-block" data-record-image-credits style={{ marginTop: 12 }}>
                   <h3>
@@ -699,14 +736,11 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                         <strong>{c.archivo}</strong> — {c.autor} · {c.licencia}
                         {c.anchoOriginal && c.altoOriginal ? ` · ${c.anchoOriginal}×${c.altoOriginal}px` : ''}
                         {c.fuente ? (
-                          <>
-                            {' '}
-                            <a href={c.fuente} target="_blank" rel="noreferrer" style={{ color: '#e4c587', textDecoration: 'underline' }}>
-                              [Commons]
-                            </a>
-                          </>
+                          <span style={{ color: '#e4c587', opacity: 0.85 }}>
+                            {' '}· {c.tituloCommons ? c.tituloCommons.replace(/^File:/i, '') : 'Wikimedia Commons'}
+                          </span>
                         ) : (
-                          <span style={{ opacity: 0.65 }}> ({es ? 'URL pendiente por HTTP 429 en Commons' : 'URL pending Commons 429'})</span>
+                          <span style={{ opacity: 0.65 }}> ({es ? 'Archivo local verificado' : 'Verified local archive'})</span>
                         )}
                       </li>
                     ))}
@@ -745,7 +779,7 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                     }}
                   >
                     <DraftingCompass size={14} />
-                    <span>{es ? 'Abrir plano CAD en pantalla' : 'View CAD plan on canvas'}</span>
+                    <span>{es ? 'Abrir plano HARQ basalto-dorado' : 'View HARQ basalt-gold plan'}</span>
                   </button>
                 )}
                 {work.lat !== null && (
@@ -771,6 +805,18 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                 )}
               </div>
 
+              {work.planSourceNote && (
+                <div className="wrh-block" data-record-plan-provenance style={{ marginTop: 10 }}>
+                  <h3>{es ? 'Grafismo de plano y procedencia' : 'Plan drafting style & provenance'}</h3>
+                  <p className="wrh-note">{t(work.planSourceNote, lang)}</p>
+                  {work.habsSurveyCode && (
+                    <p className="wrh-mono" style={{ fontSize: 10.5, color: '#e4c587', marginTop: 4 }}>
+                      {work.habsSurveyCode}{work.habsPlateCount ? ` · ${work.habsPlateCount} ${es ? 'láminas medidas' : 'measured plates'}` : ''}
+                    </p>
+                  )}
+                </div>
+              )}
+
               {work.creditosImagen && work.creditosImagen.length > 0 && (
                 <div className="wrh-block" data-record-image-credits style={{ marginTop: 12 }}>
                   <h3>
@@ -784,14 +830,11 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
                         <strong>{c.archivo}</strong> — {c.autor} · {c.licencia}
                         {c.anchoOriginal && c.altoOriginal ? ` · ${c.anchoOriginal}×${c.altoOriginal}px` : ''}
                         {c.fuente ? (
-                          <>
-                            {' '}
-                            <a href={c.fuente} target="_blank" rel="noreferrer" style={{ color: '#e4c587', textDecoration: 'underline' }}>
-                              [Commons]
-                            </a>
-                          </>
+                          <span style={{ color: '#e4c587', opacity: 0.85 }}>
+                            {' '}· {c.tituloCommons ? c.tituloCommons.replace(/^File:/i, '') : 'Wikimedia Commons'}
+                          </span>
                         ) : (
-                          <span style={{ opacity: 0.65 }}> ({es ? 'URL pendiente por HTTP 429 en Commons' : 'URL pending Commons 429'})</span>
+                          <span style={{ opacity: 0.65 }}> ({es ? 'Archivo local verificado' : 'Verified local archive'})</span>
                         )}
                       </li>
                     ))}

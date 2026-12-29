@@ -1,0 +1,1892 @@
+{
+  "generatedAt": "2026-12-28",
+  "sourcePackage": "Actualizacion arquitectos/harq-arquitectos-benchmark-28dic",
+  "before": {
+    "totalArchitects": 81,
+    "noPortraitEntry": 6,
+    "under500": 13,
+    "from500to999": 57,
+    "from1000to1999": 5,
+    "ge2000": 0,
+    "totalFiles": 82
+  },
+  "after": {
+    "totalArchitects": 81,
+    "noPortraitEntry": 0,
+    "under500": 5,
+    "from500to999": 14,
+    "from1000to1999": 1,
+    "ge2000": 61,
+    "ge2000Portraits": 46,
+    "ge2000EmblematicWorks": 15,
+    "preservedPrevLayers": 39,
+    "newV28Files": 81,
+    "totalV28MB": 38.83
+  },
+  "processedFilesCount": 81,
+  "processedFiles": [
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "ictino-calicrates",
+      "src": "ictino-calicrates_partenon.jpg",
+      "out": "v28/01_ictino-calicrates_partenon.webp",
+      "orig": "5951x4417",
+      "final": "2200x1633",
+      "sizeKB": 406.5,
+      "kind": "obra_sin_retrato",
+      "author": "Jebulon",
+      "license": "CC0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "ictino-calicrates",
+      "src": "ictino-calicrates_columnata.jpg",
+      "out": "v28/01_ictino-calicrates_columnata.webp",
+      "orig": "4592x3056",
+      "final": "2200x1464",
+      "sizeKB": 356.0,
+      "kind": "obra_emblematica",
+      "author": "Jebulon",
+      "license": "CC0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "mnesicles",
+      "src": "mnesicles_propileos.jpg",
+      "out": "v28/01_mnesicles_propileos.webp",
+      "orig": "6000x4000",
+      "final": "2200x1467",
+      "sizeKB": 603.6,
+      "kind": "obra_sin_retrato",
+      "author": "George E. Koronaios",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "mnesicles",
+      "src": "mnesicles_propileos2.jpg",
+      "out": "v28/01_mnesicles_propileos2.webp",
+      "orig": "5184x3456",
+      "final": "2200x1467",
+      "sizeKB": 348.6,
+      "kind": "obra_emblematica",
+      "author": "Jsalatas",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "policleto-joven",
+      "src": "policleto_teatro-epidauro.jpg",
+      "out": "v28/01_policleto_teatro-epidauro.webp",
+      "orig": "8640x5760",
+      "final": "2200x1467",
+      "sizeKB": 1063.2,
+      "kind": "obra_sin_retrato",
+      "author": "Giles Laurent",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "policleto-joven",
+      "src": "policleto_teatro-epidauro2.jpg",
+      "out": "v28/01_policleto_teatro-epidauro2.webp",
+      "orig": "6168x3243",
+      "final": "2200x1157",
+      "sizeKB": 858.9,
+      "kind": "obra_emblematica",
+      "author": "Holger Uwe Schmitt",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "antemio-isidoro",
+      "src": "antemio-isidoro_santa-sofia.jpg",
+      "out": "v28/01_antemio-isidoro_santa-sofia.webp",
+      "orig": "5514x3681",
+      "final": "2200x1469",
+      "sizeKB": 675.4,
+      "kind": "obra_sin_retrato",
+      "author": "Arild Vågen",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "antemio-isidoro",
+      "src": "antemio-isidoro_nave-fossati.jpg",
+      "out": "v28/01_antemio-isidoro_nave-fossati.webp",
+      "orig": "2106x2846",
+      "final": "1628x2200",
+      "sizeKB": 561.7,
+      "kind": "obra_emblematica",
+      "author": "Gaspare Fossati (artist, 1809-1883) Louis Haghe (lithographer, 1806-1885) Adam Cuerden (restoration)",
+      "license": "Public domain"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "utzon",
+      "src": "utzon_opera-sidney.jpg",
+      "out": "v28/01_utzon_opera-sidney.webp",
+      "orig": "6720x3780",
+      "final": "2200x1238",
+      "sizeKB": 257.5,
+      "kind": "obra_sin_retrato_libre",
+      "author": "Dietmar Rabich",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "utzon",
+      "src": "utzon_planetstaden.jpg",
+      "out": "v28/01_utzon_planetstaden.webp",
+      "orig": "6000x4000",
+      "final": "2200x1467",
+      "sizeKB": 626.1,
+      "kind": "obra_emblematica",
+      "author": "Bengt Oberger",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "vo-toan",
+      "src": "vo-toan_mausoleo-mohammed-v.jpg",
+      "out": "v28/01_vo-toan_mausoleo-mohammed-v.webp",
+      "orig": "4471x3353",
+      "final": "2200x1650",
+      "sizeKB": 383.7,
+      "kind": "obra_sin_retrato",
+      "author": "IssamBarhoumi",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "vo-toan",
+      "src": "vo-toan_mausoleo-columnas.jpg",
+      "out": "v28/01_vo-toan_mausoleo-columnas.webp",
+      "orig": "4032x2566",
+      "final": "2200x1400",
+      "sizeKB": 295.0,
+      "kind": "obra_emblematica",
+      "author": "Aemazy",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "labrouste",
+      "src": "labrouste_retrato.jpg",
+      "out": "v28/01_labrouste_retrato.webp",
+      "orig": "3486x5804",
+      "final": "1321x2200",
+      "sizeKB": 318.8,
+      "kind": "retrato",
+      "author": "Franck",
+      "license": "CC0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "labrouste",
+      "src": "labrouste_sainte-genevieve-sala-lectura.jpg",
+      "out": "v28/01_labrouste_sainte-genevieve-sala-lectura.webp",
+      "orig": "6960x4640",
+      "final": "2200x1467",
+      "sizeKB": 636.0,
+      "kind": "obra_emblematica",
+      "author": "Matthias_Süßen",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "kurokawa",
+      "src": "kurokawa_nakagin.jpg",
+      "out": "v28/01_kurokawa_nakagin.webp",
+      "orig": "5901x3725",
+      "final": "2200x1389",
+      "sizeKB": 323.4,
+      "kind": "obra_retrato_pendiente",
+      "author": "Dllu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "kurokawa",
+      "src": "kurokawa_van-gogh-wing.jpg",
+      "out": "v28/01_kurokawa_van-gogh-wing.webp",
+      "orig": "5238x3492",
+      "final": "2200x1467",
+      "sizeKB": 523.1,
+      "kind": "obra_emblematica",
+      "author": "Sebastian Koppehel",
+      "license": "CC BY 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "rossi",
+      "src": "rossi_gallaratese.jpg",
+      "out": "v28/01_rossi_gallaratese.webp",
+      "orig": "4914x3220",
+      "final": "2200x1442",
+      "sizeKB": 288.1,
+      "kind": "obra_retrato_pendiente",
+      "author": "Peter Christian Riemann",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "rossi",
+      "src": "rossi_iba-kochstrasse.jpg",
+      "out": "v28/01_rossi_iba-kochstrasse.webp",
+      "orig": "2200x2200",
+      "final": "2200x2200",
+      "sizeKB": 399.4,
+      "kind": "obra_emblematica",
+      "author": "Gunnar Klack",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "burnham-root",
+      "src": "root_retrato-pagina-completa-1896.jpg",
+      "out": "v28/01_root_retrato-pagina-completa-1896.webp",
+      "orig": "2980x4368",
+      "final": "1501x2200",
+      "sizeKB": 91.5,
+      "kind": "retrato",
+      "author": "Grabado frontispicio en Harriet Monroe",
+      "license": "Public domain (publicado 1896, EE. UU.)"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "burnham-root",
+      "src": "root_retrato-frontispicio-1896.jpg",
+      "out": "v28/01_root_retrato-frontispicio-1896.webp",
+      "orig": "1937x3472",
+      "final": "1227x2200",
+      "sizeKB": 101.2,
+      "kind": "grabado",
+      "author": "Grabado frontispicio en Harriet Monroe (1896)",
+      "license": "Public domain (publicado 1896, EE. UU.)"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "burnham-root",
+      "src": "root_monadnock.jpg",
+      "out": "v28/01_root_monadnock.webp",
+      "orig": "3000x4000",
+      "final": "1650x2200",
+      "sizeKB": 457.2,
+      "kind": "obra_emblematica",
+      "author": "Ken Lund from Reno, Nevada, USA",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "burnham-root",
+      "src": "root_monadnock2.jpg",
+      "out": "v28/01_root_monadnock2.webp",
+      "orig": "2300x3648",
+      "final": "1387x2200",
+      "sizeKB": 235.4,
+      "kind": "obra_emblematica",
+      "author": "Teemu008 from Palatine, Illinois",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "melnikov",
+      "src": "melnikov_casa.jpg",
+      "out": "v28/01_melnikov_casa.webp",
+      "orig": "5184x3456",
+      "final": "2200x1467",
+      "sizeKB": 381.2,
+      "kind": "obra_retrato_pendiente",
+      "author": "Shesmax",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "melnikov",
+      "src": "melnikov_retrato-interino.jpg",
+      "out": "v28/01_melnikov_retrato-interino.webp",
+      "orig": "799x963",
+      "final": "799x963",
+      "sizeKB": 373.2,
+      "kind": "retrato_interino",
+      "author": "Unknown author Unknown author",
+      "license": "Public domain"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "smithson",
+      "src": "smithson_robin-hood-gardens.jpg",
+      "out": "v28/01_smithson_robin-hood-gardens.webp",
+      "orig": "2048x1524",
+      "final": "2048x1524",
+      "sizeKB": 303.2,
+      "kind": "obra_emblematica",
+      "author": "Gunnar Klack",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "smithson",
+      "src": "smithson_garden-building-oxford.jpg",
+      "out": "v28/01_smithson_garden-building-oxford.webp",
+      "orig": "4068x4068",
+      "final": "2200x2200",
+      "sizeKB": 889.3,
+      "kind": "obra_retrato_pendiente",
+      "author": "seier+seier",
+      "license": "CC BY 2.0"
+    },
+    {
+      "batch": "01_graves_sin_portada",
+      "architectId": "smithson",
+      "src": "smithson_team10-otorlo.jpg",
+      "out": "v28/01_smithson_team10-otorlo.webp",
+      "orig": "1000x631",
+      "final": "1000x631",
+      "sizeKB": 77.4,
+      "kind": "retrato_interino",
+      "author": "Netherlands Architecture Institute (NAI)",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "batch": "02_bajas",
+      "architectId": "borromini",
+      "src": "borromini_retrato_rijksmuseum.jpg",
+      "out": "v28/02_borromini_retrato_rijksmuseum.webp",
+      "orig": "5030x6884",
+      "final": "1607x2200",
+      "sizeKB": 1319.8,
+      "kind": "grabado",
+      "author": "anonimo",
+      "license": "Public Domain Mark / CC0 datos Rijksmuseum"
+    },
+    {
+      "batch": "02_bajas",
+      "architectId": "max-berg",
+      "src": "max-berg_obra_centennial-hall_pexels.jpg",
+      "out": "v28/02_max-berg_obra_centennial-hall_pexels.webp",
+      "orig": "2400x3607",
+      "final": "1464x2200",
+      "sizeKB": 395.7,
+      "kind": "obra_retrato_pendiente",
+      "author": "Piotr Baranowski",
+      "license": "Pexels License Free"
+    },
+    {
+      "batch": "02_bajas",
+      "architectId": "rietveld",
+      "src": "rietveld_retrato_rijksmuseum.jpg",
+      "out": "v28/02_rietveld_retrato_rijksmuseum.webp",
+      "orig": "5700x4330",
+      "final": "2200x1671",
+      "sizeKB": 349.0,
+      "kind": "retrato",
+      "author": "anonimo 1964-02",
+      "license": "Public Domain Mark / CC0 datos Rijksmuseum"
+    },
+    {
+      "batch": "02_bajas",
+      "architectId": "brinkman-vlugt",
+      "src": "brinkman-vlugt_obra_van-nelle_pexels.jpg",
+      "out": "v28/02_brinkman-vlugt_obra_van-nelle_pexels.webp",
+      "orig": "2400x1714",
+      "final": "2200x1571",
+      "sizeKB": 489.6,
+      "kind": "obra_retrato_pendiente",
+      "author": "Igor Passchier",
+      "license": "Pexels License Free"
+    },
+    {
+      "batch": "02_bajas",
+      "architectId": "apolodoro-damasco",
+      "src": "apolodoro_obra_columna-trajano_met.jpg",
+      "out": "v28/02_apolodoro_obra_columna-trajano_met.webp",
+      "orig": "2325x3719",
+      "final": "1375x2200",
+      "sizeKB": 737.4,
+      "kind": "obra_sin_retrato",
+      "author": "anonimo 1544",
+      "license": "CC0 / Public Domain Met Open Access"
+    },
+    {
+      "batch": "02_bajas",
+      "architectId": "gehry",
+      "src": "gehry_obra_guggenheim-bilbao_pexels.jpg",
+      "out": "v28/02_gehry_obra_guggenheim-bilbao_pexels.webp",
+      "orig": "5161x7737",
+      "final": "1468x2200",
+      "sizeKB": 236.9,
+      "kind": "obra_retrato_pendiente",
+      "author": "Raul Castanos",
+      "license": "Pexels License Free"
+    },
+    {
+      "batch": "02_bajas",
+      "architectId": "piano-rogers",
+      "src": "piano_obra_centre-pompidou_pexels.jpg",
+      "out": "v28/02_piano_obra_centre-pompidou_pexels.webp",
+      "orig": "2400x1594",
+      "final": "2200x1461",
+      "sizeKB": 626.1,
+      "kind": "obra_retrato_pendiente",
+      "author": "Pixabay via Pexels",
+      "license": "Pexels License Free"
+    },
+    {
+      "batch": "02_bajas",
+      "architectId": "sinan",
+      "src": "sinan_obra_suleymaniye_pexels.jpg",
+      "out": "v28/02_sinan_obra_suleymaniye_pexels.webp",
+      "orig": "2400x1800",
+      "final": "2200x1650",
+      "sizeKB": 132.4,
+      "kind": "obra_retrato_pendiente",
+      "author": "Ali Senan Koroglu",
+      "license": "Pexels License Free"
+    },
+    {
+      "batch": "02_bajas",
+      "architectId": "bramante",
+      "src": "bramante_retrato_rijksmuseum.jpg",
+      "out": "v28/02_bramante_retrato_rijksmuseum.webp",
+      "orig": "2160x2073",
+      "final": "2160x2073",
+      "sizeKB": 557.0,
+      "kind": "grabado",
+      "author": "anonimo",
+      "license": "Public Domain Mark / CC0 datos Rijksmuseum"
+    },
+    {
+      "batch": "02_bajas",
+      "architectId": "le-vau-mansart",
+      "src": "mansart_retrato_rijksmuseum.jpg",
+      "out": "v28/02_mansart_retrato_rijksmuseum.webp",
+      "orig": "4254x5796",
+      "final": "1615x2200",
+      "sizeKB": 1433.9,
+      "kind": "grabado",
+      "author": "Gerard Edelinck tras Hyacinthe Rigaud",
+      "license": "Public Domain Mark / CC0 datos Rijksmuseum"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "pierre-montreuil",
+      "src": "imagenes/pierre-montreuil_alta.jpg",
+      "out": "v28/03_pierre-montreuil_alta.webp",
+      "orig": "2304x3072",
+      "final": "1650x2200",
+      "sizeKB": 252.4,
+      "kind": "estatua",
+      "author": "Laurent Marqueste",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "brunelleschi",
+      "src": "imagenes/brunelleschi_alta.jpg",
+      "out": "v28/03_brunelleschi_alta.webp",
+      "orig": "2035x2542",
+      "final": "1761x2200",
+      "sizeKB": 783.0,
+      "kind": "retrato",
+      "author": "scan uploaded by Sailko, cropped by MenkinAlRire",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "alberti",
+      "src": "imagenes/alberti_alta.jpg",
+      "out": "v28/03_alberti_alta.webp",
+      "orig": "2863x4000",
+      "final": "1575x2200",
+      "sizeKB": 761.3,
+      "kind": "medalla",
+      "author": "Leon Battista Alberti",
+      "license": "CC0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "miguel-angel",
+      "src": "imagenes/miguel-angel_alta.jpg",
+      "out": "v28/03_miguel-angel_alta.webp",
+      "orig": "2879x4000",
+      "final": "1583x2200",
+      "sizeKB": 832.5,
+      "kind": "retrato",
+      "author": "Attributed to Daniele da Volterra",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "vignola",
+      "src": "imagenes/vignola_alta.jpg",
+      "out": "v28/03_vignola_alta.webp",
+      "orig": "3950x6686",
+      "final": "1300x2200",
+      "sizeKB": 953.3,
+      "kind": "grabado",
+      "author": "Rijksmuseum",
+      "license": "CC0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "bernini",
+      "src": "imagenes/bernini_alta.jpg",
+      "out": "v28/03_bernini_alta.webp",
+      "orig": "3485x4532",
+      "final": "1692x2200",
+      "sizeKB": 1044.7,
+      "kind": "retrato",
+      "author": "Gian Lorenzo Bernini",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "le-vau-mansart",
+      "src": "imagenes/le-vau-mansart_alta.jpg",
+      "out": "v28/03_le-vau-mansart_alta.webp",
+      "orig": "7905x9452",
+      "final": "1840x2200",
+      "sizeKB": 323.3,
+      "kind": "retrato",
+      "author": "Attributed to Pierre Rabon",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "le-vau-mansart",
+      "src": "imagenes/le-vau-mansart-3_alta.jpg",
+      "out": "v28/03_le-vau-mansart-3_alta.webp",
+      "orig": "1515x2000",
+      "final": "1515x2000",
+      "sizeKB": 178.8,
+      "kind": "retrato",
+      "author": "Carlo Maratta",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "soane",
+      "src": "imagenes/soane_alta.jpg",
+      "out": "v28/03_soane_alta.webp",
+      "orig": "3840x4909",
+      "final": "1721x2200",
+      "sizeKB": 492.4,
+      "kind": "retrato",
+      "author": "William Owen",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "nash",
+      "src": "imagenes/nash_alta.jpg",
+      "out": "v28/03_nash_alta.webp",
+      "orig": "1727x2591",
+      "final": "1466x2200",
+      "sizeKB": 872.0,
+      "kind": "busto",
+      "author": "David Castor (dcastor)",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "schinkel",
+      "src": "imagenes/schinkel_alta.jpg",
+      "out": "v28/03_schinkel_alta.webp",
+      "orig": "1808x2576",
+      "final": "1544x2200",
+      "sizeKB": 621.8,
+      "kind": "retrato",
+      "author": "Carl Joseph Begas",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "paxton",
+      "src": "imagenes/paxton_alta.jpg",
+      "out": "v28/03_paxton_alta.webp",
+      "orig": "2497x3307",
+      "final": "1661x2200",
+      "sizeKB": 645.0,
+      "kind": "retrato",
+      "author": "attributed to Thomas Ellerby (fl.1821-1857)",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "burnham-root",
+      "src": "imagenes/burnham-root_alta.jpg",
+      "out": "v28/03_burnham-root_alta.webp",
+      "orig": "2137x2848",
+      "final": "1651x2200",
+      "sizeKB": 1291.3,
+      "kind": "retrato",
+      "author": "Unknown authorUnknown author",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "olbrich",
+      "src": "imagenes/olbrich_alta.jpg",
+      "out": "v28/03_olbrich_alta.webp",
+      "orig": "1576x2172",
+      "final": "1576x2172",
+      "sizeKB": 156.3,
+      "kind": "retrato",
+      "author": "Hilsdorf, Jacob",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "berlage",
+      "src": "imagenes/berlage_alta.jpg",
+      "out": "v28/03_berlage_alta.webp",
+      "orig": "4304x5730",
+      "final": "1652x2200",
+      "sizeKB": 796.1,
+      "kind": "retrato",
+      "author": "Rijksmuseum",
+      "license": "CC0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "gaudi",
+      "src": "imagenes/gaudi_alta.jpg",
+      "out": "v28/03_gaudi_alta.webp",
+      "orig": "2076x2824",
+      "final": "1617x2200",
+      "sizeKB": 273.7,
+      "kind": "retrato",
+      "author": "Pau Audouard Deglaire",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "behrens",
+      "src": "imagenes/behrens_alta.jpg",
+      "out": "v28/03_behrens_alta.webp",
+      "orig": "3029x3092",
+      "final": "2155x2200",
+      "sizeKB": 533.2,
+      "kind": "medalla",
+      "author": "Daderot",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "mendelsohn",
+      "src": "imagenes/mendelsohn_alta.jpg",
+      "out": "v28/03_mendelsohn_alta.webp",
+      "orig": "2004x2274",
+      "final": "1939x2200",
+      "sizeKB": 344.5,
+      "kind": "retrato",
+      "author": "Unknown",
+      "license": "CC BY 3.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "gropius",
+      "src": "imagenes/gropius_alta.jpg",
+      "out": "v28/03_gropius_alta.webp",
+      "orig": "2636x3714",
+      "final": "1561x2200",
+      "sizeKB": 972.5,
+      "kind": "retrato",
+      "author": "Wikimedia Commons",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "wright",
+      "src": "imagenes/wright_alta.jpg",
+      "out": "v28/03_wright_alta.webp",
+      "orig": "2928x3735",
+      "final": "1725x2200",
+      "sizeKB": 460.7,
+      "kind": "retrato",
+      "author": "New York World-Telegram and the Sun staff photographer: Al Ravenna",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "mies",
+      "src": "imagenes/mies_alta.jpg",
+      "out": "v28/03_mies_alta.webp",
+      "orig": "3212x4131",
+      "final": "1711x2200",
+      "sizeKB": 603.5,
+      "kind": "retrato",
+      "author": "Unknown authorUnknown author",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "asplund",
+      "src": "imagenes/asplund_alta.jpg",
+      "out": "v28/03_asplund_alta.webp",
+      "orig": "1980x2896",
+      "final": "1504x2200",
+      "sizeKB": 282.6,
+      "kind": "retrato",
+      "author": "Unknown authorUnknown author",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "aalto",
+      "src": "imagenes/aalto_alta.jpg",
+      "out": "v28/03_aalto_alta.webp",
+      "orig": "4961x3276",
+      "final": "2200x1453",
+      "sizeKB": 249.7,
+      "kind": "retrato",
+      "author": "Comet Photo AG (Zürich)",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "torroja",
+      "src": "imagenes/torroja_alta.jpg",
+      "out": "v28/03_torroja_alta.webp",
+      "orig": "3120x4160",
+      "final": "1650x2200",
+      "sizeKB": 1102.4,
+      "kind": "busto",
+      "author": "Enric",
+      "license": "CC BY 4.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "sert",
+      "src": "imagenes/sert_alta.jpg",
+      "out": "v28/03_sert_alta.webp",
+      "orig": "2009x2680",
+      "final": "1649x2200",
+      "sizeKB": 575.4,
+      "kind": "retrato",
+      "author": "Generalitat de Catalunya, Departament de la Presidència",
+      "license": "Attribution"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "lucio-costa",
+      "src": "imagenes/lucio-costa_alta.jpg",
+      "out": "v28/03_lucio-costa_alta.webp",
+      "orig": "10200x13200",
+      "final": "1700x2200",
+      "sizeKB": 517.7,
+      "kind": "dibujo",
+      "author": "ELApro",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "niemeyer",
+      "src": "imagenes/niemeyer_alta.jpg",
+      "out": "v28/03_niemeyer_alta.webp",
+      "orig": "1535x2088",
+      "final": "1535x2088",
+      "sizeKB": 234.1,
+      "kind": "duo",
+      "author": "Anna1962",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "reidy",
+      "src": "imagenes/reidy_alta.tif",
+      "out": "v28/03_reidy_alta.webp",
+      "orig": "2083x2234",
+      "final": "2051x2200",
+      "sizeKB": 379.7,
+      "kind": "retrato",
+      "author": "UnknownUnknown",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "saarinen",
+      "src": "imagenes/saarinen_alta.jpg",
+      "out": "v28/03_saarinen_alta.webp",
+      "orig": "3076x4402",
+      "final": "1537x2200",
+      "sizeKB": 813.0,
+      "kind": "retrato",
+      "author": "Balthazar Korab",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "tange",
+      "src": "imagenes/tange_alta.jpg",
+      "out": "v28/03_tange_alta.webp",
+      "orig": "1296x2080",
+      "final": "1296x2080",
+      "sizeKB": 257.9,
+      "kind": "retrato",
+      "author": "Hans van Dijk for Anefo",
+      "license": "CC BY-SA 3.0 nl"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "piano-rogers",
+      "src": "imagenes/piano-rogers-2_alta.jpg",
+      "out": "v28/03_piano-rogers-2_alta.webp",
+      "orig": "3668x2848",
+      "final": "2200x1708",
+      "sizeKB": 345.6,
+      "kind": "retrato",
+      "author": "Carlos H. Bruch C.",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "moneo",
+      "src": "imagenes/moneo_alta.jpg",
+      "out": "v28/03_moneo_alta.webp",
+      "orig": "6720x4480",
+      "final": "2200x1467",
+      "sizeKB": 245.0,
+      "kind": "retrato",
+      "author": "Germán Saiz ©",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "foster",
+      "src": "imagenes/foster_alta.jpg",
+      "out": "v28/03_foster_alta.webp",
+      "orig": "3293x2350",
+      "final": "2200x1570",
+      "sizeKB": 271.6,
+      "kind": "retrato",
+      "author": "Wikimedia Commons",
+      "license": "No restrictions"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "herzog-de-meuron",
+      "src": "imagenes/herzog-de-meuron-2_alta.jpg",
+      "out": "v28/03_herzog-de-meuron-2_alta.webp",
+      "orig": "5686x3791",
+      "final": "2200x1467",
+      "sizeKB": 197.6,
+      "kind": "retrato",
+      "author": "Hannes Thalmann",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "herzog-de-meuron",
+      "src": "imagenes/herzog-de-meuron-3_alta.jpg",
+      "out": "v28/03_herzog-de-meuron-3_alta.webp",
+      "orig": "4000x5333",
+      "final": "1650x2200",
+      "sizeKB": 325.7,
+      "kind": "retrato",
+      "author": "Loremipsumdolorsit123",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "koolhaas",
+      "src": "imagenes/koolhaas_alta.jpg",
+      "out": "v28/03_koolhaas_alta.webp",
+      "orig": "3640x2427",
+      "final": "2200x1467",
+      "sizeKB": 686.1,
+      "kind": "retrato",
+      "author": "Rob Bogaerts for Anefo",
+      "license": "CC0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "hadid",
+      "src": "imagenes/hadid_alta.jpg",
+      "out": "v28/03_hadid_alta.webp",
+      "orig": "2287x2293",
+      "final": "2194x2200",
+      "sizeKB": 173.3,
+      "kind": "pintura",
+      "author": "Hitrandil",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "wang-shu",
+      "src": "imagenes/wang-shu_alta.jpg",
+      "out": "v28/03_wang-shu_alta.webp",
+      "orig": "2589x3884",
+      "final": "1466x2200",
+      "sizeKB": 233.0,
+      "kind": "retrato",
+      "author": "LucaFazPhoto",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "eiffel",
+      "src": "imagenes/eiffel_alta.jpg",
+      "out": "v28/03_eiffel_alta.webp",
+      "orig": "2128x3152",
+      "final": "1485x2200",
+      "sizeKB": 397.5,
+      "kind": "retrato",
+      "author": "Nadar",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "i-m-pei",
+      "src": "imagenes/i-m-pei_alta.jpg",
+      "out": "v28/03_i-m-pei_alta.webp",
+      "orig": "3340x4916",
+      "final": "1495x2200",
+      "sizeKB": 269.2,
+      "kind": "duo",
+      "author": "Bernard Gotfryd",
+      "license": "Public domain"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "jean-nouvel",
+      "src": "imagenes/jean-nouvel_alta.jpg",
+      "out": "v28/03_jean-nouvel_alta.webp",
+      "orig": "2001x1334",
+      "final": "2001x1334",
+      "sizeKB": 85.5,
+      "kind": "retrato",
+      "author": "Christopher Ohmeyer from vienna, AUT",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "safdie",
+      "src": "imagenes/safdie_alta.jpg",
+      "out": "v28/03_safdie_alta.webp",
+      "orig": "4819x3213",
+      "final": "2200x1467",
+      "sizeKB": 138.0,
+      "kind": "retrato",
+      "author": "Joi Ito from Tokyo, Japan",
+      "license": "CC BY 2.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "calatrava",
+      "src": "imagenes/calatrava_alta.jpg",
+      "out": "v28/03_calatrava_alta.webp",
+      "orig": "1452x2006",
+      "final": "1452x2006",
+      "sizeKB": 306.9,
+      "kind": "retrato",
+      "author": "準建築人手札網站 Forgemind ArchiMedia",
+      "license": "CC BY 2.0"
+    },
+    {
+      "batch": "03_medias",
+      "architectId": "snohetta",
+      "src": "imagenes/snohetta-3_alta.jpg",
+      "out": "v28/03_snohetta-3_alta.webp",
+      "orig": "2384x2304",
+      "final": "2200x2126",
+      "sizeKB": 368.9,
+      "kind": "retrato",
+      "author": "Kkupfers",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "pendingCount": 29,
+  "pending": [
+    {
+      "architectId": "utzon",
+      "batch": "01_graves_sin_portada",
+      "status": "obra_emblematica_activa_retrato_pendiente",
+      "reason": "Sin retrato libre >=2000 px en Wikimedia/museos; portada cubierta con obra emblemática >=2000 px etiquetada y archivo previo conservado."
+    },
+    {
+      "architectId": "kurokawa",
+      "batch": "01_graves_sin_portada",
+      "status": "obra_emblematica_activa_retrato_pendiente",
+      "reason": "Sin retrato libre >=2000 px en Wikimedia/museos; portada cubierta con obra emblemática >=2000 px etiquetada y archivo previo conservado."
+    },
+    {
+      "architectId": "rossi",
+      "batch": "01_graves_sin_portada",
+      "status": "obra_emblematica_activa_retrato_pendiente",
+      "reason": "Sin retrato libre >=2000 px en Wikimedia/museos; portada cubierta con obra emblemática >=2000 px etiquetada y archivo previo conservado."
+    },
+    {
+      "architectId": "melnikov",
+      "batch": "01_graves_sin_portada",
+      "status": "obra_emblematica_activa_retrato_pendiente",
+      "reason": "Sin retrato libre >=2000 px en Wikimedia/museos; portada cubierta con obra emblemática >=2000 px etiquetada y archivo previo conservado."
+    },
+    {
+      "architectId": "smithson",
+      "batch": "01_graves_sin_portada",
+      "status": "obra_emblematica_activa_retrato_pendiente",
+      "reason": "Sin retrato libre >=2000 px en Wikimedia/museos; portada cubierta con obra emblemática >=2000 px etiquetada y archivo previo conservado."
+    },
+    {
+      "architectId": "philip-webb",
+      "architect": "Philip Webb",
+      "batch": "02_bajas",
+      "currentFile": "philip-webb.jpg",
+      "currentDim": "300x336",
+      "status": "PENDIENTE",
+      "reason": "NPG 4310; Commons conocido solo 300x336; sin obra Red House libre localizada en Pexels; no descargar NC-ND"
+    },
+    {
+      "architectId": "ginzburg",
+      "architect": "Moisei Ginzburg",
+      "batch": "02_bajas",
+      "currentFile": "ginzburg.jpg",
+      "currentDim": "300x226",
+      "status": "PENDIENTE DESCARGA",
+      "reason": "Candidatos localizados antes del 429 de Commons: Ginzburg M.Ya.jpg 789x1190 PD (<2000) y Narkomfin building 2020-07.jpg 3130x2075 CC0; parada 429 impidio descargar en esta pasada"
+    },
+    {
+      "architectId": "mackintosh",
+      "architect": "Charles Rennie Mackintosh",
+      "batch": "02_bajas",
+      "currentFile": "mackintosh.jpg",
+      "currentDim": "300x381",
+      "status": "PENDIENTE DESCARGA",
+      "reason": "PG 1205; archivo Commons localizado 2194x4001 PD antes del 429; foto Annan conocida 300x381; descargar en pasada posterior"
+    },
+    {
+      "architectId": "horta",
+      "architect": "Victor Horta",
+      "batch": "02_bajas",
+      "currentFile": "horta.jpg",
+      "currentDim": "378x406",
+      "status": "PENDIENTE",
+      "reason": "Retrato Town Crier abril 1918 localizado en referencia secundaria; numero/pagina exactos no localizados; foto Horta Museum c.1900 derechos no claros"
+    },
+    {
+      "architectId": "loos",
+      "architect": "Adolf Loos",
+      "batch": "02_bajas",
+      "currentFile": "loos.jpg",
+      "currentDim": "394x674",
+      "status": "PENDIENTE",
+      "reason": "Archivo Commons conocido solo 405x800 (recorte actual 394x674); Albertina Claire Beck 1929-1931 ALA2116 imagen de pago/derechos no libres; pedir alta resolucion ONB o revisar otros retratos Commons en pasada posterior"
+    },
+    {
+      "architectId": "max-berg",
+      "architect": "Max Berg",
+      "batch": "02_bajas",
+      "status": "obra_emblematica_activa_retrato_pendiente",
+      "reason": "Sin retrato libre >=2000 px localizado; cubierta con obra emblemática >=2000 px etiquetada y retrato previo conservado."
+    },
+    {
+      "architectId": "bbpr",
+      "architect": "Studio BBPR (Ernesto Nathan Rogers)",
+      "batch": "02_bajas",
+      "currentFile": "bbpr.jpg",
+      "currentDim": "443x600",
+      "status": "PENDIENTE DESCARGA",
+      "reason": "Retrato Rogers en Archivio Studio BBPR con copyright; Torre Velasca libre localizada pero descarga bloqueada por 429 Commons en esta pasada"
+    },
+    {
+      "architectId": "venturi",
+      "architect": "Robert Venturi & Denise Scott Brown",
+      "batch": "02_bajas",
+      "currentFile": "venturi.jpg",
+      "currentDim": "382x547",
+      "status": "PENDIENTE",
+      "reason": "Sin retrato ni obra (Guild House/Vanna Venturi) libres >=2000 localizados fuera de Commons; revisar Commons en pasada posterior"
+    },
+    {
+      "architectId": "gehry",
+      "architect": "Frank O. Gehry",
+      "batch": "02_bajas",
+      "status": "obra_emblematica_activa_retrato_pendiente",
+      "reason": "Sin retrato libre >=2000 px localizado; cubierta con obra emblemática >=2000 px etiquetada y retrato previo conservado."
+    },
+    {
+      "architectId": "sinan",
+      "architect": "Mimar Sinan",
+      "batch": "02_bajas",
+      "status": "obra_emblematica_activa_retrato_pendiente",
+      "reason": "Sin retrato libre >=2000 px localizado; cubierta con obra emblemática >=2000 px etiquetada y retrato previo conservado."
+    },
+    {
+      "architectId": "sullivan",
+      "architect": "Louis H. Sullivan",
+      "batch": "03_medias",
+      "currentFile": "sullivan.jpg",
+      "currentDim": "500x785",
+      "status": "pendiente",
+      "reason": "Retrato libre localizado solo 203x300 PD (LouisSullivan.jpg); sin >=2000 verificado"
+    },
+    {
+      "architectId": "wagner",
+      "architect": "Otto Wagner",
+      "batch": "03_medias",
+      "currentFile": "wagner.jpg",
+      "currentDim": "500x649",
+      "status": "pendiente",
+      "reason": "Retrato libre localizado 887x1244 PD; candidatos >=2000 eran edificios/exposición, rechazados visualmente"
+    },
+    {
+      "architectId": "taut",
+      "architect": "Bruno Taut",
+      "batch": "03_medias",
+      "currentFile": "taut.jpg",
+      "currentDim": "500x713",
+      "status": "pendiente",
+      "reason": "Retrato libre localizado 1268x1807 PD; sin >=2000 verificado"
+    },
+    {
+      "architectId": "brinkman-vlugt",
+      "architect": "J. A. Brinkman & L. C. van der Vlugt",
+      "batch": "03_medias",
+      "currentFile": "brinkman-vlugt.jpg",
+      "currentDim": "500x698",
+      "status": "pendiente",
+      "reason": "Brinkman libre localizado 1088x1519 PD; sin >=2000 verificado"
+    },
+    {
+      "architectId": "candela",
+      "architect": "Félix Candela",
+      "batch": "03_medias",
+      "currentFile": "candela.jpg",
+      "currentDim": "500x340",
+      "status": "pendiente",
+      "reason": "Sin retrato libre localizado; candidatos >=2000 eran obras"
+    },
+    {
+      "architectId": "scarpa",
+      "architect": "Carlo Scarpa",
+      "batch": "03_medias",
+      "currentFile": "scarpa.jpg",
+      "currentDim": "500x437",
+      "status": "pendiente",
+      "reason": "Retrato libre localizado 773x676 PD (Carlo Scarpa 1954); sin >=2000"
+    },
+    {
+      "architectId": "venturi",
+      "architect": "Robert Venturi & Denise Scott Brown",
+      "batch": "03_medias",
+      "currentFile": "venturi-2.jpg",
+      "currentDim": "500x670",
+      "status": "pendiente",
+      "reason": "Denise Scott Brown libre localizada 609x700 CC BY-SA 4.0; >=2000 eran sillas/obras"
+    },
+    {
+      "architectId": "siza",
+      "architect": "Álvaro Siza Vieira",
+      "batch": "03_medias",
+      "currentFile": "siza.jpg",
+      "currentDim": "500x667",
+      "status": "pendiente",
+      "reason": "Retrato libre localizado 1414x1885 CC BY-SA 3.0 y 1920x1440 CC BY-SA 4.0; ninguno >=2000 lado mayor"
+    },
+    {
+      "architectId": "charles-moore",
+      "architect": "Charles Moore",
+      "batch": "03_medias",
+      "currentFile": "charles-moore.jpg",
+      "currentDim": "500x618",
+      "status": "pendiente",
+      "reason": "Sin retrato libre >=2000 localizado en Commons"
+    },
+    {
+      "architectId": "zumthor",
+      "architect": "Peter Zumthor",
+      "batch": "03_medias",
+      "currentFile": "zumthor.jpg",
+      "currentDim": "500x750",
+      "status": "localizada_no_descargada",
+      "reason": "Dúo Wim Wenders+Zumthor 4000x6000 CC BY-SA 4.0 localizado, no descargado por no ser retrato solo; solo libre 715x752. Archivos Brutarchitekt >=2000 son edificios, rechazados"
+    },
+    {
+      "architectId": "tadao-ando",
+      "architect": "Tadao Ando",
+      "batch": "03_medias",
+      "currentFile": "tadao-ando.jpg",
+      "currentDim": "500x627",
+      "status": "pendiente",
+      "reason": "Retrato libre localizado 683x1024 CC BY-SA 2.0 (Schriner 2004); sin >=2000 verificado"
+    },
+    {
+      "architectId": "toyo-ito",
+      "architect": "Toyo Ito",
+      "batch": "03_medias",
+      "currentFile": "toyo-ito.jpg",
+      "currentDim": "500x667",
+      "status": "pendiente",
+      "reason": "Retrato libre localizado 615x820 CC BY 2.0; sin >=2000 verificado"
+    },
+    {
+      "architectId": "barragan",
+      "architect": "Luis Barragán",
+      "batch": "03_medias",
+      "currentFile": "barragan.jpg",
+      "currentDim": "500x667",
+      "status": "pendiente",
+      "reason": "Retrato libre localizado 830x582 CC BY-SA 4.0 (borroso en HARQ); sin >=2000 libre verificado; derechos fundación/Salas Portugal restringen resto"
+    },
+    {
+      "architectId": "snohetta",
+      "architect": "Snøhetta",
+      "batch": "03_medias",
+      "currentFile": "snohetta-2.jpg",
+      "currentDim": "500x625",
+      "status": "localizada_no_descargada",
+      "reason": "Kjetil Thorsen mostrando Snøhetta 3005x2254 CC BY-SA 4.0 localizado, figura pequeña en presentación, no descargado como portada"
+    }
+  ],
+  "architectSummary": [
+    {
+      "id": "le-corbusier",
+      "file": "le-corbusier-portrait.jpg",
+      "origMax": 0,
+      "kind": "retrato"
+    },
+    {
+      "id": "ictino-calicrates",
+      "file": "v28/01_ictino-calicrates_partenon.webp",
+      "orig": "5951x4417",
+      "delivered": "2200x1633",
+      "kind": "obra_sin_retrato",
+      "variants": 2
+    },
+    {
+      "id": "mnesicles",
+      "file": "v28/01_mnesicles_propileos.webp",
+      "orig": "6000x4000",
+      "delivered": "2200x1467",
+      "kind": "obra_sin_retrato",
+      "variants": 2
+    },
+    {
+      "id": "policleto-joven",
+      "file": "v28/01_policleto_teatro-epidauro.webp",
+      "orig": "8640x5760",
+      "delivered": "2200x1467",
+      "kind": "obra_sin_retrato",
+      "variants": 2
+    },
+    {
+      "id": "apolodoro-damasco",
+      "file": "v28/02_apolodoro_obra_columna-trajano_met.webp",
+      "orig": "2325x3719",
+      "delivered": "1375x2200",
+      "kind": "obra_sin_retrato",
+      "variants": 2
+    },
+    {
+      "id": "antemio-isidoro",
+      "file": "v28/01_antemio-isidoro_santa-sofia.webp",
+      "orig": "5514x3681",
+      "delivered": "2200x1469",
+      "kind": "obra_sin_retrato",
+      "variants": 2
+    },
+    {
+      "id": "pierre-montreuil",
+      "file": "v28/03_pierre-montreuil_alta.webp",
+      "orig": "2304x3072",
+      "delivered": "1650x2200",
+      "kind": "estatua",
+      "variants": 1
+    },
+    {
+      "id": "brunelleschi",
+      "file": "v28/03_brunelleschi_alta.webp",
+      "orig": "2035x2542",
+      "delivered": "1761x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "alberti",
+      "file": "v28/03_alberti_alta.webp",
+      "orig": "2863x4000",
+      "delivered": "1575x2200",
+      "kind": "medalla",
+      "variants": 1
+    },
+    {
+      "id": "bramante",
+      "file": "v28/02_bramante_retrato_rijksmuseum.webp",
+      "orig": "2160x2073",
+      "delivered": "2160x2073",
+      "kind": "grabado",
+      "variants": 2
+    },
+    {
+      "id": "miguel-angel",
+      "file": "v28/03_miguel-angel_alta.webp",
+      "orig": "2879x4000",
+      "delivered": "1583x2200",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "palladio",
+      "file": "palladio.jpg",
+      "orig": "1580x1814",
+      "delivered": "1580x1814",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "vignola",
+      "file": "v28/03_vignola_alta.webp",
+      "orig": "3950x6686",
+      "delivered": "1300x2200",
+      "kind": "grabado",
+      "variants": 2
+    },
+    {
+      "id": "bernini",
+      "file": "v28/03_bernini_alta.webp",
+      "orig": "3485x4532",
+      "delivered": "1692x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "borromini",
+      "file": "v28/02_borromini_retrato_rijksmuseum.webp",
+      "orig": "5030x6884",
+      "delivered": "1607x2200",
+      "kind": "grabado",
+      "variants": 3
+    },
+    {
+      "id": "le-vau-mansart",
+      "file": "v28/03_le-vau-mansart_alta.webp",
+      "orig": "7905x9452",
+      "delivered": "1840x2200",
+      "kind": "retrato",
+      "variants": 5
+    },
+    {
+      "id": "soane",
+      "file": "v28/03_soane_alta.webp",
+      "orig": "3840x4909",
+      "delivered": "1721x2200",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "nash",
+      "file": "v28/03_nash_alta.webp",
+      "orig": "1727x2591",
+      "delivered": "1466x2200",
+      "kind": "busto",
+      "variants": 2
+    },
+    {
+      "id": "schinkel",
+      "file": "v28/03_schinkel_alta.webp",
+      "orig": "1808x2576",
+      "delivered": "1544x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "labrouste",
+      "file": "v28/01_labrouste_retrato.webp",
+      "orig": "3486x5804",
+      "delivered": "1321x2200",
+      "kind": "retrato",
+      "variants": 3
+    },
+    {
+      "id": "paxton",
+      "file": "v28/03_paxton_alta.webp",
+      "orig": "2497x3307",
+      "delivered": "1661x2200",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "philip-webb",
+      "file": "philip-webb.jpg",
+      "orig": "300x336",
+      "delivered": "300x336",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "sullivan",
+      "file": "sullivan.jpg",
+      "orig": "500x785",
+      "delivered": "500x785",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "burnham-root",
+      "file": "v28/03_burnham-root_alta.webp",
+      "orig": "2137x2848",
+      "delivered": "1651x2200",
+      "kind": "retrato",
+      "variants": 7
+    },
+    {
+      "id": "horta",
+      "file": "horta.jpg",
+      "orig": "378x406",
+      "delivered": "378x406",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "mackintosh",
+      "file": "mackintosh.jpg",
+      "orig": "300x381",
+      "delivered": "300x381",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "olbrich",
+      "file": "v28/03_olbrich_alta.webp",
+      "orig": "1576x2172",
+      "delivered": "1576x2172",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "berlage",
+      "file": "v28/03_berlage_alta.webp",
+      "orig": "4304x5730",
+      "delivered": "1652x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "wagner",
+      "file": "wagner.jpg",
+      "orig": "500x649",
+      "delivered": "500x649",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "gaudi",
+      "file": "v28/03_gaudi_alta.webp",
+      "orig": "2076x2824",
+      "delivered": "1617x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "behrens",
+      "file": "v28/03_behrens_alta.webp",
+      "orig": "3029x3092",
+      "delivered": "2155x2200",
+      "kind": "medalla",
+      "variants": 2
+    },
+    {
+      "id": "loos",
+      "file": "loos.jpg",
+      "orig": "394x674",
+      "delivered": "394x674",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "max-berg",
+      "file": "v28/02_max-berg_obra_centennial-hall_pexels.webp",
+      "orig": "2400x3607",
+      "delivered": "1464x2200",
+      "kind": "obra_retrato_pendiente",
+      "variants": 2
+    },
+    {
+      "id": "taut",
+      "file": "taut.jpg",
+      "orig": "500x713",
+      "delivered": "500x713",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "mendelsohn",
+      "file": "v28/03_mendelsohn_alta.webp",
+      "orig": "2004x2274",
+      "delivered": "1939x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "rietveld",
+      "file": "v28/02_rietveld_retrato_rijksmuseum.webp",
+      "orig": "5700x4330",
+      "delivered": "2200x1671",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "gropius",
+      "file": "v28/03_gropius_alta.webp",
+      "orig": "2636x3714",
+      "delivered": "1561x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "melnikov",
+      "file": "v28/01_melnikov_casa.webp",
+      "orig": "5184x3456",
+      "delivered": "2200x1467",
+      "kind": "obra_retrato_pendiente",
+      "variants": 3
+    },
+    {
+      "id": "brinkman-vlugt",
+      "file": "v28/02_brinkman-vlugt_obra_van-nelle_pexels.webp",
+      "orig": "2400x1714",
+      "delivered": "2200x1571",
+      "kind": "obra_retrato_pendiente",
+      "variants": 3
+    },
+    {
+      "id": "ginzburg",
+      "file": "ginzburg.jpg",
+      "orig": "300x226",
+      "delivered": "300x226",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "wright",
+      "file": "v28/03_wright_alta.webp",
+      "orig": "2928x3735",
+      "delivered": "1725x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "mies",
+      "file": "v28/03_mies_alta.webp",
+      "orig": "3212x4131",
+      "delivered": "1711x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "asplund",
+      "file": "v28/03_asplund_alta.webp",
+      "orig": "1980x2896",
+      "delivered": "1504x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "aalto",
+      "file": "v28/03_aalto_alta.webp",
+      "orig": "4961x3276",
+      "delivered": "2200x1453",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "torroja",
+      "file": "v28/03_torroja_alta.webp",
+      "orig": "3120x4160",
+      "delivered": "1650x2200",
+      "kind": "busto",
+      "variants": 1
+    },
+    {
+      "id": "sert",
+      "file": "v28/03_sert_alta.webp",
+      "orig": "2009x2680",
+      "delivered": "1649x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "lucio-costa",
+      "file": "v28/03_lucio-costa_alta.webp",
+      "orig": "10200x13200",
+      "delivered": "1700x2200",
+      "kind": "dibujo",
+      "variants": 2
+    },
+    {
+      "id": "niemeyer",
+      "file": "v28/03_niemeyer_alta.webp",
+      "orig": "1535x2088",
+      "delivered": "1535x2088",
+      "kind": "duo",
+      "variants": 2
+    },
+    {
+      "id": "reidy",
+      "file": "v28/03_reidy_alta.webp",
+      "orig": "2083x2234",
+      "delivered": "2051x2200",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "candela",
+      "file": "candela.jpg",
+      "orig": "500x340",
+      "delivered": "500x340",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "saarinen",
+      "file": "v28/03_saarinen_alta.webp",
+      "orig": "3076x4402",
+      "delivered": "1537x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "tange",
+      "file": "v28/03_tange_alta.webp",
+      "orig": "1296x2080",
+      "delivered": "1296x2080",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "utzon",
+      "file": "v28/01_utzon_opera-sidney.webp",
+      "orig": "6720x3780",
+      "delivered": "2200x1238",
+      "kind": "obra_sin_retrato_libre",
+      "variants": 2
+    },
+    {
+      "id": "bbpr",
+      "file": "bbpr.jpg",
+      "orig": "443x600",
+      "delivered": "443x600",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "scarpa",
+      "file": "scarpa.jpg",
+      "orig": "500x437",
+      "delivered": "500x437",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "venturi",
+      "file": "venturi.jpg",
+      "orig": "382x547",
+      "delivered": "382x547",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "siza",
+      "file": "siza.jpg",
+      "orig": "500x667",
+      "delivered": "500x667",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "smithson",
+      "file": "v28/01_smithson_garden-building-oxford.webp",
+      "orig": "4068x4068",
+      "delivered": "2200x2200",
+      "kind": "obra_retrato_pendiente",
+      "variants": 4
+    },
+    {
+      "id": "piano-rogers",
+      "file": "v28/03_piano-rogers-2_alta.webp",
+      "orig": "3668x2848",
+      "delivered": "2200x1708",
+      "kind": "retrato",
+      "variants": 4
+    },
+    {
+      "id": "charles-moore",
+      "file": "charles-moore.jpg",
+      "orig": "500x618",
+      "delivered": "500x618",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "rossi",
+      "file": "v28/01_rossi_gallaratese.webp",
+      "orig": "4914x3220",
+      "delivered": "2200x1442",
+      "kind": "obra_retrato_pendiente",
+      "variants": 3
+    },
+    {
+      "id": "moneo",
+      "file": "v28/03_moneo_alta.webp",
+      "orig": "6720x4480",
+      "delivered": "2200x1467",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "foster",
+      "file": "v28/03_foster_alta.webp",
+      "orig": "3293x2350",
+      "delivered": "2200x1570",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "gehry",
+      "file": "v28/02_gehry_obra_guggenheim-bilbao_pexels.webp",
+      "orig": "5161x7737",
+      "delivered": "1468x2200",
+      "kind": "obra_retrato_pendiente",
+      "variants": 2
+    },
+    {
+      "id": "herzog-de-meuron",
+      "file": "v28/03_herzog-de-meuron-2_alta.webp",
+      "orig": "5686x3791",
+      "delivered": "2200x1467",
+      "kind": "retrato",
+      "variants": 3
+    },
+    {
+      "id": "zumthor",
+      "file": "zumthor.jpg",
+      "orig": "500x750",
+      "delivered": "500x750",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "koolhaas",
+      "file": "v28/03_koolhaas_alta.webp",
+      "orig": "3640x2427",
+      "delivered": "2200x1467",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "hadid",
+      "file": "v28/03_hadid_alta.webp",
+      "orig": "2287x2293",
+      "delivered": "2194x2200",
+      "kind": "pintura",
+      "variants": 2
+    },
+    {
+      "id": "kurokawa",
+      "file": "v28/01_kurokawa_nakagin.webp",
+      "orig": "5901x3725",
+      "delivered": "2200x1389",
+      "kind": "obra_retrato_pendiente",
+      "variants": 3
+    },
+    {
+      "id": "tadao-ando",
+      "file": "tadao-ando.jpg",
+      "orig": "500x627",
+      "delivered": "500x627",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "toyo-ito",
+      "file": "toyo-ito.jpg",
+      "orig": "500x667",
+      "delivered": "500x667",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "wang-shu",
+      "file": "v28/03_wang-shu_alta.webp",
+      "orig": "2589x3884",
+      "delivered": "1466x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "sinan",
+      "file": "v28/02_sinan_obra_suleymaniye_pexels.webp",
+      "orig": "2400x1800",
+      "delivered": "2200x1650",
+      "kind": "obra_retrato_pendiente",
+      "variants": 2
+    },
+    {
+      "id": "eiffel",
+      "file": "v28/03_eiffel_alta.webp",
+      "orig": "2128x3152",
+      "delivered": "1485x2200",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "i-m-pei",
+      "file": "v28/03_i-m-pei_alta.webp",
+      "orig": "3340x4916",
+      "delivered": "1495x2200",
+      "kind": "duo",
+      "variants": 2
+    },
+    {
+      "id": "jean-nouvel",
+      "file": "v28/03_jean-nouvel_alta.webp",
+      "orig": "2001x1334",
+      "delivered": "2001x1334",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "barragan",
+      "file": "barragan.jpg",
+      "orig": "500x667",
+      "delivered": "500x667",
+      "kind": "retrato",
+      "variants": 1
+    },
+    {
+      "id": "safdie",
+      "file": "v28/03_safdie_alta.webp",
+      "orig": "4819x3213",
+      "delivered": "2200x1467",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "calatrava",
+      "file": "v28/03_calatrava_alta.webp",
+      "orig": "1452x2006",
+      "delivered": "1452x2006",
+      "kind": "retrato",
+      "variants": 2
+    },
+    {
+      "id": "snohetta",
+      "file": "v28/03_snohetta-3_alta.webp",
+      "orig": "2384x2304",
+      "delivered": "2200x2126",
+      "kind": "retrato",
+      "variants": 3
+    },
+    {
+      "id": "vo-toan",
+      "file": "v28/01_vo-toan_mausoleo-mohammed-v.webp",
+      "orig": "4471x3353",
+      "delivered": "2200x1650",
+      "kind": "obra_sin_retrato",
+      "variants": 2
+    }
+  ]
+}

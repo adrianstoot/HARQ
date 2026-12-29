@@ -187,6 +187,10 @@ export interface WorkItem {
   category: ArchCategoryId;
   syllabusTopic: BilingualText;
   dateLabel: BilingualText;
+  /** Separated design / project years when distinct from construction (e.g. FLW benchmark). */
+  designYears?: BilingualText;
+  /** Separated physical construction years (or posthumous completion range). */
+  builtYears?: BilingualText;
   yearSort: number;
   location: BilingualText;
   country: BilingualText;
@@ -202,6 +206,14 @@ export interface WorkItem {
   /** Optional unified HARQ CAD orthographic floor plan SVG shown inside monograph drawers (never used as cover). */
   planImage?: string;
   planCaption?: BilingualText;
+  /** Preserved original plan asset path for side-by-side comparison against the unified HARQ redraw. */
+  planOriginalImage?: string;
+  /** Explicit redraw provenance, scale & license note (never claiming redraw is original). */
+  planSourceNote?: BilingualText;
+  /** Verified HABS (Historic American Buildings Survey / LOC) measured-drawing survey code. */
+  habsSurveyCode?: string;
+  /** Verified count of HABS measured drawing plates documented in the archive. */
+  habsPlateCount?: number;
   secondaryImages?: string[];
   hasInteractive3D: boolean;
   /** True for full multi-layer 360° flagship studios (green pin on globe); false = pending full photorealistic 3D (red pin on globe, volumetric preview available). */

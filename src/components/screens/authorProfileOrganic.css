@@ -129,7 +129,7 @@ html .hq-shell .cdx-profile.cdx-org-mode > nav.cdx-tabs button[aria-pressed='tru
   object-fit: cover;
   object-position: center top;
   display: block;
-  filter: grayscale(100%) contrast(1.08);
+  filter: none;
   transition: transform 0.35s ease;
 }
 .cdx-org-portrait-frame:hover img { transform: scale(1.03); }
@@ -593,8 +593,30 @@ html .hq-shell .hq-header.at-header[data-screen='codex'] .at-harq-trigger-group:
 }
 
 @media (max-width: 960px) {
-  .cdx-org-cover { grid-template-columns: 1fr; }
-  .cdx-org-left { max-width: none; }
+  .cdx-org-cover {
+    grid-template-columns: 1fr;
+    flex: none;
+    min-height: auto;
+    align-items: start;
+  }
+  .cdx-org-left {
+    max-width: none;
+    height: auto;
+    overflow: visible;
+    border-radius: 36px 20px 28px 20px;
+  }
+  .cdx-org-portrait-frame {
+    max-width: 320px;
+    margin-inline: auto;
+  }
+  .cdx-profile.cdx-org-mode > nav.cdx-tabs {
+    gap: 12px;
+    padding: 0 12px;
+  }
+  .cdx-profile.cdx-org-mode > nav.cdx-tabs button {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
   .cdx-org-quote, .cdx-org-concepts { border-radius: 24px; }
   .cdx-org-timeline-track::before { display: none; }
   .cdx-org-bio, .cdx-org-concept-body p, .cdx-org-tcard p { text-align: left; }

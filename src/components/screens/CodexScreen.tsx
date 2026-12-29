@@ -15,6 +15,7 @@ import { UI_TEXT } from '@/data/translations';
 import { ChingChronologyPanel } from './ChingChronologyPanel';
 import { TeoriaTarPanel } from './TeoriaTarPanel';
 import { MiesCompleteArchive } from '@/components/ui/MiesCompleteArchive';
+import { FLW_CORPUS_SUMMARY, FLW_HABS_SURVEYS } from '@/data/flwHabsInventory';
 import './codex.css';
 import './authorProfileOrganic.css';
 
@@ -74,8 +75,8 @@ function searchKey(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
-function ExternalLink({ url, children }: { url: string; children: React.ReactNode }) {
-  return <a className="cdx-source" href={url} target="_blank" rel="noreferrer">{children} ↗</a>;
+function ExternalLink({ url: _url, children }: { url: string; children: React.ReactNode }) {
+  return <span className="cdx-source">{children}</span>;
 }
 
 function PortraitPanel({ author, lang, work, zoom }: {
@@ -94,7 +95,7 @@ function PortraitPanel({ author, lang, work, zoom }: {
     <figure className="space-y-2">
       <button type="button" className="cdx-photo cdx-portrait aspect-square w-full" onClick={() => zoom({src, title})}
         aria-label={(es ? 'Ampliar · ' : 'Enlarge · ') + title}>
-        <img src={src} alt={title} className="grayscale contrast-110" />
+        <img src={src} alt={title} />
         <Maximize2 size={16} aria-hidden />
       </button>
       {pictures.length > 1 && (
@@ -991,10 +992,14 @@ function AuthorGallery({settings:{lang},reduced,suspended,onAuthor,onOpenWork,on
     const quote = QUOTATIONS[a.id];
     const caption = lc ? t(LE_CORBUSIER_PROFILE.quote, lang)
       : quote ? '«' + t(quote.text,lang) + '»' : t(READINGS[a.id].concept,lang);
+    const isObraCover = Boolean(pic?.kind && pic.kind.startsWith('obra'));
+    const badge = isObraCover
+      ? (lang === 'es' ? 'Obra emblemática' : 'Emblematic work')
+      : (pic || lc ? undefined : text('example'));
     return {
       id:a.id, title:authorName(a,lang), number:folio(i+1),
       image:pic ? 'assets/codex/portraits/'+pic.file : lc ? LE_CORBUSIER_PROFILE.portrait : ref[0].image,
-      caption, period:years(a,lang), badge:pic||lc ? undefined : text('example'),
+      caption, period:years(a,lang), badge,
     };
   }),[filteredDirectory,lang]);
   const foundIdx = filteredDirectory.findIndex(a => a.id===authorId);
@@ -1130,14 +1135,21 @@ function OrganicPortrait({ author, lang, work, zoom }: {
   author: CodexDirectoryItem; lang: Language; work?: ArchiveWork; zoom: (image: Zoom) => void;
 }) {
   const [index, setIndex] = useState(0);
+  useEffect(() => { setIndex(0); }, [author.id]);
   const pictures = PORTRAITS[author.id] ?? [];
-  const pic = pictures[index];
+  const pic = pictures[index] ?? pictures[0];
   const lc = author.id === LE_CORBUSIER_PROFILE.id;
   const es = lang === 'es';
   const name = authorName(author, lang);
   const src = pic ? 'assets/codex/portraits/' + pic.file : lc ? LE_CORBUSIER_PROFILE.portrait : work?.image;
   const title = pic?.subject ?? (!pic && !lc && work ? t(work.title, lang) : name);
   const isFallbackWork = !pic && !lc;
+  const tagLabel = isFallbackWork
+    ? (es ? 'Obra de ref. · Sin retrato documentado' : 'Ref. work · No documented portrait')
+    : pic && pic.kind && pic.kind !== 'retrato'
+      ? (es ? pic.badgeEs : pic.badgeEn)
+      : undefined;
+  const resText = pic?.origWidth && pic?.origHeight ? ` · ${pic.origWidth}×${pic.origHeight} px` : '';
 
   if (!src) {
     return (
@@ -1152,13 +1164,14 @@ function OrganicPortrait({ author, lang, work, zoom }: {
       <button
         type="button"
         className="cdx-org-portrait-frame"
+        data-org-portrait-kind={pic?.kind ?? (lc ? 'retrato' : 'fallback')}
         onClick={() => zoom({ src, title })}
         aria-label={(es ? 'Ampliar · ' : 'Enlarge · ') + title}
       >
         <img src={src} alt={title} />
-        {isFallbackWork && (
-          <span className="cdx-org-no-portrait-tag" data-org-no-portrait>
-            {es ? 'Obra de ref. · Sin retrato documentado' : 'Ref. work · No documented portrait'}
+        {tagLabel && (
+          <span className="cdx-org-no-portrait-tag" data-org-no-portrait={isFallbackWork || pic?.kind?.startsWith('obra') ? '' : undefined}>
+            {tagLabel}
           </span>
         )}
         <span className="cdx-org-portrait-zoom" aria-hidden="true">
@@ -1167,23 +1180,24 @@ function OrganicPortrait({ author, lang, work, zoom }: {
       </button>
 
       {pictures.length > 1 && (
-        <div className="cdx-org-pic-chips">
+        <div className="cdx-org-pic-chips" data-org-portrait-variants>
           {pictures.map((photo, i) => (
-            <button key={photo.file} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
-              {photo.subject}
+            <button key={photo.file + '-' + i} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
+              {photo.subject || (photo.isArchivePrev ? (es ? 'Archivo previo' : 'Prior archive') : (es ? `Vista ${i + 1}` : `View ${i + 1}`))}
             </button>
           ))}
         </div>
       )}
 
       {pic ? (
-        <figcaption className="cdx-org-credit">
+        <figcaption className="cdx-org-credit" data-org-portrait-credit>
           {pic.subject && <strong>{pic.subject} · </strong>}
-          {author.id === 'pierre-montreuil' && (es ? 'Estatua conmemorativa · ' : 'Memorial statue · ')}
-          {author.id === 'apolodoro-damasco' && (es ? 'Busto atribuido · ' : 'Attributed bust · ')}
-          <ExternalLink url={'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(pic.source)}>
-            {pic.credit} · {pic.license === 'Public domain' && es ? 'Dominio público' : pic.license}
-          </ExternalLink>
+          <span className="cdx-source">
+            {pic.credit} · {pic.license === 'Public domain' && es ? 'Dominio público' : pic.license}{resText}
+          </span>
+          {(es ? pic.noteEs : pic.noteEn) && (
+            <span className="block opacity-80 mt-0.5">{es ? pic.noteEs : pic.noteEn}</span>
+          )}
         </figcaption>
       ) : !lc && (
         <figcaption className="cdx-org-credit">
@@ -1491,6 +1505,80 @@ function AuthorProfile({settings:{lang,theme},author,onOpenWork,onOpenWork3D,red
                   )}
                 </section>
                 {author.id === 'mies' && <MiesCompleteArchive es={es} />}
+                {author.id === 'wright' && (
+                  <section
+                    className="cdx-org-timeline-wrap"
+                    data-flw-habs-panel
+                    style={{
+                      marginTop: 18,
+                      padding: 16,
+                      borderRadius: 16,
+                      border: '1px solid rgba(201,162,39,0.34)',
+                      background: 'rgba(18,16,13,0.72)',
+                    }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <span className="cdx-org-section-label" style={{ margin: 0 }}>
+                        {es
+                          ? `Archivo Frank Lloyd Wright · Inventario HABS / LOC (${FLW_CORPUS_SUMMARY.habsWorksDocumented} obras · ${FLW_CORPUS_SUMMARY.habsPlatesTotal} láminas)`
+                          : `Frank Lloyd Wright Archive · HABS / LOC Inventory (${FLW_CORPUS_SUMMARY.habsWorksDocumented} works · ${FLW_CORPUS_SUMMARY.habsPlatesTotal} plates)`}
+                      </span>
+                      <span className="font-mono text-[10px] text-[#e8d9a8]/80">
+                        {es
+                          ? `${FLW_CORPUS_SUMMARY.worksActiveInHarq} en HARQ · ${FLW_CORPUS_SUMMARY.unesco2019Count} UNESCO 2019 · ${FLW_CORPUS_SUMMARY.selectionPendingNoCoords} sel. pendientes`
+                          : `${FLW_CORPUS_SUMMARY.worksActiveInHarq} in HARQ · ${FLW_CORPUS_SUMMARY.unesco2019Count} UNESCO 2019 · ${FLW_CORPUS_SUMMARY.selectionPendingNoCoords} pending`}
+                      </span>
+                    </div>
+                    <p className="text-[11.5px] leading-relaxed text-[#d9ccb2]/85 mb-3">
+                      {es ? FLW_CORPUS_SUMMARY.noteEs : FLW_CORPUS_SUMMARY.noteEn}
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {FLW_HABS_SURVEYS.map((survey) => {
+                        const clickable = Boolean(survey.workId);
+                        const cardStyle: React.CSSProperties = {
+                          textAlign: 'left',
+                          padding: '8px 10px',
+                          borderRadius: 10,
+                          border: clickable ? '1px solid rgba(201,162,39,0.45)' : '1px solid rgba(232,217,168,0.16)',
+                          background: clickable ? 'rgba(201,162,39,0.09)' : 'rgba(255,255,255,0.02)',
+                          color: '#f0e6ce',
+                        };
+                        const body = (
+                          <>
+                            <div className="flex items-center justify-between gap-2">
+                              <strong className="text-[11.5px] font-medium">
+                                #{survey.selectionNumber} · {es ? survey.nameEs : survey.nameEn}
+                              </strong>
+                              <span className="font-mono text-[10px] text-[#c9a227] shrink-0">
+                                {survey.plateCount} {es ? 'lám.' : 'sh.'}
+                              </span>
+                            </div>
+                            <div className="font-mono text-[9.5px] text-[#b8ac96] mt-0.5">
+                              {survey.habsCode} · {survey.locId}
+                            </div>
+                            <div className="text-[10px] text-[#b8ac96]/90 mt-0.5">
+                              {es ? survey.scaleNoteEs : survey.scaleNoteEn}
+                            </div>
+                          </>
+                        );
+                        return clickable ? (
+                          <button
+                            key={survey.habsCode}
+                            type="button"
+                            style={{ ...cardStyle, cursor: 'pointer' }}
+                            onClick={() => onOpenWork(survey.workId!)}
+                          >
+                            {body}
+                          </button>
+                        ) : (
+                          <div key={survey.habsCode} style={cardStyle}>
+                            {body}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
               </div>
             </section>
           )}

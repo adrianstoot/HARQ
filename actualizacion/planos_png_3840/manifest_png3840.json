@@ -1,0 +1,89 @@
+{
+  "count": 12,
+  "items": [
+    {
+      "svg": "plan-unity-temple-flw.svg",
+      "png": "plan-unity-temple-flw_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 229.6
+    },
+    {
+      "svg": "plan-darwin-martin-house-flw.svg",
+      "png": "plan-darwin-martin-house-flw_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 214.6
+    },
+    {
+      "svg": "plan-casa-robie.svg",
+      "png": "plan-casa-robie_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 242.2
+    },
+    {
+      "svg": "plan-casa-cascada.svg",
+      "png": "plan-casa-cascada_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 384.6
+    },
+    {
+      "svg": "plan-price-tower-bartlesville.svg",
+      "png": "plan-price-tower-bartlesville_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 306.3
+    },
+    {
+      "svg": "plan-taliesin-west-flw.svg",
+      "png": "plan-taliesin-west-flw_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 433.4
+    },
+    {
+      "svg": "plan-gran-mezquita-djenne.svg",
+      "png": "plan-gran-mezquita-djenne_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 191.7
+    },
+    {
+      "svg": "plan-ciudad-prohibida.svg",
+      "png": "plan-ciudad-prohibida_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 201.7
+    },
+    {
+      "svg": "plan-persepolis.svg",
+      "png": "plan-persepolis_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 233.5
+    },
+    {
+      "svg": "plan-horyu-ji.svg",
+      "png": "plan-horyu-ji_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 205.9
+    },
+    {
+      "svg": "plan-mezquita-viernes-isfahan.svg",
+      "png": "plan-mezquita-viernes-isfahan_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 216.9
+    },
+    {
+      "svg": "plan-villa-katsura.svg",
+      "png": "plan-villa-katsura_3840.png",
+      "width": 3840,
+      "height": 2400,
+      "sizeKB": 279.6
+    }
+  ]
+}

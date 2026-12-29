@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, DraftingCompass, Images, Maximize2, Minus, Plus, Scan, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, DraftingCompass, Images, Layers, Maximize2, Minus, Plus, Scan, X } from 'lucide-react';
 import type { AppSettings, Language, ArchiveWork } from '@/types/harq';
 import { t, UI_TEXT } from '@/data/translations';
 import { archiveUI, folio } from './archiveUI';
@@ -151,6 +151,8 @@ function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProp
   const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [lastPhoto, setLastPhoto] = useState(0);
+  const [showOriginalPlan, setShowOriginalPlan] = useState(false);
+  const [exporting3840, setExporting3840] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const start = useRef<Point>();
   const swiped = useRef(false);
@@ -159,17 +161,67 @@ function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProp
   const hasPhoto = slides.some(s => !s.plan);
   const count = slides.length;
   const slide = slides[index];
+  const isMainHarqPlan = Boolean(slide.plan && work.planImage && slide.src === work.planImage);
+  const canCompareOriginal = Boolean(isMainHarqPlan && work.planOriginalImage);
+  const activeSlide: Slide = canCompareOriginal && showOriginalPlan && work.planOriginalImage
+    ? {
+        ...slide,
+        src: work.planOriginalImage,
+        caption: lang === 'es'
+          ? 'Plano original previo conservado · Comparación directa con el redibujo HARQ basalto-dorado'
+          : 'Preserved prior original plan · Side-by-side comparison with unified HARQ basalt-gold redraw',
+      }
+    : slide;
+  const planNote = isMainHarqPlan && !showOriginalPlan && work.planSourceNote ? t(work.planSourceNote, lang) : undefined;
+  const canExportPng3840 = Boolean(activeSlide.plan && activeSlide.src.toLowerCase().endsWith('.svg'));
+
+  async function handleExportPng3840() {
+    if (!canExportPng3840 || exporting3840) return;
+    setExporting3840(true);
+    try {
+      const resp = await fetch(activeSlide.src);
+      const svgText = await resp.text();
+      const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('SVG load failed'));
+        img.src = url;
+      });
+      const ratio = img.naturalWidth && img.naturalHeight ? img.naturalHeight / img.naturalWidth : 750 / 1200;
+      const w = 3840;
+      const h = Math.round(w * ratio);
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#12100D';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const a = document.createElement('a');
+        a.download = `${work.id}${showOriginalPlan ? '-original' : '-harq'}-3840px.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      }
+      URL.revokeObjectURL(url);
+    } finally {
+      setExporting3840(false);
+    }
+  }
+
   const photo = (architecturePhotos as Record<string, { image: string; source: string; author: string; license: string }>)[work.id];
-  const credit = photo && photo.image === slide.src ? photo : undefined;
+  const credit = photo && photo.image === activeSlide.src ? photo : undefined;
   const firstPlan = slides.findIndex(s=>s.plan);
   useEffect(() => {
-    if (planTrigger && firstPlan >= 0) { setIndex(firstPlan); setSelected(true); }
+    if (planTrigger && firstPlan >= 0) { setIndex(firstPlan); setSelected(true); setShowOriginalPlan(false); }
   }, [planTrigger, firstPlan]);
-  const alt = title + ' · ' + (slide.caption || (slide.plan ? plans : gallery)) + ' · ' + folio(index+1);
+  const alt = title + ' · ' + (activeSlide.caption || (activeSlide.plan ? plans : gallery)) + ' · ' + folio(index+1);
   function select(n:number) {
     setIndex(n);
     setSelected(true);
-    if (!slides[n].plan) setLastPhoto(n);
+    if (!slides[n].plan) { setLastPhoto(n); setShowOriginalPlan(false); }
   }
   function step(n:number) { select(cycle(index+n,count)); }
   useEffect(() => {
@@ -193,10 +245,35 @@ function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProp
       step(e.key === 'ArrowLeft' ? -1 : 1);
     }}>
     <div className="ws-nav">
-      {firstPlan>=0 ? <div className="ws-modes">
-        <button data-harq-gallery aria-pressed={!slide.plan} onClick={() => select(lastPhoto)}><Images />{gallery}</button>
-        <button data-harq-plan aria-pressed={slide.plan} onClick={() => select(firstPlan)}><DraftingCompass />{plans}</button>
-      </div> : <span className="ws-category"><Images/>{gallery}</span>}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        {firstPlan>=0 ? <div className="ws-modes">
+          <button data-harq-gallery aria-pressed={!slide.plan} onClick={() => select(lastPhoto)}><Images />{gallery}</button>
+          <button data-harq-plan aria-pressed={slide.plan} onClick={() => select(firstPlan)}><DraftingCompass />{plans}</button>
+        </div> : <span className="ws-category"><Images/>{gallery}</span>}
+        {canCompareOriginal && (
+          <div className="ws-modes" data-harq-plan-compare>
+            <button type="button" aria-pressed={!showOriginalPlan} onClick={() => setShowOriginalPlan(false)}>
+              <Layers />{lang === 'es' ? 'Redibujo HARQ' : 'HARQ Redraw'}
+            </button>
+            <button type="button" aria-pressed={showOriginalPlan} onClick={() => setShowOriginalPlan(true)}>
+              {lang === 'es' ? 'Original' : 'Original'}
+            </button>
+          </div>
+        )}
+        {canExportPng3840 && (
+          <button
+            type="button"
+            className="ws-category"
+            data-harq-export-3840
+            disabled={exporting3840}
+            onClick={handleExportPng3840}
+            title={lang === 'es' ? 'Descargar plano en PNG 3840 px' : 'Download 3840px PNG plan'}
+            style={{ cursor: 'pointer', color: '#f1d19d' }}
+          >
+            <Download /><span>{exporting3840 ? '...' : 'PNG 3840'}</span>
+          </button>
+        )}
+      </div>
       <button className="ws-expand" data-harq-expand title={expand} onClick={() => setExpanded(true)}><Maximize2 /></button>
     </div>
     <button className="ws-canvas" aria-label={expand+' · '+title}
@@ -214,11 +291,12 @@ function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProp
       }}
       onLostPointerCapture={() => { start.current = undefined; }}
       onClick={e => { if (!e.detail || !swiped.current) setExpanded(true); }}>
-      {(!hasPhoto && !selected) ? <span className="ws-photo-pending">{lang === 'es' ? 'Fotografía pendiente · consulta los planos' : 'Photograph pending · view plans'}</span> : <Frame key={slide.src} slide={slide} title={alt}/>}
+      {(!hasPhoto && !selected) ? <span className="ws-photo-pending">{lang === 'es' ? 'Fotografía pendiente · consulta los planos' : 'Photograph pending · view plans'}</span> : <Frame key={activeSlide.src} slide={activeSlide} title={alt}/>}
     </button>
-    {(slide.caption || count>1 || credit) && <div className="ws-base">
-      {credit && <div className="ws-credit"><PhotoCredit workId={work.id} src={slide.src}/></div>}
-      {slide.caption && <p className="ws-caption">{slide.caption}</p>}
+    {(activeSlide.caption || planNote || count>1 || credit) && <div className="ws-base">
+      {credit && <div className="ws-credit"><PhotoCredit workId={work.id} src={activeSlide.src}/></div>}
+      {activeSlide.caption && <p className="ws-caption">{activeSlide.caption}</p>}
+      {planNote && <p className="ws-caption" style={{ fontSize: 11, color: '#c9be9e', marginTop: -8 }}>{planNote}</p>}
       {count>1 && <div className="ws-reel" dir="ltr">
         <div className="ws-thumbs">
           {slides.map((entry,i) => <button key={entry.src} aria-pressed={i===index}
@@ -233,13 +311,13 @@ function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProp
       onClose={() => setExpanded(false)}>
       <div className="ws-heading">
         <strong>{title}</strong>
-        {credit && <div className="ws-credit"><PhotoCredit workId={work.id} src={slide.src}/></div>}
+        {credit && <div className="ws-credit"><PhotoCredit workId={work.id} src={activeSlide.src}/></div>}
         <button title={t(UI_TEXT.closeLabel,lang)} onClick={() => dialog.current?.close()}><X /></button>
       </div>
-      <Magnifier key={slide.src} slide={slide} lang={lang} title={alt} step={step} count={count}/>
-      {(count>1 || slide.caption) && <div className="ws-bottom">
+      <Magnifier key={activeSlide.src} slide={activeSlide} lang={lang} title={alt} step={step} count={count}/>
+      {(count>1 || activeSlide.caption) && <div className="ws-bottom">
         {count>1 && counter}
-        {slide.caption && <p className="ws-caption">{slide.caption}</p>}
+        {activeSlide.caption && <p className="ws-caption">{activeSlide.caption}</p>}
       </div>}
     </dialog>}
   </section>;

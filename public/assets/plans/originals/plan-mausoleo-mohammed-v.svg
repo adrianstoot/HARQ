@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+<title>Mausoleo de Mohammed V · Rabat</title><desc>PLANTA    +    SECCIÓN INTERPRETATIVA. Ribat al-Fath · Monografía técnico-histórica, cap. VI · Tratado de arquitectura y restauración en Rabat, cap. VIII. </desc>
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#1B222B" stroke-width="1"/></pattern>
+<pattern id="cut" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#D9DAD7"/><path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="#76818D" stroke-width=".85"/></pattern>
+<pattern id="shadow" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#22282F"/><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#596677" stroke-width="1"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="16" height="8" fill="#203B46"/><path d="M0 2H10M8 6H14" stroke="#66939C" stroke-width="1"/></pattern>
+</defs>
+<rect x="0" y="0" width="1200" height="750" fill="#0A0B0F" stroke="#0A0B0F" stroke-width="1"/>
+<rect x="22" y="22" width="1156" height="706" fill="none" stroke="#303640" stroke-width="1"/>
+<rect x="32" y="32" width="1136" height="686" fill="none" stroke="#45505B" stroke-width="1"/>
+<rect x="32" y="98" width="1136" height="485" fill="url(#grid)" stroke="#45505B" stroke-width="1"/>
+<text x="56" y="58" fill="#EDBE62" text-anchor="start" font-size="14" font-family="Consolas,monospace" font-weight="500">HARQ   /   RABAT    +    PLANIMETRÍA</text>
+<text x="55" y="85" fill="#EFEFEA" text-anchor="start" font-size="25" font-family="Arial,sans-serif" font-weight="600">Mausoleo de Mohammed V</text>
+<text x="1142" y="80" fill="#A0ABB5" text-anchor="end" font-size="15" font-family="Consolas,monospace" font-weight="500">PLANTA    +    SECCIÓN INTERPRETATIVA</text>
+<text x="53" y="696" fill="#A0ABB5" text-anchor="start" font-size="14" font-family="Arial,sans-serif" font-weight="500">Ribat al-Fath · Monografía técnico-histórica, cap. VI · Tratado de arquitectura y restauración en Rabat, cap. VIII</text>
+<text x="1144" y="696" fill="#EDBE62" text-anchor="end" font-size="14" font-family="Consolas,monospace" font-weight="500">ESQUEMA  /  S.E.</text>
+<path d="M32 669H1168" fill="none" stroke="#45505B" stroke-width="1"/>
+<g transform="translate(145 164) rotate(0) scale(1)">
+<rect x="0" y="0" width="350" height="350" fill="none" stroke="#45505B" stroke-width="1"/>
+<rect x="-6" y="-6" width="362" height="362" fill="none" stroke="#45505B" stroke-width="1"/>
+<rect x="-12" y="-12" width="374" height="374" fill="none" stroke="#45505B" stroke-width="1"/>
+<rect x="-18" y="-18" width="386" height="386" fill="none" stroke="#45505B" stroke-width="1"/>
+<rect x="-24" y="-24" width="398" height="398" fill="none" stroke="#45505B" stroke-width="1"/>
+<rect x="-30" y="-30" width="410" height="410" fill="none" stroke="#45505B" stroke-width="1"/>
+<rect x="0" y="0" width="350" height="350" fill="none" stroke="#A0ABB5" stroke-width="2"/>
+<rect x="44" y="44" width="262" height="262" fill="#141B23" stroke="#EFEFEA" stroke-width="3"/>
+<g transform="translate(175 175) rotate(0) scale(1)">
+<path d="M-150 -150H-35V-138H-150ZM150 -150H35V-138H150Z" fill="url(#cut)" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-166" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-160" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-102" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-96" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-38" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-32" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="26" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="32" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="90" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="96" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="154" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="160" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<path d="M-160 -160H160" fill="none" stroke="#A0ABB5" stroke-width="1" stroke-dasharray="4 3"/>
+</g>
+<g transform="translate(175 175) rotate(90) scale(1)">
+<path d="M-150 -150H-35V-138H-150ZM150 -150H35V-138H150Z" fill="url(#cut)" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-166" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-160" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-102" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-96" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-38" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-32" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="26" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="32" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="90" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="96" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="154" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="160" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<path d="M-160 -160H160" fill="none" stroke="#A0ABB5" stroke-width="1" stroke-dasharray="4 3"/>
+</g>
+<g transform="translate(175 175) rotate(180) scale(1)">
+<path d="M-150 -150H-35V-138H-150ZM150 -150H35V-138H150Z" fill="url(#cut)" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-166" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-160" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-102" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-96" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-38" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-32" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="26" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="32" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="90" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="96" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="154" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="160" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<path d="M-160 -160H160" fill="none" stroke="#A0ABB5" stroke-width="1" stroke-dasharray="4 3"/>
+</g>
+<g transform="translate(175 175) rotate(270) scale(1)">
+<path d="M-150 -150H-35V-138H-150ZM150 -150H35V-138H150Z" fill="url(#cut)" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-166" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-160" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-102" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-96" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="-38" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="-32" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="26" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="32" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="90" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="96" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="154" y="-166" width="12" height="12" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
+<circle cx="160" cy="-160" r="4" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
+<path d="M-160 -160H160" fill="none" stroke="#A0ABB5" stroke-width="1" stroke-dasharray="4 3"/>
+</g>
+<rect x="84" y="163" width="30" height="58" fill="url(#shadow)" stroke="#EDBE62" stroke-width="1"/>
+<rect x="88" y="167" width="22" height="50" fill="#0A0B0F" stroke="#EDBE62" stroke-width="2"/>
+<rect x="160" y="133" width="30" height="58" fill="url(#shadow)" stroke="#EDBE62" stroke-width="1"/>
+<rect x="164" y="137" width="22" height="50" fill="#0A0B0F" stroke="#EDBE62" stroke-width="2"/>
+<rect x="236" y="163" width="30" height="58" fill="url(#shadow)" stroke="#EDBE62" stroke-width="1"/>
+<rect x="240" y="167" width="22" height="50" fill="#0A0B0F" stroke="#EDBE62" stroke-width="2"/>
+<path d="M-59 175H411" fill="none" stroke="#89D1D8" stroke-width="1.4" stroke-dasharray="10 5 2 5"/>
+<text x="-64" y="165" fill="#89D1D8" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="500">A</text>
+<text x="414" y="165" fill="#89D1D8" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="500">A</text>
+<circle cx="175" cy="8" r="14" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="175" y="12.76" fill="#EDBE62" text-anchor="middle" font-size="14" font-family="Consolas,monospace" font-weight="700">01</text>
+<circle cx="30" cy="111" r="14" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="30" y="115.76" fill="#EDBE62" text-anchor="middle" font-size="14" font-family="Consolas,monospace" font-weight="700">02</text>
+<circle cx="175" cy="163" r="14" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="175" y="167.76" fill="#EDBE62" text-anchor="middle" font-size="14" font-family="Consolas,monospace" font-weight="700">03</text>
+<g transform="translate(0 406) rotate(0) scale(1)">
+<path d="M0 -8V9 M350 -8V9 M-8 0H358 M-4 4L4 -4 M346 4l8 -8" fill="none" stroke="#A0ABB5" stroke-width="1.3"/>
+<text x="175.0" y="-7" fill="#A0ABB5" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="500">≈ 24 m</text>
+</g>
+</g>
+<g transform="translate(688 422) rotate(0) scale(1)">
+<path d="M-62 0H44V47H306V0H414V25H329V68H22V25H-62Z" fill="url(#cut)" stroke="#EFEFEA" stroke-width="1.5"/>
+<path d="M0 0V-130H12V0ZM350 0V-130H338V0Z" fill="url(#cut)" stroke="#EFEFEA" stroke-width="1"/>
+<path d="M27 0V-140H44V47H27ZM306 47V-140H323V47Z" fill="url(#cut)" stroke="#EFEFEA" stroke-width="1.2"/>
+<path d="M-21 -146L175 -239L371 -146H347L175 -222L2 -146Z" fill="url(#cut)" stroke="#EFEFEA" stroke-width="1.5"/>
+<path d="M-5 -145H38V-130H-5ZM311 -145H355V-130H311Z" fill="url(#shadow)" stroke="#EFEFEA" stroke-width="1.5"/>
+<path d="M44 -99L70 -109Q175 -228 280 -109L306 -99M44 -110L65 -118Q175 -242 285 -118L306 -110" fill="none" stroke="#EDBE62" stroke-width="2"/>
+<path d="M63 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M79 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M95 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M111 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M127 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M143 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M159 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M175 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M191 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M207 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M223 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M239 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M255 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M271 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<path d="M287 -103l4 -6 4 6 4 -6 4 6" fill="none" stroke="#EDBE62" stroke-width="1.5"/>
+<circle cx="175" cy="-244" r="6" fill="#EDBE62" stroke="#EDBE62" stroke-width="1"/>
+<circle cx="175" cy="-254" r="5" fill="#EDBE62" stroke="#EDBE62" stroke-width="1"/>
+<circle cx="175" cy="-264" r="4" fill="#EDBE62" stroke="#EDBE62" stroke-width="1"/>
+<path d="M175 -273V-238" fill="none" stroke="#EDBE62" stroke-width="1.6"/>
+<path d="M44 -10v-16m-3 0h6M44 -10V3" fill="none" stroke="#A0ABB5" stroke-width="2"/>
+<path d="M306 -10v-16m-3 0h6M306 -10V3" fill="none" stroke="#A0ABB5" stroke-width="2"/>
+<rect x="71" y="40" width="36" height="6" fill="url(#shadow)" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="76" y="28" width="26" height="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1"/>
+<rect x="157" y="40" width="36" height="6" fill="url(#shadow)" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="162" y="28" width="26" height="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1"/>
+<rect x="243" y="40" width="36" height="6" fill="url(#shadow)" stroke="#EFEFEA" stroke-width="1"/>
+<rect x="248" y="28" width="26" height="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1"/>
+<path d="M48 0H304" fill="none" stroke="#A0ABB5" stroke-width="1.1" stroke-dasharray="6 5"/>
+<circle cx="66" cy="-186" r="14" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="66" y="-181.24" fill="#EDBE62" text-anchor="middle" font-size="14" font-family="Consolas,monospace" font-weight="700">04</text>
+<circle cx="175" cy="-116" r="14" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="175" y="-111.24" fill="#EDBE62" text-anchor="middle" font-size="14" font-family="Consolas,monospace" font-weight="700">05</text>
+<circle cx="128" cy="23" r="14" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="128" y="27.76" fill="#EDBE62" text-anchor="middle" font-size="14" font-family="Consolas,monospace" font-weight="700">06</text>
+<text x="378" y="-8" fill="#A0ABB5" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="500">±0,00</text>
+<text x="378" y="52" fill="#A0ABB5" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="500">−3,20*</text>
+<path d="M334 47H345" fill="none" stroke="#A0ABB5" stroke-width="2"/>
+<text x="175" y="110" fill="#A0ABB5" text-anchor="middle" font-size="15" font-family="Consolas,monospace" font-weight="500">A–A   /   * COTA SEGÚN MONOGRAFÍA</text>
+</g>
+<circle cx="65.0" cy="605" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="65.0" y="609.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">01</text>
+<text x="86.0" y="611" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Pórtico exterior</text>
+<circle cx="440.0" cy="605" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="440.0" y="609.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">02</text>
+<text x="461.0" y="611" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Galería perimetral</text>
+<circle cx="815.0" cy="605" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="815.0" y="609.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">03</text>
+<text x="836.0" y="611" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Mohammed V</text>
+<circle cx="65.0" cy="645" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="65.0" y="649.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">04</text>
+<text x="86.0" y="651" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Cubierta piramidal</text>
+<circle cx="440.0" cy="645" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="440.0" y="649.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">05</text>
+<text x="461.0" y="651" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Cúpula interior</text>
+<circle cx="815.0" cy="645" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
+<text x="815.0" y="649.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">06</text>
+<text x="836.0" y="651" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Cámara inferior</text>
+</svg>

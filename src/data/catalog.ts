@@ -17,6 +17,7 @@ import { CHING_LANDMARK_WORKS } from './chingLandmarkWorks';
 import { SACRED_WORKS } from './sacredWorks';
 import { GRAND_HERITAGE_WORKS } from './grandHeritageWorks';
 import { applyV4Enrichment, CAC_BUILT_WORKS } from './v4Enrichment';
+import { applyBenchmarkV28Enrichment } from './benchmarkV28Enrichment';
 import { enrichWorkWithDistinctions } from './distinctions';
 import architecturePhotos from './architecturePhotos.json';
 import localPhotoCovers from './localPhotoCovers.json';
@@ -1128,7 +1129,7 @@ function dedupeWorks(works: WorkItem[]): WorkItem[] {
 const photoIndex: Record<string, { image: string; source: string; author: string; license: string }> = architecturePhotos;
 const localCovers: Record<string, string> = localPhotoCovers;
 
-export const WORKS: ArchiveWork[] = applyV4Enrichment(
+export const WORKS: ArchiveWork[] = applyBenchmarkV28Enrichment(applyV4Enrichment(
   integrateStudies(dedupeWorks(original)).map(enrichWorkWithDistinctions)
     .map(work => {
       const photo = photoIndex[work.id];
@@ -1139,10 +1140,10 @@ export const WORKS: ArchiveWork[] = applyV4Enrichment(
         image: cover,
         study: work.study ? { ...work.study, diagram: false } : undefined,
         secondaryImages: [...new Set([...(work.secondaryImages ?? [])].filter(src => src !== cover))],
-        sources: photo ? [...work.sources, `${photo.author || 'Wikimedia'} · ${photo.license} · ${photo.source}`] : work.sources,
+        sources: photo ? [...work.sources, `${photo.author || 'Wikimedia Commons'} · ${photo.license} (archivo local)`] : work.sources,
       };
     }),
-)
+))
   .sort((a, b) => {
     const ea = ERA_ORDER[a.eraId] ?? 99;
     const eb = ERA_ORDER[b.eraId] ?? 99;

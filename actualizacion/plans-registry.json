@@ -1,1565 +1,3565 @@
 {
-  "generatedAt": "2026-12-27T09:29:55.931Z",
-  "counts": {
-    "svgDrawingsInFolder": 155,
-    "svgReferencedByPlanImage": 101,
-    "rasterReferencedByPlanImage": 0,
-    "lowDetailSvgs": 0,
-    "planCaptionEntries": 155,
-    "hasPlanSourceFieldInSchema": false,
-    "hasPlanAuthorFieldInSchema": false,
-    "hasPlanLicenseFieldInSchema": false
-  },
-  "items": [
-    {
-      "path": "assets/plans/plan-abu-simbel.svg",
-      "kind": "redraw",
-      "bytes": 12006,
-      "shapes": 101,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-acueducto-segovia.svg",
-      "kind": "redraw",
-      "bytes": 12037,
-      "shapes": 98,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-ait-benhaddou.svg",
-      "kind": "redraw",
-      "bytes": 15722,
-      "shapes": 139,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-al-attarine.svg",
-      "kind": "redraw",
-      "bytes": 10610,
-      "shapes": 66,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-angkor-wat.svg",
-      "kind": "redraw",
-      "bytes": 11723,
-      "shapes": 97,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-atomium.svg",
-      "kind": "redraw",
-      "bytes": 11484,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-aula-magna-caracas.svg",
-      "kind": "redraw",
-      "bytes": 13327,
-      "shapes": 110,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-ayuntamiento-estocolmo.svg",
-      "kind": "redraw",
-      "bytes": 11656,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-baalbek.svg",
-      "kind": "redraw",
-      "bytes": 12403,
-      "shapes": 109,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-bab-el-had.svg",
-      "kind": "redraw",
-      "bytes": 18056,
-      "shapes": 123,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-bab-er-rouah.svg",
-      "kind": "redraw",
-      "bytes": 23857,
-      "shapes": 166,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-bab-mansour.svg",
-      "kind": "redraw",
-      "bytes": 13670,
-      "shapes": 109,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-bab-oudaia.svg",
-      "kind": "redraw",
-      "bytes": 26340,
-      "shapes": 202,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-ben-youssef.svg",
-      "kind": "redraw",
-      "bytes": 14752,
-      "shapes": 118,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-biblioteca-alejandria.svg",
-      "kind": "redraw",
-      "bytes": 13485,
-      "shapes": 112,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-biblioteca-unam.svg",
-      "kind": "redraw",
-      "bytes": 12316,
-      "shapes": 99,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-big-ben.svg",
-      "kind": "redraw",
-      "bytes": 11415,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-borobudur.svg",
-      "kind": "redraw",
-      "bytes": 11573,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-bou-inania.svg",
-      "kind": "redraw",
-      "bytes": 14507,
-      "shapes": 118,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-burj-al-arab.svg",
-      "kind": "redraw",
-      "bytes": 11538,
-      "shapes": 92,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-burj-khalifa.svg",
-      "kind": "redraw",
-      "bytes": 11394,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-casa-barragan.svg",
-      "kind": "redraw",
-      "bytes": 11305,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-casa-danzante.svg",
-      "kind": "redraw",
-      "bytes": 11299,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-castillo-himeji.svg",
-      "kind": "redraw",
-      "bytes": 12236,
-      "shapes": 95,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-castillo-kronborg.svg",
-      "kind": "redraw",
-      "bytes": 11699,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-catedral-chartres.svg",
-      "kind": "redraw",
-      "bytes": 11326,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-catedral-sal.svg",
-      "kind": "redraw",
-      "bytes": 12817,
-      "shapes": 112,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-catedral-san-basilio.svg",
-      "kind": "redraw",
-      "bytes": 11538,
-      "shapes": 96,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-chateau-chambord.svg",
-      "kind": "redraw",
-      "bytes": 11663,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-chateau-frontenac.svg",
-      "kind": "redraw",
-      "bytes": 11647,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-chellah-merini.svg",
-      "kind": "redraw",
-      "bytes": 20717,
-      "shapes": 154,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-chellah-sala.svg",
-      "kind": "redraw",
-      "bytes": 12163,
-      "shapes": 65,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-chogha-zanbil.svg",
-      "kind": "redraw",
-      "bytes": 12595,
-      "shapes": 97,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-chrysler-building.svg",
-      "kind": "redraw",
-      "bytes": 11022,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-cisterna-mazagan.svg",
-      "kind": "redraw",
-      "bytes": 27098,
-      "shapes": 230,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-ciudad-artes-ciencias.svg",
-      "kind": "redraw",
-      "bytes": 11395,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-ciudad-prohibida.svg",
-      "kind": "redraw",
-      "bytes": 12323,
-      "shapes": 97,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-ciudadela-alepo.svg",
-      "kind": "redraw",
-      "bytes": 12673,
-      "shapes": 104,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-cn-tower.svg",
-      "kind": "redraw",
-      "bytes": 11558,
-      "shapes": 92,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-congreso-brasil.svg",
-      "kind": "redraw",
-      "bytes": 12297,
-      "shapes": 99,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-cupula-roca.svg",
-      "kind": "redraw",
-      "bytes": 11078,
-      "shapes": 89,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-dujiangyan.svg",
-      "kind": "redraw",
-      "bytes": 12036,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-el-escorial.svg",
-      "kind": "redraw",
-      "bytes": 11581,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-elbphilharmonie.svg",
-      "kind": "redraw",
-      "bytes": 12255,
-      "shapes": 99,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-empire-state.svg",
-      "kind": "redraw",
-      "bytes": 11024,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-ermitage-invierno.svg",
-      "kind": "redraw",
-      "bytes": 11406,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-estadio-nido-pekin.svg",
-      "kind": "redraw",
-      "bytes": 13031,
-      "shapes": 113,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-estatua-libertad.svg",
-      "kind": "redraw",
-      "bytes": 11622,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-gateway-arch.svg",
-      "kind": "redraw",
-      "bytes": 11104,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-gonbad-e-qabus.svg",
-      "kind": "redraw",
-      "bytes": 11711,
-      "shapes": 92,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-gran-mezquita-djenne.svg",
-      "kind": "redraw",
-      "bytes": 13999,
-      "shapes": 138,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-gran-pagoda-ganso.svg",
-      "kind": "redraw",
-      "bytes": 12087,
-      "shapes": 95,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-gran-teatro-rabat.svg",
-      "kind": "redraw",
-      "bytes": 13461,
-      "shapes": 105,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-gran-zimbabue.svg",
-      "kind": "redraw",
-      "bytes": 11384,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-habitat-67.svg",
-      "kind": "redraw",
-      "bytes": 11574,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-hallgrimskirkja.svg",
-      "kind": "redraw",
-      "bytes": 12800,
-      "shapes": 112,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-harpa.svg",
-      "kind": "redraw",
-      "bytes": 11446,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-hassan-ii.svg",
-      "kind": "redraw",
-      "bytes": 14180,
-      "shapes": 121,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-hawa-mahal.svg",
-      "kind": "redraw",
-      "bytes": 12311,
-      "shapes": 99,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-heydar-aliyev.svg",
-      "kind": "redraw",
-      "bytes": 11007,
-      "shapes": 89,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-horyu-ji.svg",
-      "kind": "redraw",
-      "bytes": 12477,
-      "shapes": 96,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-hundertwasserhaus.svg",
-      "kind": "redraw",
-      "bytes": 11708,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-iglesia-bagsvaerd.svg",
-      "kind": "redraw",
-      "bytes": 12405,
-      "shapes": 110,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-iglesia-de-la-luz.svg",
-      "kind": "redraw",
-      "bytes": 11598,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-iglesia-urnes.svg",
-      "kind": "redraw",
-      "bytes": 11742,
-      "shapes": 98,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-ise-jingu.svg",
-      "kind": "redraw",
-      "bytes": 12082,
-      "shapes": 95,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-jantar-mantar.svg",
-      "kind": "redraw",
-      "bytes": 12407,
-      "shapes": 102,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-jardin-suzhou.svg",
-      "kind": "redraw",
-      "bytes": 12142,
-      "shapes": 95,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-kasbah-udayas.svg",
-      "kind": "redraw",
-      "bytes": 64872,
-      "shapes": 682,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-kinkaku-ji.svg",
-      "kind": "redraw",
-      "bytes": 12447,
-      "shapes": 111,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-konark.svg",
-      "kind": "redraw",
-      "bytes": 12216,
-      "shapes": 108,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-krak-caballeros.svg",
-      "kind": "redraw",
-      "bytes": 11668,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-kutubiyya.svg",
-      "kind": "redraw",
-      "bytes": 19840,
-      "shapes": 195,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-lalibela.svg",
-      "kind": "redraw",
-      "bytes": 10987,
-      "shapes": 89,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-lotus-temple.svg",
-      "kind": "redraw",
-      "bytes": 11469,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-maison-carree.svg",
-      "kind": "redraw",
-      "bytes": 12165,
-      "shapes": 108,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-marina-bay-sands.svg",
-      "kind": "redraw",
-      "bytes": 11592,
-      "shapes": 92,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-masp.svg",
-      "kind": "redraw",
-      "bytes": 12078,
-      "shapes": 99,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-mausoleo-mohammed-v.svg",
-      "kind": "redraw",
-      "bytes": 17372,
-      "shapes": 131,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-mediateca-sendai.svg",
-      "kind": "redraw",
-      "bytes": 13717,
-      "shapes": 115,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-medina-rabat.svg",
-      "kind": "redraw",
-      "bytes": 287182,
-      "shapes": 3334,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-menara.svg",
-      "kind": "redraw",
-      "bytes": 12942,
-      "shapes": 75,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-mezquita-azul.svg",
-      "kind": "redraw",
-      "bytes": 11539,
-      "shapes": 95,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-mezquita-damasco.svg",
-      "kind": "redraw",
-      "bytes": 11820,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-mezquita-qaboos.svg",
-      "kind": "redraw",
-      "bytes": 11679,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-mezquita-samarra.svg",
-      "kind": "redraw",
-      "bytes": 11863,
-      "shapes": 95,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-mezquita-sheikh-zayed.svg",
-      "kind": "redraw",
-      "bytes": 11682,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-mezquita-suleymaniye.svg",
-      "kind": "redraw",
-      "bytes": 11900,
-      "shapes": 95,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-mezquita-viernes-isfahan.svg",
-      "kind": "redraw",
-      "bytes": 14291,
-      "shapes": 125,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-mont-saint-michel.svg",
-      "kind": "redraw",
-      "bytes": 11341,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-muralla-andalusi.svg",
-      "kind": "redraw",
-      "bytes": 75204,
-      "shapes": 879,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-museo-antropologia.svg",
-      "kind": "redraw",
-      "bytes": 11350,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-museo-arte-islamico-doha.svg",
-      "kind": "redraw",
-      "bytes": 11719,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-museo-civilizacion.svg",
-      "kind": "redraw",
-      "bytes": 11276,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-museo-futuro-dubai.svg",
-      "kind": "redraw",
-      "bytes": 11681,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-museo-louvre-abu-dhabi.svg",
-      "kind": "redraw",
-      "bytes": 11163,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-museo-ningbo.svg",
-      "kind": "redraw",
-      "bytes": 11559,
-      "shapes": 92,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-museo-soumaya.svg",
-      "kind": "redraw",
-      "bytes": 12197,
-      "shapes": 100,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-nakagin-capsule.svg",
-      "kind": "redraw",
-      "bytes": 12259,
-      "shapes": 96,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-naqsh-e-jahan.svg",
-      "kind": "redraw",
-      "bytes": 12816,
-      "shapes": 98,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-nasir-al-mulk.svg",
-      "kind": "redraw",
-      "bytes": 12516,
-      "shapes": 105,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-nid-dabeille.svg",
-      "kind": "redraw",
-      "bytes": 22432,
-      "shapes": 194,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-opera-garnier.svg",
-      "kind": "redraw",
-      "bytes": 11841,
-      "shapes": 92,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-opera-oslo.svg",
-      "kind": "redraw",
-      "bytes": 11345,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-pagoda-yingxian.svg",
-      "kind": "redraw",
-      "bytes": 13320,
-      "shapes": 123,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-palacio-bahia.svg",
-      "kind": "redraw",
-      "bytes": 13881,
-      "shapes": 122,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-palacio-diocleciano.svg",
-      "kind": "redraw",
-      "bytes": 12005,
-      "shapes": 101,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-palacio-neuschwanstein.svg",
-      "kind": "redraw",
-      "bytes": 11004,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-palacio-potala.svg",
-      "kind": "redraw",
-      "bytes": 11932,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-palacio-schonbrunn.svg",
-      "kind": "redraw",
-      "bytes": 11503,
-      "shapes": 92,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-palau-musica.svg",
-      "kind": "redraw",
-      "bytes": 12836,
-      "shapes": 120,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-palenque.svg",
-      "kind": "redraw",
-      "bytes": 12354,
-      "shapes": 96,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-parlamento-canada.svg",
-      "kind": "redraw",
-      "bytes": 11701,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-pasargada.svg",
-      "kind": "redraw",
-      "bytes": 13916,
-      "shapes": 130,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-persepolis.svg",
-      "kind": "redraw",
-      "bytes": 19465,
-      "shapes": 236,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-petronas-towers.svg",
-      "kind": "redraw",
-      "bytes": 11256,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-piramide-louvre.svg",
-      "kind": "redraw",
-      "bytes": 11205,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-pont-du-gard.svg",
-      "kind": "redraw",
-      "bytes": 11930,
-      "shapes": 97,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-puente-brooklyn.svg",
-      "kind": "redraw",
-      "bytes": 11218,
-      "shapes": 92,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-puente-golden-gate.svg",
-      "kind": "redraw",
-      "bytes": 11011,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-qarawiyyin.svg",
-      "kind": "redraw",
-      "bytes": 23812,
-      "shapes": 250,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-qubba-almoravide.svg",
-      "kind": "redraw",
-      "bytes": 14042,
-      "shapes": 114,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-registan.svg",
-      "kind": "redraw",
-      "bytes": 11407,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-ryoan-ji.svg",
-      "kind": "redraw",
-      "bytes": 12335,
-      "shapes": 100,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-sacsayhuaman.svg",
-      "kind": "redraw",
-      "bytes": 11415,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-sagrada-familia.svg",
-      "kind": "redraw",
-      "bytes": 12886,
-      "shapes": 122,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-san-marcos-venecia.svg",
-      "kind": "redraw",
-      "bytes": 11761,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-santo-sepulcro.svg",
-      "kind": "redraw",
-      "bytes": 12784,
-      "shapes": 106,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-sheikh-lotfollah.svg",
-      "kind": "redraw",
-      "bytes": 11960,
-      "shapes": 95,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-shwedagon.svg",
-      "kind": "redraw",
-      "bytes": 11465,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-stonehenge.svg",
-      "kind": "redraw",
-      "bytes": 14299,
-      "shapes": 112,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-taipei-101.svg",
-      "kind": "redraw",
-      "bytes": 10991,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-taq-kasra.svg",
-      "kind": "redraw",
-      "bytes": 12306,
-      "shapes": 96,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-teatro-colon.svg",
-      "kind": "redraw",
-      "bytes": 12688,
-      "shapes": 104,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-templo-bel.svg",
-      "kind": "redraw",
-      "bytes": 11314,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-templo-del-cielo.svg",
-      "kind": "redraw",
-      "bytes": 12486,
-      "shapes": 110,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-templo-dorado.svg",
-      "kind": "redraw",
-      "bytes": 11301,
-      "shapes": 90,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-templo-foguang.svg",
-      "kind": "redraw",
-      "bytes": 13738,
-      "shapes": 131,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-templo-hatshepsut.svg",
-      "kind": "redraw",
-      "bytes": 12016,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-templo-karnak.svg",
-      "kind": "redraw",
-      "bytes": 14023,
-      "shapes": 136,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-temppeliaukio.svg",
-      "kind": "redraw",
-      "bytes": 11672,
-      "shapes": 94,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-teotihuacan.svg",
-      "kind": "redraw",
-      "bytes": 11576,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-the-shard.svg",
-      "kind": "redraw",
-      "bytes": 10956,
-      "shapes": 89,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-tikal.svg",
-      "kind": "redraw",
-      "bytes": 12583,
-      "shapes": 98,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-tinmel.svg",
-      "kind": "redraw",
-      "bytes": 15372,
-      "shapes": 136,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-todai-ji.svg",
-      "kind": "redraw",
-      "bytes": 14263,
-      "shapes": 141,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-torre-azadi.svg",
-      "kind": "redraw",
-      "bytes": 11699,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-torre-eiffel.svg",
-      "kind": "redraw",
-      "bytes": 11809,
-      "shapes": 95,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-torre-hassan.svg",
-      "kind": "redraw",
-      "bytes": 61383,
-      "shapes": 620,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-torre-latinoamericana.svg",
-      "kind": "redraw",
-      "bytes": 11731,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-torre-pisa.svg",
-      "kind": "redraw",
-      "bytes": 11395,
-      "shapes": 91,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-tumbas-saadies.svg",
-      "kind": "redraw",
-      "bytes": 13797,
-      "shapes": 117,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-villa-katsura.svg",
-      "kind": "redraw",
-      "bytes": 12143,
-      "shapes": 95,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-yamoussoukro.svg",
-      "kind": "redraw",
-      "bytes": 13271,
-      "shapes": 110,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
-    },
-    {
-      "path": "assets/plans/plan-ziggurat-ur.svg",
-      "kind": "redraw",
-      "bytes": 11552,
-      "shapes": 93,
-      "source": null,
-      "author": "HARQ CAD schematic redraw",
-      "license": "HARQ internal redraw (verify historical base source)",
-      "status": "redraw-ok"
+  "generatedAt": "2026-12-28",
+  "existingTransformed": 155,
+  "originalsBackedUp": 0,
+  "originalsTotalInFolder": 155,
+  "mojibakeRepairedCount": 1,
+  "newFlwHabsPlans": 6,
+  "totalPlansActive": 161,
+  "plans": [
+    {
+      "file": "assets/plans/plan-abu-simbel.svg",
+      "originalPreserved": "assets/plans/originals/plan-abu-simbel.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-acueducto-segovia.svg",
+      "originalPreserved": "assets/plans/originals/plan-acueducto-segovia.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-ait-benhaddou.svg",
+      "originalPreserved": "assets/plans/originals/plan-ait-benhaddou.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-al-attarine.svg",
+      "originalPreserved": "assets/plans/originals/plan-al-attarine.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-angkor-wat.svg",
+      "originalPreserved": "assets/plans/originals/plan-angkor-wat.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-atomium.svg",
+      "originalPreserved": "assets/plans/originals/plan-atomium.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-aula-magna-caracas.svg",
+      "originalPreserved": "assets/plans/originals/plan-aula-magna-caracas.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-ayuntamiento-estocolmo.svg",
+      "originalPreserved": "assets/plans/originals/plan-ayuntamiento-estocolmo.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-baalbek.svg",
+      "originalPreserved": "assets/plans/originals/plan-baalbek.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-bab-el-had.svg",
+      "originalPreserved": "assets/plans/originals/plan-bab-el-had.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-bab-er-rouah.svg",
+      "originalPreserved": "assets/plans/originals/plan-bab-er-rouah.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-bab-mansour.svg",
+      "originalPreserved": "assets/plans/originals/plan-bab-mansour.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-bab-oudaia.svg",
+      "originalPreserved": "assets/plans/originals/plan-bab-oudaia.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-ben-youssef.svg",
+      "originalPreserved": "assets/plans/originals/plan-ben-youssef.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-biblioteca-alejandria.svg",
+      "originalPreserved": "assets/plans/originals/plan-biblioteca-alejandria.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-biblioteca-unam.svg",
+      "originalPreserved": "assets/plans/originals/plan-biblioteca-unam.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-big-ben.svg",
+      "originalPreserved": "assets/plans/originals/plan-big-ben.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-borobudur.svg",
+      "originalPreserved": "assets/plans/originals/plan-borobudur.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-bou-inania.svg",
+      "originalPreserved": "assets/plans/originals/plan-bou-inania.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-burj-al-arab.svg",
+      "originalPreserved": "assets/plans/originals/plan-burj-al-arab.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-burj-khalifa.svg",
+      "originalPreserved": "assets/plans/originals/plan-burj-khalifa.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-casa-barragan.svg",
+      "originalPreserved": "assets/plans/originals/plan-casa-barragan.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-casa-danzante.svg",
+      "originalPreserved": "assets/plans/originals/plan-casa-danzante.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-castillo-himeji.svg",
+      "originalPreserved": "assets/plans/originals/plan-castillo-himeji.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-castillo-kronborg.svg",
+      "originalPreserved": "assets/plans/originals/plan-castillo-kronborg.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-catedral-chartres.svg",
+      "originalPreserved": "assets/plans/originals/plan-catedral-chartres.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-catedral-sal.svg",
+      "originalPreserved": "assets/plans/originals/plan-catedral-sal.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-catedral-san-basilio.svg",
+      "originalPreserved": "assets/plans/originals/plan-catedral-san-basilio.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-chateau-chambord.svg",
+      "originalPreserved": "assets/plans/originals/plan-chateau-chambord.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-chateau-frontenac.svg",
+      "originalPreserved": "assets/plans/originals/plan-chateau-frontenac.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-chellah-merini.svg",
+      "originalPreserved": "assets/plans/originals/plan-chellah-merini.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-chellah-sala.svg",
+      "originalPreserved": "assets/plans/originals/plan-chellah-sala.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-chogha-zanbil.svg",
+      "originalPreserved": "assets/plans/originals/plan-chogha-zanbil.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-chrysler-building.svg",
+      "originalPreserved": "assets/plans/originals/plan-chrysler-building.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-cisterna-mazagan.svg",
+      "originalPreserved": "assets/plans/originals/plan-cisterna-mazagan.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-ciudad-artes-ciencias.svg",
+      "originalPreserved": "assets/plans/originals/plan-ciudad-artes-ciencias.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-ciudad-prohibida.svg",
+      "originalPreserved": "assets/plans/originals/plan-ciudad-prohibida.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-ciudadela-alepo.svg",
+      "originalPreserved": "assets/plans/originals/plan-ciudadela-alepo.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-cn-tower.svg",
+      "originalPreserved": "assets/plans/originals/plan-cn-tower.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-congreso-brasil.svg",
+      "originalPreserved": "assets/plans/originals/plan-congreso-brasil.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-cupula-roca.svg",
+      "originalPreserved": "assets/plans/originals/plan-cupula-roca.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-dujiangyan.svg",
+      "originalPreserved": "assets/plans/originals/plan-dujiangyan.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-el-escorial.svg",
+      "originalPreserved": "assets/plans/originals/plan-el-escorial.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-elbphilharmonie.svg",
+      "originalPreserved": "assets/plans/originals/plan-elbphilharmonie.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-empire-state.svg",
+      "originalPreserved": "assets/plans/originals/plan-empire-state.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-ermitage-invierno.svg",
+      "originalPreserved": "assets/plans/originals/plan-ermitage-invierno.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-estadio-nido-pekin.svg",
+      "originalPreserved": "assets/plans/originals/plan-estadio-nido-pekin.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-estatua-libertad.svg",
+      "originalPreserved": "assets/plans/originals/plan-estatua-libertad.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-gateway-arch.svg",
+      "originalPreserved": "assets/plans/originals/plan-gateway-arch.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-gonbad-e-qabus.svg",
+      "originalPreserved": "assets/plans/originals/plan-gonbad-e-qabus.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-gran-mezquita-djenne.svg",
+      "originalPreserved": "assets/plans/originals/plan-gran-mezquita-djenne.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-gran-pagoda-ganso.svg",
+      "originalPreserved": "assets/plans/originals/plan-gran-pagoda-ganso.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-gran-teatro-rabat.svg",
+      "originalPreserved": "assets/plans/originals/plan-gran-teatro-rabat.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-gran-zimbabue.svg",
+      "originalPreserved": "assets/plans/originals/plan-gran-zimbabue.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-habitat-67.svg",
+      "originalPreserved": "assets/plans/originals/plan-habitat-67.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-hallgrimskirkja.svg",
+      "originalPreserved": "assets/plans/originals/plan-hallgrimskirkja.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-harpa.svg",
+      "originalPreserved": "assets/plans/originals/plan-harpa.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-hassan-ii.svg",
+      "originalPreserved": "assets/plans/originals/plan-hassan-ii.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-hawa-mahal.svg",
+      "originalPreserved": "assets/plans/originals/plan-hawa-mahal.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-heydar-aliyev.svg",
+      "originalPreserved": "assets/plans/originals/plan-heydar-aliyev.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-horyu-ji.svg",
+      "originalPreserved": "assets/plans/originals/plan-horyu-ji.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-hundertwasserhaus.svg",
+      "originalPreserved": "assets/plans/originals/plan-hundertwasserhaus.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-iglesia-bagsvaerd.svg",
+      "originalPreserved": "assets/plans/originals/plan-iglesia-bagsvaerd.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-iglesia-de-la-luz.svg",
+      "originalPreserved": "assets/plans/originals/plan-iglesia-de-la-luz.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-iglesia-urnes.svg",
+      "originalPreserved": "assets/plans/originals/plan-iglesia-urnes.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-ise-jingu.svg",
+      "originalPreserved": "assets/plans/originals/plan-ise-jingu.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-jantar-mantar.svg",
+      "originalPreserved": "assets/plans/originals/plan-jantar-mantar.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-jardin-suzhou.svg",
+      "originalPreserved": "assets/plans/originals/plan-jardin-suzhou.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-kasbah-udayas.svg",
+      "originalPreserved": "assets/plans/originals/plan-kasbah-udayas.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-kinkaku-ji.svg",
+      "originalPreserved": "assets/plans/originals/plan-kinkaku-ji.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-konark.svg",
+      "originalPreserved": "assets/plans/originals/plan-konark.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-krak-caballeros.svg",
+      "originalPreserved": "assets/plans/originals/plan-krak-caballeros.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-kutubiyya.svg",
+      "originalPreserved": "assets/plans/originals/plan-kutubiyya.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-lalibela.svg",
+      "originalPreserved": "assets/plans/originals/plan-lalibela.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-lotus-temple.svg",
+      "originalPreserved": "assets/plans/originals/plan-lotus-temple.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-maison-carree.svg",
+      "originalPreserved": "assets/plans/originals/plan-maison-carree.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-marina-bay-sands.svg",
+      "originalPreserved": "assets/plans/originals/plan-marina-bay-sands.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-masp.svg",
+      "originalPreserved": "assets/plans/originals/plan-masp.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-mausoleo-mohammed-v.svg",
+      "originalPreserved": "assets/plans/originals/plan-mausoleo-mohammed-v.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-mediateca-sendai.svg",
+      "originalPreserved": "assets/plans/originals/plan-mediateca-sendai.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-medina-rabat.svg",
+      "originalPreserved": "assets/plans/originals/plan-medina-rabat.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-menara.svg",
+      "originalPreserved": "assets/plans/originals/plan-menara.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-mezquita-azul.svg",
+      "originalPreserved": "assets/plans/originals/plan-mezquita-azul.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-mezquita-damasco.svg",
+      "originalPreserved": "assets/plans/originals/plan-mezquita-damasco.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-mezquita-qaboos.svg",
+      "originalPreserved": "assets/plans/originals/plan-mezquita-qaboos.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-mezquita-samarra.svg",
+      "originalPreserved": "assets/plans/originals/plan-mezquita-samarra.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-mezquita-sheikh-zayed.svg",
+      "originalPreserved": "assets/plans/originals/plan-mezquita-sheikh-zayed.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-mezquita-suleymaniye.svg",
+      "originalPreserved": "assets/plans/originals/plan-mezquita-suleymaniye.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-mezquita-viernes-isfahan.svg",
+      "originalPreserved": "assets/plans/originals/plan-mezquita-viernes-isfahan.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-mont-saint-michel.svg",
+      "originalPreserved": "assets/plans/originals/plan-mont-saint-michel.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-muralla-andalusi.svg",
+      "originalPreserved": "assets/plans/originals/plan-muralla-andalusi.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-museo-antropologia.svg",
+      "originalPreserved": "assets/plans/originals/plan-museo-antropologia.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-museo-arte-islamico-doha.svg",
+      "originalPreserved": "assets/plans/originals/plan-museo-arte-islamico-doha.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-museo-civilizacion.svg",
+      "originalPreserved": "assets/plans/originals/plan-museo-civilizacion.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-museo-futuro-dubai.svg",
+      "originalPreserved": "assets/plans/originals/plan-museo-futuro-dubai.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-museo-louvre-abu-dhabi.svg",
+      "originalPreserved": "assets/plans/originals/plan-museo-louvre-abu-dhabi.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-museo-ningbo.svg",
+      "originalPreserved": "assets/plans/originals/plan-museo-ningbo.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-museo-soumaya.svg",
+      "originalPreserved": "assets/plans/originals/plan-museo-soumaya.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-nakagin-capsule.svg",
+      "originalPreserved": "assets/plans/originals/plan-nakagin-capsule.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-naqsh-e-jahan.svg",
+      "originalPreserved": "assets/plans/originals/plan-naqsh-e-jahan.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-nasir-al-mulk.svg",
+      "originalPreserved": "assets/plans/originals/plan-nasir-al-mulk.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-nid-dabeille.svg",
+      "originalPreserved": "assets/plans/originals/plan-nid-dabeille.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-opera-garnier.svg",
+      "originalPreserved": "assets/plans/originals/plan-opera-garnier.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-opera-oslo.svg",
+      "originalPreserved": "assets/plans/originals/plan-opera-oslo.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-pagoda-yingxian.svg",
+      "originalPreserved": "assets/plans/originals/plan-pagoda-yingxian.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-palacio-bahia.svg",
+      "originalPreserved": "assets/plans/originals/plan-palacio-bahia.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-palacio-diocleciano.svg",
+      "originalPreserved": "assets/plans/originals/plan-palacio-diocleciano.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-palacio-neuschwanstein.svg",
+      "originalPreserved": "assets/plans/originals/plan-palacio-neuschwanstein.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-palacio-potala.svg",
+      "originalPreserved": "assets/plans/originals/plan-palacio-potala.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-palacio-schonbrunn.svg",
+      "originalPreserved": "assets/plans/originals/plan-palacio-schonbrunn.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-palau-musica.svg",
+      "originalPreserved": "assets/plans/originals/plan-palau-musica.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-palenque.svg",
+      "originalPreserved": "assets/plans/originals/plan-palenque.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-parlamento-canada.svg",
+      "originalPreserved": "assets/plans/originals/plan-parlamento-canada.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-pasargada.svg",
+      "originalPreserved": "assets/plans/originals/plan-pasargada.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-persepolis.svg",
+      "originalPreserved": "assets/plans/originals/plan-persepolis.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-petronas-towers.svg",
+      "originalPreserved": "assets/plans/originals/plan-petronas-towers.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-piramide-louvre.svg",
+      "originalPreserved": "assets/plans/originals/plan-piramide-louvre.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-pont-du-gard.svg",
+      "originalPreserved": "assets/plans/originals/plan-pont-du-gard.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-puente-brooklyn.svg",
+      "originalPreserved": "assets/plans/originals/plan-puente-brooklyn.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-puente-golden-gate.svg",
+      "originalPreserved": "assets/plans/originals/plan-puente-golden-gate.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-qarawiyyin.svg",
+      "originalPreserved": "assets/plans/originals/plan-qarawiyyin.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-qubba-almoravide.svg",
+      "originalPreserved": "assets/plans/originals/plan-qubba-almoravide.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-registan.svg",
+      "originalPreserved": "assets/plans/originals/plan-registan.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-ryoan-ji.svg",
+      "originalPreserved": "assets/plans/originals/plan-ryoan-ji.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-sacsayhuaman.svg",
+      "originalPreserved": "assets/plans/originals/plan-sacsayhuaman.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-sagrada-familia.svg",
+      "originalPreserved": "assets/plans/originals/plan-sagrada-familia.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-san-marcos-venecia.svg",
+      "originalPreserved": "assets/plans/originals/plan-san-marcos-venecia.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-santo-sepulcro.svg",
+      "originalPreserved": "assets/plans/originals/plan-santo-sepulcro.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-sheikh-lotfollah.svg",
+      "originalPreserved": "assets/plans/originals/plan-sheikh-lotfollah.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-shwedagon.svg",
+      "originalPreserved": "assets/plans/originals/plan-shwedagon.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-stonehenge.svg",
+      "originalPreserved": "assets/plans/originals/plan-stonehenge.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-taipei-101.svg",
+      "originalPreserved": "assets/plans/originals/plan-taipei-101.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-taq-kasra.svg",
+      "originalPreserved": "assets/plans/originals/plan-taq-kasra.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-teatro-colon.svg",
+      "originalPreserved": "assets/plans/originals/plan-teatro-colon.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-templo-bel.svg",
+      "originalPreserved": "assets/plans/originals/plan-templo-bel.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-templo-del-cielo.svg",
+      "originalPreserved": "assets/plans/originals/plan-templo-del-cielo.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-templo-dorado.svg",
+      "originalPreserved": "assets/plans/originals/plan-templo-dorado.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-templo-foguang.svg",
+      "originalPreserved": "assets/plans/originals/plan-templo-foguang.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-templo-hatshepsut.svg",
+      "originalPreserved": "assets/plans/originals/plan-templo-hatshepsut.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-templo-karnak.svg",
+      "originalPreserved": "assets/plans/originals/plan-templo-karnak.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-temppeliaukio.svg",
+      "originalPreserved": "assets/plans/originals/plan-temppeliaukio.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-teotihuacan.svg",
+      "originalPreserved": "assets/plans/originals/plan-teotihuacan.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-the-shard.svg",
+      "originalPreserved": "assets/plans/originals/plan-the-shard.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-tikal.svg",
+      "originalPreserved": "assets/plans/originals/plan-tikal.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-tinmel.svg",
+      "originalPreserved": "assets/plans/originals/plan-tinmel.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-todai-ji.svg",
+      "originalPreserved": "assets/plans/originals/plan-todai-ji.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-torre-azadi.svg",
+      "originalPreserved": "assets/plans/originals/plan-torre-azadi.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-torre-eiffel.svg",
+      "originalPreserved": "assets/plans/originals/plan-torre-eiffel.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-torre-hassan.svg",
+      "originalPreserved": "assets/plans/originals/plan-torre-hassan.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-torre-latinoamericana.svg",
+      "originalPreserved": "assets/plans/originals/plan-torre-latinoamericana.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-torre-pisa.svg",
+      "originalPreserved": "assets/plans/originals/plan-torre-pisa.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-tumbas-saadies.svg",
+      "originalPreserved": "assets/plans/originals/plan-tumbas-saadies.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-villa-katsura.svg",
+      "originalPreserved": "assets/plans/originals/plan-villa-katsura.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-yamoussoukro.svg",
+      "originalPreserved": "assets/plans/originals/plan-yamoussoukro.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-ziggurat-ur.svg",
+      "originalPreserved": "assets/plans/originals/plan-ziggurat-ur.svg",
+      "kind": "redibujo_harq_grafismo_unico",
+      "label": "Redibujo HARQ sobre plano CAD previo (original conservado)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "Producción propia HARQ · redibujo esquemático"
+    },
+    {
+      "file": "assets/plans/plan-unity-temple-flw.svg",
+      "workId": "unity-temple-flw",
+      "originalPreserved": null,
+      "kind": "redibujo_harq_sobre_habs",
+      "label": "Redibujo esquemático HARQ sobre HABS ILL,16-OAKPA,3- (LOC il0318 · 7 láminas)",
+      "scale": "Esc. ref. HABS 1/8\"=1'-0\" (≈ 1:96) · barra ref. 15 m",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "HABS / Library of Congress (sin restricciones conocidas) -> Redibujo HARQ"
+    },
+    {
+      "file": "assets/plans/plan-darwin-martin-house-flw.svg",
+      "workId": "darwin-martin-house-flw",
+      "originalPreserved": null,
+      "kind": "redibujo_harq_sobre_habs",
+      "label": "Redibujo esquemático HARQ sobre HABS NY,15-BUF,5- (LOC ny0203 · 27 láminas)",
+      "scale": "Barra ref. 20 m (eje pérgola ≈ 30 m)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "HABS / Library of Congress (sin restricciones conocidas) -> Redibujo HARQ"
+    },
+    {
+      "file": "assets/plans/plan-casa-robie.svg",
+      "workId": "casa-robie",
+      "originalPreserved": null,
+      "kind": "redibujo_harq_sobre_habs",
+      "label": "Redibujo esquemático HARQ sobre HABS ILL,16-CHIG,33- (LOC il0039 · 25 láminas)",
+      "scale": "Barra ref. 12 m (huella ≈ 48 × 18 m)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "HABS / Library of Congress (sin restricciones conocidas) -> Redibujo HARQ"
+    },
+    {
+      "file": "assets/plans/plan-casa-cascada.svg",
+      "workId": "casa-cascada",
+      "originalPreserved": null,
+      "kind": "redibujo_harq_sobre_habs",
+      "label": "Redibujo esquemático HARQ sobre HABS PA,26-OHPY.V,1- (LOC pa1690 · 15 láminas)",
+      "scale": "Esc. ref. HABS 1/4\"=1'-0\" (≈ 1:48) · barra ref. 10 m",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "HABS / Library of Congress (sin restricciones conocidas) -> Redibujo HARQ"
+    },
+    {
+      "file": "assets/plans/plan-price-tower-bartlesville.svg",
+      "workId": "price-tower-bartlesville",
+      "originalPreserved": null,
+      "kind": "redibujo_harq_sobre_habs",
+      "label": "Redibujo esquemático HARQ sobre HABS OK-67 (LOC ok0106 · 17 láminas)",
+      "scale": "Barra ref. 6 m (planta tipo en diamante 30°/60°)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "HABS / Library of Congress (sin restricciones conocidas) -> Redibujo HARQ"
+    },
+    {
+      "file": "assets/plans/plan-taliesin-west-flw.svg",
+      "workId": "taliesin-west-flw",
+      "originalPreserved": null,
+      "kind": "redibujo_harq_sobre_habs",
+      "label": "Redibujo esquemático HARQ sobre HABS AZ-218-A…G (7 sub-surveys UTSA · 57 láminas)",
+      "scale": "Barra ref. 20 m (traza diagonal 30°/60°)",
+      "palette": {
+        "bg": "#12100D",
+        "walls": "#C9A227",
+        "partitions": "#E8D9A8",
+        "cut": "#B84A39"
+      },
+      "layers": [
+        "muros",
+        "huecos",
+        "escaleras",
+        "cotas",
+        "etiquetas",
+        "norte-escala",
+        "hipotesis"
+      ],
+      "license": "HABS / Library of Congress (sin restricciones conocidas) -> Redibujo HARQ"
     }
   ]
 }

@@ -2,30 +2,30 @@
 <title>Medina de Rabat · Rabat</title><desc>TRAMA ACTUAL    /    EJES Y ACCESOS. Base viaria · OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · openstreetmap.org/copyright · ODbL. </desc>
 <defs>
 <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#1B222B" stroke-width="1"/></pattern>
-<pattern id="cut" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#D9DAD7"/><path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="#76818D" stroke-width=".85"/></pattern>
-<pattern id="shadow" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#22282F"/><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#596677" stroke-width="1"/></pattern>
-<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="16" height="8" fill="#203B46"/><path d="M0 2H10M8 6H14" stroke="#66939C" stroke-width="1"/></pattern>
+<pattern id="cut" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#C9A227"/><path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="#76818D" stroke-width=".85"/></pattern>
+<pattern id="shadow" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#191612"/><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#596677" stroke-width="1"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="16" height="8" fill="#221E18"/><path d="M0 2H10M8 6H14" stroke="#66939C" stroke-width="1"/></pattern>
 </defs>
-<rect x="0" y="0" width="1200" height="750" fill="#0A0B0F" stroke="#0A0B0F" stroke-width="1"/>
+<rect x="0" y="0" width="1200" height="750" fill="#12100D" stroke="#0A0B0F" stroke-width="1"/>
 <rect x="22" y="22" width="1156" height="706" fill="none" stroke="#303640" stroke-width="1"/>
 <rect x="32" y="32" width="1136" height="686" fill="none" stroke="#45505B" stroke-width="1"/>
 <rect x="32" y="98" width="1136" height="485" fill="url(#grid)" stroke="#45505B" stroke-width="1"/>
-<text x="56" y="58" fill="#EDBE62" text-anchor="start" font-size="14" font-family="Consolas,monospace" font-weight="500">HARQ   /   RABAT    +    PLANIMETRÍA</text>
-<text x="55" y="85" fill="#EFEFEA" text-anchor="start" font-size="25" font-family="Arial,sans-serif" font-weight="600">Medina de Rabat</text>
-<text x="1142" y="80" fill="#A0ABB5" text-anchor="end" font-size="15" font-family="Consolas,monospace" font-weight="500">TRAMA ACTUAL    /    EJES Y ACCESOS</text>
-<text x="53" y="696" fill="#A0ABB5" text-anchor="start" font-size="14" font-family="Arial,sans-serif" font-weight="500">Base viaria · OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · openstreetmap.org/copyright · ODbL</text>
-<text x="1144" y="696" fill="#EDBE62" text-anchor="end" font-size="14" font-family="Consolas,monospace" font-weight="500">ESQUEMA  /  S.E.</text>
+<text x="56" y="58" fill="#C9A227" text-anchor="start" font-size="14" font-family="Consolas,monospace" font-weight="500">HARQ   /   RABAT    +    PLANIMETRÍA</text>
+<text x="55" y="85" fill="#F0E6CE" text-anchor="start" font-size="25" font-family="Arial,sans-serif" font-weight="600">Medina de Rabat</text>
+<text x="1142" y="80" fill="#8E8577" text-anchor="end" font-size="15" font-family="Consolas,monospace" font-weight="500">TRAMA ACTUAL    /    EJES Y ACCESOS</text>
+<text x="53" y="696" fill="#8E8577" text-anchor="start" font-size="14" font-family="Arial,sans-serif" font-weight="500">Base viaria · OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors · openstreetmap.org/copyright · ODbL</text>
+<text x="1144" y="696" fill="#C9A227" text-anchor="end" font-size="14" font-family="Consolas,monospace" font-weight="500">ESQUEMA  /  S.E.</text>
 <path d="M32 669H1168" fill="none" stroke="#45505B" stroke-width="1"/>
 <clipPath id="frame"><rect x="54" y="115" width="1092" height="452"/></clipPath><g clip-path="url(#frame)">
-<rect x="54" y="115" width="1092" height="452" fill="#141B23" stroke="#45505B" stroke-width="1"/>
-<g stroke="#89D1D8" stroke-width="1" fill="url(#water)">
+<rect x="54" y="115" width="1092" height="452" fill="#191612" stroke="#45505B" stroke-width="1"/>
+<g stroke="#8E8577" stroke-width="1" fill="url(#water)">
 <path d="M232.4 138.4 231.8 137.1 225.2 128.3 221.8 127.4 214.2 134.6 222.3 140 227.9 143.1 230.2 141.3 232.4 138.4Z"/>
 <path d="M422.3 -19.7 421.8 47.4 352.4 84.2 342.5 89.2 320.1 98 317.6 99.4 312.5 103.2 309.5 105.2 306.1 106.4 302.1 107.2 298.5 106.6 294.9 105.5 291.9 103.8 283.8 97.5 275.7 88 272.1 85.8 269.4 85.6 267.6 86 266.3 86.9 264.9 89 260.9 93.2 255.9 95.9 251.1 97.8 247.5 100.7 244.6 102.5 241.7 103.4 236 104.8 233.1 108.1 232.9 110 234.7 112.2 238.5 114 242.3 116.7 244.4 118.6 247.3 120.4 251.8 124.8 253.8 129.8 253.2 133.9 251.2 137 248.7 137.9 243.3 136.4 241.9 136.6 240.3 138.2 237.4 148.6 237 159.7 234.9 161.2 231.6 161.4 218.7 158.1 214.2 157.4 203.8 153.1 199.5 151 197.5 151.3 190.5 155.4 188.2 157.8 185.5 161.5 186 165.7 191.9 180.9 192.6 189.2 188.9 202.5 184 209.6 183.7 216.3 189.2 232.8 186.9 240.3 175 247.1 166.6 251.4 158.9 251.3 150.8 246.1 147.4 229.9 143.9 226.5 140 224.7 137.8 223.3 127.4 218.2 125.2 218.4 119.7 227 121.1 231.5 126.3 235.1 128.5 238.7 125.1 242.5 120.6 243.2 110.9 240.7 104.8 245.3 104.2 249.1 110.9 254.3 112.5 256.3 111.9 259.3 110 262.2 107.6 262.9 101.2 260.8 91.5 259.9 87.7 263.6 87.7 265.1 94.7 270.1 96.1 271.7 95.4 275.5 92.4 277.1 86.4 275.1 63.8 275.7 58.7 279.3 48.3 290.4 47.8 295.1 48.5 306 47.4 310.3 45.8 311.2 40.2 311.7 38.1 313.5 38.1 320 45.1 340.8 44 344.8 41.1 344.6 30.7 330.4 22.3 329 7.9 329.7 -7.4 336.3 -11.5 346.6 -10.1 354.3 -11.2 356.6 -24.8 358.9 -27.2 360.4 -29 380.8 -29.5 381.9 -33.6 382.3 -34.5 383 -34.4 389.1 -35.8 390.7 -45.3 390.2 -46.9 391.6 -47.5 397.7 -46.6 409.4 -47.5 421 -51.3 442.9 -50.7 447.1 -51.8 448.5 -64.4 449 -66.7 452.8 -66.4 454.4 -59 461.2 -58.6 462.5 -64.7 465.7 -73.7 463.6 -79.5 460.2 -89.4 462.3 -95.1 467.5 -104.1 477.2 -107.1 487.6 -111.5 492.5 -119.7 505 -120.6 508.1 -120.6 -19.7 422.3 -19.7Z"/>
 <path d="M558.8 -19.7 612.5 -19.7 618.6 -5 623.6 11.3 626.9 23.4 629.4 35.2 632.3 52.4 634.3 74 634.4 74.7 635.9 75.6 637 75.6 638.2 75.2 638.6 74.7 638.6 182.9 627.8 170.2 621 175.4 596.5 144.8 592.2 137.3 588.1 128.7 586.1 69.3 589 43.6 588.8 42.7 588.4 41.7 582.1 32.2 581.2 31.1 580.2 30.4 573.1 27 571.2 25.5 563.3 15.6 562.5 15.5 561.6 15.5 558.4 17.4 554.1 16.9 556.4 4.7 558.2 -9.7 558.8 -17.2 558.8 -19.7Z"/>
 <path d="M585.4 493.7 584.8 497.1 584.6 497.5 583.7 497.9 583.2 497.7 582.1 496.1 581.6 495.7 577.1 495.3 575.7 494.8 574.8 493.9 575.1 493.2 576.9 493.5 577.3 493.4 578 492.6 576.9 491 576.9 490 578.9 488 579.3 486.7 578.9 484.6 579.1 483.3 580 481.7 580.9 481.2 582 481 583 481.3 583.7 481.9 584.3 483 584.3 483.9 582.5 489.8 581.4 490.3 580.2 490.1 579.4 490.3 579.3 491 579.6 492.3 578.5 493.7 578.4 494.3 578.5 494.4 579.1 494.3 580.2 493 580.5 493.5 582 493.9 583.9 492.3 585 492.6 585.4 493.7Z"/>
 <path d="M615.6 -12.2 618.6 -5 623.6 11.3 626.9 23.4 629.4 35.2 632.3 52.4 634.3 74 634.4 74.7 635.9 75.6 637 75.6 638.2 75.2 638.9 74.1 637.3 51.4 651 52.3 659.4 53.7 667.7 56.9 676.3 62.8 683.7 68.6 690.7 75 698.8 85.3 702 90.1 704.5 100.2 707.2 113.1 701.3 117.2 646.1 128.7 644.9 129.2 643.8 130.3 643.1 131.6 642.9 133 643.2 134.4 644.1 135.7 645.2 136.4 646.7 137 648.1 136.8 693 125.6 697 145.7 698.1 148.8 699.5 152.2 705.2 160.5 707.2 164.6 708.7 169.1 712.3 199.9 723.9 204.2 737.6 213.2 736.9 214.1 736.3 215.6 736.5 216.6 737.8 217.9 739.4 218.2 740.1 217.9 747.8 208.9 769.2 219 785.4 224.5 792.8 226.1 798.7 227 807.9 227.4 807.7 229 826.9 234.2 826.6 236.4 828 238.5 829.1 238.7 830.2 238.7 831.8 236.2 833 232.8 842.7 234 843.1 233.9 846.2 229.6 847.2 229.2 848.3 229.7 851 238.7 851.7 240 853 240.7 875.5 245.9 897.9 249.1 932.8 250.4 947.2 247.1 947.9 251.1 948.4 252.2 950.2 254 952.6 254.3 946.5 277.6 941.6 301 920.6 300.1 815.4 271.9 813.8 271.4 814 270.6 774.4 261.5 735.3 254.9 735.6 253.1 707.4 241.8 708.3 239.4 695 234 691.1 237.8 671.1 220.9 671.6 220.2 655.8 206.9 657.4 205.3 627.8 170.2 621 175.4 615.6 168.5 615.6 -12.2Z"/>
 </g>
-<g stroke="#364855" stroke-width="0.7" fill="#40515B">
+<g stroke="#364855" stroke-width="0.7" fill="#221E18">
 <path d="M179.3 510.8 190.8 495.5 221.2 518.3 209.7 533.6 179.3 510.8Z"/>
 <path d="M194.4 568 203.4 555.3 208.3 558.9 204.1 564.1 203.1 563.7 197.9 570.9 194.4 568Z"/>
 <path d="M198.4 491.8 201.8 486.9 210.3 492.8 206.8 497.7 198.4 491.8Z"/>
@@ -2033,7 +2033,7 @@
 <path d="M945 201.9 755 105.4"/>
 <path d="M977 495.5 953.1 505.9 935.3 514.5 917.9 522.1 912.7 522.3 907.3 521.5"/>
 </g>
-<g stroke="#A0ABB5" stroke-width="0.7" fill="none">
+<g stroke="#8E8577" stroke-width="0.7" fill="none">
 <path d="M1031.3 363.6 1004.7 353.9 1004.5 354.5 961.7 338.8 911.9 320.2 906 316.8 901.2 315.5 896.3 315.2 892.2 316.6 888.9 315.5 887.1 315.3"/>
 <path d="M1051.2 396.5 1041.9 380.7 1040.8 377.2 1039.4 361.8 1038.3 359.5 1036.1 357.7 1008.3 348.9 1000 345.8 970.7 330.1 965.7 327.7 955.1 323.6 837.9 290.7"/>
 <path d="M181.3 498.2 214.8 523.3"/>
@@ -3318,7 +3318,7 @@
 <path d="M964.6 321.6 957.4 319.1 840.4 286.6"/>
 <path d="M977 349.6 974.5 349.4 972.2 348.9 908.9 325.2"/>
 </g>
-<g stroke="#EDBE62" stroke-width="4" fill="none">
+<g stroke="#C9A227" stroke-width="4" fill="none">
 <path d="M401.3 264.5 404.4 265.1 405.8 264.9 407.2 264.5 409.2 263.3 410.5 260.2 410.5 259.2 409.4 255.8"/>
 <path d="M460.1 453 477.5 441.5 489.9 432.5 509.5 416.6 527.3 402.9 533.2 398.8 546.7 388.6 560.7 377.1 562.2 376.2 572.6 366.5 581.8 358.9 612.5 337.4 625.1 326.6 639.1 311.9 638.6 311.2 644.3 305.8 650.1 299.4"/>
 <path d="M489.9 432.5 483.3 417.3 469.8 388.6 460.1 363.6 452.7 348.7 424 285 414.8 266.5 413 264.7 411.7 264 409.2 263.3"/>
@@ -3331,47 +3331,59 @@
 </g>
 <rect x="54" y="115" width="1092" height="452" fill="none" stroke="#45505B" stroke-width="1"/>
 <path d="M394.1 507.8 505.7 463.8 641.0 408.1 760.6 369.9 871.4 310.6" fill="none" stroke="#0A0B0F" stroke-width="8"/>
-<path d="M394.1 507.8 505.7 463.8 641.0 408.1 760.6 369.9 871.4 310.6" fill="none" stroke="#89D1D8" stroke-width="4"/>
-<circle cx="460.1" cy="452.9" r="16" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="460.1" y="458.34" fill="#EDBE62" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">01</text>
-<circle cx="467.1" cy="352.8" r="16" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="467.1" y="358.24" fill="#EDBE62" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">02</text>
-<circle cx="604.2" cy="249.8" r="16" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="604.2" y="255.24" fill="#EDBE62" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">03</text>
-<circle cx="624.3" cy="343.9" r="16" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="624.3" y="349.34" fill="#EDBE62" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">04</text>
-<circle cx="522.2" cy="134.7" r="16" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="522.2" y="140.14" fill="#EDBE62" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">05</text>
-<circle cx="641.0" cy="408.1" r="16" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="641.0" y="413.54" fill="#EDBE62" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">06</text>
-<rect x="68" y="127" width="63" height="90" fill="#0A0B0F" stroke="#45505B" stroke-width="1"/>
+<path d="M394.1 507.8 505.7 463.8 641.0 408.1 760.6 369.9 871.4 310.6" fill="none" stroke="#8E8577" stroke-width="4"/>
+<circle cx="460.1" cy="452.9" r="16" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="460.1" y="458.34" fill="#C9A227" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">01</text>
+<circle cx="467.1" cy="352.8" r="16" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="467.1" y="358.24" fill="#C9A227" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">02</text>
+<circle cx="604.2" cy="249.8" r="16" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="604.2" y="255.24" fill="#C9A227" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">03</text>
+<circle cx="624.3" cy="343.9" r="16" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="624.3" y="349.34" fill="#C9A227" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">04</text>
+<circle cx="522.2" cy="134.7" r="16" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="522.2" y="140.14" fill="#C9A227" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">05</text>
+<circle cx="641.0" cy="408.1" r="16" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="641.0" y="413.54" fill="#C9A227" text-anchor="middle" font-size="16" font-family="Consolas,monospace" font-weight="700">06</text>
+<rect x="68" y="127" width="63" height="90" fill="#12100D" stroke="#45505B" stroke-width="1"/>
 <g transform="translate(99 183) rotate(0) scale(1)">
 <circle cx="0" cy="0" r="21" fill="none" stroke="#45505B" stroke-width="1"/>
-<path d="M0 -21L-7 11 0 6 7 11Z" fill="#EFEFEA" stroke="#EFEFEA" stroke-width="1"/>
-<path d="M0 -21V6L7 11Z" fill="#0A0B0F" stroke="#EFEFEA" stroke-width="1"/>
-<text x="0" y="-29" fill="#EFEFEA" text-anchor="middle" font-size="15" font-family="Consolas,monospace" font-weight="500">N</text>
+<path d="M0 -21L-7 11 0 6 7 11Z" fill="#C9A227" stroke="#E8D9A8" stroke-width="1"/>
+<path d="M0 -21V6L7 11Z" fill="#12100D" stroke="#E8D9A8" stroke-width="1"/>
+<text x="0" y="-29" fill="#F0E6CE" text-anchor="middle" font-size="15" font-family="Consolas,monospace" font-weight="500">N</text>
 </g>
-<rect x="835" y="477" width="290" height="73" fill="#0A0B0F" stroke="#45505B" stroke-width="1"/>
-<path d="M853 499h36" fill="none" stroke="#EDBE62" stroke-width="4"/>
-<text x="905" y="504" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Ejes comerciales</text>
-<path d="M853 527h36" fill="none" stroke="#89D1D8" stroke-width="4"/>
-<text x="905" y="532" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Frente andalusí</text>
-<circle cx="65.0" cy="605" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="65.0" y="609.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">01</text>
-<text x="86.0" y="611" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Rue Souika</text>
-<circle cx="440.0" cy="605" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="440.0" y="609.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">02</text>
-<text x="461.0" y="611" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Rue Sidi Fateh</text>
-<circle cx="815.0" cy="605" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="815.0" y="609.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">03</text>
-<text x="836.0" y="611" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Rue des Consuls</text>
-<circle cx="65.0" cy="645" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="65.0" y="649.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">04</text>
-<text x="86.0" y="651" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Gran Mezquita</text>
-<circle cx="440.0" cy="645" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="440.0" y="649.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">05</text>
-<text x="461.0" y="651" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Bab Oudaïa</text>
-<circle cx="815.0" cy="645" r="12" fill="#0A0B0F" stroke="#EDBE62" stroke-width="1.8"/>
-<text x="815.0" y="649.08" fill="#EDBE62" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">06</text>
-<text x="836.0" y="651" fill="#EFEFEA" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Bab Chellah</text>
+<rect x="835" y="477" width="290" height="73" fill="#12100D" stroke="#45505B" stroke-width="1"/>
+<path d="M853 499h36" fill="none" stroke="#C9A227" stroke-width="4"/>
+<text x="905" y="504" fill="#F0E6CE" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Ejes comerciales</text>
+<path d="M853 527h36" fill="none" stroke="#8E8577" stroke-width="4"/>
+<text x="905" y="532" fill="#F0E6CE" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Frente andalusí</text>
+<circle cx="65.0" cy="605" r="12" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="65.0" y="609.08" fill="#C9A227" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">01</text>
+<text x="86.0" y="611" fill="#F0E6CE" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Rue Souika</text>
+<circle cx="440.0" cy="605" r="12" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="440.0" y="609.08" fill="#C9A227" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">02</text>
+<text x="461.0" y="611" fill="#F0E6CE" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Rue Sidi Fateh</text>
+<circle cx="815.0" cy="605" r="12" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="815.0" y="609.08" fill="#C9A227" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">03</text>
+<text x="836.0" y="611" fill="#F0E6CE" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Rue des Consuls</text>
+<circle cx="65.0" cy="645" r="12" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="65.0" y="649.08" fill="#C9A227" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">04</text>
+<text x="86.0" y="651" fill="#F0E6CE" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Gran Mezquita</text>
+<circle cx="440.0" cy="645" r="12" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="440.0" y="649.08" fill="#C9A227" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">05</text>
+<text x="461.0" y="651" fill="#F0E6CE" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Bab Oudaïa</text>
+<circle cx="815.0" cy="645" r="12" fill="#12100D" stroke="#C9A227" stroke-width="1.8"/>
+<text x="815.0" y="649.08" fill="#C9A227" text-anchor="middle" font-size="12" font-family="Consolas,monospace" font-weight="700">06</text>
+<text x="836.0" y="651" fill="#F0E6CE" text-anchor="start" font-size="17" font-family="Arial,sans-serif" font-weight="500">Bab Chellah</text>
+
+  <g id="muros" data-harq-layer="muros"/>
+  <g id="huecos" data-harq-layer="huecos"/>
+  <g id="escaleras" data-harq-layer="escaleras"/>
+  <g id="cotas" data-harq-layer="cotas"/>
+  <g id="etiquetas" data-harq-layer="etiquetas"/>
+  <g id="norte-escala" data-harq-layer="norte-escala">
+    <text x="52" y="56" fill="#C9A227" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9.5" letter-spacing="0.14em" font-weight="600">REDIBUJO HARQ · GRAFISMO ÚNICO BASALTO-DORADO · ORIGINAL CONSERVADO</text>
+  </g>
+  <g id="hipotesis" data-harq-layer="hipotesis">
+    <text x="1148" y="704" text-anchor="end" fill="#8E8577" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" letter-spacing="0.06em">CAPAS SVG: muros · huecos · escaleras · cotas · etiquetas · norte-escala · hipotesis</text>
+  </g>
 </svg>

@@ -227,13 +227,13 @@ main.hq-cities-orbit .hq-co-bar {
   filter: none !important;
 }
 
-/* Desaturate peripheral plates while preserving detail and type. */
+/* Dim peripheral plates gently while keeping true portrait & architecture color. */
 .orbit-plate[data-depth='1'] .orbit-plate-clip .orbit-photo {
-  filter: grayscale(.86) contrast(1.04) brightness(.84);
+  filter: brightness(.84);
 }
 .orbit-plate[data-depth='2'] .orbit-plate-clip .orbit-photo,
 .orbit-plate[data-depth='3'] .orbit-plate-clip .orbit-photo {
-  filter: grayscale(.96) brightness(.65);
+  filter: brightness(.68);
 }
 .orbit-plate[data-depth='1'] .orbit-plate-rim {
   opacity: 0.72;
