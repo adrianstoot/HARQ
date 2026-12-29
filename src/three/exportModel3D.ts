@@ -167,8 +167,10 @@ export async function exportObject3D(
  * Uses dynamic imports for the 7 flagship builders so the initial bundle stays lean.
  */
 export async function exportWorkModelById(workId: string, format: ExportFormat3D): Promise<void> {
-  if (workId === 'pabellon-barcelona' || workId === 'casa-cascada') {
-    const visit = workId === 'casa-cascada'
+  if (workId === 'pabellon-barcelona' || workId === 'casa-farnsworth' || workId === 'casa-cascada') {
+    const visit = workId === 'casa-farnsworth'
+      ? await (await import('./farnsworth/model')).loadFarnsworth()
+      : workId === 'casa-cascada'
       ? await (await import('./fallingwater/model')).loadFallingwater()
       : await (await import('./barcelona/model')).loadPavilion();
     try {

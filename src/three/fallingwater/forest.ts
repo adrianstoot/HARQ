@@ -134,7 +134,7 @@ export function forest(invalidate:()=>void) {
   })
   // Up to 32 hemlocks, each with 10 stem/root segments and 61 boughs.
   const trunk=batch(new T.CylinderGeometry(.63,1,1,7,1,true),
-    new T.MeshStandardMaterial({map:bark,roughness:.92}),32*71,true)
+    new T.MeshStandardMaterial({map:bark,roughness:.92}),32*71+184*9,true)
   const tuft=batch(frond(false),leaves(needles),32*122,true)
   const herb=batch(frond(true),leaves(fern),900*9,false)
   const woodColor=new T.Color(.86,.82,.77)
@@ -233,6 +233,44 @@ export function forest(invalidate:()=>void) {
       herb(new T.Color(k*.8,k,k*.75))
     }
   }
+  // Broad evergreen leaves in radial whorls on the stream banks. The leaf
+  // bends along its midrib, so the two faces catch the light independently.
+  const blade=new T.PlaneGeometry(1,1,2,5)
+  const bp=blade.attributes.position
+  for(let i=0;i<bp.count;i++){
+    const u=bp.getX(i),v=bp.getY(i)+.5
+    bp.setXYZ(i,u*Math.pow(Math.sin(Math.PI*v),.63),.19*Math.sin(Math.PI*v)+.077*Math.abs(u)-.06*v,v)
+  }
+  blade.computeVertexNormals()
+  const shoot=batch(blade,new T.MeshStandardMaterial({roughness:.48,side:T.DoubleSide}),14500,false)
+  for(let i=0;i<184;i++){
+    const rear=i%2===0, x=-21+rand()*35
+    const z=rear?bank(x)[0]-1.9-rand()*3.4:bank(x)[1]+1.5+rand()*2.9
+    if(rear&&x>-10.4||!rear&&z<9.5)continue
+    const y=ground(x,z)
+    if(y< -5.84)continue
+    const height=.36+rand()*.83
+    const base=new T.Vector3(x,y-.07,z)
+    for(let j=0;j<9;j++){
+      const a=j*2.39+rand()*.8,r=height*(.18+.45*rand())
+      const tip=new T.Vector3(x+Math.sin(a)*r,y+height*(.66+rand()*.46)-.42*r,z+Math.cos(a)*r)
+      limb(base,tip,.01*height)
+      for(let k=0;k<8;k++){
+        const hue=.54+.62*rand()
+        pose.position.copy(tip)
+        pose.rotation.set(-.86+rand()*1.34,k*.786+a,.46*rand()-.23,'YXZ')
+        const len=(.15+.17*rand())*Math.sqrt(height)
+        pose.scale.set(len*.28,len*.78,len)
+        shoot(new T.Color(.047*hue,.097*hue,.028*hue))
+      }
+    }
+  }
+  // Close the distant river bend with a second tier of hardwood canopy.
+  for(let i=0;i<61;i++){
+    const side=i%2===0?-1:1
+    const x=side*(39+rand()*22), z=bank(x)[i%3===0?0:1]+rand()*16-8
+    hardwood(x,z,17+rand()*14,false)
+  }
   const belt=new T.BufferGeometry()
   belt.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   belt.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
@@ -241,7 +279,36 @@ export function forest(invalidate:()=>void) {
   root.add(new T.Mesh(belt,new T.MeshBasicMaterial({
     map:atlas,alphaTest:.4,side:T.DoubleSide,vertexColors:true,toneMapped:false
   })))
-  return {root,dispose(){
+  // A shared wind field follows the ravine. Anchor the trunks and fern
+  // collars, letting the tips bend with gusts instead of moving the scene.
+  const wind={value:0}
+  const treeLine=root.children[root.children.length-1] as T.Mesh
+  const flex:number[]=[]
+  for(let i=0;i<pos.length/3;i+=4){
+    const h=pos[(i+2)*3+1]-pos[i*3+1]
+    const amplitude=Math.min(.14,h*.018)
+    flex.push(0,0,amplitude,amplitude)
+  }
+  belt.setAttribute('flex',new T.Float32BufferAttribute(flex,1))
+  const foliage=(material:T.Material,field:boolean)=>{
+    material.customProgramCacheKey=()=>field?'fw-canopy':'fw-fern'
+    material.onBeforeCompile=shader=>{
+      shader.uniforms.windTime=wind
+      shader.vertexShader='uniform float windTime; '+(field?'attribute float flex;':'')+'\n'+shader.vertexShader
+        .replace('#include <begin_vertex>',[
+          '#include <begin_vertex>',
+          field?'vec3 site=position;float amount=flex;':'vec3 site=instanceMatrix[3].xyz;float amount=uv.y*uv.y*.052;',
+          'float gust=sin(.27*site.x+.31*site.z+windTime*.91);',
+          'float flutter=.43*sin(1.13*site.z+windTime*2.35+.82*site.x);',
+          'transformed.xz+=amount*vec2(gust+flutter,.32*gust-.6*flutter);'
+        ].join('\n'))
+    }
+  }
+  foliage(treeLine.material as T.Material,true)
+  for(const node of root.children){
+    if(node instanceof T.InstancedMesh&&(node.material instanceof T.MeshLambertMaterial||node.geometry===blade))foliage(node.material,false)
+  }
+  return {root,tick(seconds:number){wind.value=seconds},dispose(){
     disposed=true
     for(const tex of [atlas,bark,needles,fern])tex.dispose()
     root.traverse(obj=>{

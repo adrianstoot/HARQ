@@ -1224,6 +1224,7 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: '23,5 × 8,7 m · elevado 1,6 m sobre el terreno inundable del río Fox · 8 pilares H exteriores', en: '23.5 × 8.7 m · elevated 1.6 m above Fox River floodplain · 8 exterior H-columns' },
     materials: { es: 'Perfiles de acero laminado soldados y pintados en blanco, vidrio continuo, travertino romano y madera prima vera', en: 'Welded white-painted structural steel, plate glass, Roman travertine and primavera wood' },
     img: 'casa-farnsworth.jpg',
+    hasInteractive3D: true,
     summary: {
       es: 'Quintaesencia absoluta del axioma miesiano «casi nada» (beinahe nichts). Dos planos horizontales de travertino y cubierta flotan suspendidos entre ocho pilares de acero exteriores al cerramiento de vidrio, reduciendo el habitar a un núcleo exento de madera que contiene cocina, baños e instalaciones.',
       en: 'Purest distillation of Mies’s ideal of “almost nothing” (beinahe nichts). Two crisp horizontal planes float suspended between eight white H-columns set outside the floor-to-ceiling glass skin, reducing enclosure to a single freestanding timber service core.',

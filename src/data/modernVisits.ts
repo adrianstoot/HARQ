@@ -14,6 +14,12 @@ export const modernVisits:Record<string,[string,string,string,string][]>={
     ['section','¿Todas las losas llegan a las dos fachadas?','Observa las medias plantas y los huecos de doble altura. El corte simplifica el encaje de células con alturas distintas.','Trace the partial floors and double heights in this conceptual section through interlocking apartments.'],
     ['plan2d','¿Dónde se repite una misma crujía?','Sigue los tabiques transversales del cuerpo largo. El ritmo doméstico contrasta con el gran espacio colectivo.','Transverse walls establish a repeated bay along the residential wing.']
   ],
+  'casa-farnsworth':[
+    ['orbit','¿Cómo se eleva la casa?','Sigue las dos escaleras desde la pradera hasta el porche. La terraza inferior queda a media altura.','Trace both flights of steps from the meadow to the porch. The terrace sits halfway up.'],
+    ['detail','¿Qué queda fuera de la fachada?','Identifica las alas de los pilares blancos por delante del vidrio.','Locate the flanges of the white columns outside the glass line.'],
+    ['section','¿Qué conecta los planos horizontales?','Distingue los ocho pilares y la conexión de instalaciones con el suelo.','Find the eight columns and the short service connection to the ground.'],
+    ['plan2d','¿Por dónde circularías?','Rodea el núcleo de baños, cocina y chimenea sin cruzar el vidrio.','Follow the route around the service core without crossing the glazing.']
+  ],
   'pabellon-barcelona':[
     ['orbit','¿Dónde empieza el edificio?','Sigue el zócalo de travertino desde la escalera. Los dos estanques y el espacio bajo cubierta comparten una plataforma.','Trace the podium from the steps. Both pools and the covered space share one platform.'],
     ['detail','¿Tiene que coincidir el extremo del muro con un pilar?','Busca la cruz de acero. Los ocho pilares sostienen la losa y permiten colocar los paños de mármol y vidrio con independencia.','Find the steel crosses. Eight columns support the slab independently of the marble and glass screens.'],

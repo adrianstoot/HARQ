@@ -96,7 +96,7 @@ function band(put, x, points) {
   put('chrome', strip.setIndex(faces))
 }
 
-function seat(put, stool) {
+export function seat(put, stool) {
   const width = stool ? .61 : .749
   if (stool) {
     cushion(put, width, .586, 4, 4, .319, 0, 0, 9)
@@ -132,7 +132,7 @@ function seat(put, stool) {
   }
 }
 
-function table(put) {
+export function table(put) {
   put('clear', new T.BoxGeometry(1.016,.019,1.016).translate(0,.422,0))
   for (const sign of [-1,1]) {
     const bar = (mat, g) => put(mat, g.rotateY(sign * Math.PI / 4))

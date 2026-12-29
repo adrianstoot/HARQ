@@ -1,5 +1,6 @@
 // Interior study based on HABS PA-5346 sheets 4–6, photo inventory 43–52
-// and https://fallingwater.org/preservation-history/ (walnut, cloth, steel).
+// https://fallingwater.org/learn/preservation-and-collections/preservation-history/
+// https://fallingwater.org/fallingwater-from-home/opposites-at-work/
 // Dimensions in metres. Objects are interpretations for the walkthrough.
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -18,8 +19,13 @@ export const obstacles = [
   [0,-6.03,-5.64,-5.32,-4.58],
   [1,-2.73,-4.21,-.68,-2.06],       // master
   [1,-8.51,-8.25,-6.5,-7.12],
+  [1,-.20,-1.04,1.49,-.20],
+  [1,-.20,-3.03,.44,-2.34],
+  [1,.89,-3.03,1.50,-2.20],
   [1,3.17,-3.07,5.12,-2.01],
   [2,-8.53,-8.52,-6.35,-7.02],
+  [2,-8.50,-7.68,-8.10,-6.66],
+  [1,-3.03,-4.83,-1.11,-4.51],
   [2,-6.07,-8.48,-5.38,-6.61]
 ]
 const pi=Math.PI
@@ -30,14 +36,15 @@ export function interiors(emit) {
     emit(mat,geometry.rotateX(rx).rotateY(ry).rotateZ(rz).translate(x,y,z))
   function box(mat,x,y,z,w,h,d,r=0,rx=0,ry=0,rz=0){
     const g=r ? new RoundedBoxGeometry(w,h,d,1,r) : new T.BoxGeometry(w,h,d)
-    if(mat==='wood'){
-      // Match the grain to the long axis of each walnut panel.
+    if(['wood','linen','rust','ochreCloth','rug'].includes(mat)){
+      // Local metre UVs keep the weave independent of furniture size.
+      // Match the walnut grain to the long axis of each panel.
       const {position:p,normal:n,uv}=g.attributes
       for(let i=0;i<p.count;i++){
         const side=Math.abs(n.getX(i))>.5,top=Math.abs(n.getY(i))>.5
         let u=side?p.getZ(i):p.getX(i),v=top?p.getZ(i):p.getY(i)
-        if((top?d:h)>(side?d:w))[u,v]=[v,u]
-        uv.setXY(i,u*1.35+x,v*1.35+y+z)
+        if(mat==='wood'&&(top?d:h)>(side?d:w))[u,v]=[v,u]
+        uv.setXY(i,u+x,v+y+z)
       }
     }
     put(mat,g,x,y,z,rx,ry,rz)
@@ -48,6 +55,68 @@ export function interiors(emit) {
     put(mat,new T.SphereGeometry(1,16,10).scale(a,b,c),x,y,z,0,0,rot)
   const pot=(mat,x,y,z,profile)=>
     put(mat,new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),24),x,y,z)
+  // Upholstery is built in seat coordinates (+Y normal to the textile).
+  // The sewn perimeter sits between a sprung centre and a relieved boxing.
+  // Loose cushions have a pinched seam and a slight diagonal fold.
+  function pad(mat,x,y,z,w,h,d,pitch=0,yaw=0,roll=0,loose=false){
+    const phase=rand()*6.28, pos=[], uv=[], indices=[], edge=[]
+    const radius=Math.min(.056,h*.27,d*.1,w*.1)
+    const profile=loose?
+      [[.35,-.84],[.67,-.59],[.89,-.29],[1,0],[.9,.27],[.7,.64],[.41,.94]]:
+      [[.6,-.95],[.94,-.83],[.99,-.61],[1,0],[.994,.6],[.974,.79],[.93,.89],[.72,.97],[.38,1.01]]
+    const rim=loose?3:5
+    // Sample corners and the straight portions independently so that a
+    // long seat and a small throw cushion retain the same corner radius.
+    const contour=[]
+    for(let i=0;i<4;i++){
+      const sx=i===0||i===3?1:-1, sz=i<2?1:-1
+      const cx=(w/2-radius)*sx,cz=(d/2-radius)*sz
+      for(let j=0;j<=3;j++){
+        const a=i*pi/2+j*pi/6
+        contour.push([cx+radius*Math.cos(a),cz+radius*Math.sin(a)])
+      }
+      for(const f of [.5,0,-.5])contour.push(i%2?[sx*w/2,cz*f]:[cx*f,sz*d/2])
+    }
+    const stride=contour.length
+    profile.forEach(([s,t],k)=>{
+      for(let j=0;j<stride;j++){
+        const [u,v]=contour[j],a=2*u/w,b=2*v/d
+        const curl=Math.sin(6*a+phase)*Math.cos(5*b-phase)
+        const crease=Math.exp(-((a*.83-b*.45+.19)**2)*70)
+        const X=u*s*(loose?.9+.1*b*b:1)+.002*curl
+        const Z=v*s*(loose?.89+.11*a*a:1)-.002*curl
+        const Y=t*h/2+(loose?.006:.002)*curl*s+(loose?-.017:.003)*crease*s
+        pos.push(X,Y,Z)
+        const hem=(1-Math.abs(t))*h*.35
+        uv.push(X+a*hem+x,Z+b*hem+z)
+        if(k===rim)edge.push(new T.Vector3(X,Y,Z))
+        if(k){
+          const i=(k-1)*stride+j,n=(k-1)*stride+(j+1)%stride
+          indices.push(i,i+stride,n,n,i+stride,n+stride)
+        }
+      }
+    })
+    for(const top of [false,true]){
+      const centre=pos.length/3,base=top?(profile.length-1)*stride:0
+      pos.push(0,(top?.49:-.5)*h,0)
+      uv.push(x,z)
+      for(let j=0;j<stride;j++){
+        const i=base+j,n=base+(j+1)%stride
+        if(top)indices.push(centre,n,i)
+        else indices.push(centre,i,n)
+      }
+    }
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    g.setIndex(indices)
+    g.computeVertexNormals()
+    put(mat,g.rotateY(roll),x,y,z,pitch,yaw)
+    // A continuous cord follows the actual deformed seam.
+    const path=new T.CatmullRomCurve3(edge,true)
+    const pipe=new T.TubeGeometry(path,40,loose?.0025:.0034,4,true)
+    put('book',pipe.rotateY(roll),x,y,z,pitch,yaw)
+  }
   function foliage(x,y,z,scale=1){
     pot('book',x,y,z,[[.064,0],[.115,.151],[.115,.172],[.103,.172],[.103,.149]])
     cylinder('wood',x,y+.152,z,.103,.105,.009)
@@ -69,10 +138,16 @@ export function interiors(emit) {
     }
   }
   function lamp(x,y,z) {
-    cylinder('brass',x,y+.012,z,.1,.11,.024)
-    cylinder('brass',x,y+.156,z,.012,.014,.278)
-    cylinder('glow',x,y+.34,z,.128,.173,.172)
-    cylinder('brass',x,y+.432,z,.018,.02,.026)
+    cylinder('wood',x,y+.013,z,.096,.11,.026)
+    cylinder('brass',x,y+.031,z,.061,.092,.012)
+    cylinder('brass',x,y+.166,z,.009,.014,.27)
+    pot('glow',x,y,z,[[.048,.273],[.156,.289],[.158,.306],[.125,.413],[.118,.418]])
+    for(const [h,r] of [[.29,.155],[.415,.12]]){
+      put('brass',new T.TorusGeometry(r,.004,5,28),x,y+h,z,pi/2)
+    }
+    cylinder('brass',x,y+.419,z,.011,.016,.026)
+    cylinder('glow',x,y+.408,z,.116,.116,.005)
+    for(const a of [0,pi/3,2*pi/3])box('bronze',x,y+.414,z,.236,.004,.004,0,0,a)
   }
   function books(x,y,z,count) {
     const cloth=['red','leather','blue','cream','green','book','wood']
@@ -136,30 +211,25 @@ export function interiors(emit) {
   function banquette(x,z,length,n,angle) {
     const add=(m,u,y,v,w,h,d,r=0,a=0)=>
       box(m,x+u*Math.cos(angle)+v*Math.sin(angle),y,z+v*Math.cos(angle)-u*Math.sin(angle),w,h,d,r,a,angle)
-    add('wood',0,.142,0,length-.15,.27,.54)
+    add('black',0,.035,-.054,length-.23,.07,.45)
+    add('wood',0,.154,-.054,length-.15,.185,.54)
     add('wood',0,.283,0,length,.074,.83,.021)
     add('wood',0,.531,-.37,length,.46,.069,.018)
     add('wood',0,.763,-.39,length,.047,.245,.018)
+    add('book',0,.291,.416,length-.051,.004,.002)
+    const cushion=(m,u,y,v,w,h,d,pitch,roll=0,loose=false)=>
+      pad(m,x+u*Math.cos(angle)+v*Math.sin(angle),y,z+v*Math.cos(angle)-u*Math.sin(angle),
+        w,h,d,pitch,angle,roll,loose)
     for(let i=0;i<n;i++){
       const u=(i+.5-n/2)*length/n
-      add('cream',u,.388,.058,length/n-.009,.144,.714,.055)
-      add('cream',u,.584,-.241,length/n-.009,.36,.158,.061,-.147)
-      // A welt along the leading edge and soft, pinched corners on loose cushions.
-      add('book',u,.39,.416,length/n-.075,.005,.005)
-      if(i%2===0){
-        const cloth=i%4===0?'orange':'red',pitch=-.29+rand()*.14,tilt=rand()*.31-.16
-        const clothGeo=new T.BoxGeometry(.423,.417,.108,10,10,3),p=clothGeo.attributes.position
-        for(let j=0;j<p.count;j++){
-          const a=p.getX(j)/.2115,b=p.getY(j)/.2085,c=p.getZ(j)/.054
-          const loft=(1-a*a)*(1-b*b)
-          const seam=1-.18*(1-c*c)
-          p.setXYZ(j,.2115*a*(1-.09*(1-b*b))*seam,.2085*b*(1-.07*(1-a*a))*seam,
-            c*(.035+.084*loft+.003*Math.sin(24*a+8*b)))
-        }
-        clothGeo.computeVertexNormals()
-        const k=u+.118
-        put(cloth,clothGeo.rotateZ(tilt),x+k*Math.cos(angle)-.042*Math.sin(angle),.655,
-          z-.042*Math.cos(angle)-k*Math.sin(angle),pitch,angle)
+      const lengthPanel=length/n
+      add('wood',u,.159,.229,lengthPanel-.066,.145,.026,.008)
+      add('wood',u,.217,.254,.19,.014,.032,.006)
+      cushion('linen',u,.39,.054,lengthPanel-.012,.15,.707,-.012)
+      cushion('linen',u,.611,-.239,lengthPanel-.013,.173,.335,pi/2-.133)
+      if(i%2===0||i===n-1){
+        const cloth=i%4===0?'ochreCloth':'rust',pitch=pi/2-.36+rand()*.15,tilt=rand()*.38-.19
+        cushion(cloth,u+(i===0?-.15:.11),.659,-.023,.435,.229,.426,pitch,tilt,true)
       }
     }
   }
@@ -178,8 +248,10 @@ export function interiors(emit) {
       p('wood',.329*s,.464,.014,.085,.064,.717)
       p('wood',.329*s,.33,-.286,.049,.594,.06,-.149)
     }
-    p('cream',0,.299,.051,.618,.157,.673,-.071,.068)
-    p('cream',0,.508,-.266,.625,.56,.163,-.29,.078)
+    p('wood',0,.203,0,.62,.045,.58,-.071,.01)
+    p('wood',0,.508,-.34,.62,.491,.035,-.29,.01)
+    pad('linen',x+.051*Math.sin(angle),.299,z+.051*Math.cos(angle),.618,.157,.673,-.071,angle)
+    pad('linen',x-.255*Math.sin(angle),.555,z-.255*Math.cos(angle),.625,.163,.496,pi/2-.29,angle)
   }
   lounge(-4.29,2.91,.54)
   lounge(-2.14,2.76,-.48)
@@ -192,8 +264,20 @@ export function interiors(emit) {
     }
     for(let i=0;i<86;i++)box('book',-2.95+side*1.783,.008,2.914+.03*i,.048+rand()*.022,.006,.011)
   }
-  box('wood',-2.35,.143,4.56,.946,.278,.426,.022)
+  // Two recessed trestles and a continuous lower shelf express the
+  // cantilever. The lighter strip suggests sapwood in the black walnut.
+  for(const s of [-1,1]){
+    box('wood',-2.35+s*.443,.153,4.56,.06,.269,.447,.011)
+    box('wood',-2.35+s*.443,.034,4.56,.136,.031,.51,.008)
+  }
+  box('wood',-2.35,.114,4.56,1.293,.038,.548,.016)
   box('wood',-2.35,.307,4.56,1.727,.05,.778,.024)
+  box('book',-2.35,.3324,4.319,1.68,.001,.012)
+  box('book',-2.35,.3324,4.337,1.68,.001,.003)
+  for(let i=0;i<3;i++){
+    box(['rust','blue','leather'][i],-2.28,.147+i*.032,4.614,.356,.031,.235,.005,0,.055*i)
+    box('cream',-2.28,.147+i*.032,4.624,.348,.022,.22,0,0,.055*i)
+  }
   box('book',-2.681,.355,4.64,.261,.046,.319,0,0,.31)
   box('cream',-2.676,.38,4.64,.215,.007,.257,0,0,.31)
   pot('blue',-1.998,.333,4.46,[[.045,0],[.123,.013],[.176,.068],[.17,.071],[.093,.027],[.002,.021]])
@@ -207,10 +291,16 @@ export function interiors(emit) {
       p('wood',a*.197,h/2,b*.187,.04,h,.04)
     }
     p('wood',0,.392,0,.473,.06,.456,.016)
-    p('orange',0,.448,.021,.444,.063,.425,.025)
+    pad('rust',x+.021*Math.sin(rot),y+.448,z+.021*Math.cos(rot),.444,.063,.425,0,rot)
     p('wood',0,.728,-.189,.476,.135,.044,.017)
+    p('wood',0,.568,-.189,.387,.019,.023,.005)
+    for(const s of [-1,1]){
+      p('wood',s*.197,.178,0,.026,.027,.373)
+      p('brass',s*.197,.728,-.212,.017,.017,.005)
+    }
   }
   // Drop-leaf table and the buffet with stacked cantilevered shelves.
+  for(const x of [-3.88,-1.825])box('wood',x,1.37,-6.54,.065,1.344,.083)
   box('wood',-2.85,.389,-6.414,2.14,.778,.52)
   box('wood',-2.85,.797,-6.414,2.19,.042,.551,.017)
   for(const x of [-3.6,-2.86,-2.12])for(let i=0;i<4;i++){
@@ -247,9 +337,9 @@ export function interiors(emit) {
     box('cream',-8.222,1.819,z,.377,.698,.62)
     box('brass',-8.022,1.56,z,.026,.097,.022)
   }
-  box('black',-8.146,.871,-6.839,.639,.044,3.825)
+  box('black',-8.146,.871,-6.839,.668,.044,3.825,.009)
   box('cream',-6.713,.42,-8.545,2.21,.84,.586)
-  box('black',-6.713,.865,-8.545,2.247,.05,.596)
+  box('black',-6.713,.865,-8.545,2.247,.05,.671,.011)
   box('brass',-6.67,.898,-8.494,.754,.024,.414,.011)
   box('black',-6.67,.911,-8.494,.714,.012,.374)
   cylinder('brass',-6.67,1.064,-8.728,.016,.016,.347)
@@ -264,6 +354,138 @@ export function interiors(emit) {
   box('brass',-5.33,.603,-5.076,.036,.034,.672,.013)
   for(const z of [-5.371,-4.783])box('brass',-5.36,.603,z,.072,.036,.038)
 
+  // Enamel drawer fronts, counter equipment and an inset drying rack.
+  for(let i=0;i<4;i++){
+    const x=-7.55+i*.555
+    box('cream',x,.422,-8.231,.54,.79,.029,.008)
+    box('brass',x+.173,.69,-8.199,.16,.017,.031,.004)
+  }
+  for(const z of [-8.43,-7.8,-7.17,-6.54,-5.91,-5.28]){
+    box('cream',-7.82,.38,z,.013,.59,.594,.005)
+    box('cream',-7.82,.764,z,.013,.139,.594,.005)
+    box('black',-7.81,.68,z,.005,.006,.6)
+  }
+  box('wood',-8.072,.912,-6.702,.393,.034,.513,.013)
+  box('black',-8.088,.938,-6.607,.038,.019,.172,.004,0,.25)
+  box('bronze',-8.132,.939,-6.791,.051,.003,.201,0,0,.25)
+  for(const z of [-7.427,-7.638,-7.849]){
+    cylinder('cream',-8.155,1.012,z,.087,.089,.235)
+    cylinder('blue',-8.155,1.137,z,.085,.092,.026)
+    oval('brass',-8.155,1.16,z,.016,.018,.016)
+    for(const dy of [.941,1.092])cylinder('blue',-8.155,dy,z,.09,.09,.012)
+  }
+  for(let i=0;i<8;i++){
+    cylinder('brass',-7.446+i*.046,.904,-8.497,.006,.006,.391,pi/2)
+  }
+  for(let i=0;i<4;i++){
+    cylinder('cream',-7.43+i*.068,1.036,-8.509,.131,.131,.015,0,pi/2-.135)
+    put('blue',new T.TorusGeometry(.117,.003,6,36),-7.422+i*.068,1.036,-8.509,0,pi/2,.135)
+  }
+  pot('green',-5.927,.892,-8.544,[[.064,0],[.103,.026],[.112,.139],[.092,.147],[.087,.131],[.064,.017]])
+  foliage(-5.927,.89,-8.544,.74)
+  // Flush nine-inch kitchen tiles. The modern conservation floor matches
+  // the red of the original. It terminates at the timber threshold.
+  const tile=.2286
+  box('grout',-6.998,.006,-6.852,3.126,.012,4.36)
+  for(let i=0;i<14;i++)for(let j=0;j<19;j++){
+    const x=-8.53+i*tile,z=-9.02+j*tile
+    box('quarry',x+tile/2,.014,z+tile/2,tile-.002,.006,tile-.002)
+  }
+  // Twin rails and a wall-hung cabinet above the bed with overlapping
+  // walnut fronts. Inset pulls keep clear of the shallow sleeping area.
+  for(const z of [-3.61,-2.62]){
+    box('wood',-.795,4.11,z,.223,.48,.981,.008)
+    for(const dy of [-.106,.108]){
+      box('wood',-.922,4.11+dy,z,.032,.205,.964,.005)
+      box('brass',-.945,4.092+dy,z-.331,.014,.022,.184,.004)
+    }
+  }
+  box('wood',-.83,3.854,-3.11,.32,.046,2.073,.012)
+  for(const y of [3.47,3.824,4.235])box('wood',-2.073,y,-4.652,1.91,.039,.249,.007)
+  books(-2.90,3.49,-4.64,12)
+  pot('blue',-1.49,3.492,-4.65,[[.048,0],[.086,.092],[.047,.17],[.038,.226],[.031,.22],[.024,.12]])
+  books(-2.125,3.844,-4.638,13)
+  pot('cream',-2.697,3.848,-4.65,[[.034,0],[.088,.028],[.087,.06],[.073,.04],[.001,.013]])
+  for(const i of [-1,1]){
+
+    box('wood',-2.07+i*.912,3.856,-4.732,.037,.812,.062)
+  }
+
+  // The study cabinet stands clear of the study light. Small paper edges,
+  // bindings, a writing tray and brass fittings catch grazing reflected light.
+  box('wood',-8.296,5.78,-7.177,.39,.048,1.018,.012)
+  box('wood',-8.332,5.435,-7.141,.288,.659,.921)
+  for(let j=0;j<4;j++){
+    box('wood',-8.164,5.212+.151*j,-7.166,.041,.14,.922,.006)
+    box('brass',-8.131,5.231+.151*j,-7.166,.025,.014,.15,.004)
+  }
+  box('leather',-6.923,5.853,-7.92,.293,.007,.244,.004)
+  box('brass',-6.924,5.866,-7.876,.197,.009,.023,.003)
+  cylinder('bronze',-6.874,5.903,-7.996,.033,.051,.094)
+  for(let i=0;i<4;i++)cylinder(i%2?'wood':'black',-6.878+.012*i,5.971,-7.985,.003,.004,.117+i*.017,0,.142*i-.3)
+  // Recessed picture ledge and ceramics facing the window seat.
+  box('wood',-4.763,1.294,-3.02,.244,.047,1.998,.008)
+  for(const z of [-3.68,-2.37])box('bronze',-4.825,1.194,z,.092,.183,.035)
+  for(let i=0;i<3;i++){
+    const s=[.81,1,.62][i]
+    pot(i===1?'green':'bronze',-4.776,1.319,-3.728+i*.216,[[.04,0],[.098*s,.12*s],[.039*s,.189*s],[.038*s,.242*s],[.028*s,.24*s],[.024*s,.161*s]])
+  }
+  // Main bathroom, HABS PA-5346 sheet 5. The small cork modules, inset
+  // bath, white ceramic and rail hardware are a walkthrough interpretation.
+  const A=2.72
+  for(let i=0;i<8;i++)for(let j=0;j<12;j++){
+    const u=-.225+.25*i,v=-2.9125+.225*j
+    box('cork',u,A+.012,v,.248,.021,.223)
+    if(j<2||j>6)box('cork',-.244,A+.125+.25*i,v,.031,.248,.223)
+    box('cork',1.535,A+.125+.25*i,v,.031,.248,.223)
+  }
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+    box('cork',-.225+.25*i,A+.125+.25*j,-3.012,.248,.248,.024)
+  }
+  box('cork',.662,A+.32,-.118,1.9,.64,.08)
+  // Tub surround, enamel lip and hollow bowl. Open towards the room.
+  for(const z of [-.259,-.985])box('enamel',.66,A+.25,z,1.65,.465,.092,.032)
+  for(const x of [-.118,1.438])box('enamel',x,A+.25,-.621,.105,.465,.719,.023)
+  box('enamel',.66,A+.089,-.62,1.615,.127,.71,.041)
+  cylinder('chrome',1.227,A+.155,-.635,.031,.031,.006)
+  for(const z of [-.53,-.77]){
+    cylinder('chrome',1.412,A+.532,z,.029,.029,.096)
+    box('chrome',1.411,A+.585,z,.105,.014,.017,.007)
+  }
+  cylinder('chrome',1.413,A+.599,-.651,.023,.023,.232)
+  cylinder('chrome',1.318,A+.708,-.651,.022,.022,.201,0,pi/2)
+  cylinder('chrome',1.226,A+.681,-.651,.022,.022,.063)
+  for(const z of [-1.229,-2.015])cylinder('chrome',1.44,A+1.251,z,.018,.018,.162,0,pi/2)
+  cylinder('chrome',1.361,A+1.251,-1.622,.014,.014,.817,pi/2)
+  for(const sign of [-1,1])box('linen',1.355+sign*.024,A+.954,-1.61,.03,.619,.467,.014)
+  for(let i=0;i<3;i++)box('rust',1.324,A+.697+i*.014,-1.61,.005,.006,.465)
+  // The tapered pedestal ends below the waste fitting, leaving a hollow basin.
+  pot('enamel',.127,A+.021,-2.659,[[.135,0],[.135,.018],[.125,.029],[.098,.068],[.078,.55],[.082,.625],[.114,.69]])
+  pot('enamel',.127,A+.694,-2.659,[[.076,0],[.158,.02],[.224,.053],[.274,.095],[.298,.143],[.298,.159],[.286,.166],[.253,.166],[.242,.156],[.222,.116],[.19,.084],[.128,.061],[.032,.044],[.001,.044]])
+  cylinder('chrome',.127,A+.739,-2.659,.025,.025,.007)
+  cylinder('black',.127,A+.743,-2.659,.017,.017,.003)
+  box('enamel',.127,A+.816,-2.918,.421,.081,.127,.022)
+  for(const x of [.016,.238]){
+    cylinder('chrome',x,A+.862,-2.922,.03,.035,.017)
+    cylinder('chrome',x,A+.889,-2.922,.012,.017,.052)
+    for(const angle of [0,pi/2])box('chrome',x,A+.917,-2.922,.078,.011,.014,.005,0,angle)
+    cylinder('enamel',x,A+.923,-2.922,.014,.014,.007)
+  }
+  cylinder('chrome',.128,A+.928,-2.923,.014,.022,.159)
+  cylinder('chrome',.128,A+1.001,-2.844,.015,.015,.175,pi/2)
+  cylinder('chrome',.128,A+.984,-2.763,.017,.017,.044)
+  box('chrome',.13,A+1.49,-2.969,.676,.769,.027,.012)
+  box('mirror',.13,A+1.49,-2.949,.641,.734,.013)
+  box('glow',.13,A+1.927,-2.931,.624,.038,.057,.014)
+  box('enamel',1.163,A+.393,-2.849,.526,.758,.215,.059)
+  box('enamel',1.163,A+.778,-2.849,.532,.035,.224,.016)
+  box('chrome',.958,A+.7,-2.726,.081,.024,.027,.009)
+  const bowl=(mat,profile)=>put(mat,new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),40)
+    .scale(1,1,1.38),1.162,A,-2.522)
+  bowl('enamel',[[.139,.021],[.139,.048],[.118,.064],[.1,.138],[.112,.205],[.146,.23],[.181,.268],[.211,.334],[.221,.355],[.221,.387],[.212,.394],[.157,.393]])
+  bowl('cream',[[.18,.396],[.214,.398],[.216,.415],[.185,.42]])
+  bowl('enamel',[[.183,.422],[.215,.423],[.218,.432],[.211,.445],[.16,.452],[.001,.454]])
+  for(const x of [1.061,1.263])cylinder('chrome',x,A+.409,-2.787,.016,.016,.052)
   function bed(x,z,w,y){
     box('wood',x,y+.128,z,1.85,.252,w-.142)
     box('wood',x,y+.257,z,2.033,.055,w,.022)
@@ -278,12 +500,16 @@ export function interiors(emit) {
         v-Math.sign(v)*excess*(1-.055*Math.cos(32*u)))
     }
     spread.computeVertexNormals()
-    put('orange',spread,x-.39,y+.529,z)
+    put('rust',spread,x-.39,y+.529,z)
+    for(const u of [-.126,-.094,-.074,.133]){
+      box('ochreCloth',x+u,y+.539,z,.012,.007,w-.051,.003)
+    }
+    pad('ochreCloth',x-.757,y+.557,z,.312,.066,w-.016,0,0,.013)
     const count=w>1.3?2:1
     for(let i=0;i<count;i++){
       const vz=z+(i-.5*(count-1))*w/count
-      box('cream',x+.648,y+.573,vz,.483,.162,w/count-.153,.078,0,.033*i,.092)
-      box('book',x+.648,y+.574,vz,.489,.006,w/count-.138,.003,0,.033*i,.092)
+      pad('linen',x+.648,y+.575,vz,.473,.187,w/count-.124,.027,.02*i,.088,true)
+
     }
     for(const side of [-1,1]){
       box('wood',x+.834,y+.691,z+side*(w*.5-.113),.274,.033,.223,.014)
@@ -314,6 +540,8 @@ export function interiors(emit) {
       box(['blue','book','red','cream','green','leather'][Math.floor(rand()*6)],
         -5.801,5.383+j*.353+h/2,z,.254,h,t)
       box('brass',-5.93,5.383+j*.353+h*.81,z,.006,.007,t*.69)
+      box('cream',-5.802,5.383+j*.353+h,z,.233,.003,t-.009)
+      for(const q of [.17,.22,.73])box('book',-5.93,5.383+j*.353+h*q,z,.004,.003,t*.9)
       z+=t+.005
     }
   }

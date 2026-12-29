@@ -1,9 +1,12 @@
+import {cast} from './barcelona-cast.mjs'
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
 
 // Original small-scale interpretation of the gesture of Kolbe's Morgen.
 // Each section is [centre X,Y,Z, lateral radius, depth radius] in millimetres.
 // The figure looks along +Z and stands on Y = 0. Placement belongs to the site.
 export function bronze(emit) {
+  const volumes=[]
+  let join=true
   function form(sections, sides = 16, shape, up = [1, 0, 0]) {
     const positions = [], uv = [], indices = []
     const centres = sections.map(row => new Vector3(...row))
@@ -38,7 +41,8 @@ export function bronze(emit) {
     g.setAttribute('uv', new Float32BufferAttribute(uv, 2))
     g.setIndex(indices)
     g.computeVertexNormals()
-    emit(g)
+    if(join)volumes.push(g)
+    else emit(g)
   }
 
   // Weight on the right foot, the other knee projected forward.
@@ -71,8 +75,8 @@ export function bronze(emit) {
   // Twist the trunk away from the loaded hip and incline the shoulder line.
   form([
     [-7,749,-9,32,45],[-7,774,-8,89,85],[-6,807,-9,146,112],
-    [-10,864,-13,163,116],[-14,915,-11,156,111],[-12,967,-8,138,99],
-    [-8,1011,-12,122,93],[0,1052,-20,113,88],[11,1093,-29,113,92],
+    [-16,864,-13,171,119],[-22,915,-11,162,112],[-16,967,-8,140,99],
+    [-12,1011,-12,127,93],[0,1052,-20,113,88],[11,1093,-29,113,92],
     [17,1146,-32,122,101],[24,1197,-30,133,106],[27,1249,-29,137,107],
     [30,1292,-27,139,102],[34,1338,-26,153,87],[37,1377,-24,160,79],
     [35,1402,-22,125,65],[35,1425,-22,69,55],[37,1457,-16,48,52],
@@ -80,11 +84,15 @@ export function bronze(emit) {
   ],32,(p,i,a)=>{
     p.y += Math.cos(a) * (i < 6 ? -9 : i < 17 ? 16 : 0)
     p.z += Math.cos(a) * (i < 8 ? 12 : -18)
-    if (i >= 10 && i <= 12) p.z += Math.max(0,Math.sin(a)) * Math.abs(Math.sin(a*2)) * (i===11 ? 26 : 13)
+    if (i >= 9 && i <= 13 && Math.sin(a)>0) {
+      const x=p.x-[17,24,27,30,34][i-9]
+      p.z += Math.exp(-(((Math.abs(x)-65)/44)**2))*[3,21,34,19,4][i-9]
+    }
   })
 
   // Head, tilted up and turned to the extended hand. Brow, cheeks and nose
   // are sculpted into the section contour so that the silhouette stays intact.
+  join=false
   const head = [
     [0,-103,57,15,13],[0,-96,43,32,31],[0,-82,29,45,46],
     [0,-65,16,54,61],[0,-60,13,55,67],[0,-55,11,57,65],
@@ -94,15 +102,17 @@ export function bronze(emit) {
     [0,86,-14,42,46],[0,96,-16,22,25],[0,99,-16,8,10]
   ]
   function turn(p) {
-    p.applyAxisAngle(new Vector3(1,0,0),-.27)
-      .applyAxisAngle(new Vector3(0,1,0),-.42)
-      .add(new Vector3(46,1564,9))
+    p.applyAxisAngle(new Vector3(1,0,0),-.36)
+      .applyAxisAngle(new Vector3(0,1,0),-.54)
+      .add(new Vector3(44,1561,7))
   }
-  form(head,36,(p,i,a)=>{
+  form(head,72,(p,i,a)=>{
     if (Math.sin(a)>0) {
       const ridge = [0,0,0,0,0,0,3,16,19,14,9,4,0][i] ?? 0
       p.z += ridge * Math.exp(-((p.x/12)**2))
-      if (i===10) p.z -= 6*Math.exp(-(((Math.abs(p.x)-29)/19)**2))
+      if (i===5) p.z+=4*Math.exp(-((p.x/18)**2))
+      if (i===9) p.z+=2.8*Math.exp(-(((Math.abs(p.x)-29)/12)**2))
+      if (i===10) p.z -= 7*Math.exp(-(((Math.abs(p.x)-29)/19)**2))
       if (i===8) p.z += 5*Math.exp(-(((Math.abs(p.x)-33)/18)**2))
     }
     turn(p)
@@ -126,6 +136,7 @@ export function bronze(emit) {
     [0,-12,-103,38,34],[0,6,-96,27,19]
   ],14,turn)
 
+  join=true
   // One arm shields the face, the other reaches above the head. Palms and
   // individual fingers follow a common wrist frame, with a slight natural curl.
   form([
@@ -141,6 +152,8 @@ export function bronze(emit) {
     [276,1652,2,33,34],[271,1688,23,36,37],[247,1730,50,37,37],
     [209,1776,81,31,32],[172,1816,108,24,26],[147,1841,124,23,19]
   ],16)
+  emit(cast(volumes))
+  join=false
   function hand(origin,direction,widthAxis) {
     const d = new Vector3(...direction).normalize()
     const n = new Vector3(...widthAxis).cross(d).normalize()

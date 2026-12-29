@@ -1,6 +1,6 @@
 import * as T from 'three'
-import type {Navigation} from '../visit/Promenade'
-import { X, Z, route, walkable, surface, eye, unit } from './plan'
+import type {Navigation,Visitor} from '../visit/Promenade'
+import { X, Z, route, walkable, surface, eye, unit } from './plan.ts'
 
 export const path = new T.CatmullRomCurve3(route.map(([x,z])=>new T.Vector3(x,0,z)))
 // Yaw and pitch keyframes along arc length. Pause the gaze on the Alpine slab,
@@ -33,4 +33,13 @@ export const barcelonaWalk:Navigation={
   guideAt,duration:48,
   position:({x,z})=>[X(x),surface(x,z)+eye,Z(z)],
   move:(p,dx,dz)=>({...p,...move(p.x,p.z,dx/unit,dz/unit)})
+}
+
+// Spawn in the same grid as collision checks (not renderer world metres).
+const stop=(x:number,z:number,deg:number,tilt=-6)=>({x,z,yaw:T.MathUtils.degToRad(deg),pitch:T.MathUtils.degToRad(tilt)})
+export const barcelonaStops:Record<string,Visitor>={
+  entry:guideAt(0), bench:stop(21.3,5.87,76),pool:stop(21.75,11.44,91,-11),
+  detail:stop(37.32,10.96,-23),column:stop(34.75,11.06,66),
+  gallery:stop(27.5,6.65,-55),court:stop(46.25,8.35,-25,-7),
+  morgen:stop(46.38,4.24,-52,-9)
 }

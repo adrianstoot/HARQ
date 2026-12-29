@@ -51,11 +51,12 @@ export function surface(x:number,z:number){
   if (inside(x,z,[36,13,39,16])) return -rise*(x-36)/3
   return platform.some(rect=>inside(x,z,rect,.00001)) ? 0 : -rise
 }
+const obstacles:Rect[]=[...furniture,[2.69,-1.47,6.18,-.86],[1.2,-2.93,4.66,-2.63]]
 export function walkable(x:number,z:number){
   if(x < -3 || x>55 || z < -6.9 || z>22) return false
   if(z<0 && (x>10 && x<25 || x>33 || (x<10&&z< -6))) return false
   if(pools.some(p=>inside(x,z,p,.14))) return false
-  if(furniture.some(r=>inside(x,z,r,.14))) return false
+  if(obstacles.some(r=>inside(x,z,r,.14))) return false
   if(colX.some(cx=>colZ.some(cz=>Math.hypot(x-cx,z-cz)<.25))) return false
   for(const [,a,b,c,d,t] of panels) if(inside(x,z,[a,b,c,d],.14+t/(unit*2))) return false
   return true

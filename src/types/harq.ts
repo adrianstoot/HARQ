@@ -36,6 +36,7 @@ export type Work3DId =
   | 'versalles'
   | 'crystal-palace'
   | 'narkomfin'
+  | 'casa-farnsworth'
   | 'pabellon-barcelona'
   | 'casa-cascada'
   | 'villa-savoye'

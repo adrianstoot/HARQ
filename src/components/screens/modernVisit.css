@@ -78,3 +78,37 @@
 .mv-shot button{border-color:#e4bf8770}
 .mv-shot output{display:block;color:#ffdfad;font-size:12px}
 @media(max-height:500px){.mv-head h1{font-size:18px}.mv-head p{display:none}.mv-place{padding:10px}.mv-place h2{font-size:17px}.mv-place p{font-size:11px}}
+
+/* Bear Run field notes and in-place door controls. */
+#root .hq-shell[data-v7-theme] .fw-visit .mv-head{color:#fff7e6;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.fw-visit .mv-head h1{font-size:clamp(23px,2.1vw,36px);color:#fff7e6}
+.fw-visit .mv-head p{color:#fbf0df}
+.fw-visit .mv-tools,.fw-visit .mv-dock,.fw-visit .mv-place,.fw-visit .mv-panel{background:linear-gradient(140deg,#282821ed,#121917eb);border:1px solid #f4e3ba40;border-radius:16px}
+.fw-visit .mv-tools [aria-pressed=true]{color:var(--gold);background:#ecd6a619}
+.fw-door{position:absolute;bottom:calc(var(--edge) + 61px);left:50%;transform:translateX(-50%);z-index:5}
+.fw-visit .fw-door button{color:#fff1cf;background:#1a1e1bf0;border:1px solid #eac99488;box-shadow:0 6px 24px #1510074f;padding:9px 13px}
+.fw-door kbd{font:11px monospace;border:1px solid #ebc88e7a;border-radius:4px;padding:3px 6px}
+.fw-inspect .mv-stage canvas{cursor:crosshair}
+.fw-visit .fw-sheet{width:min(330px,calc(100% - var(--edge)*2));padding:20px;overscroll-behavior:contain}
+.fw-notes small{color:var(--gold);font:10px 'IBM Plex Mono',monospace;letter-spacing:.13em}
+.fw-notes h2{margin:11px 0 8px;font:normal 24px/1.1 Georgia,serif;color:#fff4db}
+.fw-notes p{font-size:13px;line-height:1.55;color:#f6f1e7}
+.fw-links,.fw-probe{display:flex;align-items:center;gap:12px;font-size:11px;margin:12px 0}
+.fw-notes .fw-links button{color:var(--gold);border:1px solid #ffe6aa4d;padding-inline:9px}
+.fw-links a:hover{text-decoration:underline}
+.fw-notes select{padding:8px 11px;width:100%;border-radius:8px;background:#121514;border:1px solid #f7ebd12e;color:#ffe9bc;font-size:12px}
+.fw-probe{margin-bottom:0;color:#e1d8c8;gap:7px}
+@media(max-width:850px){.fw-visit .mv-tools span,.fw-door kbd{display:none}.fw-visit .fw-door{bottom:calc(var(--edge) + 161px)}}
+@media(max-width:720px){
+  .fw-visit .mv-head h1{font-size:19px;margin-top:8px}
+  .fw-visit .mv-tools{top:8px;padding:3px}
+  .fw-visit .mv-tools button{padding-inline:7px}
+  .fw-visit .mv-head p{display:none}
+  .fw-visit .fw-sheet,.fw-visit .mv-panel{top:78px;max-height:calc(100% - 162px)}
+  .fw-visit .fw-sheet{padding:14px}
+  .fw-notes p{font-size:12px}
+  .fw-visit .mv-place{bottom:75px}
+}
+@media(max-height:500px){.fw-visit .fw-sheet{top:56px;max-height:calc(100% - 130px)}}
+
+.fw-notes .mv-close{position:absolute;right:9px;top:8px}

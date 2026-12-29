@@ -1,3 +1,4 @@
+import {bakeContact} from './fallingwater-contact.mjs'
 // Run with Node 24 from the repository root. Coordinates in metres, Y up.
 // Mesh batches share a single draw call per layer/finish. Bake the room's
 // diffuse occlusion here so it stays stable on mobile, even under the canopy.
@@ -179,3 +180,4 @@ bronze(g=>emit('ornament','bronze',g.rotateY(-.94).translate(sx,.165,sz)))
 // Position, normal, UV, scalar AO. Float geometry preserves the fine joinery.
 // Length-prefixed aligned directory, then one interleaved buffer and index per batch.
 writeVisit('public/assets/barcelona/pavilion.bin',batches)
+bakeContact(batches,'public/assets/barcelona/contact.png',[0],13,.6)

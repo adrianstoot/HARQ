@@ -5,6 +5,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {writeVisit} from './write-visit.mjs'
+import {bakeContact} from './fallingwater-contact.mjs'
 import {bakeAO} from './fallingwater-ao.mjs'
 import {interiors,obstacles} from './fallingwater-interior.mjs'
 const folder='public/assets/fallingwater/'
@@ -26,6 +27,13 @@ function emit(layer,mat,g,shade=1,project=false){
       u=(Math.abs(nx)>.5?z:x)+du
       w=(Math.abs(ny)>.5?z:y)+dv
     }
+    // Locally chip arrises without changing the bearing plane of each course.
+    if(mat==='sandstone'){
+      const d=Math.sin(x*147+z*13.53+y*23)
+      v.push(x+.004*d,y+.004*Math.cos(x*52+z*82+y*11),z+.006*d,nx,ny,nz,u,w,
+        shade*(ny<-.5?.52:1))
+      continue
+    }
     const ao=shade*(ny<-.5?.74:1)
     v.push(x,y,z,nx,ny,nz,u,w,Math.min(1,ao))
   }
@@ -35,7 +43,7 @@ function emit(layer,mat,g,shade=1,project=false){
 }
 function box(layer,mat,x,y,z,w,h,d,shade=1,round=0){
   if(Math.min(w,h,d)<=.00001)throw new Error(JSON.stringify({mat,x,y,z,w,h,d}))
-  const step=mat==='ochre'?.36:mat==='flag'?.25:100
+  const step=mat==='ochre'?.28:mat==='flag'?.25:100
   const g=round?new RoundedBoxGeometry(w,h,d,1,round):new T.BoxGeometry(w,h,d,Math.ceil(w/step),Math.ceil(h/step),Math.ceil(d/step))
   emit(layer,mat,g.translate(x,y,z),shade,true)
 }
@@ -58,7 +66,7 @@ function stone(a,b,c,d,lo,hi){
     while(i<end-.25){
       let j=Math.min(end,i+6+r()*19)
       if(end-j<4)j=end
-      const t=.32+r()**3*1.6
+      const t=.36+r()**2*1.56
       // The coursing wraps the end of each wall, including the chimney piers.
       const start=i===(long?a:b)?i-t:i, finish=j===end?j+t:j-.135
       const x0=long?start:a-t,x1=long?finish:c+t,z0=long?b-t:start,z1=long?d+t:finish
@@ -114,7 +122,7 @@ function tray(a,b,c,d,y,thick=.46,layer='structure'){
 }
 function rail(a,b,c,d,y,h=.94){
   // Continuous rounded parapet and slab edge, outside the flagstone courses.
-  core(a-.14,b-.14,c+.14,d+.14,y-(y===B?.34:.46),y+h,1,.06)
+  core(a-.14,b-.14,c+.14,d+.14,y-(y===B?.34:.46)-.004,y+h,1,.072)
   stop(a,b,c,d,y,y+h)
 }
 // Mullions and horizontal steel casements. Keep terrace doors open.
@@ -189,7 +197,7 @@ glazing(320,537,458,537,1,2.26,9,1)
 glazing(458,497,458,538,0,2.26,2,1)
 glazing(466,452,528,452,0,2.26,3,3)
 glazing(528,411,528,432,0,2.26,1,1)
-glazing(330,259,385,259,.75,2.26,4)
+// The dining buffet backs onto the solid north wall.
 glazing(470,330,506,330,0,2.26,2,2)
 // Hanging stair and sliding glazed hatch. Open half reveals the descent.
 for(let i=0;i<16;i++){
@@ -224,7 +232,12 @@ rail(73,202,240,207,A,.95)
 core(532,411,537,580,A-.44,A-.24)
 for(let j=0;j<10;j++)core(464,415+j*17.65,535,418+j*17.65,A-.44,A-.24)
 for(let i=0;i<3;i++)core(122+26*i,165,125+26*i,203,A-.45,A-.13)
-stone(416,304,423,403,A,4.76)
+stone(416,304,423,358,A,4.76)
+stone(416,379,423,403,A,4.76)
+stone(423,345,463,348,A,4.76)
+core(416,358,423,379,4.66,4.76)
+core(423,405,463,412,A,A+.64)
+stop(423,405,463,412,A,A+.64)
 stone(463,306,470,410,A,4.76)
 stone(489,322,543,334,A,5.15)
 stone(533,333,543,403,A,5.15)
@@ -235,7 +248,8 @@ stone(531,290,613,304,A,4.76)
 glazing(313,383,313,404,A,4.76,1,2)
 glazing(318,405,360,405,A,4.76,3,1)
 glazing(383,405,417,405,A,4.76,2,1)
-glazing(417,412,532,412,A,4.76,7,3)
+glazing(417,412,463,412,A+.64,4.76,3,2)
+glazing(463,412,532,412,A,4.76,4,3)
 glazing(246,227,246,285,A,4.76,4,3)
 glazing(248,322,308,322,A,4.76,4,3)
 glazing(335,225,388,225,A,4.76,3)
@@ -288,6 +302,7 @@ for(const [i,x,z,u,v] of obstacles){
   const y=[0,A,B][i]
   walls.push([x,z,u,v,y,y+1.45])
 }
+bakeContact(batches,folder+'contact.png')
 bakeAO(batches)
 writeVisit(folder+'house.bin',batches)
 const stairs=flights.map(({x0,x1,z0,z1,lo,hi})=>({x0:X(x0),x1:X(x1),z0:Z(z0),z1:Z(z1),lo,hi}))
