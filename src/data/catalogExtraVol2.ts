@@ -1150,6 +1150,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     eraId: 'movimiento-moderno',
     category: 'residential',
     architectId: 'mies',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     title: { es: 'Bloque de Viviendas de la Weissenhofsiedlung', en: 'Weissenhof Estate Apartment Block' },
     architect: { es: 'Ludwig Mies van der Rohe (director del plan y bloque)', en: 'Ludwig Mies van der Rohe (master planner & block)' },
     topic: { es: 'Vol. II · Mies van der Rohe · Vivienda Moderna', en: 'Vol. II · Mies van der Rohe · Modern Housing' },
