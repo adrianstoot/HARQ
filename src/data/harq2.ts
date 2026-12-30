@@ -76,6 +76,7 @@ const FULL_3D_STUDIO_IDS = new Set<string>([
   'estribanubes',
   'sede-pravda',
   'pabellon-sovietico-1925',
+  'esprit-nouveau',
 ]);
 
 function newWork(row: StudyRow, number: number): ArchiveWork {
