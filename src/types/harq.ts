@@ -39,6 +39,7 @@ export type Work3DId =
   | 'villa-tugendhat'
   | 'neue-nationalgalerie'
   | 'crown-hall-iit'
+  | 'pabellon-suizo-hannover'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'

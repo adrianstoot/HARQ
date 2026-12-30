@@ -2435,6 +2435,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: '51 × 51 m · H 9 m · 12 muros-pila de 37.000 vigas de alerce y pino (2.800 m³)', en: '51 × 51 m · H 9 m · 12 stacked walls of 37,000 larch & pine beams (2,800 m³)' },
     materials: { es: 'Madera maciza de alerce y pino suizo comprimida únicamente mediante resortes y cables tensores', en: 'Solid Swiss larch and pine stacked dry and held purely by steel tension springs' },
     img: 'pabellon-hannover.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Obra maestra de la arquitectura fenomenológica y ecológica de Peter Zumthor (Premio Pritzker 2009). Doce muros laberínticos formados por vigas de madera secándose al aire —unidas solo por compresión de cables sin un solo clavo ni adhesivo— envuelven al visitante en aroma a resina, luz filtrada y música en vivo; al cerrar la Expo, toda la madera se vendió intacta para construcción.',
       en: 'Masterpiece of phenomenological and circular architecture by Peter Zumthor (2009 Pritzker Laureate). Twelve labyrinthine stacks of air-drying Swiss timber—held solely by steel tension springs without nails or glue—enveloped visitors in pine scent, filtered daylight and live music before every beam was dismantled and reused.',

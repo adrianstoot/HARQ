@@ -323,15 +323,16 @@ export function pbrWhiteOakPanel(opts: {
   });
 }
 
-/** Architectural Formwork Concrete (smooth cast-in-place with subtle seam & tie holes). */
+/** Architectural Formwork Concrete (smooth cast-in-place with subtle seam & optional tie holes). */
 export function pbrArchConcrete(opts: {
   base?: string;
   repeatX?: number;
   repeatY?: number;
   roughness?: number;
+  tieHoles?: boolean;
   seed?: number;
 } = {}): THREE.MeshStandardMaterial {
-  const { base = '#b3afa6', repeatX = 6, repeatY = 2, roughness = 0.84, seed = 705 } = opts;
+  const { base = '#b3afa6', repeatX = 6, repeatY = 2, roughness = 0.84, tieHoles = true, seed = 705 } = opts;
   const rnd = mulberry32(seed);
   const S = 1024;
   const c = document.createElement('canvas'); c.width = S; c.height = S;
@@ -363,12 +364,14 @@ export function pbrArchConcrete(opts: {
     for (let rx = 0; rx < 2; rx++) {
       ctx.strokeRect(rx * pw + 1, ry * ph + 1, pw - 2, ph - 2);
       hCtx.strokeRect(rx * pw + 1, ry * ph + 1, pw - 2, ph - 2);
-      for (const tx of [rx * pw + pw * 0.25, rx * pw + pw * 0.75]) {
-        const ty = ry * ph + ph * 0.5;
-        ctx.fillStyle = 'rgba(68,64,58,0.48)';
-        ctx.beginPath(); ctx.arc(tx, ty, 4.5, 0, Math.PI * 2); ctx.fill();
-        hCtx.fillStyle = '#3c3c3c';
-        hCtx.beginPath(); hCtx.arc(tx, ty, 5, 0, Math.PI * 2); hCtx.fill();
+      if (tieHoles) {
+        for (const tx of [rx * pw + pw * 0.25, rx * pw + pw * 0.75]) {
+          const ty = ry * ph + ph * 0.5;
+          ctx.fillStyle = 'rgba(68,64,58,0.48)';
+          ctx.beginPath(); ctx.arc(tx, ty, 4.5, 0, Math.PI * 2); ctx.fill();
+          hCtx.fillStyle = '#3c3c3c';
+          hCtx.beginPath(); hCtx.arc(tx, ty, 5, 0, Math.PI * 2); hCtx.fill();
+        }
       }
     }
   }
