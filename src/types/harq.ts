@@ -41,6 +41,7 @@ export type Work3DId =
   | 'crown-hall-iit'
   | 'pabellon-suizo-hannover'
   | 'tribuna-lenin'
+  | 'estribanubes'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'
