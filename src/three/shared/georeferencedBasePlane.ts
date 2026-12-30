@@ -36,6 +36,7 @@ export const MONUMENT_3D_SITES: Record<string, GeorefMonumentSite> = {
   'cabanon-roquebrune-cap-martin': { lat: 43.7601, lng: 7.4628, spanM: 220, yOffset: -5.1, northDeg: 0, opacity: 0.42, innerCutout: false },
   'crown-hall-iit': { lat: 41.83318, lng: -87.62728, spanM: 420, yOffset: -0.05, northDeg: 0, opacity: 0.62, innerCutout: true },
   'pabellon-suizo-hannover': { lat: 52.3183, lng: 9.8112, spanM: 420, yOffset: -0.18, northDeg: 0, opacity: 0.56, innerCutout: true },
+  'tribuna-lenin': { lat: 55.7586, lng: 37.6186, spanM: 360, yOffset: -0.18, northDeg: 0, opacity: 0.46, innerCutout: true },
 };
 
 /**

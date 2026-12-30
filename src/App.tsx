@@ -62,6 +62,7 @@ const Tugendhat3DScreen = lazy(() => import('@/components/screens/ModernVisitScr
 const Berlin3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Berlin3DScreen })));
 const CrownHall3DScreen = lazy(() => import('@/components/screens/CrownHall3DScreen').then((m) => ({ default: m.CrownHall3DScreen })));
 const SwissPavilion3DScreen = lazy(() => import('@/components/screens/SwissPavilion3DScreen').then((m) => ({ default: m.SwissPavilion3DScreen })));
+const LeninTribune3DScreen = lazy(() => import('@/components/screens/LeninTribune3DScreen').then((m) => ({ default: m.LeninTribune3DScreen })));
 const Tourette3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Tourette3DScreen })));
 const Farnsworth3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Farnsworth3DScreen })));
 const Barcelona3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Barcelona3DScreen })));
@@ -134,6 +135,7 @@ const studioScreens = {
   'neue-nationalgalerie': Berlin3DScreen,
   'crown-hall-iit': CrownHall3DScreen,
   'pabellon-suizo-hannover': SwissPavilion3DScreen,
+  'tribuna-lenin': LeninTribune3DScreen,
   'la-tourette': Tourette3DScreen,
   'casa-farnsworth': Farnsworth3DScreen,
   'casa-cascada': Fallingwater3DScreen,

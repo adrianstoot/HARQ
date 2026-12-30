@@ -71,12 +71,17 @@ const HD_COVERS: Record<string, string> = {
   'tribuna-lenin': 'assets/works/reconstructions/tribuna-lenin.jpg',
 };
 
+const FULL_3D_STUDIO_IDS = new Set<string>([
+  'tribuna-lenin',
+]);
+
 function newWork(row: StudyRow, number: number): ArchiveWork {
   const images = plates[row.id] ?? [];
   const cover = images.find(image => !image.plan);
   const hdCover = HD_COVERS[row.id];
   const city = row.city, country = row.country;
   const geo = SITE_COORDS[row.id];
+  const hasStudio = FULL_3D_STUDIO_IDS.has(row.id);
   return {
     id: row.id, numberCode: 'M2·' + String(number).padStart(2, '0'),
     title: row.title, architect: { es: row.architect, en: row.architect },
@@ -88,7 +93,7 @@ function newWork(row: StudyRow, number: number): ArchiveWork {
     typology: row.typology, materials: row.materials, dimensions: row.dimensions,
     image: hdCover ?? cover?.src ?? 'assets/studies/' + row.id + '.svg',
     summary: row.summary, highlights: [], sources: row.sources?.length ? row.sources : ['Archivo HARQ · Vanguardias y Siglo XX'],
-    hasInteractive3D: false, isMandatoryRecognition: true,
+    hasInteractive3D: hasStudio, hasFull3DStudio: hasStudio, isMandatoryRecognition: true,
     study: { kind: row.kind, plates: images, diagram: !hdCover && !cover },
   };
 }
