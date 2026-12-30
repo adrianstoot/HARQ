@@ -74,6 +74,7 @@ const HD_COVERS: Record<string, string> = {
 const FULL_3D_STUDIO_IDS = new Set<string>([
   'tribuna-lenin',
   'estribanubes',
+  'sede-pravda',
 ]);
 
 function newWork(row: StudyRow, number: number): ArchiveWork {

@@ -42,6 +42,7 @@ export type Work3DId =
   | 'pabellon-suizo-hannover'
   | 'tribuna-lenin'
   | 'estribanubes'
+  | 'sede-pravda'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'

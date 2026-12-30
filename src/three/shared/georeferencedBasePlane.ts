@@ -38,6 +38,7 @@ export const MONUMENT_3D_SITES: Record<string, GeorefMonumentSite> = {
   'pabellon-suizo-hannover': { lat: 52.3183, lng: 9.8112, spanM: 420, yOffset: -0.18, northDeg: 0, opacity: 0.56, innerCutout: true },
   'tribuna-lenin': { lat: 55.7586, lng: 37.6186, spanM: 360, yOffset: -0.18, northDeg: 0, opacity: 0.46, innerCutout: true },
   estribanubes: { lat: 55.7582, lng: 37.5993, spanM: 480, yOffset: -0.22, northDeg: 0, opacity: 0.50, innerCutout: true },
+  'sede-pravda': { lat: 55.7652, lng: 37.6054, spanM: 380, yOffset: -0.18, northDeg: 0, opacity: 0.48, innerCutout: true },
 };
 
 /**
