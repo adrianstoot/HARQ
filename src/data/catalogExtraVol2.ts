@@ -1286,6 +1286,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: '67 × 36,6 m · luz interior sin columnas 36,6 m · H libre 5,5 m · 4 pórticos cada 18,3 m', en: '67 × 36.6 m · column-free span 36.6 m · clear H 5.5 m · 4 steel portals at 18.3 m' },
     materials: { es: 'Cuatro pórticos de acero pintado en negro grafito sobre cubierta, vidrio transparente/translúcido y travertino', en: 'Four graphite-black welded steel roof girders, clear/frosted glazing and travertine plinth' },
     img: 'crown-hall-iit.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'La realización más pura del concepto miesiano de «espacio universal». Toda la cubierta cuelga de cuatro monumentales vigas-pórtico de acero dispuestas por encima del techo, liberando un aula de arquitectura única de 2.400 m² sin un solo pilar interior.',
       en: 'Purest realization of Mies’s concept of “universal space.” The entire roof plane hangs from four monumental welded steel plate-girder portals rising above the roof, freeing a single 2,400 m² architecture studio without a single interior column.',

@@ -38,6 +38,7 @@ export type Work3DId =
   | 'narkomfin'
   | 'villa-tugendhat'
   | 'neue-nationalgalerie'
+  | 'crown-hall-iit'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'
