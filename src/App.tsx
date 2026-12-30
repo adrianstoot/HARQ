@@ -65,6 +65,7 @@ const SwissPavilion3DScreen = lazy(() => import('@/components/screens/SwissPavil
 const LeninTribune3DScreen = lazy(() => import('@/components/screens/LeninTribune3DScreen').then((m) => ({ default: m.LeninTribune3DScreen })));
 const Wolkenbugel3DScreen = lazy(() => import('@/components/screens/Wolkenbugel3DScreen').then((m) => ({ default: m.Wolkenbugel3DScreen })));
 const Pravda3DScreen = lazy(() => import('@/components/screens/Pravda3DScreen').then((m) => ({ default: m.Pravda3DScreen })));
+const SovietPavilion19253DScreen = lazy(() => import('@/components/screens/SovietPavilion19253DScreen').then((m) => ({ default: m.SovietPavilion19253DScreen })));
 const Tourette3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Tourette3DScreen })));
 const Farnsworth3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Farnsworth3DScreen })));
 const Barcelona3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Barcelona3DScreen })));
@@ -140,6 +141,7 @@ const studioScreens = {
   'tribuna-lenin': LeninTribune3DScreen,
   estribanubes: Wolkenbugel3DScreen,
   'sede-pravda': Pravda3DScreen,
+  'pabellon-sovietico-1925': SovietPavilion19253DScreen,
   'la-tourette': Tourette3DScreen,
   'casa-farnsworth': Farnsworth3DScreen,
   'casa-cascada': Fallingwater3DScreen,

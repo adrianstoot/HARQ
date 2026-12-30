@@ -39,6 +39,7 @@ export const MONUMENT_3D_SITES: Record<string, GeorefMonumentSite> = {
   'tribuna-lenin': { lat: 55.7586, lng: 37.6186, spanM: 360, yOffset: -0.18, northDeg: 0, opacity: 0.46, innerCutout: true },
   estribanubes: { lat: 55.7582, lng: 37.5993, spanM: 480, yOffset: -0.22, northDeg: 0, opacity: 0.50, innerCutout: true },
   'sede-pravda': { lat: 55.7652, lng: 37.6054, spanM: 380, yOffset: -0.18, northDeg: 0, opacity: 0.48, innerCutout: true },
+  'pabellon-sovietico-1925': { lat: 48.8648, lng: 2.3135, spanM: 380, yOffset: -0.18, northDeg: 0, opacity: 0.54, innerCutout: true },
 };
 
 /**
