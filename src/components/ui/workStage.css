@@ -123,14 +123,9 @@
 }
 @media (max-width:640px) {
   .ws-frame .ws-underlay {
-    display:block;
-    inset:-24px;
-    width:calc(100% + 48px);
-    height:calc(100% + 48px);
-    object-fit:cover;
-    filter:blur(22px) brightness(.65);
+    display:none;
   }
-  .ws-frame[data-sheet=false] .ws-art { object-fit:contain; }
+  .ws-frame[data-sheet=false] .ws-art { object-fit:cover; object-position:center; }
   .ws-bottom { flex-direction:column-reverse; gap:8px; padding:8px 14px; }
   .ws-bottom .ws-caption { font-size:12px; }
 }

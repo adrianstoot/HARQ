@@ -34,8 +34,13 @@ interface Slide {
 
 function slidesOf(work: ArchiveWork, lang: Language): Slide[] {
   // Early studies store scanned plans in the numbered gallery. Keep its original order.
-  const plates: Slide[] = [work.image, ...(work.secondaryImages ?? [])].map(src => ({
-    src, plan: /(?:\.svg(?:$|\?)|[-_/](?:plan|plano|map|mapa|section|elevation|drawing|sketch|plate)(?:[-_.\/]|$))/i.test(src),
+  // Never misclassify a photographic hero cover (idx === 0) as a CAD plan just because
+  // the project title/slug starts with "plan-" (e.g., Plan Obus / Plan de Argel).
+  const plates: Slide[] = [work.image, ...(work.secondaryImages ?? [])].map((src, idx) => ({
+    src,
+    plan: idx === 0
+      ? /\.svg(?:$|\?)/i.test(src)
+      : /(?:\.svg(?:$|\?)|[-_/](?:plan|plano|map|mapa|section|elevation|drawing|sketch|plate)(?:[-_.\/]|$))/i.test(src),
   }));
   if (work.planImage) plates.push({
     src: work.planImage,
@@ -139,8 +144,8 @@ function Magnifier({ slide, lang, title, step, count }: {
 function Frame({ slide, title }: { slide:Slide; title:string }) {
   const plate = slide.plan || slide.src.includes('-plate.');
   return <span className="ws-frame" data-sheet={plate}>
-    {!plate && <img className="ws-underlay" src={slide.src} alt="" aria-hidden="true" draggable={false} />}
-    <img className="ws-art" src={slide.src} alt={title} draggable={false} />
+    {!plate && <img className="ws-underlay" src={slide.src} alt="" aria-hidden="true" draggable={false} decoding="async" />}
+    <img className="ws-art" src={slide.src} alt={title} draggable={false} decoding="async" fetchPriority="high" />
   </span>;
 }
 
@@ -301,7 +306,7 @@ function Stage({ work, settings: { lang }, reduced, planTrigger }: WorkStageProp
         <div className="ws-thumbs">
           {slides.map((entry,i) => <button key={entry.src} aria-pressed={i===index}
             title={(entry.plan ? plans : gallery) + ' · ' + folio(i+1)} onClick={() => select(i)}>
-            <img src={entry.src} alt="" draggable={false}/>
+            <img src={entry.src} alt="" draggable={false} loading="lazy" decoding="async"/>
           </button>)}
         </div>
         {!expanded && counter}

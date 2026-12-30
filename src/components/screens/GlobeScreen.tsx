@@ -507,7 +507,9 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(true);
   const [leftRailOpen, setLeftRailOpen] = useState(false);
-  const [rightRailOpen, setRightRailOpen] = useState(false);
+  const [rightRailOpen, setRightRailOpen] = useState(() =>
+    typeof window === 'undefined' ? true : window.innerWidth >= 900,
+  );
   const [timelineYear, setTimelineYear] = useState<number>(TIMELINE_MAX);
   const [dataDensity, setDataDensity] = useState<1 | 2 | 3>(3);
   const [timelineResIdx, setTimelineResIdx] = useState<number>(1);

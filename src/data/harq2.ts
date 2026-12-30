@@ -59,6 +59,16 @@ const HD_COVERS: Record<string, string> = {
   'rayos-cosmicos': 'assets/works/rayos-cosmicos.jpg',
   'casa-winkler-goetsch': 'assets/works/casa-winkler-goetsch.jpg',
   'fronton-recoletos': 'assets/harq2/fronton-recoletos.jpg',
+  looshaus: 'assets/works/looshaus-hd.jpg',
+  'esprit-nouveau': 'assets/works/esprit-nouveau-hd.jpg',
+  'sede-pravda': 'assets/works/reconstructions/sede-pravda.jpg',
+  'plan-argel': 'assets/works/reconstructions/argel-obus-hd.jpg',
+  'palacio-soviets': 'assets/works/reconstructions/palacio-soviets.jpg',
+  'broadacre-city': 'assets/works/reconstructions/broadacre-city.jpg',
+  'citta-nuova': 'assets/works/reconstructions/citta-nuova.jpg',
+  'pabellon-cemento': 'assets/works/reconstructions/pabellon-cemento.jpg',
+  estribanubes: 'assets/works/reconstructions/estribanubes.jpg',
+  'tribuna-lenin': 'assets/works/reconstructions/tribuna-lenin.jpg',
 };
 
 function newWork(row: StudyRow, number: number): ArchiveWork {

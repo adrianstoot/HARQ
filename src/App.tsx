@@ -16,10 +16,10 @@ import { GlobeEscapeMenu } from '@/components/ui/GlobeEscapeMenu';
 import { SkyDropTransition } from '@/components/ui/SkyDropTransition';
 import { CommandPalette, recordRecentWork } from '@/components/ui/CommandPalette';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
-import { WorkRecord } from '@/components/screens/WorkRecord';
 import { useMedia } from '@/components/ui/archiveUI';
 
-// Lazy-load secondary modules so initial shell stays lean and fast
+// Lazy-load secondary modules & WorkRecord so initial shell stays lean and fast
+const WorkRecord = lazy(() => import('@/components/screens/WorkRecord').then((m) => ({ default: m.WorkRecord })));
 const InstrumentLab = lazy(() => import('./components/spatial/InstrumentLab'));
 const PortalScreen = lazy(() => import('@/components/screens/PortalScreen').then((m) => ({ default: m.PortalScreen })));
 const HarteScreen = lazy(() => import('@/components/screens/HarteScreen').then((m) => ({ default: m.HarteScreen })));
@@ -471,14 +471,18 @@ export const App: React.FC = () => {
             </Suspense>
           );
         }
-        return <WorkRecord settings={settings} work={recordWork} reduced={reduced}
-          onAuthor={openAuthor} onStudio={openWork3D}
-          onCity={() => push({page:'cities',workId:frame.workId})}
-          onGlobe={mode => mode === 'atlas' && (VANISHED_WONDER_IDS.has(frame.workId) || frame.workId==='piramide-guiza')
-            ? push({page:'ancient-globe',visitId:frame.workId})
-            : push({page:'globe',workId:frame.workId,mode})}
-          onOpenChingPlate={plateId => push({page:'codex', chingPlateId: plateId})}
-          onOpenHarte={() => push({page:'harte'})} />;
+        return (
+          <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
+            <WorkRecord settings={settings} work={recordWork} reduced={reduced}
+              onAuthor={openAuthor} onStudio={openWork3D}
+              onCity={() => push({page:'cities',workId:frame.workId})}
+              onGlobe={mode => mode === 'atlas' && (VANISHED_WONDER_IDS.has(frame.workId) || frame.workId==='piramide-guiza')
+                ? push({page:'ancient-globe',visitId:frame.workId})
+                : push({page:'globe',workId:frame.workId,mode})}
+              onOpenChingPlate={plateId => push({page:'codex', chingPlateId: plateId})}
+              onOpenHarte={() => push({page:'harte'})} />
+          </Suspense>
+        );
       }
       case 'harte':
         return (

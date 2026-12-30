@@ -46,7 +46,6 @@ import { harteForBuilding } from '@/data/harteCatalog';
 import { RESTAURACION_POR_OBRA } from '@/data/restorationData';
 import { computeWorkLenses } from '@/data/civilizationsLenses';
 import { useHarqSpringEntrance } from '@/hooks/useHarqSpring';
-import { exportEditorialSheetPdf } from '@/utils/exportEditorialSheet';
 import {
   addStudyNote,
   buildClassRouteUrl,
@@ -1114,7 +1113,11 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
               className="wrh-dock-util"
               data-dock-export-pdf
               aria-label={es ? 'Exportar portfolio A4 vertical (1 folio PDF)' : 'Export A4 portrait portfolio (1-sheet PDF)'}
-              onClick={() => { void exportEditorialSheetPdf(work, lang, 'single'); }}
+              onClick={() => {
+                void import('@/utils/exportEditorialSheet').then(({ exportEditorialSheetPdf }) =>
+                  exportEditorialSheetPdf(work, lang, 'single')
+                );
+              }}
               title={es ? 'Portfolio editorial A4 vertical (1 folio)' : 'A4 portrait editorial portfolio (1 page)'}
             >
               <FileDown size={14} />
@@ -1126,7 +1129,11 @@ export function WorkRecord({ work, settings, reduced, onStudio, onAuthor, onCity
               className="wrh-dock-util"
               data-dock-export-pdf-extended
               aria-label={es ? 'Exportar dossier técnico A4 vertical (5 folios PDF)' : 'Export extended A4 technical dossier (5-page PDF)'}
-              onClick={() => { void exportEditorialSheetPdf(work, lang, 'extended'); }}
+              onClick={() => {
+                void import('@/utils/exportEditorialSheet').then(({ exportEditorialSheetPdf }) =>
+                  exportEditorialSheetPdf(work, lang, 'extended')
+                );
+              }}
               title={es ? 'Dossier técnico A4 vertical (5 folios con plano y notas)' : '5-page A4 technical dossier with plan & notes'}
             >
               <FileDown size={14} />
