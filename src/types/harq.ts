@@ -46,6 +46,7 @@ export type Work3DId =
   | 'pabellon-sovietico-1925'
   | 'esprit-nouveau'
   | 'pabellon-republica'
+  | 'casa-winkler-goetsch'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'
