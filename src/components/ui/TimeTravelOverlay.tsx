@@ -38,6 +38,7 @@ import {
 } from '@/data/civilizationThemes';
 import { getCivAudioLabel } from '@/utils/civilizationAudio';
 import type { ConqRoute, ForeignExpedition } from '@/data/explorersData';
+import { FEATURE_FLAGS } from '@/config/featureFlags';
 import { Language, WorkItem } from '@/types/harq';
 import {
   ContemporaryPower,
@@ -357,7 +358,7 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
               <Film className="w-3 h-3" />
               <span>{t(UI_TEXT.docSimBtn, lang)}</span>
             </button>
-            {onSetExplorersMode && world.id !== 'espana' && (
+            {FEATURE_FLAGS.conquistadores && onSetExplorersMode && world.id !== 'espana' && (
               <button
                 type="button"
                 data-conquistadores-tab
@@ -371,7 +372,7 @@ export const TimeTravelHeaderBar: React.FC<TimeTravelHeaderBarProps> = ({
                 <span>{lang === 'es' ? 'Expediciones' : 'Expeditions'}</span>
               </button>
             )}
-            {world.id === 'espana' && (
+            {FEATURE_FLAGS.conquistadores && world.id === 'espana' && (
               <button
                 type="button"
                 data-open-new-world-btn

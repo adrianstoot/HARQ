@@ -17,6 +17,7 @@ import { SkyDropTransition } from '@/components/ui/SkyDropTransition';
 import { CommandPalette, recordRecentWork } from '@/components/ui/CommandPalette';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { useMedia } from '@/components/ui/archiveUI';
+import { FEATURE_FLAGS } from '@/config/featureFlags';
 
 // Lazy-load secondary modules & WorkRecord so initial shell stays lean and fast
 const WorkRecord = lazy(() => import('@/components/screens/WorkRecord').then((m) => ({ default: m.WorkRecord })));
@@ -493,12 +494,32 @@ export const App: React.FC = () => {
           </Suspense>
         );
       case 'geo':
+        if (!FEATURE_FLAGS.geoAtlas) {
+          return (
+            <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
+              <GlobeScreen settings={settings} launchIntent={null} suspended={suspended}
+                onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords}
+                onBack={() => navigate('start')} onNavigateSection={(s) => navigate(s)} />
+            </Suspense>
+          );
+        }
         return (
           <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <GeoTrueSizeScreen settings={settings} suspended={suspended} onBack={returnToOrigin} />
           </Suspense>
         );
       case 'daily':
+        if (!FEATURE_FLAGS.dailyChallengeAndDuel) {
+          return (
+            <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
+              <QuizzScreen
+                settings={settings} suspended={suspended || paletteOpen} onOpenRecord={openRecord}
+                onOpen3D={openWork3D}
+                onExplore={(page) => page === 'worlds' ? push({ page, worldId: 'nuevo-mundo' }) : push({ page })}
+              />
+            </Suspense>
+          );
+        }
         return (
           <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <DailyChallengeScreen settings={settings} suspended={suspended} onBack={returnToOrigin} onOpenRecord={openRecord} />
@@ -511,6 +532,13 @@ export const App: React.FC = () => {
           </Suspense>
         );
       case 'worlds':
+        if (!FEATURE_FLAGS.conquistadores && frame.worldId === 'nuevo-mundo') {
+          return (
+            <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
+              <AncientWondersGlobe settings={settings} suspended={suspended} onExit={() => navigate('globe')} onOpenRecord={openRecord} />
+            </Suspense>
+          );
+        }
         return (
           <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <WorldsScreen
@@ -522,6 +550,17 @@ export const App: React.FC = () => {
           </Suspense>
         );
       case 'campaign':
+        if (!FEATURE_FLAGS.dailyChallengeAndDuel) {
+          return (
+            <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
+              <QuizzScreen
+                settings={settings} suspended={suspended || paletteOpen} onOpenRecord={openRecord}
+                onOpen3D={openWork3D}
+                onExplore={(page) => page === 'worlds' ? push({ page, worldId: 'nuevo-mundo' }) : push({ page })}
+              />
+            </Suspense>
+          );
+        }
         return (
           <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <CampaignScreen
@@ -584,6 +623,15 @@ export const App: React.FC = () => {
           </Suspense>
         );
       case 'alarife':
+        if (!FEATURE_FLAGS.builderAlarife) {
+          return (
+            <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
+              <GlobeScreen settings={settings} launchIntent={null} suspended={suspended}
+                onOpenRecord={openRecord} onOpenWork3D={openWork3D} onCoordsChange={setGlobeCoords}
+                onBack={() => navigate('start')} onNavigateSection={(s) => navigate(s)} />
+            </Suspense>
+          );
+        }
         return (
           <Suspense fallback={<DeferredFallback lang={settings.lang} />}>
             <AlarifeScreen settings={settings} suspended={suspended} />

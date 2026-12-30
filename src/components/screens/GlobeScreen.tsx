@@ -111,6 +111,7 @@ import {
 import { WORLD_CAPITALS, capitalCountryName } from '@/three/worldCapitalsLayer';
 import { getEmpireFlagSvg, getHistoricalWorldCapital } from '@/geo/empireEmblems';
 import { GeoPanel } from '@/components/ui/GeoPanel';
+import { FEATURE_FLAGS } from '@/config/featureFlags';
 import { OrbitalSpaceBackdrop, type OrbitalCameraState } from '@/components/ui/OrbitalSpaceBackdrop';
 import type { Location } from '@/geo/coordinates';
 
@@ -477,6 +478,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
   }, []);
 
   useEffect(() => {
+    if (!FEATURE_FLAGS.geoAtlas) return;
     const openGeo = () => {
       setGeoPaletteOpen(true);
       setLeftRailOpen(false);
@@ -1745,25 +1747,27 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                     <span>{opt.label}</span>
                   </button>
                 ))}
-                <button
-                  type="button"
-                  data-filter-bar-geo
-                  aria-pressed={geoPaletteOpen}
-                  onClick={() => {
-                    const next = !geoPaletteOpen;
-                    setGeoPaletteOpen(next);
-                    if (next) {
-                      setLeftRailOpen(false);
-                      if (window.innerWidth < 900) setRightRailOpen(false);
-                    }
-                  }}
-                  className={`hq-gf-tab ${geoPaletteOpen ? 'is-active' : ''}`}
-                  style={{ borderColor: 'rgba(125,211,252,0.52)', color: '#bae6fd' }}
-                  title={lang === 'es' ? 'Abrir Atlas Geográfico y Geología (ríos, relieve, desiertos, clima, True Size y juego)' : 'Open Geography & Geology Atlas'}
-                >
-                  <span className="hq-gf-dot" style={{ background: '#38bdf8' }} />
-                  <span>GEO</span>
-                </button>
+                {FEATURE_FLAGS.geoAtlas && (
+                  <button
+                    type="button"
+                    data-filter-bar-geo
+                    aria-pressed={geoPaletteOpen}
+                    onClick={() => {
+                      const next = !geoPaletteOpen;
+                      setGeoPaletteOpen(next);
+                      if (next) {
+                        setLeftRailOpen(false);
+                        if (window.innerWidth < 900) setRightRailOpen(false);
+                      }
+                    }}
+                    className={`hq-gf-tab ${geoPaletteOpen ? 'is-active' : ''}`}
+                    style={{ borderColor: 'rgba(125,211,252,0.52)', color: '#bae6fd' }}
+                    title={lang === 'es' ? 'Abrir Atlas Geográfico y Geología (ríos, relieve, desiertos, clima, True Size y juego)' : 'Open Geography & Geology Atlas'}
+                  >
+                    <span className="hq-gf-dot" style={{ background: '#38bdf8' }} />
+                    <span>GEO</span>
+                  </button>
+                )}
                 {(hasActiveFilters || timelineYear < TIMELINE_MAX || dataDensity < 3) && (
                   <button
                     type="button"
@@ -1815,7 +1819,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                   {lang === 'es' ? 'Mundo antiguo' : 'Ancient world'} ↗
                 </button>
               )}
-              {!suspended && !v5PanelOpen && (
+              {FEATURE_FLAGS.geoAtlas && !suspended && !v5PanelOpen && (
                 <GeoPetPalette
                   open={geoPaletteOpen}
                   lang={lang}
@@ -2034,7 +2038,7 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
               )}
 
               {/* DEDICATED LEFT PET PALETTE: DAILY CHALLENGE */}
-              {!suspended && !v5PanelOpen && (
+              {FEATURE_FLAGS.dailyChallengeAndDuel && !suspended && !v5PanelOpen && (
                 <button
                   type="button"
                   data-globe-pet-daily
@@ -2298,35 +2302,39 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
                       >
                         <Crosshair size={11} /> SRC
                       </button>
-                      <button
-                        type="button"
-                        data-toggle-peaks
-                        aria-pressed={showPeaks}
-                        onClick={() => {
-                          const next = !showPeaks;
-                          setShowPeaks(next);
-                          sceneRef.current?.setPeaksVisible(next);
-                        }}
-                        className={`hq-gpill ${showPeaks ? 'is-active' : ''}`}
-                        title={lang === 'es' ? 'Mostrar cumbres más altas (capa sutil)' : 'Show highest peaks (subtle layer)'}
-                      >
-                        ▲ {lang === 'es' ? 'Cumbres' : 'Peaks'}
-                      </button>
-                      <button
-                        type="button"
-                        data-toggle-polar
-                        aria-pressed={showPolar}
-                        onClick={() => {
-                          const next = !showPolar;
-                          setShowPolar(next);
-                          sceneRef.current?.setPolarStationsVisible(next);
-                          if (next) sceneRef.current?.flyToCoord(0, -76, 1.9);
-                        }}
-                        className={`hq-gpill ${showPolar ? 'is-active' : ''}`}
-                        title={lang === 'es' ? 'Estaciones científicas Antártida y Ártico' : 'Polar research stations'}
-                      >
-                        ❄ {lang === 'es' ? 'Polos' : 'Poles'}
-                      </button>
+                      {FEATURE_FLAGS.geoAtlas && (
+                        <>
+                          <button
+                            type="button"
+                            data-toggle-peaks
+                            aria-pressed={showPeaks}
+                            onClick={() => {
+                              const next = !showPeaks;
+                              setShowPeaks(next);
+                              sceneRef.current?.setPeaksVisible(next);
+                            }}
+                            className={`hq-gpill ${showPeaks ? 'is-active' : ''}`}
+                            title={lang === 'es' ? 'Mostrar cumbres más altas (capa sutil)' : 'Show highest peaks (subtle layer)'}
+                          >
+                            ▲ {lang === 'es' ? 'Cumbres' : 'Peaks'}
+                          </button>
+                          <button
+                            type="button"
+                            data-toggle-polar
+                            aria-pressed={showPolar}
+                            onClick={() => {
+                              const next = !showPolar;
+                              setShowPolar(next);
+                              sceneRef.current?.setPolarStationsVisible(next);
+                              if (next) sceneRef.current?.flyToCoord(0, -76, 1.9);
+                            }}
+                            className={`hq-gpill ${showPolar ? 'is-active' : ''}`}
+                            title={lang === 'es' ? 'Estaciones científicas Antártida y Ártico' : 'Polar research stations'}
+                          >
+                            ❄ {lang === 'es' ? 'Polos' : 'Poles'}
+                          </button>
+                        </>
+                      )}
                       <button
                         type="button"
                         data-toggle-influence
@@ -2817,51 +2825,54 @@ export const GlobeScreen: React.FC<GlobeScreenProps> = ({
         />
       )}
 
-      <MelisAssistant
-        lang={lang}
-        rightOffsetPx={16}
-        onNavigate={(sc) => {
-          if (sc === 'start' || sc === 'catalog' || sc === 'cities' || sc === 'daily' || sc === 'timeline' || sc === 'worlds') {
-            onNavigateSection?.(sc);
-          } else if (sc === 'quizz') {
-            window.location.hash = '#/quizz';
-          } else if (sc === 'codex') {
-            window.location.hash = '#/codex';
-          } else if (sc === 'harte') {
-            window.location.hash = '#/harte';
-          } else if (sc === 'ancient-globe') {
-            window.location.hash = '#/mundo-antiguo';
-          } else {
-            window.location.hash = `#/${sc}`;
-          }
-        }}
-        onOpenWork={(w) => {
-          if (w.lat !== null && w.lng !== null) onOpenRecord(w as WorkItem);
-          else window.location.hash = `#/obra/${encodeURIComponent(w.id)}`;
-        }}
-        onFlyTo={(lng, lat, z = 4.5) => sceneRef.current?.flyToCoord(lng, lat, z)}
-        onGeoAction={(act) => {
-          if (act === 'truesize') {
-            setGeoPaletteOpen(false);
-            setTrueSizeOpen(true);
-            return;
-          }
-          setGeoPaletteOpen(true);
-          if (window.innerWidth < 900) {
-            setLeftRailOpen(false);
-            setRightRailOpen(false);
-          }
-          if (act === 'rivers') updateGeoLayers({ rivers: true });
-          else if (act === 'deserts') updateGeoLayers({ deserts: true });
-          else if (act === 'ranges') updateGeoLayers({ ranges: true });
-          else if (act === 'peaks') updateGeoLayers({ peaks: true, ranges: true });
-          else if (act === 'maritime') updateGeoLayers({ maritime: true });
-          else if (act === 'geology') updateGeoLayers({ geology: true });
-          else if (act === 'hide-works') updateGeoLayers({ hideWorksInGeo: !geoLayers.hideWorksInGeo });
-        }}
-      />
+      {FEATURE_FLAGS.melisAssistant && (
+        <MelisAssistant
+          lang={lang}
+          rightOffsetPx={16}
+          onNavigate={(sc) => {
+            if (sc === 'start' || sc === 'catalog' || sc === 'cities' || sc === 'daily' || sc === 'timeline' || sc === 'worlds') {
+              onNavigateSection?.(sc);
+            } else if (sc === 'quizz') {
+              window.location.hash = '#/quizz';
+            } else if (sc === 'codex') {
+              window.location.hash = '#/codex';
+            } else if (sc === 'harte') {
+              window.location.hash = '#/harte';
+            } else if (sc === 'ancient-globe') {
+              window.location.hash = '#/mundo-antiguo';
+            } else {
+              window.location.hash = `#/${sc}`;
+            }
+          }}
+          onOpenWork={(w) => {
+            if (w.lat !== null && w.lng !== null) onOpenRecord(w as WorkItem);
+            else window.location.hash = `#/obra/${encodeURIComponent(w.id)}`;
+          }}
+          onFlyTo={(lng, lat, z = 4.5) => sceneRef.current?.flyToCoord(lng, lat, z)}
+          onGeoAction={(act) => {
+            if (!FEATURE_FLAGS.geoAtlas) return;
+            if (act === 'truesize') {
+              setGeoPaletteOpen(false);
+              setTrueSizeOpen(true);
+              return;
+            }
+            setGeoPaletteOpen(true);
+            if (window.innerWidth < 900) {
+              setLeftRailOpen(false);
+              setRightRailOpen(false);
+            }
+            if (act === 'rivers') updateGeoLayers({ rivers: true });
+            else if (act === 'deserts') updateGeoLayers({ deserts: true });
+            else if (act === 'ranges') updateGeoLayers({ ranges: true });
+            else if (act === 'peaks') updateGeoLayers({ peaks: true, ranges: true });
+            else if (act === 'maritime') updateGeoLayers({ maritime: true });
+            else if (act === 'geology') updateGeoLayers({ geology: true });
+            else if (act === 'hide-works') updateGeoLayers({ hideWorksInGeo: !geoLayers.hideWorksInGeo });
+          }}
+        />
+      )}
 
-      {trueSizeOpen && (
+      {FEATURE_FLAGS.geoAtlas && trueSizeOpen && (
         <div
           data-embedded-truesize
           style={{ position: 'fixed', inset: 0, zIndex: 85, background: '#05080f' }}

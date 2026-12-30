@@ -14,6 +14,7 @@ import { GoldenPackOpener, type GoldenPackReveal } from '@/components/ui/GoldenP
 import './quizz.css';
 import { availableFormats, recognitionDeck, shuffle, type QuizCategory, type QuizQuestion, type Mode } from './quizChallenges';
 import { QuizMap } from './QuizMap';
+import { FEATURE_FLAGS } from '@/config/featureFlags';
 import './quizHub.css';
 
 interface QuizzScreenProps {
@@ -136,7 +137,7 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
   const streak = log.reduce((run, entry) => entry.earned ? run + 1 : 0, 0);
   const active = !suspended && view === 'play' && !paused && !answered;
   const canAnswer = active && imageReady && choice === null;
-  const menu = [
+  const allMenu = [
     { id: 'recognition', label: copy('Reconocimiento Oficial', 'Official recognition'), icon: Landmark, image: 'pantheon-interior.jpg',
       caption: copy('143 obras obligatorias', '143 mandatory works'), detail: copy('Identifica la obra por su forma, un detalle, el autor o el lugar.', 'Identify works by their forms, details, authors and locations.') },
     { id: 'daily', label: copy('Reto Diario', 'Daily challenge'), icon: CalendarDays, image: 'villa-rotonda.jpg',
@@ -150,7 +151,13 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
     { id: 'duel', label: copy('Duelo', 'Duel'), icon: Swords, image: 'colosseum.jpg',
       caption: copy('Duelo de Reinos', 'Duel of Kingdoms · ES'), detail: copy('Abre el tablero de estrategia de HARQ.', 'Open the HARQ strategy board in Spanish.') },
   ] as const;
-  const selected = menu.find((item) => item.id === mode)!;
+  const menu = allMenu.filter((item) => {
+    if (item.id === 'daily' || item.id === 'duel') return FEATURE_FLAGS.dailyChallengeAndDuel;
+    if (item.id === 'atlas') return FEATURE_FLAGS.geoAtlas;
+    if (item.id === 'expeditions') return FEATURE_FLAGS.conquistadores;
+    return true;
+  });
+  const selected = menu.find((item) => item.id === mode) ?? menu[0];
   const arena = mode !== 'daily' && mode !== 'duel';
   const formats: Record<QuizCategory, string> = {
     all: copy('Mixto', 'Mixed'), 'works-photo': copy('Fotografía', 'Photo'), 'works-plan': copy('Plano / Sección', 'Plan / Section'),
@@ -425,7 +432,9 @@ export const QuizzScreen: React.FC<QuizzScreenProps> = ({ settings, suspended, o
           </article>
           <footer className="q51-tools">
             <small>{copy('Explorar', 'Explore')}</small>
-            <button onClick={() => onExplore('campaign')}>{copy('Campaña', 'Campaign')}</button>
+            {FEATURE_FLAGS.dailyChallengeAndDuel && (
+              <button onClick={() => onExplore('campaign')}>{copy('Campaña', 'Campaign')}</button>
+            )}
             <button onClick={() => onExplore('civilizations')}>{copy('Civilizaciones', 'Civilizations')}</button>
             <button onClick={() => onExplore('concepts')}>{copy('Conceptos', 'Concepts')}</button>
           </footer>

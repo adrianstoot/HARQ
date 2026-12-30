@@ -4,7 +4,7 @@ import type { AppScreen, ArchiveWork, Language } from '@/types/harq';
 import { WORKS } from '@/data/catalog';
 import { searchAndRankWorks } from '@/utils/searchWorks';
 import { t } from '@/data/translations';
-import { exportEditorialSheetPdf } from '@/utils/exportEditorialSheet';
+import { FEATURE_FLAGS } from '@/config/featureFlags';
 
 const RECENT_KEY = 'harq_recent_works_v1';
 
@@ -70,15 +70,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   const items: PaletteItem[] = useMemo(() => {
     const navItems: PaletteItem[] = [
-      { id: 'nav-globe', group: es ? 'Navegación' : 'Navigation', label: 'Globo 360°', meta: es ? 'Calzadas · Polos · Zona' : 'Roads · Poles · Slice', action: () => onNavigate('globe') },
-      { id: 'nav-catalog', group: es ? 'Navegación' : 'Navigation', label: `${es ? 'Obras' : 'Works'} (${WORKS.length})`, meta: es ? 'Carrusel 3D' : '3D Carousel', action: () => onNavigate('catalog') },
-      { id: 'nav-cities', group: es ? 'Navegación' : 'Navigation', label: es ? 'Ciudades' : 'Cities', meta: 'Atlas GIS', action: () => onNavigate('cities') },
+      { id: 'nav-globe', group: es ? 'Navegación' : 'Navigation', label: 'Globo 360°', meta: es ? 'Calzadas · Linajes · Zona' : 'Roads · Lineage · Slice', action: () => onNavigate('globe') },
+      { id: 'nav-ancient', group: es ? 'Navegación' : 'Navigation', label: es ? 'Mundo Antiguo' : 'Ancient World', meta: es ? 'Maravillas y ciudades antiguas' : 'Wonders & ancient cities', action: () => onNavigate('ancient-globe') },
+      { id: 'nav-catalog', group: es ? 'Navegación' : 'Navigation', label: `${es ? 'Obras' : 'Works'} (${WORKS.length})`, meta: es ? 'Carrusel 3D · UNI 143' : '3D Carousel · UNI 143', action: () => onNavigate('catalog') },
+      { id: 'nav-cities', group: es ? 'Navegación' : 'Navigation', label: es ? 'Ciudades' : 'Cities', meta: es ? 'Atlas urbanos y 3D' : 'Urban atlases & 3D', action: () => onNavigate('cities') },
       { id: 'nav-codex', group: es ? 'Navegación' : 'Navigation', label: es ? 'Arquitectos' : 'Architects', meta: es ? '81 perfiles' : '81 profiles', action: () => onNavigate('codex') },
       { id: 'nav-harte', group: es ? 'Navegación' : 'Navigation', label: 'HARTE', meta: es ? 'Pintura y escultura' : 'Art & sculpture', action: () => onNavigate('harte') },
-      { id: 'nav-quizz', group: es ? 'Navegación' : 'Navigation', label: 'Quiz 143', meta: es ? 'Contrarreloj 10 s' : '10 s challenge', action: () => onNavigate('quizz') },
-      { id: 'nav-worlds', group: es ? 'Navegación' : 'Navigation', label: es ? 'Mundos · Nuevo Mundo' : 'Worlds · New World', meta: es ? 'Conquistadores · 27 rutas' : '27 routes', action: () => { window.location.hash = '#/mundos/nuevo-mundo'; } },
-      { id: 'nav-geo', group: es ? 'Navegación' : 'Navigation', label: es ? 'Atlas Geográfico · True Size' : 'Geography Atlas · True Size', meta: es ? 'Ríos · Relieve · Geología' : 'Rivers · Relief · Geology', action: () => { window.dispatchEvent(new CustomEvent('harq:open-geo')); onNavigate('globe'); } },
-      { id: 'nav-daily', group: es ? 'Navegación' : 'Navigation', label: es ? 'Reto Diario' : 'Daily Challenge', meta: es ? 'Racha local' : 'Streak', action: () => onNavigate('daily') },
+      { id: 'nav-quizz', group: es ? 'Navegación' : 'Navigation', label: 'Quiz UNI 143', meta: es ? 'Reconocimiento oficial' : 'Official recognition', action: () => onNavigate('quizz') },
+      ...(FEATURE_FLAGS.conquistadores
+        ? [{ id: 'nav-worlds', group: es ? 'Navegación' : 'Navigation', label: es ? 'Mundos · Nuevo Mundo' : 'Worlds · New World', meta: es ? 'Conquistadores · 27 rutas' : '27 routes', action: () => { window.location.hash = '#/mundos/nuevo-mundo'; } }]
+        : []),
+      ...(FEATURE_FLAGS.geoAtlas
+        ? [{ id: 'nav-geo', group: es ? 'Navegación' : 'Navigation', label: es ? 'Atlas Geográfico · True Size' : 'Geography Atlas · True Size', meta: es ? 'Ríos · Relieve · Geología' : 'Rivers · Relief · Geology', action: () => { window.dispatchEvent(new CustomEvent('harq:open-geo')); onNavigate('globe'); } }]
+        : []),
+      ...(FEATURE_FLAGS.dailyChallengeAndDuel
+        ? [{ id: 'nav-daily', group: es ? 'Navegación' : 'Navigation', label: es ? 'Reto Diario' : 'Daily Challenge', meta: es ? 'Racha local' : 'Streak', action: () => onNavigate('daily') }]
+        : []),
       { id: 'act-cine', group: es ? 'Acciones' : 'Actions', label: es ? 'Modo Presentación (HUD limpio)' : 'Presentation Mode (clean HUD)', meta: 'F', action: onTogglePresentation },
     ];
 
@@ -87,8 +94,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         id: 'act-pdf',
         group: es ? 'Acciones' : 'Actions',
         label: es ? `Exportar Lámina PDF · ${t(activeWork.title, lang)}` : `Export PDF Plate · ${t(activeWork.title, lang)}`,
-        meta: 'A3 PDF',
-        action: () => { void exportEditorialSheetPdf(activeWork, lang); },
+        meta: 'A4 PDF',
+        action: () => {
+          void import('@/utils/exportEditorialSheet').then(({ exportEditorialSheetPdf }) =>
+            exportEditorialSheetPdf(activeWork, lang)
+          );
+        },
       });
     }
 

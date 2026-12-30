@@ -6,6 +6,7 @@ import { WORLD_DESERTS, WORLD_RIVERS } from '@/data/worldGeography';
 import { WORLD_COUNTRY_PEAKS } from '@/three/worldPeaksLayer';
 import { L, t } from '@/data/translations';
 import { ambientAudio } from '@/utils/ambientAudio';
+import { FEATURE_FLAGS } from '@/config/featureFlags';
 
 interface MelisMsg {
   role: 'melis' | 'user';
@@ -25,15 +26,25 @@ function norm(s: string) {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
-const MELIS_WELCOME = {
-  es: 'Salve. Soy Melis, avatar de Vitruvio. Puedo guiarte por HARQ, activar ríos, desiertos, geología o True Size, abrir el Quiz, o llevarte a cualquier obra (p. ej. «llévame al Panteón» o «activa ríos»).',
-  en: 'Salve. I am Melis, avatar of Vitruvius. I can guide you across HARQ, toggle rivers, deserts, geology or True Size, open the Quiz, or jump to any monument.',
-  fr: 'Salve. Je suis Melis, avatar de Vitruve. Je peux vous guider dans HARQ, activer les fleuves, déserts, la géologie ou True Size, ouvrir le Quiz ou vous conduire vers n’importe quel monument.',
-  pt: 'Salve. Sou Melis, avatar de Vitrúvio. Posso guiar-te no HARQ, ativar rios, desertos, geologia ou True Size, abrir o Quiz ou levar-te a qualquer obra.',
-  de: 'Salve. Ich bin Melis, Avatar des Vitruv. Ich führe dich durch HARQ, aktiviere Flüsse, Wüsten, Geologie oder True Size, öffne das Quiz oder springe zu jedem Bauwerk.',
-  ar: 'مرحباً. أنا ميليس، مجسّد فيتروفيوس. يمكنني إرشادك داخل HARQ وتفعيل الأنهار والصحاري والجيولوجيا أو True Size، وفتح الاختبار أو الانتقال إلى أي معلم.',
-  zh: '你好，我是维特鲁威化身 Melis。我可以引导你探索 HARQ、开启河流/沙漠/地质或 True Size 图层、打开问答挑战，或直达任意建筑作品。',
-};
+const MELIS_WELCOME = FEATURE_FLAGS.geoAtlas
+  ? {
+      es: 'Salve. Soy Melis, avatar de Vitruvio. Puedo guiarte por HARQ, activar ríos, desiertos, geología o True Size, abrir el Quiz, o llevarte a cualquier obra (p. ej. «llévame al Panteón» o «activa ríos»).',
+      en: 'Salve. I am Melis, avatar of Vitruvius. I can guide you across HARQ, toggle rivers, deserts, geology or True Size, open the Quiz, or jump to any monument.',
+      fr: 'Salve. Je suis Melis, avatar de Vitruve. Je peux vous guider dans HARQ, activer les fleuves, déserts, la géologie ou True Size, ouvrir le Quiz ou vous conduire vers n’importe quel monument.',
+      pt: 'Salve. Sou Melis, avatar de Vitrúvio. Posso guiar-te no HARQ, ativar rios, desertos, geologia ou True Size, abrir o Quiz ou levar-te a qualquer obra.',
+      de: 'Salve. Ich bin Melis, Avatar des Vitruv. Ich führe dich durch HARQ, aktiviere Flüsse, Wüsten, Geologie oder True Size, öffne das Quiz oder springe zu jedem Bauwerk.',
+      ar: 'مرحباً. أنا ميليس، مجسّد فيتروفيوس. يمكنني إرشادك داخل HARQ وتفعيل الأنهار والصحاري والجيولوجيا أو True Size، وفتح الاختبار أو الانتقال إلى أي معلم.',
+      zh: '你好，我是维特鲁威化身 Melis。我可以引导你探索 HARQ、开启河流/沙漠/地质或 True Size 图层、打开问答挑战，或直达任意建筑作品。',
+    }
+  : {
+      es: 'Salve. Soy Melis, avatar de Vitruvio. Puedo guiarte por las 491 obras de arquitectura, abrir el Mundo Antiguo, ciudades históricas, arquitectos, el Quiz UNI (143 obras) o llevarte a cualquier monumento (p. ej. «Panteón», «Ronchamp» o «PDF»).',
+      en: 'Salve. I am Melis, avatar of Vitruvius. I can guide you across 491 architectural works, open the Ancient World, historic cities, architects, the UNI 143 Quiz, or jump to any landmark.',
+      fr: 'Salve. Je suis Melis, avatar de Vitruve. Je peux vous guider parmi 491 œuvres architecturales, ouvrir le Monde Antique, les villes historiques, les architectes ou le Quiz UNI.',
+      pt: 'Salve. Sou Melis, avatar de Vitrúvio. Posso guiar-te pelas 491 obras de arquitetura, abrir o Mundo Antigo, cidades históricas, arquitetos ou o Quiz UNI.',
+      de: 'Salve. Ich bin Melis, Avatar des Vitruv. Ich führe dich durch 491 Bauwerke, die Antike Welt, historische Städte, Architekten und das UNI-Quiz.',
+      ar: 'مرحباً. أنا ميليس، مجسّد فيتروفيوس. يمكنني إرشادك عبر 491 عملاً معمارياً وفتح العالم القديم والمدن التاريخية والمعماريين واختبار UNI.',
+      zh: '你好，我是维特鲁威化身 Melis。我可以引导你探索 491 座建筑作品、古代世界、历史名城、建筑师档案和 UNI 问答。',
+    };
 
 export const MelisAssistant: React.FC<MelisAssistantProps> = ({
   lang,
@@ -81,17 +92,17 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
       reply(es ? 'Abriendo el Globo del Mundo Antiguo.' : 'Opening the Ancient World Globe.');
       return;
     }
-    if (/(nuevo mundo|new world|nouveau monde|neue welt|conquistador|العالم الجديد|新世界)/.test(q)) {
+    if (FEATURE_FLAGS.conquistadores && /(nuevo mundo|new world|nouveau monde|neue welt|conquistador|العالم الجديد|新世界)/.test(q)) {
       window.location.hash = '#/mundos/nuevo-mundo';
       reply(es ? 'Abriendo Nuevo Mundo · Conquistadores y rutas.' : 'Opening New World · Voyages & routes.');
       return;
     }
-    if (/(true size|mercator|tamano real)/.test(q)) {
+    if (FEATURE_FLAGS.geoAtlas && /(true size|mercator|tamano real)/.test(q)) {
       onGeoAction?.('truesize');
       reply(es ? 'Abriendo True Size (comparador esférico Mercator) dentro del Globo.' : 'Opening True Size inside the Globe.');
       return;
     }
-    if (/(rio|river|fleuve|fluss|flusse|nilo|tiber|turia|danubio|eufrates|نهر|أنهار|河)/.test(q)) {
+    if (FEATURE_FLAGS.geoAtlas && /(rio|river|fleuve|fluss|flusse|nilo|tiber|turia|danubio|eufrates|نهر|أنهار|河)/.test(q)) {
       onGeoAction?.('rivers');
       const r = WORLD_RIVERS.find((x) => q.includes(norm(x.name.es)) || q.includes(norm(x.name.en)));
       if (r) {
@@ -103,7 +114,7 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
       }
       return;
     }
-    if (/(desierto|desert|wuste|sahara|gobi|atacama|arabia|صحراء|صحاري|沙漠)/.test(q)) {
+    if (FEATURE_FLAGS.geoAtlas && /(desierto|desert|wuste|sahara|gobi|atacama|arabia|صحراء|صحاري|沙漠)/.test(q)) {
       onGeoAction?.('deserts');
       const d = WORLD_DESERTS.find((x) => q.includes(norm(x.name.es)) || q.includes(norm(x.name.en)) || q.includes(x.id));
       if (d) {
@@ -114,12 +125,12 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
       }
       return;
     }
-    if (/(geolog|estrat|roca|stone|جيولوج|地质)/.test(q)) {
+    if (FEATURE_FLAGS.geoAtlas && /(geolog|estrat|roca|stone|جيولوج|地质)/.test(q)) {
       onGeoAction?.('geology');
       reply(es ? 'Activada la capa de geología y columna estratigráfica en el panel Geo.' : 'Geology layer and stratigraphic column opened.');
       return;
     }
-    if (/(cumbre|pico|montan|berg|everest|toubkal|mulhacen|teide|جبل|قمم|山)/.test(q)) {
+    if (FEATURE_FLAGS.geoAtlas && /(cumbre|pico|montan|berg|everest|toubkal|mulhacen|teide|جبل|قمم|山)/.test(q)) {
       onGeoAction?.('peaks');
       const pk = WORLD_COUNTRY_PEAKS.find((p) => q.includes(norm(p.peak)));
       if (pk) {
@@ -130,7 +141,7 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
       }
       return;
     }
-    if (/(oculta.*obra|solo geo|hide works)/.test(q)) {
+    if (FEATURE_FLAGS.geoAtlas && /(oculta.*obra|solo geo|hide works)/.test(q)) {
       onGeoAction?.('hide-works');
       reply(es ? 'Alternada la visibilidad de obras para despejar la lectura geográfica.' : 'Toggled works visibility for a clearer geography view.');
       return;
@@ -161,7 +172,7 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
       reply(es ? 'Abriendo HARTE.' : 'Opening HARTE.');
       return;
     }
-    if (/(geo|mapa|capa|clima|barco|maritim)/.test(q)) {
+    if (FEATURE_FLAGS.geoAtlas && /(geo|mapa|capa|clima|barco|maritim)/.test(q)) {
       onGeoAction?.('open');
       reply(es ? 'Panel Atlas Geográfico abierto a la derecha del Globo.' : 'Geography Atlas panel opened on the Globe.');
       return;
@@ -191,9 +202,13 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
     }
 
     reply(
-      es
-        ? 'No hallé una orden exacta. Prueba: «activa ríos», «desiertos», «geología», «True Size», «Toubkal», «llévame al Panteón», «Quiz» o «cómo exporto PDF».'
-        : 'Try: "rivers", "deserts", "geology", "True Size", "Toubkal", "Pantheon", "Quiz", or "PDF".',
+      FEATURE_FLAGS.geoAtlas
+        ? es
+          ? 'No hallé una orden exacta. Prueba: «activa ríos», «desiertos», «geología», «True Size», «Toubkal», «llévame al Panteón», «Quiz» o «cómo exporto PDF».'
+          : 'Try: "rivers", "deserts", "geology", "True Size", "Toubkal", "Pantheon", "Quiz", or "PDF".'
+        : es
+          ? 'No hallé una orden exacta. Prueba: «Mundo Antiguo», «Panteón», «Ronchamp», «Ciudades», «Arquitectos», «Quiz» o «PDF».'
+          : 'Try: "Ancient World", "Pantheon", "Ronchamp", "Cities", "Architects", "Quiz", or "PDF".',
     );
   };
 
@@ -254,7 +269,10 @@ export const MelisAssistant: React.FC<MelisAssistantProps> = ({
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: '0 10px 6px' }}>
-            {(es ? ['Activa ríos', 'Desiertos', 'Geología', 'True Size'] : ['Rivers', 'Deserts', 'Geology', 'True Size']).map((chip) => (
+            {(FEATURE_FLAGS.geoAtlas
+              ? (es ? ['Activa ríos', 'Desiertos', 'Geología', 'True Size'] : ['Rivers', 'Deserts', 'Geology', 'True Size'])
+              : (es ? ['Mundo Antiguo', 'Panteón', 'Ciudades', 'Quiz'] : ['Ancient World', 'Pantheon', 'Cities', 'Quiz'])
+            ).map((chip) => (
               <button
                 key={chip}
                 type="button"

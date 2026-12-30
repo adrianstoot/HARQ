@@ -29,6 +29,7 @@ import { L, t, UI_TEXT } from '@/data/translations';
 import { LANGUAGE_OPTIONS, LanguageFlag } from '@/components/ui/Flags';
 import { recordText } from '@/components/ui/recordText';
 import { ArchitoolEmblem } from '@/components/ui/ArchitoolEmblem';
+import { FEATURE_FLAGS } from '@/config/featureFlags';
 
 interface TitleBarProps {
   screen: AppScreen;
@@ -321,38 +322,40 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                       })}
                     </span>
                   </button>
-                  <button
-                    type="button"
-                    data-harq-nav="new-world"
-                    className="at-brand-subline-btn"
-                    onClick={() => {
-                      closeMenuNow();
-                      window.location.hash = '#/mundos/nuevo-mundo';
-                    }}
-                    title={es ? 'Abrir Nuevo Mundo · Conquistadores y Rutas' : 'Open New World · Voyages & Empires'}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      padding: '2px 9px',
-                      borderRadius: 9999,
-                      border: '1px solid rgba(125,211,252,0.45)',
-                      background: 'linear-gradient(135deg, rgba(56,189,248,0.16), rgba(12,20,32,0.72))',
-                      boxShadow: 'inset 0 1px 0 rgba(224,242,254,0.22), 0 4px 12px rgba(0,0,0,0.35)',
-                    }}
-                  >
-                    <span className="at-brand-subline" style={{ color: '#9ed6ff', fontSize: 9.5, letterSpacing: '0.14em' }}>
-                      {L(lang, {
-                        es: 'NUEVO MUNDO',
-                        en: 'NEW WORLD',
-                        fr: 'NOUVEAU MONDE',
-                        pt: 'NOVO MUNDO',
-                        de: 'NEUE WELT',
-                        ar: 'العالم الجديد',
-                        zh: '新世界',
-                      })}
-                    </span>
-                  </button>
+                  {FEATURE_FLAGS.conquistadores && (
+                    <button
+                      type="button"
+                      data-harq-nav="new-world"
+                      className="at-brand-subline-btn"
+                      onClick={() => {
+                        closeMenuNow();
+                        window.location.hash = '#/mundos/nuevo-mundo';
+                      }}
+                      title={es ? 'Abrir Nuevo Mundo · Conquistadores y Rutas' : 'Open New World · Voyages & Empires'}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        padding: '2px 9px',
+                        borderRadius: 9999,
+                        border: '1px solid rgba(125,211,252,0.45)',
+                        background: 'linear-gradient(135deg, rgba(56,189,248,0.16), rgba(12,20,32,0.72))',
+                        boxShadow: 'inset 0 1px 0 rgba(224,242,254,0.22), 0 4px 12px rgba(0,0,0,0.35)',
+                      }}
+                    >
+                      <span className="at-brand-subline" style={{ color: '#9ed6ff', fontSize: 9.5, letterSpacing: '0.14em' }}>
+                        {L(lang, {
+                          es: 'NUEVO MUNDO',
+                          en: 'NEW WORLD',
+                          fr: 'NOUVEAU MONDE',
+                          pt: 'NOVO MUNDO',
+                          de: 'NEUE WELT',
+                          ar: 'العالم الجديد',
+                          zh: '新世界',
+                        })}
+                      </span>
+                    </button>
+                  )}
                 </div>
               )}
             </span>
