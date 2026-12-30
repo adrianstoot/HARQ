@@ -41,6 +41,7 @@ export const MONUMENT_3D_SITES: Record<string, GeorefMonumentSite> = {
   'sede-pravda': { lat: 55.7652, lng: 37.6054, spanM: 380, yOffset: -0.18, northDeg: 0, opacity: 0.48, innerCutout: true },
   'pabellon-sovietico-1925': { lat: 48.8648, lng: 2.3135, spanM: 380, yOffset: -0.18, northDeg: 0, opacity: 0.54, innerCutout: true },
   'esprit-nouveau': { lat: 48.8662, lng: 2.3125, spanM: 340, yOffset: -0.16, northDeg: 0, opacity: 0.52, innerCutout: true },
+  'pabellon-republica': { lat: 41.4388, lng: 2.1489, spanM: 360, yOffset: -0.18, northDeg: 0, opacity: 0.54, innerCutout: true },
 };
 
 /**

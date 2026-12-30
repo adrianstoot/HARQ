@@ -1729,6 +1729,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     eraId: 'movimiento-moderno',
     category: 'civic',
     architectId: 'sert',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     title: { es: 'Pabellón de la República Española (Expo París 1937)', en: 'Spanish Republic Pavilion (Paris Expo 1937)' },
     architect: { es: 'Josep Lluís Sert · Luis Lacasa', en: 'Josep Lluís Sert · Luis Lacasa' },
     topic: { es: 'Vol. II · Movimiento Moderno en España · Sert', en: 'Vol. II · Modern Movement in Spain · Sert' },
