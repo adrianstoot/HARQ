@@ -1244,6 +1244,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     eraId: 'movimiento-moderno',
     category: 'residential',
     architectId: 'mies',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     title: { es: 'Apartamentos 860–880 Lake Shore Drive', en: '860–880 Lake Shore Drive Apartments' },
     architect: { es: 'Ludwig Mies van der Rohe', en: 'Ludwig Mies van der Rohe' },
     topic: { es: 'Vol. II · Mies van der Rohe · Rascacielos de Acero y Vidrio', en: 'Vol. II · Mies van der Rohe · Steel-and-Glass High-Rise' },

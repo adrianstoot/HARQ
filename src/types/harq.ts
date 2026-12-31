@@ -49,6 +49,7 @@ export type Work3DId =
   | 'casa-winkler-goetsch'
   | 'weissenhof-mies'
   | 'seagram-building'
+  | 'lake-shore-drive'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'
