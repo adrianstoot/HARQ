@@ -2503,6 +2503,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     eraId: 'contemporanea',
     category: 'spectacle',
     architectId: 'koolhaas',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     title: { es: 'Casa da Música de Oporto', en: 'Casa da Música, Porto' },
     architect: { es: 'Rem Koolhaas / OMA · Cecil Balmond (Arup)', en: 'Rem Koolhaas / OMA · Cecil Balmond (Arup)' },
     topic: { es: 'Vol. II · Alternativas del Presente · Deconstrucción y Diagrama', en: 'Vol. II · Contemporary Alternatives · Diagram & Form' },

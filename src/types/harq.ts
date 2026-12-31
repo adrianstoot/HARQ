@@ -59,6 +59,7 @@ export type Work3DId =
   | 'looshaus'
   | 'monadnock-building'
   | 'piscinas-leca'
+  | 'casa-da-musica'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'

@@ -81,6 +81,7 @@ const VillaMuller3DScreen = lazy(() => import('@/components/screens/VillaMuller3
 const Looshaus3DScreen = lazy(() => import('@/components/screens/Looshaus3DScreen').then((m) => ({ default: m.Looshaus3DScreen })));
 const Monadnock3DScreen = lazy(() => import('@/components/screens/Monadnock3DScreen').then((m) => ({ default: m.Monadnock3DScreen })));
 const PiscinasLeca3DScreen = lazy(() => import('@/components/screens/PiscinasLeca3DScreen').then((m) => ({ default: m.PiscinasLeca3DScreen })));
+const CasaMusica3DScreen = lazy(() => import('@/components/screens/CasaMusica3DScreen').then((m) => ({ default: m.CasaMusica3DScreen })));
 const Tourette3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Tourette3DScreen })));
 const Farnsworth3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Farnsworth3DScreen })));
 const Barcelona3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Barcelona3DScreen })));
@@ -172,6 +173,7 @@ const studioScreens = {
   looshaus: Looshaus3DScreen,
   'monadnock-building': Monadnock3DScreen,
   'piscinas-leca': PiscinasLeca3DScreen,
+  'casa-da-musica': CasaMusica3DScreen,
   'la-tourette': Tourette3DScreen,
   'casa-farnsworth': Farnsworth3DScreen,
   'casa-cascada': Fallingwater3DScreen,
