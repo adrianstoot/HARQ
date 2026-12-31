@@ -754,6 +754,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     eraId: 'industrial-vanguardias',
     category: 'residential',
     architectId: 'loos',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     title: { es: 'Villa Müller', en: 'Villa Müller' },
     architect: { es: 'Adolf Loos · Karel Lhota', en: 'Adolf Loos · Karel Lhota' },
     topic: { es: 'Vol. II · Raumplan · Adolf Loos', en: 'Vol. II · Raumplan · Adolf Loos' },
