@@ -450,6 +450,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     eraId: 'industrial-vanguardias',
     category: 'civic',
     architectId: 'burnham-root',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     title: { es: 'Monadnock Building', en: 'Monadnock Building' },
     architect: { es: 'Daniel H. Burnham y John Wellborn Root', en: 'Daniel H. Burnham & John Wellborn Root' },
     topic: { es: 'Vol. II · Escuela de Chicago', en: 'Vol. II · Chicago School' },

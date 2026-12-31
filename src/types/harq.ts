@@ -57,6 +57,7 @@ export type Work3DId =
   | 'villa-karma'
   | 'casa-muller'
   | 'looshaus'
+  | 'monadnock-building'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'
