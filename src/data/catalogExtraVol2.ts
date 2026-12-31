@@ -2279,6 +2279,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     eraId: 'contemporanea',
     category: 'sacred',
     architectId: 'rossi',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     title: { es: 'Cementerio de San Cataldo en Módena', en: 'San Cataldo Cemetery, Modena' },
     architect: { es: 'Aldo Rossi · Gianni Braghieri', en: 'Aldo Rossi · Gianni Braghieri' },
     topic: { es: 'Vol. II · La Tendenza · Aldo Rossi', en: 'Vol. II · La Tendenza · Aldo Rossi' },

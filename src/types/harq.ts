@@ -51,6 +51,7 @@ export type Work3DId =
   | 'seagram-building'
   | 'lake-shore-drive'
   | 'lafayette-park'
+  | 'san-cataldo'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'
