@@ -50,6 +50,7 @@ export const MONUMENT_3D_SITES: Record<string, GeorefMonumentSite> = {
   'san-cataldo': { lat: 44.6634, lng: 10.8920, spanM: 420, yOffset: -0.20, northDeg: 0, opacity: 0.54, innerCutout: true },
   'pabellon-suizo': { lat: 48.8184, lng: 2.3435, spanM: 380, yOffset: -0.20, northDeg: 0, opacity: 0.54, innerCutout: true },
   'vanna-venturi': { lat: 40.0680, lng: -75.2073, spanM: 320, yOffset: -0.18, northDeg: 0, opacity: 0.52, innerCutout: true },
+  'villa-karma': { lat: 46.4436, lng: 6.8902, spanM: 340, yOffset: -0.22, northDeg: 0, opacity: 0.54, innerCutout: true },
 };
 
 /**

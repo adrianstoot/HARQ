@@ -54,6 +54,7 @@ export type Work3DId =
   | 'san-cataldo'
   | 'pabellon-suizo'
   | 'vanna-venturi'
+  | 'villa-karma'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'
