@@ -1371,6 +1371,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     eraId: 'movimiento-moderno',
     category: 'residential',
     architectId: 'le-corbusier',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     title: { es: 'Pabellón Suizo (Ciudad Universitaria de París)', en: 'Pavillon Suisse (Cité Universitaire, Paris)' },
     architect: { es: 'Le Corbusier · Pierre Jeanneret', en: 'Le Corbusier · Pierre Jeanneret' },
     topic: { es: 'Vol. II · Le Corbusier · Giro Matérico', en: 'Vol. II · Le Corbusier · Material Turn' },

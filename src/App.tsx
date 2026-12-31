@@ -74,6 +74,7 @@ const Seagram3DScreen = lazy(() => import('@/components/screens/Seagram3DScreen'
 const LakeShoreDrive3DScreen = lazy(() => import('@/components/screens/LakeShoreDrive3DScreen').then((m) => ({ default: m.LakeShoreDrive3DScreen })));
 const LafayettePark3DScreen = lazy(() => import('@/components/screens/LafayettePark3DScreen').then((m) => ({ default: m.LafayettePark3DScreen })));
 const SanCataldo3DScreen = lazy(() => import('@/components/screens/SanCataldo3DScreen').then((m) => ({ default: m.SanCataldo3DScreen })));
+const PavillonSuisse3DScreen = lazy(() => import('@/components/screens/PavillonSuisse3DScreen').then((m) => ({ default: m.PavillonSuisse3DScreen })));
 const Tourette3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Tourette3DScreen })));
 const Farnsworth3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Farnsworth3DScreen })));
 const Barcelona3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Barcelona3DScreen })));
@@ -158,6 +159,7 @@ const studioScreens = {
   'lake-shore-drive': LakeShoreDrive3DScreen,
   'lafayette-park': LafayettePark3DScreen,
   'san-cataldo': SanCataldo3DScreen,
+  'pabellon-suizo': PavillonSuisse3DScreen,
   'la-tourette': Tourette3DScreen,
   'casa-farnsworth': Farnsworth3DScreen,
   'casa-cascada': Fallingwater3DScreen,

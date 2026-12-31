@@ -48,6 +48,7 @@ export const MONUMENT_3D_SITES: Record<string, GeorefMonumentSite> = {
   'lake-shore-drive': { lat: 41.8989, lng: -87.6186, spanM: 460, yOffset: -0.22, northDeg: 0, opacity: 0.52, innerCutout: true },
   'lafayette-park': { lat: 42.3408, lng: -83.0309, spanM: 480, yOffset: -0.24, northDeg: 0, opacity: 0.54, innerCutout: true },
   'san-cataldo': { lat: 44.6634, lng: 10.8920, spanM: 420, yOffset: -0.20, northDeg: 0, opacity: 0.54, innerCutout: true },
+  'pabellon-suizo': { lat: 48.8184, lng: 2.3435, spanM: 380, yOffset: -0.20, northDeg: 0, opacity: 0.54, innerCutout: true },
 };
 
 /**
