@@ -46,6 +46,7 @@ export const MONUMENT_3D_SITES: Record<string, GeorefMonumentSite> = {
   'weissenhof-mies': { lat: 48.8002, lng: 9.1778, spanM: 380, yOffset: -0.18, northDeg: 0, opacity: 0.54, innerCutout: true },
   'seagram-building': { lat: 40.7585, lng: -73.9720, spanM: 460, yOffset: -0.22, northDeg: 0, opacity: 0.52, innerCutout: true },
   'lake-shore-drive': { lat: 41.8989, lng: -87.6186, spanM: 460, yOffset: -0.22, northDeg: 0, opacity: 0.52, innerCutout: true },
+  'lafayette-park': { lat: 42.3408, lng: -83.0309, spanM: 480, yOffset: -0.24, northDeg: 0, opacity: 0.54, innerCutout: true },
 };
 
 /**

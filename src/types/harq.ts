@@ -50,6 +50,7 @@ export type Work3DId =
   | 'weissenhof-mies'
   | 'seagram-building'
   | 'lake-shore-drive'
+  | 'lafayette-park'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'
