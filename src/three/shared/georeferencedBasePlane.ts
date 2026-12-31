@@ -54,6 +54,7 @@ export const MONUMENT_3D_SITES: Record<string, GeorefMonumentSite> = {
   'casa-muller': { lat: 50.0925, lng: 14.3785, spanM: 340, yOffset: -0.22, northDeg: 0, opacity: 0.54, innerCutout: true },
   looshaus: { lat: 48.2081, lng: 16.3666, spanM: 380, yOffset: -0.22, northDeg: 0, opacity: 0.54, innerCutout: true },
   'monadnock-building': { lat: 41.8777, lng: -87.6295, spanM: 420, yOffset: -0.22, northDeg: 0, opacity: 0.52, innerCutout: true },
+  'piscinas-leca': { lat: 41.1927, lng: -8.7073, spanM: 380, yOffset: -0.45, northDeg: 0, opacity: 0.50, innerCutout: true },
 };
 
 /**

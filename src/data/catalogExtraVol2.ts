@@ -2167,6 +2167,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     eraId: 'contemporanea',
     category: 'spectacle',
     architectId: 'siza',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     title: { es: 'Piscinas das Marés (Leça da Palmeira)', en: 'Tidal Swimming Pools (Leça da Palmeira)' },
     architect: { es: 'Álvaro Siza Vieira', en: 'Álvaro Siza Vieira' },
     topic: { es: 'Vol. II · Alternativas del Presente · Regionalismo Crítico', en: 'Vol. II · Contemporary Alternatives · Critical Regionalism' },
