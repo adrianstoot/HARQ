@@ -2131,6 +2131,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     eraId: 'contemporanea',
     category: 'residential',
     architectId: 'venturi',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     title: { es: 'Casa Vanna Venturi', en: 'Vanna Venturi House' },
     architect: { es: 'Robert Venturi', en: 'Robert Venturi' },
     topic: { es: 'Vol. II · Posmodernidad · Venturi', en: 'Vol. II · Postmodernism · Venturi' },
