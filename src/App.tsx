@@ -70,6 +70,7 @@ const EspritNouveau3DScreen = lazy(() => import('@/components/screens/EspritNouv
 const RepublicPavilion3DScreen = lazy(() => import('@/components/screens/RepublicPavilion3DScreen').then((m) => ({ default: m.RepublicPavilion3DScreen })));
 const GoetschWinckler3DScreen = lazy(() => import('@/components/screens/GoetschWinckler3DScreen').then((m) => ({ default: m.GoetschWinckler3DScreen })));
 const WeissenhofMies3DScreen = lazy(() => import('@/components/screens/WeissenhofMies3DScreen').then((m) => ({ default: m.WeissenhofMies3DScreen })));
+const Seagram3DScreen = lazy(() => import('@/components/screens/Seagram3DScreen').then((m) => ({ default: m.Seagram3DScreen })));
 const Tourette3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Tourette3DScreen })));
 const Farnsworth3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Farnsworth3DScreen })));
 const Barcelona3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Barcelona3DScreen })));
@@ -150,6 +151,7 @@ const studioScreens = {
   'pabellon-republica': RepublicPavilion3DScreen,
   'casa-winkler-goetsch': GoetschWinckler3DScreen,
   'weissenhof-mies': WeissenhofMies3DScreen,
+  'seagram-building': Seagram3DScreen,
   'la-tourette': Tourette3DScreen,
   'casa-farnsworth': Farnsworth3DScreen,
   'casa-cascada': Fallingwater3DScreen,

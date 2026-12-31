@@ -44,6 +44,7 @@ export const MONUMENT_3D_SITES: Record<string, GeorefMonumentSite> = {
   'pabellon-republica': { lat: 41.4388, lng: 2.1489, spanM: 360, yOffset: -0.18, northDeg: 0, opacity: 0.54, innerCutout: true },
   'casa-winkler-goetsch': { lat: 42.7115, lng: -84.4265, spanM: 320, yOffset: -0.16, northDeg: 0, opacity: 0.52, innerCutout: true },
   'weissenhof-mies': { lat: 48.8002, lng: 9.1778, spanM: 380, yOffset: -0.18, northDeg: 0, opacity: 0.54, innerCutout: true },
+  'seagram-building': { lat: 40.7585, lng: -73.9720, spanM: 460, yOffset: -0.22, northDeg: 0, opacity: 0.52, innerCutout: true },
 };
 
 /**

@@ -1306,6 +1306,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     eraId: 'movimiento-moderno',
     category: 'civic',
     architectId: 'mies',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     title: { es: 'Seagram Building', en: 'Seagram Building' },
     architect: { es: 'Ludwig Mies van der Rohe · Philip Johnson', en: 'Ludwig Mies van der Rohe · Philip Johnson' },
     topic: { es: 'Vol. II · Mies van der Rohe · Rascacielos Corporativo', en: 'Vol. II · Mies van der Rohe · Corporate Skyscraper' },
