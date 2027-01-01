@@ -379,4 +379,29 @@ export function buildCrownHallInterior(
     inst.instanceMatrix.needsUpdate = true;
     interior.add(inst);
   }
+
+  // =========================================================================
+  // 5) WALKABLE LOWER-LEVEL BASEMENT EXHIBITION GALLERY & WOODSHOP (-1.55 m)
+  // Visible straight down through the real floor cutouts AND fully explorable in 1.70 m Walk Mode!
+  // =========================================================================
+  for (const side of [-1, 1]) {
+    const sx = side * STAIRWELL_X;
+    // Lower exhibition critique panels mounted along the illuminated basement hallway walls
+    for (let px = -3.0; px <= 3.0; px += 2.0) {
+      addSharpBox(interior, 1.32, 0.88, 0.02, sx + px, BASEMENT_Y + 1.55, STAIRWELL_Z - 2.28, makePinupMat((Math.abs(px) | 0) % 4), false, true);
+    }
+    // Lower-level fabrication woodshop workbenches with timber cutting tops & basswood strips
+    for (const bz of [4.8, 9.6]) {
+      addBeveledBox(interior, 3.2, 0.08, 1.15, sx, BASEMENT_Y + 0.90, bz, mats.birchTop, { radius: 0.01 });
+      addSharpBox(interior, 3.0, 0.86, 0.06, sx, BASEMENT_Y + 0.43, bz - 0.48, mats.steelDark);
+      addSharpBox(interior, 3.0, 0.86, 0.06, sx, BASEMENT_Y + 0.43, bz + 0.48, mats.steelDark);
+      addSharpBox(interior, 0.65, 0.16, 0.42, sx - 0.6, BASEMENT_Y + 1.02, bz, basswoodMat, true, true);
+    }
+  }
+  // Subtle glowing lower-level architectural workshop lights
+  for (const lx of [-13.5, 0, 13.5]) {
+    const bLight = new THREE.PointLight('#fff0d2', 5.2, 22, 1.65);
+    bLight.position.set(lx, BASEMENT_Y + 2.85, STAIRWELL_Z);
+    interior.add(bLight);
+  }
 }

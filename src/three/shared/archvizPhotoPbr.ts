@@ -523,6 +523,54 @@ export class ArchvizPhotoPbrLibrary {
     );
   }
 
+  /**
+   * 2K Photographic Manicured Clean-Cut Architectural Lawn PBR (AmbientCG Grass005 CC0):
+   * Velvety freshly mown short green campus grass (`Diffuse + nor_gl + Rough + AO`)
+   * enhanced with subtle world-space lawnmower striping & organic sunlit tone breakup (zero tiling!).
+   */
+  createCleanCutGrass(rx = 38, ry = 34, alphaMap?: THREE.Texture): THREE.MeshStandardMaterial {
+    const set = this.loadCc0Set('clean_cut_grass', rx, ry);
+    const aoMap = this.loadTex('assets/pbr_cc0/clean_cut_grass_ao.webp', rx, ry, false);
+    const mat = this.createPhotoMaterial(
+      set,
+      {
+        color: '#7c9a5e',
+        aoMap,
+        aoMapIntensity: 0.72,
+        roughness: 0.95,
+        metalness: 0.0,
+        normalScale: new THREE.Vector2(1.65, 1.65),
+        alphaMap,
+        transparent: !!alphaMap,
+        side: THREE.DoubleSide,
+      },
+      {
+        scale: 0.075,
+        amount: 0.22,
+        streakAmount: 0.0,
+        baseDirtStrength: 0.0,
+        skyBounce: 0.96,
+        cacheId: 'harq-clean-cut-grass-v3',
+      },
+    );
+    // Natural sunlit Chicago campus turf: subtle mower direction + organic sun-dappled olive/emerald patch breakup (zero astroturf!)
+    const prevCompile = mat.onBeforeCompile;
+    mat.onBeforeCompile = (shader, renderer) => {
+      prevCompile(shader, renderer);
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+         float mowBand = sin( savWorldP.x * 1.85 ) * 0.5 + 0.5;
+         float mowStripe = mix( 0.965, 1.035, smoothstep( 0.25, 0.75, mowBand ) );
+         vec3 patchSample = texture2D( savCoarse, savWorldP.xz * 0.036 ).rgb;
+         float macroSun = 0.84 + 0.30 * patchSample.g;
+         vec3 naturalTint = mix( vec3( 0.90, 0.94, 0.82 ), vec3( 1.06, 1.02, 0.86 ), patchSample.r );
+         diffuseColor.rgb *= mowStripe * macroSun * naturalTint;`,
+      );
+    };
+    return mat;
+  }
+
   /** Photographic Tree Bark (`bark_brown_02`). */
   createTreeBark(rx = 1.4, ry = 3.2): THREE.MeshStandardMaterial {
     const set = this.loadSavoyeSet('bark_brown_02', rx, ry);

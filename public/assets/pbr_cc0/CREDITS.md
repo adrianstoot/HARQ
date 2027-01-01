@@ -12,3 +12,5 @@ All photographic PBR texture maps in this directory (`*_Diffuse.webp`, `*_nor_gl
 | `red_brick_03` | Architectural fired red-brown brick (Monadnock, San Cataldo, Goetsch-Winckler) | 1K | CC0 1.0 | Poly Haven (`red_brick_03`) |
 | `stone_tiles_02` | Dressed ashlar stone paving, plazas, granite curbs & terraces | 1K | CC0 1.0 | Poly Haven (`stone_tiles_02`) |
 | `concrete_floor_02` | Smooth architectural poured concrete decks & urban sidewalks | 1K | CC0 1.0 | Poly Haven (`concrete_floor_02`) |
+| `clean_cut_grass` | Manicured freshly mown short architectural campus lawn | 2K Diffuse / 1K Maps + AO | CC0 1.0 | AmbientCG (`Grass005`) |
+| `crown_hall_park` | Full real-environment sunlit deciduous park, lawn & blue cloudy sky HDRI backdrop | 4K Backdrop (`4096×2048`) + 1K HDR IBL | CC0 1.0 | Poly Haven (`pretoria_gardens`) |

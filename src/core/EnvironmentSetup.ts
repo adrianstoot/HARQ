@@ -18,16 +18,18 @@ export interface EnvironmentHandle {
   dispose: () => void;
 }
 
-// Module-level cached HDR image decode promise so switching studios or Constructor never re-downloads 5.2 MB
-let cachedHdrPromise: Promise<THREE.DataTexture> | null = null;
+// Module-level cached HDR decode map keyed by URL so each distinct HDRI loads once per session
+const cachedHdrPromises = new Map<string, Promise<THREE.DataTexture>>();
 export function loadSharedHdr(url: string): Promise<THREE.DataTexture> {
-  if (!cachedHdrPromise) {
-    cachedHdrPromise = new RGBELoader().loadAsync(url).catch((err) => {
-      cachedHdrPromise = null;
+  let p = cachedHdrPromises.get(url);
+  if (!p) {
+    p = new RGBELoader().loadAsync(url).catch((err) => {
+      cachedHdrPromises.delete(url);
       throw err;
     });
+    cachedHdrPromises.set(url, p);
   }
-  return cachedHdrPromise;
+  return p;
 }
 
 /**

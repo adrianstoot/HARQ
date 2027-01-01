@@ -19,8 +19,12 @@ export interface ArchvizPhotorealOptions {
   /** Fog near/far range in meters. */
   fogNear?: number;
   fogFar?: number;
-  /** Optional custom HDRI path relative to public/. Defaults to real Poly Haven partly cloudy sky. */
+  /** Optional custom HDRI path relative to public/ for physical IBL lighting. */
   hdriPath?: string;
+  /** Optional native 4K (4096x2048) equirectangular WebP/JPG for razor-sharp visible 360° background environment. */
+  background4kPath?: string;
+  /** Optional Y rotation in radians for both background & environment IBL alignment. */
+  envRotationY?: number;
 }
 
 /**
@@ -40,6 +44,7 @@ export class ArchvizPhotorealEngine {
   readonly optics: PantheonOptics | null;
 
   private skyEnv: THREE.DataTexture | null = null;
+  private bg4kTex: THREE.Texture | null = null;
   private skyDirty = true;
   private disposed = false;
   private baseSunIntensity: number;
@@ -113,9 +118,16 @@ export class ArchvizPhotorealEngine {
 
     this.setSunAngle(this.currentSunNorm);
 
-    // Load real Poly Haven partly-cloudy photographic sky HDRI (cached across studios!)
+    // Load real Poly Haven photographic HDRI for physical IBL lighting (cached per URL!)
+    const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
     const hdriUrl = opts.hdriPath
-      ?? `${import.meta.env.BASE_URL}assets/pantheon/kloofendal_48d_partly_cloudy_puresky.hdr`;
+      ? `${base}${opts.hdriPath.replace(/^\/+/, '')}`
+      : `${base}assets/pantheon/kloofendal_48d_partly_cloudy_puresky.hdr`;
+
+    if (opts.envRotationY !== undefined) {
+      this.scene.backgroundRotation.y = opts.envRotationY;
+      this.scene.environmentRotation.y = opts.envRotationY;
+    }
 
     void loadSharedHdr(hdriUrl)
       .then((hdr) => {
@@ -132,6 +144,23 @@ export class ArchvizPhotorealEngine {
       .catch(() => {
         // Fallback sky tone remains active if HDRI fails to load
       });
+
+    // Optional native 4K (4096x2048) equirectangular real-environment backdrop (crisp visible trees/sky/horizon!)
+    if (opts.background4kPath) {
+      const bgUrl = `${base}${opts.background4kPath.replace(/^\/+/, '')}`;
+      new THREE.TextureLoader().load(bgUrl, (tex) => {
+        if (this.disposed) { tex.dispose(); return; }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        tex.needsUpdate = true;
+        this.bg4kTex = tex;
+        this.syncSkyMood();
+        this.markDirty();
+      });
+    }
   }
 
   /** Marks StudioSky depth atlas & shadow map for refresh on next frame. */
@@ -180,7 +209,18 @@ export class ArchvizPhotorealEngine {
     if (this.scene.fog instanceof THREE.Fog) {
       this.scene.fog.color.copy(fogColor);
     }
-    if (this.skyEnv) {
+    if (this.bg4kTex) {
+      this.scene.background = this.bg4kTex;
+      this.scene.backgroundBlurriness = 0;
+      if ('backgroundIntensity' in this.scene) {
+        (this.scene as THREE.Scene & { backgroundIntensity: number }).backgroundIntensity =
+          0.42 + dayArc * 0.68;
+      }
+      if (this.skyEnv && 'environmentIntensity' in this.scene) {
+        (this.scene as THREE.Scene & { environmentIntensity: number }).environmentIntensity =
+          this.baseEnvIntensity * (0.65 + dayArc * 0.55);
+      }
+    } else if (this.skyEnv) {
       this.scene.background = this.skyEnv;
       if ('backgroundIntensity' in this.scene) {
         (this.scene as THREE.Scene & { backgroundIntensity: number }).backgroundIntensity =
@@ -240,6 +280,8 @@ export class ArchvizPhotorealEngine {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.bg4kTex?.dispose();
+    this.bg4kTex = null;
     this.optics?.dispose();
     this.skyAtlas.dispose();
     this.sun.shadow.dispose();
