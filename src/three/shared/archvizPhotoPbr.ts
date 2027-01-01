@@ -295,6 +295,44 @@ export class ArchvizPhotoPbrLibrary {
     );
   }
 
+  /** Unseasoned Fresh-Sawn Swiss Larch / Douglas Fir Timber (Poly Haven `fine_grained_wood` CC0 luminance-lifted to authentic pale golden larch!). */
+  createLarchTimber(rx = 4, ry = 1, tint: THREE.ColorRepresentation = '#edd09c'): THREE.MeshStandardMaterial {
+    const set = this.loadCc0Set('larch_timber', rx, ry);
+    const mat = this.createPhotoMaterial(
+      set,
+      {
+        color: tint,
+        roughness: 0.74,
+        metalness: 0.0,
+        normalScale: new THREE.Vector2(0.50, 0.50),
+        envMapIntensity: 0.85,
+      },
+      {
+        scale: 0.24,
+        amount: 0.08,
+        streakAmount: 0.04,
+        baseDirtHeight: 0.35,
+        baseDirtStrength: 0.14,
+        skyBounce: 0.96,
+        cacheId: 'harq-larch-timber-v2',
+      },
+    );
+    // Lift dark walnut diffuse of fine_grained_wood into authentic fresh-sawn pale golden Swiss larch while preserving 100% real wood fibers!
+    const prevCompile = mat.onBeforeCompile;
+    mat.onBeforeCompile = (shader, renderer) => {
+      prevCompile(shader, renderer);
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#ifdef USE_MAP
+          vec4 lrSample = texture2D( map, vMapUv );
+          vec3 lrBright = pow( clamp( lrSample.rgb, 0.001, 1.0 ), vec3( 0.44 ) ) * 1.24;
+          diffuseColor.rgb *= clamp( lrBright, 0.28, 1.08 );
+        #endif`,
+      );
+    };
+    return mat;
+  }
+
   /** Quarter-sawn White Oak architectural paneling (2K photographic wood grain, warm honey-blond architectural finish). */
   createWhiteOak(rx = 2, ry = 1, tint: THREE.ColorRepresentation = '#f0d8b0'): THREE.MeshStandardMaterial {
     const set = this.loadCc0Set('oak_veneer_01', rx, ry);
