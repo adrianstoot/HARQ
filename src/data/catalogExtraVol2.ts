@@ -2335,6 +2335,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: 'Gran nave de 3 plantas sobre cripta arqueológica · 10 muros transversales con arcos de medio punto', en: '3-storey nave over archaeological crypt · 10 parallel brick walls pierced by semicircular arches' },
     materials: { es: 'Ladrillo romano estrecho sin mortero visto relleno de hormigón armado (opus caementicium moderno)', en: 'Slender Roman-format brick formwork filled with reinforced concrete (modern opus caementicium)' },
     img: 'museo-merida.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Obra maestra intemporal de Rafael Moneo (Premio Pritzker 1996) levantada directamente sobre la calzada y restos romanos de Emerita Augusta junto al Teatro Romano. Sin imitar estilos ni caer en la ironía posmoderna, recupera el propio sistema constructivo romano —muros de ladrillo con alma de hormigón y grandes arcos de medio punto bañados por luz cenital— para crear un espacio de serena gravedad clásica y moderna a la vez.',
       en: 'Timeless masterwork by Rafael Moneo (1996 Pritzker Laureate) built directly over the Roman street and remains of Emerita Augusta beside the Roman Theatre. Avoiding pastiche or postmodern irony, it revives authentic Roman construction—concrete poured inside slender brick walls pierced by monumental arches under zenithal light—creating a space simultaneously ancient and modern.',

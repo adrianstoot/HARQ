@@ -61,6 +61,7 @@ export type Work3DId =
   | 'piscinas-leca'
   | 'casa-da-musica'
   | 'museo-kimbell'
+  | 'museo-merida'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'
