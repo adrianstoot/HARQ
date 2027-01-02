@@ -64,6 +64,7 @@ export type Work3DId =
   | 'museo-merida'
   | 'unite-marsella'
   | 'bauhaus-dessau'
+  | 'fabrica-aeg'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'

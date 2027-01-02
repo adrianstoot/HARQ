@@ -708,6 +708,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: '123 × 39 m · luz libre 25,6 m · H 25 m · 22 pórticos de acero cada 9,2 m', en: '123 × 39 m · clear span 25.6 m · H 25 m · 22 steel portals every 9.2 m' },
     materials: { es: 'Acero laminado con rótulas vistas, grandes paños de vidrio industrial y esquinas de hormigón estriado', en: 'Exposed steel portals with visible pin-hinges, giant glazing panels and ribbed concrete corners' },
     img: 'fabrica-aeg.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: '«Templo del trabajo industrial» proyectado por Peter Behrens —en cuyo estudio coincidieron entonces Gropius, Mies y Le Corbusier—. Funde la ingeniería pura de los pórticos de acero con rótulas visibles y la monumentalidad clásica de Schinkel en su frontón poligonal y pilares de esquina masivos.',
       en: '“Temple of industrial labor” designed by Peter Behrens—whose office simultaneously trained Gropius, Mies and Le Corbusier. Merges pure steel-portal engineering with visible base hinges and Schinkel-inspired classical monumentality in its polygonal pediment and heavy corner piers.',
