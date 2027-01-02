@@ -65,6 +65,7 @@ export type Work3DId =
   | 'unite-marsella'
   | 'bauhaus-dessau'
   | 'fabrica-aeg'
+  | 'fabrica-van-nelle'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'

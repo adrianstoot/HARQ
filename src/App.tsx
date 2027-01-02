@@ -87,6 +87,7 @@ const MuseoMerida3DScreen = lazy(() => import('@/components/screens/MuseoMerida3
 const UniteMarsella3DScreen = lazy(() => import('@/components/screens/UniteMarsella3DScreen').then((m) => ({ default: m.UniteMarsella3DScreen })));
 const BauhausDessau3DScreen = lazy(() => import('@/components/screens/BauhausDessau3DScreen').then((m) => ({ default: m.BauhausDessau3DScreen })));
 const FabricaAeg3DScreen = lazy(() => import('@/components/screens/FabricaAeg3DScreen').then((m) => ({ default: m.FabricaAeg3DScreen })));
+const FabricaVanNelle3DScreen = lazy(() => import('@/components/screens/FabricaVanNelle3DScreen').then((m) => ({ default: m.FabricaVanNelle3DScreen })));
 const Tourette3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Tourette3DScreen })));
 const Farnsworth3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Farnsworth3DScreen })));
 const Barcelona3DScreen = lazy(() => import('@/components/screens/ModernVisitScreen').then((m) => ({ default: m.Barcelona3DScreen })));
@@ -184,6 +185,7 @@ const studioScreens = {
   'unite-marsella': UniteMarsella3DScreen,
   'bauhaus-dessau': BauhausDessau3DScreen,
   'fabrica-aeg': FabricaAeg3DScreen,
+  'fabrica-van-nelle': FabricaVanNelle3DScreen,
   'la-tourette': Tourette3DScreen,
   'casa-farnsworth': Farnsworth3DScreen,
   'casa-cascada': Fallingwater3DScreen,

@@ -990,6 +990,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: 'Cuerpo principal 220 m de longitud · 8 plantas · puentes aéreos acristalados diagonales', en: '220 m main block · 8 storeys · diagonal glazed overhead conveyor bridges' },
     materials: { es: 'Pilares fungiformes de hormigón armado retranqueados y piel continua de acero y vidrio', en: 'Set-back mushroom-headed reinforced-concrete columns and seamless steel-and-glass skin' },
     img: 'fabrica-van-nelle.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Celebrada por Le Corbusier como «el espectáculo más hermoso de la edad moderna». Destinada a procesar café, té y tabaco, convierte la fábrica en un palacio de luz, aire e higiene mediante pilares fungiformes interiores y una fachada de vidrio de más de doscientos metros cosida por puentes aéreos diagonales.',
       en: 'Hailed by Le Corbusier as “the most beautiful spectacle of the modern age.” Built for processing coffee, tea and tobacco, it turns the factory into a palace of light and hygiene via recessed mushroom concrete columns and a 220 m glass curtain wall stitched by diagonal aerial conveyor bridges.',
