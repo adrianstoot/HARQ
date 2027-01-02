@@ -1421,6 +1421,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: '135 × 24 m · H 56 m · 18 plantas · 337 viviendas (23 tipos) · ≈ 1.600 habitantes', en: '135 × 24 m · H 56 m · 18 floors · 337 duplexes (23 types) · ≈ 1,600 residents' },
     materials: { es: 'Hormigón armado visto (béton brut), brise-soleil policromos y modulación integral Modulor', en: 'Board-formed exposed concrete (béton brut), polychrome brise-soleil and Modulor proportions' },
     img: 'unite-marsella.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Prototipo de posguerra más influyente del siglo XX y obra fundacional del brutalismo poético. Concebida como un transatlántico anclado en un parque sobre enormes pilotes, encaja células dúplex en sección a doble orientación en torno a calles interiores cada tres plantas y corona el edificio con guardería, pista de atletismo y teatro al aire libre.',
       en: 'Most influential post-war housing prototype of the 20th century and founding icon of poetic Brutalism. Conceived as an ocean liner set in parkland on giant pilotis, it interlocks dual-aspect duplexes around interior streets every third floor and crowns the slab with a nursery, running track and open-air theatre.',
