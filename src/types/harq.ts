@@ -60,6 +60,7 @@ export type Work3DId =
   | 'monadnock-building'
   | 'piscinas-leca'
   | 'casa-da-musica'
+  | 'museo-kimbell'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'

@@ -81,6 +81,7 @@ const FULL_3D_STUDIO_IDS = new Set<string>([
   'lafayette-park',
   'villa-karma',
   'looshaus',
+  'museo-kimbell',
 ]);
 
 function newWork(row: StudyRow, number: number): ArchiveWork {
