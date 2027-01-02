@@ -63,6 +63,7 @@ export type Work3DId =
   | 'museo-kimbell'
   | 'museo-merida'
   | 'unite-marsella'
+  | 'bauhaus-dessau'
   | 'la-tourette'
   | 'casa-farnsworth'
   | 'pabellon-barcelona'

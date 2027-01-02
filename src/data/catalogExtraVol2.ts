@@ -926,6 +926,8 @@ const RAW_VOL2: CompactWorkInput[] = [
     dimensions: { es: 'Ala de talleres (3 plantas en muro cortina) · puente administrativo · torre de estudios (28 habitaciones)', en: 'Workshop curtain-wall wing · administration bridge · 28-studio dormitory block' },
     materials: { es: 'Estructura de hormigón armado retranqueada, muro cortina integral de vidrio y acero, revoco blanco', en: 'Recessed reinforced-concrete frame, full steel-and-glass curtain wall and white render' },
     img: 'bauhaus-dessau.jpg',
+    hasInteractive3D: true,
+    hasFull3DStudio: true,
     summary: {
       es: 'Manifiesto espacial de la arquitectura moderna del periodo de entreguerras. Renunciando a toda fachada principal simétrica, Gropius articula un molinete asimétrico de bloques diferenciados según su uso —talleres transparentes, puente administrativo sobre la calle, aulas, auditorio y residencia estudiantil— solo aprehensible en movimiento.',
       en: 'Spatial manifesto of interwar modernism. Abandoning any symmetrical main façade, Gropius composes an asymmetric pinwheel of functionally differentiated wings—transparent workshop block, administration bridge spanning the road, classrooms, auditorium and studio tower—legible only in motion.',
